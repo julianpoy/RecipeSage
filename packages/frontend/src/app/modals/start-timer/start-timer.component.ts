@@ -107,11 +107,16 @@ export class StartTimerComponent implements OnInit {
         .get("components.startTimer.defaultLabel")
         .toPromise());
 
-    await this.modalCtrl.dismiss();
-    await this.timerService.start({
+    const started = await this.timerService.start({
       label,
       durationSeconds: this.totalSeconds,
       recipeTitle: this.recipeTitle,
     });
+    if (!started) {
+      this.starting = false;
+      return;
+    }
+
+    await this.modalCtrl.dismiss();
   }
 }

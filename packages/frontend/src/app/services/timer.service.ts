@@ -39,7 +39,6 @@ export class TimerService {
   timers: KitchenTimer[] = [];
 
   private alertTypePromise?: Promise<TimerAlertType>;
-  private exactAlarmAlertShown = false;
   private silentModeAlertShown = false;
   private schedulingTimerIds = new Set<number>();
 
@@ -69,6 +68,23 @@ export class TimerService {
   }
 
   async start(options: StartTimerOptions) {
+    const alertType = await this.getAlertType();
+
+    const canAlert = await this.requestPermission(alertType);
+    if (!canAlert) {
+      await this.showPermissionDisabledAlert(alertType);
+      return false;
+    }
+
+    if (alertType === "androidAlarm") {
+      const canAlertOnTime = await this.requestExactAlarmSetting();
+      if (!canAlertOnTime) return false;
+    }
+
+    if (alertType === "iosNotification") {
+      await this.showSilentModeAlertOnce();
+    }
+
     const timer: KitchenTimer = {
       id: this.createTimerId(),
       label: options.label,
@@ -81,25 +97,11 @@ export class TimerService {
 
     this.schedulingTimerIds.add(timer.id);
     try {
-      const alertType = await this.getAlertType();
-
-      const canAlert = await this.requestPermission(alertType);
-      if (!canAlert) {
-        await this.showPermissionDisabledAlert(alertType);
-        return;
-      }
-
-      if (alertType === "iosNotification") {
-        await this.showSilentModeAlertOnce();
-      }
-      if (alertType === "androidAlarm") {
-        await this.showExactAlarmAlertOnce();
-      }
-
       await this.scheduleAlert(timer, alertType);
     } finally {
       this.schedulingTimerIds.delete(timer.id);
     }
+    return true;
   }
 
   async remove(timer: KitchenTimer) {
@@ -191,26 +193,20 @@ export class TimerService {
     }
   }
 
-  private async showExactAlarmAlertOnce() {
-    if (this.exactAlarmAlertShown) return;
-
+  private async requestExactAlarmSetting() {
     try {
       const { exact_alarm } =
         await LocalNotifications.checkExactNotificationSetting();
-      if (exact_alarm === "granted") return;
+      if (exact_alarm === "granted") return true;
+
+      const shouldOpenSettings = await this.showExactAlarmAlert();
+      if (!shouldOpenSettings) return false;
+
+      const changed = await LocalNotifications.changeExactNotificationSetting();
+      return changed.exact_alarm === "granted";
     } catch (e) {
       Sentry.captureException(e);
-      return;
-    }
-
-    this.exactAlarmAlertShown = true;
-    const shouldOpenSettings = await this.showExactAlarmAlert();
-    if (!shouldOpenSettings) return;
-
-    try {
-      await LocalNotifications.changeExactNotificationSetting();
-    } catch (e) {
-      Sentry.captureException(e);
+      return false;
     }
   }
 
@@ -317,10 +313,10 @@ export class TimerService {
   }
 
   private async showExactAlarmAlert() {
-    const [header, message, notNow, openSettings] = await Promise.all([
+    const [header, message, cancel, openSettings] = await Promise.all([
       this.translate.get("services.timer.exactAlarmHeader").toPromise(),
       this.translate.get("services.timer.exactAlarmMessage").toPromise(),
-      this.translate.get("services.timer.notNow").toPromise(),
+      this.translate.get("generic.cancel").toPromise(),
       this.translate.get("services.timer.openSettings").toPromise(),
     ]);
 
@@ -329,7 +325,7 @@ export class TimerService {
       message,
       buttons: [
         {
-          text: notNow,
+          text: cancel,
           role: "cancel",
         },
         {

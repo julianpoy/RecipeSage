@@ -27,6 +27,12 @@ public class TimerAlarmPlugin extends Plugin {
         }
 
         Context context = getContext();
+        AlarmManager alarmManager = context.getSystemService(AlarmManager.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            call.reject("Exact alarms are not allowed");
+            return;
+        }
+
         TimerAlarmReceiver.createChannel(context, channelName);
 
         Intent ringIntent = new Intent(context, TimerAlarmReceiver.class)
@@ -42,17 +48,11 @@ public class TimerAlarmPlugin extends Plugin {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        AlarmManager alarmManager = context.getSystemService(AlarmManager.class);
-        long triggerAtMillis = endsAt;
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
-            AlarmManager.AlarmClockInfo alarmClockInfo = new AlarmManager.AlarmClockInfo(
-                triggerAtMillis,
-                TimerAlarmReceiver.createOpenAppIntent(context, id)
-            );
-            alarmManager.setAlarmClock(alarmClockInfo, ringPendingIntent);
-        } else {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, ringPendingIntent);
-        }
+        AlarmManager.AlarmClockInfo alarmClockInfo = new AlarmManager.AlarmClockInfo(
+            endsAt,
+            TimerAlarmReceiver.createOpenAppIntent(context, id)
+        );
+        alarmManager.setAlarmClock(alarmClockInfo, ringPendingIntent);
 
         call.resolve();
     }
