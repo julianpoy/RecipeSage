@@ -10,7 +10,6 @@ import {
   IonHeader,
   IonToolbar,
   IonTitle,
-  IonContent,
   IonItem,
   IonButtons,
   IonButton,
@@ -20,12 +19,20 @@ import {
   IonNote,
   IonInput,
   IonFooter,
+  IonPicker,
+  IonPickerColumn,
+  IonPickerColumnOption,
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { TimerService } from "../../services/timer.service";
 import { closeOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
+
+const MAX_HOURS = 99;
+
+const createOptions = (maxValue: number) =>
+  Array.from({ length: maxValue + 1 }, (_, value) => value);
 
 @Component({
   standalone: true,
@@ -38,7 +45,6 @@ import { addIcons } from "ionicons";
     IonHeader,
     IonToolbar,
     IonTitle,
-    IonContent,
     IonItem,
     IonButtons,
     IonButton,
@@ -48,6 +54,9 @@ import { addIcons } from "ionicons";
     IonNote,
     IonInput,
     IonFooter,
+    IonPicker,
+    IonPickerColumn,
+    IonPickerColumnOption,
   ],
 })
 export class StartTimerComponent implements OnInit {
@@ -58,6 +67,10 @@ export class StartTimerComponent implements OnInit {
   @Input() durationSeconds = 0;
   @Input() step?: number;
   @Input() recipeTitle?: string;
+
+  hourOptions = createOptions(MAX_HOURS);
+  minuteOptions = createOptions(59);
+  secondOptions = createOptions(59);
 
   label = "";
   hours = 0;
@@ -70,7 +83,7 @@ export class StartTimerComponent implements OnInit {
   }
 
   async ngOnInit() {
-    this.hours = Math.floor(this.durationSeconds / 3600);
+    this.hours = Math.min(MAX_HOURS, Math.floor(this.durationSeconds / 3600));
     this.minutes = Math.floor((this.durationSeconds % 3600) / 60);
     this.seconds = this.durationSeconds % 60;
 
@@ -87,10 +100,19 @@ export class StartTimerComponent implements OnInit {
   }
 
   get totalSeconds() {
-    const hours = Math.max(0, Math.floor(Number(this.hours) || 0));
-    const minutes = Math.max(0, Math.floor(Number(this.minutes) || 0));
-    const seconds = Math.max(0, Math.floor(Number(this.seconds) || 0));
-    return hours * 3600 + minutes * 60 + seconds;
+    return this.hours * 3600 + this.minutes * 60 + this.seconds;
+  }
+
+  setHours(value: string | number | undefined) {
+    this.hours = Number(value) || 0;
+  }
+
+  setMinutes(value: string | number | undefined) {
+    this.minutes = Number(value) || 0;
+  }
+
+  setSeconds(value: string | number | undefined) {
+    this.seconds = Number(value) || 0;
   }
 
   close() {

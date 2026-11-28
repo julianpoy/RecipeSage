@@ -2345,6 +2345,10 @@
   "components.startTimer.hours": "Hours",
   "components.startTimer.minutes": "Minutes",
   "components.startTimer.seconds": "Seconds",
+  "components.startTimer.hourUnit": "hour",
+  "components.startTimer.hoursUnit": "hours",
+  "components.startTimer.minutesUnit": "min",
+  "components.startTimer.secondsUnit": "sec",
   "components.startTimer.start": "Start",
 
   "components.rating.label": "Rating: {{rating}} out of 5",

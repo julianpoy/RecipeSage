@@ -452,6 +452,10 @@ ion-button.md {
   --border-radius: 28px;
 }
 
+.startTimerModal {
+  --height: auto;
+}
+
 ion-modal.modal-default.show-modal ~ ion-modal.modal-default.scaleRecipeModal,
 ion-modal.modal-default.show-modal ~ ion-modal.modal-default.startTimerModal {
   --backdrop-opacity: var(--ion-backdrop-opacity, 0.4);

@@ -5,6 +5,7 @@
   --rs-match-color: var(--ion-color-primary);
   --rs-grouped-background-color: #000000;
   --rs-grouped-item-background-color: #1c1c1e;
+  --rs-grouped-item-background-color-rgb: 28, 28, 30;
   --rs-subtle-surface-color: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.05);
   --ion-border-color: var(--ion-color-dark-shade);
   --ion-background-color: #000000;
@@ -52,6 +53,7 @@
   --rs-match-color: var(--ion-color-primary);
   --rs-grouped-background-color: #121212;
   --rs-grouped-item-background-color: #1f1f1f;
+  --rs-grouped-item-background-color-rgb: 31, 31, 31;
   --rs-subtle-surface-color: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.05);
   --ion-border-color: #2c2c2c;
   --ion-background-color: #121212;
@@ -98,6 +100,7 @@
   --rs-match-color: var(--ion-color-primary);
   --rs-grouped-background-color: var(--ion-color-dark-shade);
   --rs-grouped-item-background-color: var(--ion-color-dark-tint);
+  --rs-grouped-item-background-color-rgb: 56, 58, 62;
   --rs-subtle-surface-color: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.05);
   --ion-border-color: var(--ion-color-dark-shade);
   --ion-background-color: var(--ion-color-dark);
@@ -136,6 +139,7 @@
   --rs-match-color: #0077b8;
   --rs-grouped-background-color: #f2f2f7;
   --rs-grouped-item-background-color: #ffffff;
+  --rs-grouped-item-background-color-rgb: 255, 255, 255;
   --rs-subtle-surface-color: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.05);
   --ion-border-color: rgba(0, 0, 0, 0.13);
   --ion-background-color: #ffffff;
