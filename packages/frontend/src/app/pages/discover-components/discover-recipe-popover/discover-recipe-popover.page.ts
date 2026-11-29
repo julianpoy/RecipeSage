@@ -10,6 +10,7 @@ import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { CookingToolbarService } from "../../../services/cooking-toolbar.service";
 import { PreferencesService } from "../../../services/preferences.service";
 import { WakeLockService } from "../../../services/wakelock.service";
+import { TimerService } from "../../../services/timer.service";
 import {
   RecipeDetailsPreferenceKey,
   RecipeDetailsLayoutOptions,
@@ -32,6 +33,7 @@ import {
   pinOutline,
   restaurantOutline,
   shareOutline,
+  timerOutline,
   trashOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -42,6 +44,7 @@ export type DiscoverRecipePopoverAction =
   | "pin"
   | "unpin"
   | "enterCookMode"
+  | "newTimer"
   | "updateWakeLock"
   | "share"
   | "report";
@@ -69,6 +72,7 @@ export class DiscoverRecipePopoverPage {
   private preferencesService = inject(PreferencesService);
   private wakeLockService = inject(WakeLockService);
   cookingToolbarService = inject(CookingToolbarService);
+  timerService = inject(TimerService);
 
   @Input({ required: true }) recipeId!: string;
   @Input() isAuthor = false;
@@ -88,6 +92,7 @@ export class DiscoverRecipePopoverPage {
       pinOutline,
       restaurantOutline,
       shareOutline,
+      timerOutline,
       trashOutline,
     });
     this.wakeLockCapable = this.wakeLockService.isCapable;
