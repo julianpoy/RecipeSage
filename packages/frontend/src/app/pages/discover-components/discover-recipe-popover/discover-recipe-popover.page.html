@@ -73,6 +73,15 @@
     </ion-label>
   </ion-item>
 
+  @if (timerService.isSupported) {
+    <ion-item (click)="closeWithAction('newTimer')" button [detail]="false">
+      <ion-icon name="timer-outline" slot="start"></ion-icon>
+      <ion-label>
+        {{ "pages.recipeDetailsPopover.newTimer" | translate }}
+      </ion-label>
+    </ion-item>
+  }
+
   <ion-item (click)="closeWithAction('share')" button [detail]="false">
     <ion-icon name="share-outline" slot="start"></ion-icon>
     <ion-label>

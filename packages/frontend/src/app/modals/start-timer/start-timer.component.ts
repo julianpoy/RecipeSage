@@ -65,7 +65,7 @@ export class StartTimerComponent implements OnInit {
   private translate = inject(TranslateService);
 
   @Input() durationSeconds = 0;
-  @Input() step?: number;
+  @Input() stepNumber?: number;
   @Input() recipeTitle?: string;
 
   hourOptions = createOptions(MAX_HOURS);
@@ -87,10 +87,10 @@ export class StartTimerComponent implements OnInit {
     this.minutes = Math.floor((this.durationSeconds % 3600) / 60);
     this.seconds = this.durationSeconds % 60;
 
-    if (this.step !== undefined && this.recipeTitle) {
+    if (this.stepNumber !== undefined && this.recipeTitle) {
       this.label = await this.translate
         .get("components.startTimer.stepLabel", {
-          step: this.step,
+          step: this.stepNumber,
           recipeTitle: this.recipeTitle,
         })
         .toPromise();

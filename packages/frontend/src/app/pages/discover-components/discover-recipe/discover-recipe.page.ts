@@ -200,6 +200,8 @@ export class DiscoverRecipePage {
         return this.unpinRecipe();
       case "enterCookMode":
         return this.enterCookMode();
+      case "newTimer":
+        return this.openNewTimer();
       case "share":
         return this.share();
       case "report":
@@ -242,7 +244,7 @@ export class DiscoverRecipePage {
         component: StartTimerComponent,
         componentProps: {
           durationSeconds: timer.seconds,
-          step: instruction.count,
+          stepNumber: instruction.count,
           recipeTitle: this.recipe?.title,
         },
         cssClass: "startTimerModal",
@@ -255,6 +257,18 @@ export class DiscoverRecipePage {
       this.discoverRecipeId,
       idx,
     );
+  }
+
+  async openNewTimer() {
+    const modal = await this.modalCtrl.create({
+      component: StartTimerComponent,
+      componentProps: {
+        durationSeconds: 0,
+        recipeTitle: this.recipe?.title,
+      },
+      cssClass: "startTimerModal",
+    });
+    modal.present();
   }
 
   ingredientClicked(ingredient: ParsedIngredient, idx: number) {

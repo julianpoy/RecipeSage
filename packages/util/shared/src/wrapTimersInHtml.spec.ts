@@ -7,59 +7,56 @@ describe("wrapTimersInHtml", () => {
   it("wraps a time in plain text", () => {
     expect(wrap("Bake 10 minutes")).toEqual({
       html: 'Bake <span class="timer">10 minutes</span>',
-      timers: [{ seconds: 600, text: "10 minutes" }],
+      timers: [{ seconds: 600 }],
     });
   });
 
   it("wraps each time in order", () => {
     expect(wrap("Bake 10 minutes, then rest 5 minutes")).toEqual({
       html: 'Bake <span class="timer">10 minutes</span>, then rest <span class="timer">5 minutes</span>',
-      timers: [
-        { seconds: 600, text: "10 minutes" },
-        { seconds: 300, text: "5 minutes" },
-      ],
+      timers: [{ seconds: 600 }, { seconds: 300 }],
     });
   });
 
   it("wraps a time inside a tag", () => {
     expect(wrap('Bake <b class="m">20 minutes</b>')).toEqual({
       html: 'Bake <b class="m"><span class="timer">20 minutes</span></b>',
-      timers: [{ seconds: 1200, text: "20 minutes" }],
+      timers: [{ seconds: 1200 }],
     });
   });
 
   it("includes a tag that the time starts in", () => {
     expect(wrap('Bake <b class="m">15</b> minutes')).toEqual({
       html: 'Bake <span class="timer"><b class="m">15</b> minutes</span>',
-      timers: [{ seconds: 900, text: "15 minutes" }],
+      timers: [{ seconds: 900 }],
     });
   });
 
   it("includes a tag that the time ends in", () => {
     expect(wrap("Bake 1 hour <i>30 minutes</i> more")).toEqual({
       html: 'Bake <span class="timer">1 hour <i>30 minutes</i></span> more',
-      timers: [{ seconds: 5400, text: "1 hour 30 minutes" }],
+      timers: [{ seconds: 5400 }],
     });
   });
 
   it("skips a time that cannot be wrapped without breaking tags", () => {
     expect(wrap("<b>Bake 10</b> minutes and stir 5 minutes")).toEqual({
       html: '<b>Bake 10</b> minutes and stir <span class="timer">5 minutes</span>',
-      timers: [{ seconds: 300, text: "5 minutes" }],
+      timers: [{ seconds: 300 }],
     });
   });
 
   it("includes a tag around the start of the time", () => {
     expect(wrap("Bake <b>10 min</b>utes")).toEqual({
       html: 'Bake <span class="timer"><b>10 min</b>utes</span>',
-      timers: [{ seconds: 600, text: "10 minutes" }],
+      timers: [{ seconds: 600 }],
     });
   });
 
   it("reads a non-breaking space entity as a space", () => {
     expect(wrap("Bake 10&nbsp;minutes")).toEqual({
       html: 'Bake <span class="timer">10&nbsp;minutes</span>',
-      timers: [{ seconds: 600, text: "10 minutes" }],
+      timers: [{ seconds: 600 }],
     });
   });
 

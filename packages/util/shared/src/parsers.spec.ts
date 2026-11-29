@@ -2128,9 +2128,7 @@ describe("parsers", () => {
 
       it("wraps times in instructions", () => {
         const result = parseWithTimers("Bake for 30 minutes");
-        expect(result[0].timers).toEqual([
-          { seconds: 1800, text: "30 minutes" },
-        ]);
+        expect(result[0].timers).toEqual([{ seconds: 1800 }]);
         expect(result[0].htmlContent).toBe(
           'Bake for <span class="instructionTimer">30 minutes</span>',
         );
@@ -2138,23 +2136,17 @@ describe("parsers", () => {
 
       it("does not scale times outside braces", () => {
         const result = parseWithTimers("Bake for 30 minutes", "2");
-        expect(result[0].timers).toEqual([
-          { seconds: 1800, text: "30 minutes" },
-        ]);
+        expect(result[0].timers).toEqual([{ seconds: 1800 }]);
       });
 
       it("uses the scaled value of a time in braces", () => {
         const result = parseWithTimers("Bake for {30 minutes}", "2");
-        expect(result[0].timers).toEqual([
-          { seconds: 3600, text: "60 minutes" },
-        ]);
+        expect(result[0].timers).toEqual([{ seconds: 3600 }]);
       });
 
       it("uses the scaled value when only the number is in braces", () => {
         const result = parseWithTimers("Bake {30} minutes", "1/2");
-        expect(result[0].timers).toEqual([
-          { seconds: 900, text: "15 minutes" },
-        ]);
+        expect(result[0].timers).toEqual([{ seconds: 900 }]);
         expect(result[0].htmlContent).toBe(
           'Bake <span class="instructionTimer"><b class="instructionMeasurement">15</b> minutes</span>',
         );
@@ -2163,9 +2155,7 @@ describe("parsers", () => {
       it("does not detect timers in headers", () => {
         const result = parseWithTimers("[Bake 30 minutes]\nBake 10 minutes");
         expect(result[0].timers).toEqual([]);
-        expect(result[1].timers).toEqual([
-          { seconds: 600, text: "10 minutes" },
-        ]);
+        expect(result[1].timers).toEqual([{ seconds: 600 }]);
       });
     });
 

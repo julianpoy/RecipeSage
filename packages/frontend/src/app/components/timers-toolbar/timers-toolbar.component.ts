@@ -106,7 +106,7 @@ export class TimersToolbarComponent implements DoCheck, OnDestroy {
         {
           text: stop,
           handler: () => {
-            void this.timerService.remove(timer);
+            this.timerService.remove(timer);
           },
         },
       ],

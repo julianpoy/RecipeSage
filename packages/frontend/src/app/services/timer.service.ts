@@ -18,7 +18,6 @@ export interface KitchenTimer {
   id: number;
   label: string;
   endsAt: number;
-  alertScheduled: boolean;
   recipeTitle?: string;
 }
 
@@ -57,10 +56,10 @@ export class TimerService {
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
-        void this.rescheduleRunningTimers();
+        this.rescheduleRunningTimers();
       }
     });
-    void this.rescheduleRunningTimers();
+    this.rescheduleRunningTimers();
   }
 
   getRemainingSeconds(timer: KitchenTimer, now: number) {
@@ -89,7 +88,6 @@ export class TimerService {
       id: this.createTimerId(),
       label: options.label,
       endsAt: Date.now() + options.durationSeconds * 1000,
-      alertScheduled: false,
       recipeTitle: options.recipeTitle,
     };
     this.timers.push(timer);
@@ -111,7 +109,10 @@ export class TimerService {
     this.timers.splice(timerIdx, 1);
     this.save();
 
-    if (!timer.alertScheduled) return;
+    await this.cancelAlert(timer);
+  }
+
+  private async cancelAlert(timer: KitchenTimer) {
     try {
       const alertType = await this.getAlertType();
       if (alertType === "iosNotification") {
@@ -241,7 +242,12 @@ export class TimerService {
 
   private async scheduleAlert(timer: KitchenTimer, alertType: TimerAlertType) {
     try {
-      const body = await this.getAlertBody(timer);
+      const [body, stopLabel, channelName] = await Promise.all([
+        this.getAlertBody(timer),
+        this.translate.get("services.timer.stop").toPromise(),
+        this.translate.get("services.timer.channelName").toPromise(),
+      ]);
+      if (!this.timers.includes(timer)) return;
 
       if (alertType === "iosNotification") {
         await LocalNotifications.schedule({
@@ -259,11 +265,6 @@ export class TimerService {
           ],
         });
       } else {
-        const [stopLabel, channelName] = await Promise.all([
-          this.translate.get("services.timer.stop").toPromise(),
-          this.translate.get("services.timer.channelName").toPromise(),
-        ]);
-
         await TimerAlarm.schedule({
           id: timer.id,
           endsAt: timer.endsAt,
@@ -274,8 +275,9 @@ export class TimerService {
         });
       }
 
-      timer.alertScheduled = true;
-      this.save();
+      if (!this.timers.includes(timer)) {
+        await this.cancelAlert(timer);
+      }
     } catch (e) {
       Sentry.captureException(e);
     }

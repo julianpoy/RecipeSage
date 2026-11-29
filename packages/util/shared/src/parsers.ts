@@ -1166,7 +1166,6 @@ export interface ParsedIngredient {
 
 export interface ParsedTimer {
   seconds: number;
-  text: string;
 }
 
 export interface ParsedInstruction {

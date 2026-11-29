@@ -165,10 +165,7 @@ export const wrapTimersInHtml = (
     output += "</span>";
     cursor = range.end;
 
-    timers.push({
-      seconds: match.seconds,
-      text: text.slice(match.start, match.end),
-    });
+    timers.push({ seconds: match.seconds });
   });
 
   output += html.slice(cursor);

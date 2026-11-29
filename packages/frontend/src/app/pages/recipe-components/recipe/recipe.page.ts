@@ -454,7 +454,7 @@ export class RecipePage {
         component: StartTimerComponent,
         componentProps: {
           durationSeconds: timer.seconds,
-          step: instruction.count,
+          stepNumber: instruction.count,
           recipeTitle: this.recipe?.title,
         },
         cssClass: "startTimerModal",
