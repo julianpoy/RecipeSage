@@ -20,7 +20,7 @@ import { WebsocketService } from "../../../services/websocket.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { PreferencesService } from "../../../services/preferences.service";
 import {
-  SHOPPING_LIST_CATEGORY_I18N,
+  getShoppingListCategoryI18nKey,
   ShoppingListItemSummariesByGroupAndCategory,
   ShoppingListPreferenceKey,
 } from "@recipesage/util/shared";
@@ -67,8 +67,6 @@ import {
   trashOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
-
-const categoryTitlesToi18n = SHOPPING_LIST_CATEGORY_I18N;
 
 @Component({
   standalone: true,
@@ -698,14 +696,8 @@ export class ShoppingListPage {
   }
 
   parseCategoryTitle(title: string) {
-    if (title.startsWith("::")) {
-      const i18nKey = title.substring(2);
-      const i18nStr = categoryTitlesToi18n[i18nKey];
-      if (!i18nStr)
-        return this.translate.instant(categoryTitlesToi18n.uncategorized);
-
-      return this.translate.instant(i18nStr);
-    }
+    const i18nKey = getShoppingListCategoryI18nKey(title);
+    if (i18nKey) return this.translate.instant(i18nKey);
 
     return title;
   }

@@ -11,4 +11,5 @@ export const SPECS_REQUIRING_MODULE_MOCKS = [
   "src/procedures/recipes/deleteAllRecipes.spec.ts",
   "src/procedures/labels/deleteLabel.spec.ts",
   "src/procedures/labels/deleteLabels.spec.ts",
+  "src/procedures/clip/getRecipeFromUrl.spec.ts",
 ];

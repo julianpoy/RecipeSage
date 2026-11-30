@@ -10,10 +10,10 @@ import {
   inferRecipeNotation,
 } from "@recipesage/util/shared";
 import {
-  config,
   formatDateUTC,
   formatDateUTCLocalized,
   getNutritionDisplayRows,
+  getAppUrl,
   getRequestLanguage,
   sanitizeRemoveHtmlFromString,
   sortRecipeImages,
@@ -132,11 +132,9 @@ export const printRecipeHandler = defineHandler(
 
     const labelsText = labels.map((label) => label.title).join(" · ");
 
-    const appBaseURL = config.appUi.baseUrl;
-
     const linkedRecipes = sorted.recipeLinks.map((link) => ({
       title: link.linkedRecipe.title,
-      url: `${appBaseURL}/app/recipe/${link.linkedRecipe.id}`,
+      url: getAppUrl(`/recipe/${link.linkedRecipe.id}`),
     }));
 
     const nutritionFields = await getNutritionDisplayRows(sorted, locale);
@@ -229,8 +227,8 @@ export const printRecipeHandler = defineHandler(
             })
           : [],
       },
-      recipeURL: `${appBaseURL}/app/recipe/${sorted.id}`,
-      appBaseURL,
+      recipeURL: getAppUrl(`/recipe/${sorted.id}`),
+      logoURL: getAppUrl("/assets/imgs/logo_green.png"),
       translations,
       printedOn: await translate(locale, "generic.printedOn", {
         date: formatDateUTCLocalized(

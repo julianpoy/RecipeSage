@@ -1745,7 +1745,7 @@ export class EditRecipePage {
     });
     await loading.present();
 
-    const response = await this.serverActionsService.ml.clipFromUrl(
+    const response = await this.serverActionsService.clip.getRecipeFromUrl(
       {
         url,
       },
@@ -1770,22 +1770,23 @@ export class EditRecipePage {
       return;
     }
 
-    this.recipe.title = response.title || "";
-    this.recipe.description = response.description || "";
-    this.recipe.source = response.source || "";
-    this.recipe.yield = response.yield || "";
-    this.recipe.activeTime = response.activeTime || "";
-    this.recipe.totalTime = response.totalTime || "";
-    this.recipe.ingredients = response.ingredients || "";
-    this.recipe.instructions = response.instructions || "";
-    this.recipe.notes = response.notes || "";
+    const clippedRecipe = response.recipe;
+    this.recipe.title = clippedRecipe.title || "";
+    this.recipe.description = clippedRecipe.description || "";
+    this.recipe.source = clippedRecipe.source || "";
+    this.recipe.yield = clippedRecipe.yield || "";
+    this.recipe.activeTime = clippedRecipe.activeTime || "";
+    this.recipe.totalTime = clippedRecipe.totalTime || "";
+    this.recipe.ingredients = clippedRecipe.ingredients || "";
+    this.recipe.instructions = clippedRecipe.instructions || "";
+    this.recipe.notes = clippedRecipe.notes || "";
     this.markAsDirty();
     this.recipe.url = url;
 
     if (includeNutrition) {
-      const appliedStructuredNutrition = this.applyClipNutrition(response);
-      if (!appliedStructuredNutrition && response.nutritionInfo) {
-        await this.parseAndApplyNutrition(response.nutritionInfo);
+      const appliedStructuredNutrition = this.applyClipNutrition(clippedRecipe);
+      if (!appliedStructuredNutrition && clippedRecipe.nutritionInfo) {
+        await this.parseAndApplyNutrition(clippedRecipe.nutritionInfo);
       }
     }
 
@@ -1806,7 +1807,8 @@ export class EditRecipePage {
       ).present();
     }
 
-    if (response.imageURL?.trim().length) {
+    const imageURL = response.images.at(0)?.trim();
+    if (imageURL) {
       const IMAGE_LOADING_TIMEOUT = 3000;
 
       // Handle very long image fetch. Dismiss loading overlay if image import takes too long.
@@ -1816,7 +1818,7 @@ export class EditRecipePage {
           const imageResponse = await this.multiImageUpload.trackUpload(
             this.serverActionsService.images.createRecipeImageFromUrl(
               {
-                url: response.imageURL,
+                url: imageURL,
               },
               {
                 "*": () => {},

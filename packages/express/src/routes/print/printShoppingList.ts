@@ -20,6 +20,7 @@ import {
 } from "@recipesage/util/server/general";
 import {
   getLanguageDirection,
+  getShoppingListCategoryI18nKey,
   getShoppingListItemGroupings,
   SHOPPING_LIST_CATEGORY_I18N,
   ShoppingListSortOptions,
@@ -72,29 +73,24 @@ export const printShoppingListHandler = defineHandler(
       shoppingList.items.filter((item) => !item.completed),
       language,
     ) satisfies ShoppingListItemSummary[];
-    const categoryTitlesToi18n: Record<string, string> = Object.fromEntries(
-      await Promise.all(
-        Object.entries(SHOPPING_LIST_CATEGORY_I18N).map(
-          async ([categoryTitle, i18nKey]) => [
-            categoryTitle,
-            await translate(language, i18nKey),
-          ],
-        ),
-      ),
+    const uncategorizedTitle = await translate(
+      language,
+      SHOPPING_LIST_CATEGORY_I18N.uncategorized,
     );
 
-    const itemSummariesTranslated = itemSummaries.map((el) => {
-      const categoryTitle = el.categoryTitle || "::uncategorized";
-      if (categoryTitle.startsWith("::")) {
-        const translatedTitle =
-          categoryTitlesToi18n[categoryTitle.substring(2)];
+    const itemSummariesTranslated = await Promise.all(
+      itemSummaries.map(async (el) => {
+        const categoryI18nKey = getShoppingListCategoryI18nKey(
+          el.categoryTitle,
+        );
         return {
           ...el,
-          categoryTitle: translatedTitle || categoryTitlesToi18n.uncategorized,
+          categoryTitle: categoryI18nKey
+            ? await translate(language, categoryI18nKey)
+            : el.categoryTitle,
         };
-      }
-      return el;
-    });
+      }),
+    );
 
     const {
       items,
@@ -106,7 +102,7 @@ export const printShoppingListHandler = defineHandler(
     } = getShoppingListItemGroupings(
       itemSummariesTranslated,
       req.query.sortBy || ShoppingListSortOptions.TitleDesc,
-      categoryTitlesToi18n.uncategorized,
+      uncategorizedTitle,
       shoppingList.categoryOrder,
     );
 

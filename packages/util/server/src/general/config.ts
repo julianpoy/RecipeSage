@@ -71,7 +71,11 @@ export const config = {
     enablePrivateFetch: getEnvString("API_ENABLE_PRIVATE_FETCH", []) === "true",
   },
   appUi: {
-    baseUrl: getEnvString("APP_UI_BASE_URL", []) || "https://recipesage.com",
+    baseUrl: getEnvString("APP_UI_BASE_URL", Environment.All),
+  },
+  oauth: {
+    jwks: getEnvString("OAUTH_JWKS", Environment.All),
+    cookieKeys: getEnvStringList("OAUTH_COOKIE_KEYS", Environment.All),
   },
   fonts: {
     path: getEnvString("FONTS_PATH", Environment.All),

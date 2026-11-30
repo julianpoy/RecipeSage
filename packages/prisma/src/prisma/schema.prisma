@@ -236,6 +236,47 @@ model UserCreditLog {
   @@map("UserCreditLogs")
 }
 
+model OAuthRecord {
+  id         String    @db.VarChar(255)
+  model      String    @db.VarChar(64)
+  payload    String    @db.Text
+  grantId    String?   @db.VarChar(255)
+  uid        String?   @db.VarChar(255)
+  userId     String?   @db.Uuid
+  clientId   String?   @db.Text
+  clientName String?   @db.VarChar(255)
+  scopes     String[]  @default([])
+  expiresAt  DateTime? @db.Timestamptz(6)
+  consumedAt DateTime? @db.Timestamptz(6)
+  lastUsedAt DateTime? @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(6)
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([model, id])
+  @@index([grantId])
+  @@index([model, uid])
+  @@index([userId, model])
+  @@index([expiresAt])
+  @@map("OAuthRecords")
+}
+
+model PersonalAccessToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  name       String    @db.VarChar(255)
+  tokenHash  String    @unique @db.VarChar(255)
+  scopes     String[]
+  expiresAt  DateTime? @db.Timestamptz(6)
+  lastUsedAt DateTime? @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(6)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("PersonalAccessTokens")
+}
+
 model ProfileItem {
   id         String   @id @default(uuid()) @db.Uuid
   userId     String   @db.Uuid
@@ -724,6 +765,8 @@ model User {
   discoverRecipeSaves       DiscoverRecipeSave[]
   discoverRecipeReports     DiscoverRecipeReport[]
   appleAuthTokens           AppleAuthToken[]
+  oauthRecords              OAuthRecord[]
+  personalAccessTokens      PersonalAccessToken[]
 
   @@map("Users")
 }

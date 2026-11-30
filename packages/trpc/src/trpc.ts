@@ -1,6 +1,6 @@
-import { inferAsyncReturnType, initTRPC, TRPCError } from "@trpc/server";
+import { initTRPC, TRPCError } from "@trpc/server";
 import { OpenApiMeta } from "trpc-to-openapi";
-import { createContext } from "./context";
+import type { Context } from "./context";
 import { trace, SpanStatusCode } from "@opentelemetry/api";
 import { customTrpcTransformer } from "@recipesage/util/shared";
 import {
@@ -13,7 +13,6 @@ import * as Sentry from "@sentry/node";
  * Initialization of tRPC backend
  * Should be done only once per backend!
  */
-type Context = inferAsyncReturnType<typeof createContext>;
 const t = initTRPC.context<Context>().meta<OpenApiMeta>().create({
   transformer: customTrpcTransformer,
 });
@@ -69,7 +68,7 @@ const getRateLimitTier = (path: string): RateLimitTier => {
 const rateLimitMiddleware = t.middleware(async ({ path, ctx, next }) => {
   const tier = getRateLimitTier(path);
 
-  const result = await consumeRateLimit(tier, ctx.ip);
+  const result = await consumeRateLimit(tier, ctx.rateLimitKey ?? ctx.ip);
   if (!result.allowed) {
     throw new TRPCError({
       code: "TOO_MANY_REQUESTS",

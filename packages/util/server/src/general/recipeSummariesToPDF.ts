@@ -10,6 +10,7 @@ import {
 } from "@recipesage/util/shared";
 import { sanitizeRemoveHtmlToPlainText } from "./sanitizeRemoveHtmlToPlainText";
 import { config } from "./config";
+import { getAppUrl } from "./getAppUrl";
 import { fetchURL } from "../general/fetch";
 import { Content, Margins, TDocumentDefinitions } from "pdfmake/interfaces";
 import path from "path";
@@ -590,8 +591,6 @@ export const recipeToPDFMakeSchema = async (
     }
   }
 
-  const appBaseURL = config.appUi.baseUrl;
-
   if (options.includeLinkedRecipes && recipe.recipeLinks.length > 0) {
     schema.push({
       text: strings.linkedRecipes + ":",
@@ -600,7 +599,9 @@ export const recipeToPDFMakeSchema = async (
     });
     schema.push({
       ul: recipe.recipeLinks.map((recipeLink) => {
-        const linkedRecipeURL = `${appBaseURL}/app/recipe/${recipeLink.linkedRecipe.id}`;
+        const linkedRecipeURL = getAppUrl(
+          `/recipe/${recipeLink.linkedRecipe.id}`,
+        );
         return {
           stack: [
             {
@@ -626,7 +627,7 @@ export const recipeToPDFMakeSchema = async (
   }
 
   if (options.includeRecipeSageUrl) {
-    const recipeURL = `${appBaseURL}/app/recipe/${recipe.id}`;
+    const recipeURL = getAppUrl(`/recipe/${recipe.id}`);
     schema.push({
       text: [
         { text: strings.recipeSageUrl + ": ", bold: true },

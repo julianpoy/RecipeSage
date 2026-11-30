@@ -3,12 +3,12 @@ import type { Readable } from "stream";
 import { Prisma, PrismaTransactionClient, prisma } from "@recipesage/prisma";
 import { getUniqueRecipeTitle } from "./getUniqueRecipeTitle";
 import { ObjectTypes, readStream, writeStream } from "../storage";
-import { config } from "../general/config";
+import { getAppUrl } from "../general/getAppUrl";
 
 const SHARED_IMAGE_MIMETYPE = "image/jpeg";
 
 const getDiscoverRecipeUrl = (discoverRecipeId: string) => {
-  return `${config.appUi.baseUrl}/app/discover/${discoverRecipeId}`;
+  return getAppUrl(`/discover/${discoverRecipeId}`);
 };
 
 export const saveDiscoverRecipeToUser = async (

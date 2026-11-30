@@ -1,0 +1,132 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="nav">
+    <ion-title>{{ "pages.oauthAuthorize.title" | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="auth-container">
+    <br />
+    @if (!isSelfHost) {
+      <logo-icon [noBg]="true"></logo-icon>
+    }
+
+    @if (loading) {
+      <div class="welcome">
+        <h2>{{ "pages.oauthAuthorize.title" | translate }}</h2>
+        <span>{{ "pages.oauthAuthorize.loading" | translate }}</span>
+      </div>
+    } @else if (invalidRequest || (session && !interaction)) {
+      <div class="welcome">
+        <h2>{{ "pages.oauthAuthorize.invalidRequest.title" | translate }}</h2>
+        <span>{{
+          "pages.oauthAuthorize.invalidRequest.message" | translate
+        }}</span>
+      </div>
+      @if (errorCode) {
+        <p class="details">
+          {{
+            "pages.oauthAuthorize.invalidRequest.errorCode"
+              | translate: { code: errorCode }
+          }}
+        </p>
+      }
+    } @else if (!session || !interaction) {
+      <div class="welcome">
+        <h2>{{ "pages.oauthAuthorize.signInRequired.title" | translate }}</h2>
+        <span>{{
+          "pages.oauthAuthorize.signInRequired.message" | translate
+        }}</span>
+      </div>
+      <div class="ion-padding">
+        <ion-button expand="block" (click)="signIn()">
+          {{ "pages.oauthAuthorize.signIn" | translate }}
+        </ion-button>
+      </div>
+    } @else {
+      <div class="welcome">
+        <h2>
+          @if (interaction.clientName) {
+            {{
+              "pages.oauthAuthorize.connectRequest"
+                | translate: { clientName: interaction.clientName }
+            }}
+          } @else {
+            {{ "pages.oauthAuthorize.connectRequestUnnamedApp" | translate }}
+          }
+        </h2>
+      </div>
+
+      @if (interaction.clientHost) {
+        <div class="client-trust client-trust-verified">
+          {{
+            "pages.oauthAuthorize.publisher"
+              | translate: { host: interaction.clientHost }
+          }}
+        </div>
+      } @else {
+        <div class="client-trust client-trust-unverified">
+          <strong>{{
+            "pages.oauthAuthorize.unverifiedWarning.title" | translate
+          }}</strong>
+          <br />
+          {{ "pages.oauthAuthorize.unverifiedWarning.body" | translate }}
+        </div>
+      }
+
+      <h3>{{ "pages.oauthAuthorize.permissionsHeader" | translate }}</h3>
+      <ion-list>
+        @for (scope of interaction.scopes; track scope) {
+          <ion-item lines="none">
+            <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+            <ion-label class="ion-text-wrap">
+              {{ getScopeI18nKey(scope) | translate }}
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+
+      @if (interaction.redirectTarget) {
+        <p class="details">
+          {{
+            "pages.oauthAuthorize.redirectTarget"
+              | translate: { target: interaction.redirectTarget }
+          }}
+        </p>
+      }
+
+      <p class="details">
+        {{
+          "pages.oauthAuthorize.signedInAs"
+            | translate: { email: session.email }
+        }}
+      </p>
+
+      <div class="ion-padding">
+        <ion-button expand="block" [disabled]="submitting" (click)="allow()">
+          {{ "pages.oauthAuthorize.allow" | translate }}
+        </ion-button>
+        <ion-button
+          expand="block"
+          fill="outline"
+          [disabled]="submitting"
+          (click)="deny()"
+        >
+          {{ "pages.oauthAuthorize.deny" | translate }}
+        </ion-button>
+        <ion-button
+          fill="clear"
+          expand="block"
+          [disabled]="submitting"
+          (click)="useDifferentAccount()"
+        >
+          {{ "pages.oauthAuthorize.useDifferentAccount" | translate }}
+        </ion-button>
+      </div>
+
+      <p class="details">
+        {{ "pages.oauthAuthorize.revokeHint" | translate }}
+      </p>
+    }
+  </div>
+</ion-content>

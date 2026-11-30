@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/node";
-import { inferAsyncReturnType } from "@trpc/server";
 import * as trpcExpress from "@trpc/server/adapters/express";
+import type { Session } from "@recipesage/prisma";
 import {
   extendSession,
   getRequestLanguage,
@@ -8,9 +8,18 @@ import {
   validateSession,
 } from "@recipesage/util/server/general";
 
+export type ContextSession = Pick<Session, "userId" | "token">;
+
+export interface Context {
+  session: ContextSession | null;
+  language: string;
+  ip: string | null;
+  rateLimitKey?: string;
+}
+
 export async function createContext({
   req,
-}: trpcExpress.CreateExpressContextOptions) {
+}: trpcExpress.CreateExpressContextOptions): Promise<Context> {
   async function getSessionFromHeader() {
     if (req.headers.authorization) {
       const token = req.headers.authorization.split(" ")[1];
@@ -38,5 +47,3 @@ export async function createContext({
     ip: resolveClientIp(req),
   };
 }
-
-export type Context = inferAsyncReturnType<typeof createContext>;

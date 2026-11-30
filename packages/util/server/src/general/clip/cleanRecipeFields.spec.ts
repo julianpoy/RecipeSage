@@ -157,6 +157,19 @@ describe("cleanRecipeFields", () => {
     ).toBe("1 cup flour\n2 eggs");
   });
 
+  it("removes blank lines from ingredients and instructions but not notes", () => {
+    const recipe = cleanRecipeFields({
+      title: "Test",
+      ingredients: "1 cup flour\n\n  \n2 eggs",
+      instructions: "Mix well\n\nBake",
+      notes: "Best warm\n\nKeeps for a week",
+    });
+
+    expect(recipe.ingredients).toBe("1 cup flour\n2 eggs");
+    expect(recipe.instructions).toBe("Mix well\nBake");
+    expect(recipe.notes).toBe("Best warm\n\nKeeps for a week");
+  });
+
   it("normalizes carriage returns", () => {
     expect(
       cleanRecipeFields({

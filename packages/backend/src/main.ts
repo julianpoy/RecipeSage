@@ -15,7 +15,16 @@ import {
   Environment,
   getImageDeletionQueueWorker,
   getJobQueueWorker,
+  getOAuthProvider,
 } from "@recipesage/util/server/general";
+
+getOAuthProvider().catch((error) => {
+  console.error(
+    "The OAuth server could not start. Check OAUTH_JWKS and OAUTH_COOKIE_KEYS.",
+    error,
+  );
+  process.exit(1);
+});
 
 /**
  * Get port from environment and store in Express.

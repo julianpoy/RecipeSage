@@ -10,7 +10,7 @@ import {
   ObjectTypes,
 } from "@recipesage/util/server/storage";
 import {
-  config,
+  getAppUrl,
   resolveStorageLocationToPublicUrl,
 } from "@recipesage/util/server/general";
 
@@ -111,7 +111,7 @@ export const mealPlansIcalHandler = defineHandler(
         allDay: true,
         summary: mealPlanItem.recipe?.title || mealPlanItem.title,
         description: mealPlanItem.notes || undefined,
-        url: `${config.appUi.baseUrl}/app/meal-planners/${mealPlan.id}`,
+        url: getAppUrl(`/meal-planners/${mealPlan.id}`),
         attachments: signedImages.map(resolveStorageLocationToPublicUrl),
         lastModified,
       });

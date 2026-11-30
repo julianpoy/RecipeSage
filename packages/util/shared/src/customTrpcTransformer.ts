@@ -6,6 +6,8 @@ const dateFields = new Set([
   "scheduled",
   "indexedAt",
   "expires",
+  "expiresAt",
+  "lastUsedAt",
 ]);
 
 function transformDateFields<T>(payload: Record<string, any>): T {

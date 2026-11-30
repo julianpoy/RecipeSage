@@ -2,11 +2,9 @@ import * as Sentry from "@sentry/node";
 import type { MessageSummary } from "@recipesage/prisma";
 import { broadcastWSEventIgnoringErrors, WSBroadcastEventType } from "./grip";
 import { sendFCMMessages } from "./firebase";
-import { config } from "./config";
+import { getAppUrl } from "./getAppUrl";
 
 const MESSAGE_BODY_NOTIFICATION_LIMIT = 500;
-
-const WEB_ORIGIN = config.appUi.baseUrl;
 
 interface MessageNotificationUser {
   id: string;
@@ -61,7 +59,7 @@ export const dispatchMessageNotification = async (
             title: sender.name,
             body: recipe ? recipe.title : payload.body,
             tag: `${WSBroadcastEventType.MessageReceived}-${sender.id}`,
-            link: `${WEB_ORIGIN}/app/messages/${sender.id}`,
+            link: getAppUrl(`/messages/${sender.id}`),
           },
         ),
       );

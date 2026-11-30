@@ -139,6 +139,23 @@ export const appRoutes: Routes = [
     title: "pages.extensionAuth.title",
   },
   {
+    path: RouteMap.OAuthAuthorizePage.path,
+    loadComponent: () =>
+      import("./pages/auth/oauth-authorize/oauth-authorize.page").then(
+        (m) => m.OAuthAuthorizePage,
+      ),
+    title: "pages.oauthAuthorize.tabTitle",
+  },
+  {
+    path: RouteMap.OAuthErrorPage.path,
+    loadComponent: () =>
+      import("./pages/auth/oauth-authorize/oauth-authorize.page").then(
+        (m) => m.OAuthAuthorizePage,
+      ),
+    title: "pages.oauthAuthorize.tabTitle",
+    data: { isOAuthError: true },
+  },
+  {
     path: RouteMap.GetStartedPage.path,
     loadComponent: () =>
       import("./pages/get-started/get-started.page").then(
@@ -342,6 +359,15 @@ export const appRoutes: Routes = [
       ),
     canDeactivate: [UnsavedChangesGuardService],
     title: "pages.jobs.tabTitle",
+  },
+  {
+    path: RouteMap.ConnectedAppsPage.path,
+    loadComponent: () =>
+      import("./pages/settings-components/connected-apps/connected-apps.page").then(
+        (m) => m.ConnectedAppsPage,
+      ),
+    canDeactivate: [UnsavedChangesGuardService],
+    title: "pages.connectedApps.tabTitle",
   },
   {
     path: RouteMap.ServerSettingsPage.path,
