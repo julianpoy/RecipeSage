@@ -28,6 +28,7 @@ vi.mock("@recipesage/util/server/general", () => ({
       baseUrl: "https://recipesage.example",
     },
   },
+  getAppUrl: (path: string) => `https://recipesage.example/app${path}`,
   getRequestLanguage: () => "en-us",
   formatDateUTC: (date: Date) => date.toISOString().slice(0, 10),
   formatDateUTCLocalized: (dateStr: string) => dateStr,

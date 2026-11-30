@@ -4,8 +4,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
   SessionType,
-  config,
   generateSession,
+  getAppUrl,
   sendPasswordResetEmail,
 } from "@recipesage/util/server/general";
 
@@ -41,8 +41,7 @@ export const forgotPassword = publicProcedure
 
     const session = await generateSession(user.id, SessionType.User);
 
-    const appuiOrigin = config.appUi.baseUrl;
-    const resetLink = `${appuiOrigin}/app/settings/account?token=${session.token}`;
+    const resetLink = getAppUrl(`/settings/account?token=${session.token}`);
 
     await sendPasswordResetEmail({
       toAddresses: [user.email],

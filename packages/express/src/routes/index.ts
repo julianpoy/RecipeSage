@@ -32,3 +32,5 @@ router.use("/ws", wsRouter);
 router.use("/ml", mlRouter);
 
 export { router as typesafeExpressIndexRouter };
+export { oauthExpressRouter } from "./oauth";
+export { oauthWellKnownRouter } from "./oauthWellKnown";

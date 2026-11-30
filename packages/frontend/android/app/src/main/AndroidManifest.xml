@@ -30,7 +30,13 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="recipesage.com" android:pathPrefix="/app/" />
+                <data android:scheme="https" android:host="recipesage.com" />
+                <uri-relative-filter-group android:allow="false">
+                    <data android:pathPrefix="/app/oauth/" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group>
+                    <data android:pathPrefix="/app/" />
+                </uri-relative-filter-group>
             </intent-filter>
 
             <intent-filter>

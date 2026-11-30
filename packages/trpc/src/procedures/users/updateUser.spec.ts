@@ -64,6 +64,45 @@ describe("updateUser", () => {
       });
       expect(remainingSession).toBeNull();
     });
+
+    test("keeps access tokens and connected apps when the password changes", async ({
+      trpc,
+      user,
+    }) => {
+      const personalAccessToken = await prisma.personalAccessToken.create({
+        data: {
+          userId: user.id,
+          name: "Claude",
+          tokenHash: faker.string.alphanumeric(64),
+          scopes: ["recipes:read"],
+          expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        },
+      });
+      const grantId = faker.string.alphanumeric(32);
+      await prisma.oAuthRecord.create({
+        data: {
+          model: "Grant",
+          id: grantId,
+          userId: user.id,
+          payload: JSON.stringify({ accountId: user.id }),
+        },
+      });
+
+      await trpc.users.updateUser({
+        password: faker.internet.password({ length: 12 }),
+      });
+
+      expect(
+        await prisma.personalAccessToken.findUnique({
+          where: { id: personalAccessToken.id },
+        }),
+      ).not.toBeNull();
+      expect(
+        await prisma.oAuthRecord.findUnique({
+          where: { model_id: { model: "Grant", id: grantId } },
+        }),
+      ).not.toBeNull();
+    });
   });
 
   describe("error", () => {

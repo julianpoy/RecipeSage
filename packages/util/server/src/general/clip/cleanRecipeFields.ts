@@ -1,4 +1,5 @@
 import type { StandardizedRecipeImportEntry } from "../../db";
+import { stripBlankLines } from "@recipesage/util/shared";
 
 const SECTION_TITLES = [
   "ingredients?",
@@ -65,10 +66,10 @@ export const cleanRecipeFields = (
 ): StandardizedRecipeImportEntry["recipe"] => ({
   ...recipe,
   ingredients: recipe.ingredients
-    ? cleanLines(recipe.ingredients, false)
+    ? stripBlankLines(cleanLines(recipe.ingredients, false))
     : recipe.ingredients,
   instructions: recipe.instructions
-    ? cleanLines(recipe.instructions, true)
+    ? stripBlankLines(cleanLines(recipe.instructions, true))
     : recipe.instructions,
   notes: recipe.notes ? cleanLines(recipe.notes, false) : recipe.notes,
 });

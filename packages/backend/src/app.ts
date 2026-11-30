@@ -6,7 +6,10 @@ import {
   rateLimitHandler,
   typesafeExpressIndexRouter,
   generateExpressOpenApiParts,
+  oauthExpressRouter,
+  oauthWellKnownRouter,
 } from "@recipesage/express";
+import { mcpRouter } from "@recipesage/mcp";
 
 import express from "express";
 import compression from "compression";
@@ -23,7 +26,15 @@ import {
 
 import { setupInvalidateStaleJobsInterval } from "@recipesage/util/server/db";
 setupInvalidateStaleJobsInterval();
-import { metrics, config, Environment } from "@recipesage/util/server/general";
+import {
+  metrics,
+  config,
+  Environment,
+  MCP_MOUNT_PATH,
+  OAUTH_MOUNT_PATH,
+  setupPurgeStaleOAuthRecordsAndPersonalAccessTokensInterval,
+} from "@recipesage/util/server/general";
+setupPurgeStaleOAuthRecordsAndPersonalAccessTokensInterval();
 
 // Routes
 import index from "./routes/index.js";
@@ -36,6 +47,46 @@ const app = express();
 app.set("trust proxy", config.rateLimit.trustProxyHops);
 
 app.use(compression());
+
+if (config.environment !== Environment.Test) app.use(logger("dev"));
+
+const getMetricsPath = (req: express.Request) => {
+  if (typeof req.route?.path === "string") return req.baseUrl + req.route.path;
+  if (req.baseUrl === OAUTH_MOUNT_PATH) {
+    const [, firstPathSegment] = req.path.split("/");
+    return `${req.baseUrl}/${firstPathSegment}`;
+  }
+  return req.baseUrl + req.path;
+};
+
+app.use(function (req, res, next) {
+  const timer = metrics.apiRequest.startTimer();
+  res.on("finish", function () {
+    const time = timer();
+    const path = getMetricsPath(req);
+
+    // We don't capture 404s here because endpoint probing blows up our cardinality
+    if (res.statusCode !== 404) {
+      metrics.apiRequest.observe(
+        {
+          status_code: res.statusCode,
+          method: req.method,
+          path,
+        },
+        time,
+      );
+    }
+  });
+
+  next();
+});
+
+const globalRateLimitHandler = rateLimitHandler("global");
+
+app.use([OAUTH_MOUNT_PATH, "/.well-known"], globalRateLimitHandler);
+app.use("/.well-known", oauthWellKnownRouter);
+app.use(OAUTH_MOUNT_PATH, oauthExpressRouter);
+app.use(mcpRouter);
 
 const defaultCorsAllowlist = [
   "https://www.recipesage.com",
@@ -94,8 +145,10 @@ const rateLimitExemptPrefixes = [
   "/iap/apple/notifications",
   "/iap/google/notifications",
   "/health",
+  OAUTH_MOUNT_PATH,
+  MCP_MOUNT_PATH,
+  "/.well-known",
 ];
-const globalRateLimitHandler = rateLimitHandler("global");
 app.use((req, res, next) => {
   if (rateLimitExemptPrefixes.some((prefix) => req.path.startsWith(prefix))) {
     next();
@@ -109,7 +162,6 @@ if (!EXPRESS_VIEWS_PATH) throw new Error("EXPRESS_VIEWS_PATH must be provided");
 app.set("views", EXPRESS_VIEWS_PATH);
 app.set("view engine", "pug");
 
-if (config.environment !== Environment.Test) app.use(logger("dev"));
 app.use(
   bodyParser.json({
     limit: "2MB",
@@ -123,28 +175,6 @@ app.use(
     },
   }),
 );
-
-app.use(function (req, res, next) {
-  const timer = metrics.apiRequest.startTimer();
-  res.on("finish", function () {
-    const time = timer();
-    const path = req.baseUrl + (req.route?.path || req.path);
-
-    // We don't capture 404s here because endpoint probing blows up our cardinality
-    if (res.statusCode !== 404) {
-      metrics.apiRequest.observe(
-        {
-          status_code: res.statusCode,
-          method: req.method,
-          path,
-        },
-        time,
-      );
-    }
-  });
-
-  next();
-});
 
 app.use(bodyParser.urlencoded({ limit: "1MB", extended: false }));
 app.use(cookieParser());

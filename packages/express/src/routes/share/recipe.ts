@@ -5,6 +5,7 @@ import { AuthenticationEnforcement } from "../../authenticationEnforcement";
 import { defineHandler } from "../../defineHandler";
 import {
   config,
+  getAppUrl,
   resolveStorageLocationToPublicUrl,
   sanitizeRemoveHtmlFromString,
   sortRecipeImages,
@@ -44,7 +45,7 @@ export const shareRecipeHandler = defineHandler(
 
     const appuiOrigin = config.appUi.baseUrl;
     const shareURL = `${appuiOrigin}/api/share/recipe/${sorted.id}`;
-    const redirectURL = `${appuiOrigin}/app/recipe/${sorted.id}`;
+    const redirectURL = getAppUrl(`/recipe/${sorted.id}`);
 
     res.render("recipe-share", {
       recipe: {

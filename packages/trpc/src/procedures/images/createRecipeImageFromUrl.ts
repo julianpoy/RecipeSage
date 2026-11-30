@@ -1,5 +1,6 @@
 import { imageSummary, imageSummarySchema, prisma } from "@recipesage/prisma";
 import * as Sentry from "@sentry/node";
+import { FetchError } from "node-fetch";
 import { authenticatedProcedure } from "../../trpc";
 import { userHasCapability } from "@recipesage/util/server/capabilities";
 import { Capabilities } from "@recipesage/util/shared";
@@ -49,6 +50,7 @@ export const createRecipeImageFromUrl = authenticatedProcedure
     } catch (e) {
       if (
         e instanceof ImageFetchError ||
+        e instanceof FetchError ||
         e instanceof FetchURLError ||
         e instanceof FetchTimeoutError
       ) {

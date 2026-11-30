@@ -11,6 +11,23 @@ export * from "./auth/encryptRedirectAppleRefreshToken";
 export * from "./auth/decryptRedirectAppleRefreshToken";
 export * from "./auth/saveAppleAuthToken";
 export * from "./auth/revokeAppleAuthTokens";
+export * from "./auth/PERSONAL_ACCESS_TOKEN_PREFIX";
+export * from "./auth/generatePersonalAccessToken";
+export * from "./auth/hashPersonalAccessToken";
+export * from "./auth/validatePersonalAccessToken";
+
+export * from "./mcp/MCP_MOUNT_PATH";
+export * from "./mcp/getMcpResourceUrl";
+
+export * from "./oauth/OAUTH_MOUNT_PATH";
+export * from "./oauth/getOAuthIssuerUrl";
+export * from "./oauth/getOAuthErrorPageUrl";
+export * from "./oauth/getOAuthProvider";
+export * from "./oauth/getOAuthResourceServers";
+export * from "./oauth/OAUTH_IDLE_CONNECTION_LIFETIME_SECONDS";
+export * from "./oauth/purgeStaleOAuthRecordsAndPersonalAccessTokens";
+export * from "./oauth/resolveRequestedOAuthScopes";
+export * from "./oauth/getOAuthClientDisplayInfo";
 
 export * from "./categorize/getShoppingListItemCategories";
 export * from "./categorize/getShoppingListItemGroupTitles";
@@ -36,6 +53,7 @@ export * from "./sortRecipeImages";
 export * from "./resolveStorageLocationToPublicUrl";
 export * from "./fileTransformer";
 export * from "./config";
+export * from "./getAppUrl";
 export * from "./grip";
 export * from "./firebaseAdmin";
 export * from "./firebase";

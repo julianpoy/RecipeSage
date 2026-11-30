@@ -276,6 +276,24 @@ export const RouteMap = {
     },
     path: "settings/server",
   },
+  ConnectedAppsPage: {
+    getPath() {
+      return `/settings/connected-apps`;
+    },
+    path: "settings/connected-apps",
+  },
+  OAuthAuthorizePage: {
+    getPath(uid: string) {
+      return `/oauth/authorize/${uid}`;
+    },
+    path: "oauth/authorize/:uid",
+  },
+  OAuthErrorPage: {
+    getPath() {
+      return `/oauth/error`;
+    },
+    path: "oauth/error",
+  },
   ToolsPage: {
     getPath() {
       return `/tools`;

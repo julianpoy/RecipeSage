@@ -9,11 +9,14 @@ import { UsersActionsService } from "./server-actions/users-actions.service";
 import { JobsActionsService } from "./server-actions/jobs-actions.service";
 import { AssistantActionsService } from "./server-actions/assistant-actions.service";
 import { MlActionsService } from "./server-actions/ml-actions.service";
+import { ClipActionsService } from "./server-actions/clip-actions.service";
 import { ImagesActionsService } from "./server-actions/images-actions.service";
 import { PaymentsActionsService } from "./server-actions/payments-actions.service";
 import { IapActionsService } from "./server-actions/iap-actions.service";
 import { MessagesActionsService } from "./server-actions/messages-actions.service";
 import { DiscoverActionsService } from "./server-actions/discover-actions.service";
+import { OAuthActionsService } from "./server-actions/oauth-actions.service";
+import { PersonalAccessTokensActionsService } from "./server-actions/personal-access-tokens-actions.service";
 
 @Injectable({
   providedIn: "root",
@@ -29,8 +32,11 @@ export class ServerActionsService {
   jobs = inject(JobsActionsService);
   assistant = inject(AssistantActionsService);
   ml = inject(MlActionsService);
+  clip = inject(ClipActionsService);
   images = inject(ImagesActionsService);
   payments = inject(PaymentsActionsService);
   iap = inject(IapActionsService);
   messages = inject(MessagesActionsService);
+  oauth = inject(OAuthActionsService);
+  personalAccessTokens = inject(PersonalAccessTokensActionsService);
 }

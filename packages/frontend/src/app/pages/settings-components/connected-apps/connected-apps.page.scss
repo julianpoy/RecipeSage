@@ -1,0 +1,22 @@
+.page-wrapper {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+}
+
+.copy-value {
+  font-family: monospace;
+  word-break: break-all;
+}
+
+.full-width {
+  width: 100%;
+}
+
+ion-note {
+  display: block;
+  padding: 0 16px 8px;
+}
+
+ion-note.personal-use-note {
+  padding-top: 8px;
+}

@@ -80,6 +80,7 @@ import {
   fitnessOutline,
   homeOutline,
   languageOutline,
+  linkOutline,
   listOutline,
   logOutOutline,
   notificationsOutline,
@@ -185,6 +186,7 @@ export class SettingsPage implements OnDestroy {
       fitnessOutline,
       homeOutline,
       languageOutline,
+      linkOutline,
       listOutline,
       logOutOutline,
       notificationsOutline,
@@ -559,6 +561,10 @@ export class SettingsPage implements OnDestroy {
 
   goToAccount() {
     this.navCtrl.navigateForward(RouteMap.AccountPage.getPath());
+  }
+
+  goToConnectedApps() {
+    this.navCtrl.navigateForward(RouteMap.ConnectedAppsPage.getPath());
   }
 
   goToServerSettings() {

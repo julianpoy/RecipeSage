@@ -3,7 +3,7 @@ import {
   generateOpenApiDocument,
   createOpenApiExpressMiddleware,
 } from "trpc-to-openapi";
-import { router } from "./trpc";
+import { createCallerFactory, router } from "./trpc";
 import { createContext } from "./context";
 import { usersRouter } from "./procedures/users/usersRouter";
 import { shoppingListsRouter } from "./procedures/shoppingLists/shoppingListsRouter";
@@ -17,8 +17,11 @@ import { assistantRouter } from "./procedures/assistant/assistantRouter";
 import { paymentsRouter } from "./procedures/payments/paymentsRouter";
 import { iapRouter } from "./procedures/iap/iapRouter";
 import { imagesRouter } from "./procedures/images/imagesRouter";
+import { clipRouter } from "./procedures/clip/clipRouter";
 import { messagesRouter } from "./procedures/messages/messagesRouter";
 import { discoverRouter } from "./procedures/discover/discoverRouter";
+import { oauthRouter } from "./procedures/oauth/oauthRouter";
+import { personalAccessTokensRouter } from "./procedures/personalAccessTokens/personalAccessTokensRouter";
 
 export const appRouter = router({
   discover: discoverRouter,
@@ -34,8 +37,13 @@ export const appRouter = router({
   ml: mlRouter,
   jobs: jobsRouter,
   images: imagesRouter,
+  clip: clipRouter,
   messages: messagesRouter,
+  oauth: oauthRouter,
+  personalAccessTokens: personalAccessTokensRouter,
 });
+
+export const createAppRouterCaller = createCallerFactory(appRouter);
 
 export const trpcExpressMiddleware = createExpressMiddleware({
   router: appRouter,

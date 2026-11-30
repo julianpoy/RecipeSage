@@ -102,6 +102,7 @@ export const clipUrl = async (
         form: "url",
         method: "cached",
       });
+      cachedRecipe.recipe = cleanRecipeFields(cachedRecipe.recipe);
       return cachedRecipe;
     }
   }

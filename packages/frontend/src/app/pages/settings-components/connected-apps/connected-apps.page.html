@@ -1,0 +1,289 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="nav">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="defaultBackHref"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>{{ "pages.connectedApps.title" | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="grouped-content">
+  <div class="page-wrapper">
+    <ion-list inset="true">
+      <ion-list-header>
+        <ion-label>{{
+          "pages.connectedApps.address.title" | translate
+        }}</ion-label>
+      </ion-list-header>
+      <ion-note>{{
+        "pages.connectedApps.address.description" | translate
+      }}</ion-note>
+      <ion-item-group>
+        <ion-item>
+          <ion-label class="ion-text-wrap copy-value">{{
+            connectionAddress
+          }}</ion-label>
+          <ion-button slot="end" fill="clear" (click)="copy(connectionAddress)">
+            <ion-icon name="copy-outline" slot="start"></ion-icon>
+            {{ "pages.connectedApps.copy" | translate }}
+          </ion-button>
+        </ion-item>
+      </ion-item-group>
+      <ion-note class="personal-use-note">
+        {{ "pages.connectedApps.address.personalUseOnly" | translate }}
+        <br />
+        <a [routerLink]="legalHref">{{
+          "pages.connectedApps.address.viewTerms" | translate
+        }}</a>
+      </ion-note>
+    </ion-list>
+
+    <ion-list inset="true">
+      <ion-list-header>
+        <ion-label>{{
+          "pages.connectedApps.connections.title" | translate
+        }}</ion-label>
+      </ion-list-header>
+      <ion-item-group>
+        @for (connection of connections; track connection.id) {
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <h2>{{ connection.clientName || connection.clientId }}</h2>
+              @for (scope of connection.scopes; track scope) {
+                <p>{{ getScopeI18nKey(scope) | translate }}</p>
+              }
+              <p>
+                {{
+                  "pages.connectedApps.connections.connectedOn"
+                    | translate: { date: formatDate(connection.createdAt) }
+                }}
+              </p>
+              @if (connection.lastUsedAt) {
+                <p>
+                  {{
+                    "pages.connectedApps.connections.lastUsed"
+                      | translate: { date: formatDate(connection.lastUsedAt) }
+                  }}
+                </p>
+              } @else {
+                <p>
+                  {{ "pages.connectedApps.connections.neverUsed" | translate }}
+                </p>
+              }
+            </ion-label>
+            <ion-button
+              slot="end"
+              fill="clear"
+              color="danger"
+              (click)="removeConnection(connection)"
+            >
+              {{ "pages.connectedApps.connections.remove" | translate }}
+            </ion-button>
+          </ion-item>
+        } @empty {
+          @if (connectionsLoadFailed) {
+            <ion-item lines="none">
+              <ion-label class="ion-text-wrap">
+                {{ "pages.connectedApps.connections.loadFailed" | translate }}
+              </ion-label>
+            </ion-item>
+          } @else if (!loading) {
+            <ion-item lines="none">
+              <ion-label class="ion-text-wrap">
+                {{ "pages.connectedApps.connections.empty" | translate }}
+              </ion-label>
+            </ion-item>
+          }
+        }
+      </ion-item-group>
+    </ion-list>
+
+    <ion-list inset="true">
+      <ion-list-header>
+        <ion-label>{{
+          "pages.connectedApps.tokens.title" | translate
+        }}</ion-label>
+      </ion-list-header>
+      <ion-note>{{
+        "pages.connectedApps.tokens.description" | translate
+      }}</ion-note>
+      <ion-item-group>
+        @for (
+          personalAccessToken of personalAccessTokens;
+          track personalAccessToken.id
+        ) {
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <h2>{{ personalAccessToken.name }}</h2>
+              @for (scope of personalAccessToken.scopes; track scope) {
+                <p>{{ getScopeI18nKey(scope) | translate }}</p>
+              }
+              <p>
+                @if (!personalAccessToken.expiresAt) {
+                  {{ "pages.connectedApps.tokens.neverExpires" | translate }}
+                } @else if (isExpired(personalAccessToken.expiresAt)) {
+                  {{ "pages.connectedApps.tokens.expired" | translate }}
+                } @else {
+                  {{
+                    "pages.connectedApps.tokens.expiresOn"
+                      | translate
+                        : { date: formatDate(personalAccessToken.expiresAt) }
+                  }}
+                }
+              </p>
+              <p>
+                @if (personalAccessToken.lastUsedAt) {
+                  {{
+                    "pages.connectedApps.tokens.lastUsed"
+                      | translate
+                        : { date: formatDate(personalAccessToken.lastUsedAt) }
+                  }}
+                } @else {
+                  {{ "pages.connectedApps.tokens.neverUsed" | translate }}
+                }
+              </p>
+            </ion-label>
+            <ion-button
+              slot="end"
+              fill="clear"
+              color="danger"
+              (click)="deletePersonalAccessToken(personalAccessToken)"
+            >
+              {{ "generic.delete" | translate }}
+            </ion-button>
+          </ion-item>
+        } @empty {
+          @if (personalAccessTokensLoadFailed) {
+            <ion-item lines="none">
+              <ion-label class="ion-text-wrap">
+                {{ "pages.connectedApps.tokens.loadFailed" | translate }}
+              </ion-label>
+            </ion-item>
+          } @else if (!loading) {
+            <ion-item lines="none">
+              <ion-label class="ion-text-wrap">
+                {{ "pages.connectedApps.tokens.empty" | translate }}
+              </ion-label>
+            </ion-item>
+          }
+        }
+      </ion-item-group>
+    </ion-list>
+
+    @if (createdToken) {
+      <ion-list inset="true">
+        <ion-list-header>
+          <ion-label>{{
+            "pages.connectedApps.tokens.created.title" | translate
+          }}</ion-label>
+        </ion-list-header>
+        <ion-note>{{
+          "pages.connectedApps.tokens.created.message" | translate
+        }}</ion-note>
+        <ion-item-group>
+          <ion-item>
+            <ion-label class="ion-text-wrap copy-value">{{
+              createdToken
+            }}</ion-label>
+            <ion-button slot="end" fill="clear" (click)="copy(createdToken)">
+              <ion-icon name="copy-outline" slot="start"></ion-icon>
+              {{ "pages.connectedApps.copy" | translate }}
+            </ion-button>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-button
+              expand="block"
+              class="full-width"
+              (click)="dismissCreatedToken()"
+            >
+              {{ "pages.connectedApps.tokens.created.dismiss" | translate }}
+            </ion-button>
+          </ion-item>
+        </ion-item-group>
+      </ion-list>
+    } @else {
+      <ion-list inset="true">
+        <ion-list-header>
+          <ion-label>{{
+            "pages.connectedApps.tokens.create.title" | translate
+          }}</ion-label>
+        </ion-list-header>
+        <ion-item-group>
+          <ion-item>
+            <ion-input
+              label="{{ 'pages.connectedApps.tokens.create.name' | translate }}"
+              labelPlacement="stacked"
+              placeholder="{{
+                'pages.connectedApps.tokens.create.namePlaceholder' | translate
+              }}"
+              maxlength="100"
+              type="text"
+              [(ngModel)]="newTokenName"
+            ></ion-input>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-label class="ion-text-wrap">
+              {{ "pages.connectedApps.tokens.create.permissions" | translate }}
+            </ion-label>
+          </ion-item>
+          @for (scope of oauthScopes; track scope) {
+            <ion-item>
+              <ion-checkbox
+                justify="start"
+                labelPlacement="end"
+                [checked]="newTokenScopes.has(scope)"
+                (ionChange)="toggleNewTokenScope(scope, $event.detail.checked)"
+              >
+                <div class="ion-text-wrap">
+                  {{ getScopeI18nKey(scope) | translate }}
+                </div>
+              </ion-checkbox>
+            </ion-item>
+          }
+          <ion-item>
+            <ion-select
+              label="{{
+                'pages.connectedApps.tokens.create.expiresIn' | translate
+              }}"
+              okText="{{ 'generic.ok' | translate }}"
+              cancelText="{{ 'generic.cancel' | translate }}"
+              [(ngModel)]="newTokenExpiresInDays"
+            >
+              <ion-select-option [value]="30">
+                {{
+                  "pages.connectedApps.tokens.create.expiresIn30" | translate
+                }}
+              </ion-select-option>
+              <ion-select-option [value]="90">
+                {{
+                  "pages.connectedApps.tokens.create.expiresIn90" | translate
+                }}
+              </ion-select-option>
+              <ion-select-option [value]="365">
+                {{
+                  "pages.connectedApps.tokens.create.expiresIn365" | translate
+                }}
+              </ion-select-option>
+              <ion-select-option [value]="null">
+                {{
+                  "pages.connectedApps.tokens.create.neverExpires" | translate
+                }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-button
+              expand="block"
+              class="full-width"
+              [disabled]="creatingToken"
+              (click)="createPersonalAccessToken()"
+            >
+              {{ "pages.connectedApps.tokens.create.submit" | translate }}
+            </ion-button>
+          </ion-item>
+        </ion-item-group>
+      </ion-list>
+    }
+  </div>
+</ion-content>
