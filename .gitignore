@@ -47,7 +47,8 @@ restore.sql
 .env
 nx-cloud.env
 kube/secrets.yml
-.angular
+**/.angular/*
+!packages/frontend/.angular/.gitkeep
 
 .nx/cache
 .nx/workspace-data
@@ -59,7 +60,8 @@ vitest.config.*.timestamp*
 generated
 
 # Astro
-.astro
+**/.astro/*
+!packages/www/.astro/.gitkeep
 
 # Nix
 .direnv
