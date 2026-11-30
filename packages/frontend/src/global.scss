@@ -263,6 +263,12 @@ ion-content:not(:where(ion-menu *, ion-popover *)) {
 
 ion-footer.footer-toolbar-padding:not(:has(ion-toolbar)) {
   padding-bottom: var(--ion-safe-area-bottom, 0px);
+
+  &:is(.ion-padding, .ion-padding-bottom) {
+    padding-bottom: calc(
+      var(--ion-padding, 16px) + var(--ion-safe-area-bottom, 0px)
+    );
+  }
 }
 
 ion-app.ios-theme-vertical-bars {
