@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Jos kohtaat ongelmia tai virheitä tai sinulla on ominaisuusehdotuksia, voit ottaa minuun yhteyttä millä tahansa seuraavista tavoista:",
     "pages.contact.discordOption": "Discord (ensisijainen):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "sähköposti"
+    "pages.contact.emailOption": "sähköposti",
+    "components.timersToolbar.done": "Valmis",
+    "components.startTimer.minutes": "15 minuuttia",
+    "pages.oauthAuthorize.loading": "Ladataan...",
+    "pages.oauthAuthorize.signIn": "Kirjaudu sisään",
+    "pages.oauthAuthorize.signedInAs": "Olet kirjautunut sisään käyttäjänä {{email}}",
+    "pages.oauthAuthorize.deny": "Älä salli",
+    "pages.oauthAuthorize.useDifferentAccount": "Käytä toista tiliä",
+    "pages.connectedApps.tokens.neverExpires": "Ei vanhene ikinä",
+    "pages.connectedApps.tokens.create.neverExpires": "Ei koskaan",
+    "pages.connectedApps.address.viewTerms": "Käyttöehdot",
+    "pages.connectedApps.connections.loadFailed": "Reseptiä ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.",
+    "pages.connectedApps.tokens.loadFailed": "Reseptiä ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.",
+    "pages.connectedApps.tokens.expiresOn": "Vanheni {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Poista kohde"
 }

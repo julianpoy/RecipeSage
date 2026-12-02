@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "По любым вопросам, сообщениям об ошибках или предложениям по новым функциям вы можете связаться со мной любым из следующих способов:",
     "pages.contact.discordOption": "Discord (предпочтительно):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "Электронная почта"
+    "pages.contact.emailOption": "Электронная почта",
+    "components.timersToolbar.done": "Готово",
+    "components.startTimer.minutes": "15 минут",
+    "pages.oauthAuthorize.loading": "Загрузка...",
+    "pages.oauthAuthorize.signIn": "Вход",
+    "pages.oauthAuthorize.signedInAs": "Вы вошли в систему как {{email}}",
+    "pages.oauthAuthorize.deny": "Не разрешать",
+    "pages.oauthAuthorize.useDifferentAccount": "Использовать другую учетную запись",
+    "pages.connectedApps.tokens.neverExpires": "Срок действия никогда не истекает",
+    "pages.connectedApps.tokens.create.neverExpires": "Никогда",
+    "pages.connectedApps.address.viewTerms": "Условия обслуживания",
+    "pages.connectedApps.connections.loadFailed": "Не удалось загрузить этот рецепт. Проверьте подключение к интернету и попробуйте ещё раз.",
+    "pages.connectedApps.tokens.loadFailed": "Не удалось загрузить этот рецепт. Проверьте подключение к интернету и попробуйте ещё раз.",
+    "pages.connectedApps.tokens.expiresOn": "Истекает {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Удалить этот элемент"
 }

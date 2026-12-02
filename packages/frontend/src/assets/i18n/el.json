@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Για τυχόν ζητήματα, σφάλματα ή προτάσεις για νέες δυνατότητες, μπορείτε να επικοινωνήσετε μαζί μου με έναν από τους εξής τρόπους:",
     "pages.contact.discordOption": "Discord (προτιμώμενο):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "Email"
+    "pages.contact.emailOption": "Email",
+    "components.timersToolbar.done": "Ολοκληρώθηκε",
+    "components.startTimer.minutes": "15 λεπτά",
+    "pages.oauthAuthorize.loading": "Φόρτωση...",
+    "pages.oauthAuthorize.signIn": "Σύνδεση",
+    "pages.oauthAuthorize.signedInAs": "Έχετε συνδεθεί ως {{email}}",
+    "pages.oauthAuthorize.deny": "Να μην επιτρέπεται",
+    "pages.oauthAuthorize.useDifferentAccount": "Χρήση διαφορετικού λογαριασμού",
+    "pages.connectedApps.tokens.neverExpires": "Δεν λήγει ποτέ",
+    "pages.connectedApps.tokens.create.neverExpires": "Ποτέ",
+    "pages.connectedApps.address.viewTerms": "Όρους Χρήσης",
+    "pages.connectedApps.connections.loadFailed": "Δεν ήταν δυνατή η φόρτωση αυτής της συνταγής. Παρακαλούμε ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
+    "pages.connectedApps.tokens.loadFailed": "Δεν ήταν δυνατή η φόρτωση αυτής της συνταγής. Παρακαλούμε ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
+    "pages.connectedApps.tokens.expiresOn": "Έληξε {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Διαγράψτε αυτό το στοιχείο"
 }

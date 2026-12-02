@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Ved problemer, feil eller forslag til nye funksjoner kan du kontakte meg på en av følgende måter:",
     "pages.contact.discordOption": "Discord (foretrukket):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "E-post"
+    "pages.contact.emailOption": "E-post",
+    "components.timersToolbar.done": "Ferdig",
+    "components.startTimer.minutes": "15 minutter",
+    "pages.oauthAuthorize.loading": "Laster inn...",
+    "pages.oauthAuthorize.signIn": "Logg inn",
+    "pages.oauthAuthorize.signedInAs": "Du er logget inn som {{email}}",
+    "pages.oauthAuthorize.deny": "Ikke tillat",
+    "pages.oauthAuthorize.useDifferentAccount": "Bruk en annen konto",
+    "pages.connectedApps.tokens.neverExpires": "Utløper aldri",
+    "pages.connectedApps.tokens.create.neverExpires": "Aldri",
+    "pages.connectedApps.address.viewTerms": "Vilkår for bruk",
+    "pages.connectedApps.connections.loadFailed": "Vi kunne ikke laste inn denne oppskriften. Kontroller tilkoblingen din og prøv igjen.",
+    "pages.connectedApps.tokens.loadFailed": "Vi kunne ikke laste inn denne oppskriften. Kontroller tilkoblingen din og prøv igjen.",
+    "pages.connectedApps.tokens.expiresOn": "Utløp {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Slett dette elementet"
 }

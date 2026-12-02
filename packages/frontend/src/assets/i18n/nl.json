@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Voor problemen, bugs of suggesties voor functies kunt u mij op een van de volgende manieren bereiken:",
     "pages.contact.discordOption": "Discord (voorkeur):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "E-mail"
+    "pages.contact.emailOption": "E-mail",
+    "components.timersToolbar.done": "Gereed",
+    "components.startTimer.minutes": "15 minuten",
+    "pages.oauthAuthorize.loading": "Laden...",
+    "pages.oauthAuthorize.signIn": "Aanmelden",
+    "pages.oauthAuthorize.signedInAs": "U bent aangemeld als {{email}}",
+    "pages.oauthAuthorize.deny": "Niet toestaan",
+    "pages.oauthAuthorize.useDifferentAccount": "Een ander account gebruiken",
+    "pages.connectedApps.tokens.neverExpires": "Verloopt Nooit",
+    "pages.connectedApps.tokens.create.neverExpires": "Nooit",
+    "pages.connectedApps.address.viewTerms": "Servicevoorwaarden",
+    "pages.connectedApps.connections.loadFailed": "We konden dit recept niet laden. Controleer uw verbinding en probeer het opnieuw.",
+    "pages.connectedApps.tokens.loadFailed": "We konden dit recept niet laden. Controleer uw verbinding en probeer het opnieuw.",
+    "pages.connectedApps.tokens.expiresOn": "Verlopen {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Item verwijderen"
 }
