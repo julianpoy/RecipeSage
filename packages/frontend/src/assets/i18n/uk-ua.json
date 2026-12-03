@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "З питань, повідомлень про помилки або пропозицій щодо нових функцій ви можете зв’язатися зі мною будь-яким із цих способів:",
     "pages.contact.discordOption": "Discord (бажано):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "Електронна адреса"
+    "pages.contact.emailOption": "Електронна адреса",
+    "components.timersToolbar.done": "Готово",
+    "components.startTimer.minutes": "15 хвилин",
+    "pages.connectedApps.tokens.neverExpires": "Ніколи не закінчується",
+    "pages.oauthAuthorize.loading": "Завантаження...",
+    "pages.oauthAuthorize.signIn": "Увійти",
+    "pages.oauthAuthorize.signedInAs": "Ви ввійшли як {{email}}",
+    "pages.oauthAuthorize.deny": "Не дозволяти",
+    "pages.oauthAuthorize.useDifferentAccount": "Використати інший обліковий запис",
+    "pages.connectedApps.tokens.create.neverExpires": "Ніколи",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Видалити цю страву",
+    "pages.connectedApps.address.viewTerms": "Умовами використання",
+    "pages.connectedApps.connections.loadFailed": "Не вдалося завантажити цей рецепт. Перевірте підключення до Інтернету та спробуйте ще раз.",
+    "pages.connectedApps.tokens.loadFailed": "Не вдалося завантажити цей рецепт. Перевірте підключення до Інтернету та спробуйте ще раз.",
+    "pages.connectedApps.tokens.expiresOn": "Термін минув {{date}}"
 }

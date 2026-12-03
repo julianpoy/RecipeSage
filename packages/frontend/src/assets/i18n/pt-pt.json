@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Para quaisquer problemas, erros ou sugestões de funcionalidades, pode contactar-me através de qualquer um destes meios:",
     "pages.contact.discordOption": "Discord (preferido):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "Email"
+    "pages.contact.emailOption": "Email",
+    "components.timersToolbar.done": "Concluído",
+    "components.startTimer.minutes": "15 minutos",
+    "pages.oauthAuthorize.loading": "A carregar...",
+    "pages.oauthAuthorize.signIn": "Iniciar sessão",
+    "pages.oauthAuthorize.signedInAs": "Tem sessão iniciada como {{email}}",
+    "pages.oauthAuthorize.deny": "Não permitir",
+    "pages.oauthAuthorize.useDifferentAccount": "Utilizar uma conta diferente",
+    "pages.connectedApps.tokens.neverExpires": "Nunca Expira",
+    "pages.connectedApps.tokens.create.neverExpires": "Nunca",
+    "pages.connectedApps.address.viewTerms": "Termos de Serviço do RecipeSage",
+    "pages.connectedApps.connections.loadFailed": "Não foi possível carregar esta receita. Verifique a sua ligação e tente novamente.",
+    "pages.connectedApps.tokens.loadFailed": "Não foi possível carregar esta receita. Verifique a sua ligação e tente novamente.",
+    "pages.connectedApps.tokens.expiresOn": "Expirado {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Eliminar este item"
 }

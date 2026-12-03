@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "如有任何問題、錯誤或功能建議，您可透過以下任一方式聯絡我：",
     "pages.contact.discordOption": "Discord（建議優先使用）：",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "電子郵件"
+    "pages.contact.emailOption": "電子郵件",
+    "components.timersToolbar.done": "完成",
+    "components.startTimer.minutes": "15 分鐘",
+    "pages.oauthAuthorize.loading": "載入中...",
+    "pages.oauthAuthorize.signIn": "登入",
+    "pages.oauthAuthorize.signedInAs": "您已以 {{email}} 身分登入",
+    "pages.oauthAuthorize.deny": "不允許",
+    "pages.oauthAuthorize.useDifferentAccount": "使用其他帳戶",
+    "pages.connectedApps.tokens.neverExpires": "永不過期",
+    "pages.connectedApps.tokens.create.neverExpires": "永不",
+    "pages.connectedApps.address.viewTerms": "服務條款",
+    "pages.connectedApps.connections.loadFailed": "無法載入此食譜。請檢查您的網路連線後再試一次。",
+    "pages.connectedApps.tokens.loadFailed": "無法載入此食譜。請檢查您的網路連線後再試一次。",
+    "pages.connectedApps.tokens.expiresOn": "已於 {{date}} 到期",
+    "pages.connectedApps.tokens.deleteConfirm.header": "刪除此項目"
 }

@@ -2572,6 +2572,20 @@
     "components.selectIngredients.editIngredient.message": "Questo modifica solo ciò che viene aggiunto alla lista della spesa. La ricetta rimane invariata.",
     "pages.contact.intro": "Per eventuali problemi, bug o suggerimenti di funzionalità, puoi contattarmi in uno di questi modi:",
     "pages.contact.discordOption": "Discord (preferito):",
-    "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "E-mail"
+    "pages.contact.githubOption": "GitHub:",
+    "pages.contact.emailOption": "E-mail:",
+    "components.timersToolbar.done": "Fatto",
+    "components.startTimer.minutes": "15 minuti",
+    "pages.oauthAuthorize.loading": "Caricamento...",
+    "pages.oauthAuthorize.signIn": "Accedi",
+    "pages.oauthAuthorize.signedInAs": "Accesso effettuato come {{email}}",
+    "pages.oauthAuthorize.deny": "Non consentire",
+    "pages.oauthAuthorize.useDifferentAccount": "Utilizza un account diverso",
+    "pages.connectedApps.tokens.neverExpires": "Nessuna Scadenza",
+    "pages.connectedApps.tokens.create.neverExpires": "Mai",
+    "pages.connectedApps.address.viewTerms": "Sulla Privacy",
+    "pages.connectedApps.connections.loadFailed": "Non è stato possibile caricare questa ricetta. Controlla la connessione e riprova.",
+    "pages.connectedApps.tokens.loadFailed": "Non è stato possibile caricare questa ricetta. Controlla la connessione e riprova.",
+    "pages.connectedApps.tokens.expiresOn": "Scaduta {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Elimina Voce"
 }

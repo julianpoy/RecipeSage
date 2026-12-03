@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Pentru orice problemă, eroare sau sugestie de funcționalitate, mă puteți contacta prin oricare dintre următoarele metode:",
     "pages.contact.discordOption": "Discord (preferat):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "E-mail"
+    "pages.contact.emailOption": "E-mail",
+    "components.timersToolbar.done": "Gata",
+    "components.startTimer.minutes": "15 minute",
+    "pages.oauthAuthorize.loading": "Se încarcă...",
+    "pages.oauthAuthorize.signIn": "Autentificare",
+    "pages.oauthAuthorize.signedInAs": "Te-ai autentificat ca {{email}}",
+    "pages.oauthAuthorize.deny": "Nu permiteți",
+    "pages.oauthAuthorize.useDifferentAccount": "Utilizează un alt cont",
+    "pages.connectedApps.tokens.neverExpires": "Nu expiră niciodată",
+    "pages.connectedApps.tokens.create.neverExpires": "Deloc",
+    "pages.connectedApps.address.viewTerms": "Termenii și condiții de utilizare ale RecipeSage",
+    "pages.connectedApps.connections.loadFailed": "Nu am putut încărca această rețetă. Verificați conexiunea și încercați din nou.",
+    "pages.connectedApps.tokens.loadFailed": "Nu am putut încărca această rețetă. Verificați conexiunea și încercați din nou.",
+    "pages.connectedApps.tokens.expiresOn": "Expirat la {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Șterge acest articol"
 }

@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "किसी भी समस्या, बग या सुविधा संबंधी सुझाव के लिए, आप निम्न में से किसी भी माध्यम से मुझसे संपर्क कर सकते हैं:",
     "pages.contact.discordOption": "Discord (वांछित):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "ईमेल"
+    "pages.contact.emailOption": "ईमेल",
+    "components.timersToolbar.done": "पूर्ण",
+    "components.startTimer.minutes": "15 मिनट",
+    "pages.oauthAuthorize.loading": "लोड हो रहा है..।",
+    "pages.oauthAuthorize.signIn": "साइन इन करें",
+    "pages.oauthAuthorize.signedInAs": "आप {{email}} के रूप में साइन इन हैं",
+    "pages.oauthAuthorize.deny": "अनुमति न दें",
+    "pages.oauthAuthorize.useDifferentAccount": "किसी अन्य खाते का उपयोग करें",
+    "pages.connectedApps.tokens.neverExpires": "कभी समाप्त नहीं होता",
+    "pages.connectedApps.tokens.create.neverExpires": "कभी नहीं",
+    "pages.connectedApps.address.viewTerms": "सेवा की शर्तें",
+    "pages.connectedApps.connections.loadFailed": "हम इस व्यंजन को लोड नहीं कर सके। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "pages.connectedApps.tokens.loadFailed": "हम इस व्यंजन को लोड नहीं कर सके। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "pages.connectedApps.tokens.expiresOn": "{{date}} को समाप्त",
+    "pages.connectedApps.tokens.deleteConfirm.header": "इस आइटम को हटाएँ"
 }

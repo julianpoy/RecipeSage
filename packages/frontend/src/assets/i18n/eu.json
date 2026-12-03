@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Edozein arazo, akats edo funtzio-iradokizunetarako, modu hauetako edozeinen bidez jar zaitezke nirekin harremanetan:",
     "pages.contact.discordOption": "Discord (hobetsia):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "Posta elektronikoa"
+    "pages.contact.emailOption": "Posta elektronikoa",
+    "components.timersToolbar.done": "Eginda",
+    "components.startTimer.minutes": "15 minutu",
+    "pages.oauthAuthorize.loading": "Kargatzen...",
+    "pages.oauthAuthorize.signIn": "Hasi saioa",
+    "pages.oauthAuthorize.signedInAs": "Saioa {{email}} gisa hasita duzu",
+    "pages.oauthAuthorize.deny": "Ez baimendu",
+    "pages.oauthAuthorize.useDifferentAccount": "Erabili beste kontu bat",
+    "pages.connectedApps.tokens.neverExpires": "Ez da inoiz iraungitzen",
+    "pages.connectedApps.tokens.create.neverExpires": "Inoiz ez",
+    "pages.connectedApps.address.viewTerms": "Zerbitzu-baldintzak",
+    "pages.connectedApps.connections.loadFailed": "Ezin izan dugu errezeta hau kargatu. Egiaztatu konexioa eta saiatu berriro.",
+    "pages.connectedApps.tokens.loadFailed": "Ezin izan dugu errezeta hau kargatu. Egiaztatu konexioa eta saiatu berriro.",
+    "pages.connectedApps.tokens.expiresOn": "{{date}} iraungita",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Ezabatu elementu hau"
 }

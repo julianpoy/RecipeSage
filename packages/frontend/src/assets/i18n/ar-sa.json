@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "لأي مشكلات أو أخطاء أو اقتراحات بشأن الميزات، يمكنك التواصل معي بإحدى هذه الطرق:",
     "pages.contact.discordOption": "ديسكورد (مفضّل):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "البريد الإلكتروني"
+    "pages.contact.emailOption": "البريد الإلكتروني",
+    "components.timersToolbar.done": "تم",
+    "components.startTimer.minutes": "15 دقيقة",
+    "pages.oauthAuthorize.loading": "جارٍ التحميل...",
+    "pages.oauthAuthorize.signIn": "تسجيل الدخول",
+    "pages.oauthAuthorize.signedInAs": "أنت مسجّل الدخول باسم {{email}}",
+    "pages.oauthAuthorize.deny": "عدم السماح",
+    "pages.oauthAuthorize.useDifferentAccount": "استخدام حساب مختلف",
+    "pages.connectedApps.tokens.neverExpires": "لا تنتهي صلاحيته أبدًا",
+    "pages.connectedApps.tokens.create.neverExpires": "أبدًا",
+    "pages.connectedApps.address.viewTerms": "شروط الخدمة",
+    "pages.connectedApps.connections.loadFailed": "تعذر تحميل هذه الوصفة. يُرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+    "pages.connectedApps.tokens.loadFailed": "تعذر تحميل هذه الوصفة. يُرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+    "pages.connectedApps.tokens.expiresOn": "انتهت الصلاحية في {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "حذف هذا العنصر"
 }
