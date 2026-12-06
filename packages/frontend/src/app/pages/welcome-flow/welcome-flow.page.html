@@ -1,4 +1,4 @@
-<ion-header class="ion-no-border">
+<ion-header #header class="ion-no-border" [class.solid]="headerSolid">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
@@ -8,7 +8,7 @@
 
 <ion-content [fullscreen]="true">
   <div class="page">
-    <section class="hero">
+    <section #hero class="hero">
       <img
         class="hero-photo"
         src="assets/stockphotos/chicken-salad-1280.jpg"

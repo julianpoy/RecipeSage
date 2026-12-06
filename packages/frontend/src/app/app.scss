@@ -448,12 +448,41 @@ ion-button.md {
 .startTimerModal {
   --width: min(400px, calc(100% - 32px));
   --max-width: 400px;
-  --max-height: min(640px, calc(100% - 64px));
+  --max-height: min(
+    640px,
+    calc(100% - 64px),
+    calc(100% - 16px - 2 * var(--rs-safe-area-top-bottom-max))
+  );
   --border-radius: 28px;
+
+  @media only screen and (max-height: 500px) {
+    --max-height: calc(100% - 16px - 2 * var(--rs-safe-area-top-bottom-max));
+  }
 }
 
 .startTimerModal {
   --height: auto;
+
+  &::part(content) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+ion-app:not(.ios-theme-vertical-bars) .startTimerModal {
+  @media only screen and (max-height: 500px) {
+    --width: min(
+      640px,
+      calc(
+        100% - 32px - 2 *
+          max(
+            var(--safe-area-inset-left, env(safe-area-inset-left, 0px)),
+            var(--safe-area-inset-right, env(safe-area-inset-right, 0px))
+          )
+      )
+    );
+    --max-width: 640px;
+  }
 }
 
 ion-modal.modal-default.show-modal ~ ion-modal.modal-default.scaleRecipeModal,

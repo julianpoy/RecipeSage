@@ -1,4 +1,13 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  OnDestroy,
+  NgZone,
+} from "@angular/core";
 import {
   IonHeader,
   IonToolbar,
@@ -22,6 +31,7 @@ import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { RouteMap } from "../../services/util.service";
 import { ServerActionsService } from "../../services/server-actions.service";
 import { LoadingService } from "../../services/loading.service";
+import { SystemBarsStyleService } from "../../services/system-bars-style.service";
 
 @Component({
   standalone: true,
@@ -41,12 +51,22 @@ import { LoadingService } from "../../services/loading.service";
     IonSpinner,
   ],
 })
-export class WelcomeFlowPage {
+export class WelcomeFlowPage implements AfterViewInit, OnDestroy {
   private navCtrl = inject(NavController);
+  private ngZone = inject(NgZone);
   private serverActionsService = inject(ServerActionsService);
   private loadingService = inject(LoadingService);
+  private systemBarsStyleService = inject(SystemBarsStyleService);
+
+  @ViewChild("header", { read: ElementRef, static: true })
+  private header?: ElementRef<HTMLElement>;
+  @ViewChild("hero", { static: true }) private hero?: ElementRef<HTMLElement>;
+
+  private headerResizeObserver?: ResizeObserver;
+  private heroIntersectionObserver?: IntersectionObserver;
 
   creating = false;
+  headerSolid = false;
 
   constructor() {
     addIcons({
@@ -55,6 +75,41 @@ export class WelcomeFlowPage {
       createOutline,
       arrowForwardOutline,
     });
+  }
+
+  ngAfterViewInit() {
+    if (!this.header) return;
+
+    this.headerResizeObserver = new ResizeObserver(() => {
+      this.observeHero();
+    });
+    this.headerResizeObserver.observe(this.header.nativeElement);
+  }
+
+  ngOnDestroy() {
+    this.headerResizeObserver?.disconnect();
+    this.heroIntersectionObserver?.disconnect();
+  }
+
+  private observeHero() {
+    if (!this.header || !this.hero) return;
+
+    this.heroIntersectionObserver?.disconnect();
+    const headerBottom = Math.ceil(
+      this.header.nativeElement.getBoundingClientRect().bottom,
+    );
+    this.heroIntersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        this.ngZone.run(() => {
+          this.headerSolid =
+            !!entry.rootBounds &&
+            entry.boundingClientRect.bottom <= entry.rootBounds.top;
+        });
+        this.systemBarsStyleService.scheduleUpdate();
+      },
+      { rootMargin: `-${headerBottom}px 0px 0px 0px` },
+    );
+    this.heroIntersectionObserver.observe(this.hero.nativeElement);
   }
 
   startBlank() {

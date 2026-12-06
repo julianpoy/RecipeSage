@@ -204,6 +204,10 @@ ion-toolbar.md:not(.md3-disabled) {
   );
   --ion-safe-area-left: var(--rs-safe-area-left);
   --ion-safe-area-right: var(--rs-safe-area-right);
+  --rs-safe-area-top-bottom-max: max(
+    var(--safe-area-inset-top, env(safe-area-inset-top, 0px)),
+    var(--rs-safe-area-bottom)
+  );
 }
 
 :root.native-tab-bar-off {
@@ -261,6 +265,47 @@ ion-content:not(:where(ion-menu *, ion-popover *)) {
   --internal-content-safe-area-padding-bottom: var(--ion-safe-area-bottom, 0px);
 }
 
+ion-app:not(.ios-theme-vertical-bars) ion-modal {
+  --rs-safe-area-left: var(--ion-safe-area-left, 0px);
+  --rs-safe-area-right: var(--ion-safe-area-right, 0px);
+}
+
+ion-footer:not(:has(ion-toolbar)):not(:where(ion-popover *)) {
+  padding-left: var(--ion-safe-area-left, 0px);
+  padding-right: var(--ion-safe-area-right, 0px);
+
+  &:is(.ion-padding, .ion-padding-horizontal) {
+    padding-left: calc(
+      var(--ion-padding, 16px) + var(--ion-safe-area-left, 0px)
+    );
+    padding-right: calc(
+      var(--ion-padding, 16px) + var(--ion-safe-area-right, 0px)
+    );
+  }
+
+  > * {
+    --ion-safe-area-left: 0px;
+    --ion-safe-area-right: 0px;
+  }
+
+  &.footer-toolbar-padding {
+    padding-bottom: var(--ion-safe-area-bottom, 0px);
+
+    &:is(.ion-padding, .ion-padding-bottom) {
+      padding-bottom: calc(
+        var(--ion-padding, 16px) + var(--ion-safe-area-bottom, 0px)
+      );
+    }
+  }
+}
+
+ion-toolbar.ion-padding-horizontal {
+  padding-left: calc(var(--ion-padding, 16px) + var(--ion-safe-area-left, 0px));
+  padding-right: calc(
+    var(--ion-padding, 16px) + var(--ion-safe-area-right, 0px)
+  );
+}
+
 ion-app.ios-theme-vertical-bars {
   --rs-cooking-toolbar-bottom-space: max(
     0px,
@@ -308,12 +353,44 @@ ion-app.ios-theme-vertical-bars {
       padding-right: calc(var(--ion-padding, 16px) + var(--rs-safe-area-right));
     }
   }
+}
 
-  ion-toast {
-    left: var(--rs-safe-area-left);
-    right: var(--rs-safe-area-right);
-    width: auto;
+@media only screen and (min-width: 768px) and (min-height: 600px) {
+  :where(ion-modal) {
+    --max-height: calc(100% - 16px - 2 * var(--rs-safe-area-top-bottom-max));
   }
+}
+
+ion-popover {
+  --max-height: min(
+    90%,
+    calc(100% - 16px - 2 * var(--rs-safe-area-top-bottom-max))
+  );
+}
+
+@media only screen and (max-height: 260px) {
+  :root.keyboard-open ion-modal {
+    > .ion-page:has(> ion-header) {
+      padding-top: var(--ion-safe-area-top, 0px);
+    }
+
+    ion-header {
+      display: none;
+    }
+
+    ion-footer.ion-padding:is(.md, .ios):not(:has(ion-toolbar)):not(
+        .footer-toolbar-padding
+      ) {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+  }
+}
+
+ion-toast {
+  left: var(--rs-safe-area-left);
+  right: var(--rs-safe-area-right);
+  width: auto;
 }
 
 ion-fab[vertical="bottom"] {

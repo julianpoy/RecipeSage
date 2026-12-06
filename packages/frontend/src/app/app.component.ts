@@ -64,6 +64,7 @@ import { NativePrintTutorialService } from "./services/native-print-tutorial.ser
 import { DeepLinkService } from "./services/deep-link.service";
 import { ShareReceiverService } from "./services/share-receiver.service";
 import { LastRouteService } from "./services/last-route.service";
+import { SystemBarsStyleService } from "./services/system-bars-style.service";
 import { DebugStoreService } from "./services/debugStore.service";
 import { setLocalDbUpgradeMessages } from "./utils/localDb/localDbUpgradeMessages";
 import {
@@ -156,6 +157,7 @@ export class AppComponent {
   private deepLinkService = inject(DeepLinkService);
   private shareReceiverService = inject(ShareReceiverService);
   private lastRouteService = inject(LastRouteService);
+  private systemBarsStyleService = inject(SystemBarsStyleService);
   debugStoreService = inject(DebugStoreService);
 
   @ViewChild(IonRouterOutlet) private routerOutlet?: IonRouterOutlet;
@@ -508,6 +510,14 @@ export class AppComponent {
     this.shareReceiverService.init();
     this.nativeTabBarService.init();
     this.lastRouteService.init();
+    this.systemBarsStyleService.init();
+
+    window.addEventListener("ionKeyboardDidShow", () => {
+      document.documentElement.classList.add("keyboard-open");
+    });
+    window.addEventListener("ionKeyboardDidHide", () => {
+      document.documentElement.classList.remove("keyboard-open");
+    });
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
