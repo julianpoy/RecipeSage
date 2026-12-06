@@ -11,6 +11,39 @@ ion-footer {
   background: var(--rs-grouped-background-color);
 }
 
+ion-header,
+ion-footer {
+  flex-shrink: 0;
+}
+
+.grouped-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  container-type: inline-size;
+}
+
+@media only screen and (max-height: 500px) {
+  ion-picker {
+    height: 160px;
+  }
+
+  @container (min-width: 560px) {
+    ion-list.list-inset {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      grid-auto-flow: column;
+      align-items: start;
+      column-gap: 16px;
+    }
+
+    ion-note.prompt {
+      margin-top: 0;
+    }
+  }
+}
+
 ion-title.ios {
   position: static;
   padding-inline: 20px 8px;

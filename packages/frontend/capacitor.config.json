@@ -9,6 +9,9 @@
     "SplashScreen": {
       "launchAutoHide": false,
       "fadeOutDuration": 200
+    },
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
     }
   }
 }
