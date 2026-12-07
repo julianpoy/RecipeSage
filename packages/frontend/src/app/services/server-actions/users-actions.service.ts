@@ -72,6 +72,16 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
+  createPrintToken(
+    input: RouterInputs["users"]["createPrintToken"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["users"]["createPrintToken"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.users.createPrintToken.mutate(input),
+      errorHandlers,
+    );
+  }
+
   saveFCMToken(
     input: RouterInputs["users"]["saveFCMToken"],
     errorHandlers?: ErrorHandlers,

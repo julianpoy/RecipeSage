@@ -3,13 +3,17 @@ import express from "express";
 import request from "supertest";
 import { z, ZodError } from "zod";
 
-const { captureExceptionMock } = vi.hoisted(() => ({
-  captureExceptionMock: vi.fn(),
-}));
+const { captureExceptionMock, validateSessionMock, validatePrintTokenMock } =
+  vi.hoisted(() => ({
+    captureExceptionMock: vi.fn(),
+    validateSessionMock: vi.fn(),
+    validatePrintTokenMock: vi.fn(),
+  }));
 
 vi.mock("@recipesage/util/server/general", () => ({
-  validateSession: vi.fn(),
+  validateSession: validateSessionMock,
   extendSession: vi.fn(),
+  validatePrintToken: validatePrintTokenMock,
 }));
 
 vi.mock("@sentry/node", async (importOriginal) => {
@@ -94,5 +98,99 @@ describe("defineHandler response validation", () => {
     expect(response.status).toBe(201);
     expect(response.body).toEqual({ jobId: "abc" });
     expect(captureExceptionMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("defineHandler authentication", () => {
+  const RECIPE_ID = "b0a4c6d2-9d9e-4a2f-8b6a-2f1f4b3c9d10";
+
+  beforeEach(() => {
+    validateSessionMock.mockReset();
+    validatePrintTokenMock.mockReset();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
+  const buildAuthApp = (options: { acceptPrintToken: boolean }) => {
+    const handler = defineHandler(
+      {
+        schema: {
+          params: z.object({
+            recipeId: z.string(),
+          }),
+        },
+        authentication: AuthenticationEnforcement.Required,
+        printTokenScope: options.acceptPrintToken
+          ? (params) => ({
+              resourceType: "RECIPE",
+              resourceId: params.recipeId,
+            })
+          : undefined,
+      },
+      async (_req, res) => ({
+        statusCode: 200,
+        data: { userId: res.locals.session.userId },
+      }),
+    );
+    const app = express();
+    app.get("/recipes/:recipeId", ...handler);
+    return app;
+  };
+
+  it("accepts a print token on a route that allows it, for that route's resource", async () => {
+    validatePrintTokenMock.mockResolvedValue({ userId: "print-user" });
+
+    const response = await request(
+      buildAuthApp({ acceptPrintToken: true }),
+    ).get(`/recipes/${RECIPE_ID}?printToken=abc`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ userId: "print-user" });
+    expect(validatePrintTokenMock).toHaveBeenCalledWith("abc", {
+      resourceType: "RECIPE",
+      resourceId: RECIPE_ID,
+    });
+  });
+
+  it("ignores a print token on a route that does not allow it", async () => {
+    const response = await request(
+      buildAuthApp({ acceptPrintToken: false }),
+    ).get(`/recipes/${RECIPE_ID}?printToken=abc`);
+
+    expect(response.status).toBe(401);
+    expect(validatePrintTokenMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects a print token that does not validate", async () => {
+    validatePrintTokenMock.mockResolvedValue(undefined);
+
+    const response = await request(
+      buildAuthApp({ acceptPrintToken: true }),
+    ).get(`/recipes/${RECIPE_ID}?printToken=abc`);
+
+    expect(response.status).toBe(401);
+  });
+
+  it("still accepts a user session token in the query", async () => {
+    validateSessionMock.mockResolvedValue({ userId: "session-user" });
+
+    const response = await request(
+      buildAuthApp({ acceptPrintToken: false }),
+    ).get(`/recipes/${RECIPE_ID}?token=session-token`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ userId: "session-user" });
+    expect(validateSessionMock).toHaveBeenCalledWith("session-token");
+  });
+
+  it("uses the authorization header before a print token", async () => {
+    validateSessionMock.mockResolvedValue({ userId: "header-user" });
+
+    const response = await request(buildAuthApp({ acceptPrintToken: true }))
+      .get(`/recipes/${RECIPE_ID}?printToken=abc`)
+      .set("Authorization", "Bearer header-token");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ userId: "header-user" });
+    expect(validatePrintTokenMock).not.toHaveBeenCalled();
   });
 });

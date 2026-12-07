@@ -1,6 +1,7 @@
 import { router } from "../../trpc";
 import { blockUser } from "./blockUser";
 import { createFriendship } from "./createFriendship";
+import { createPrintToken } from "./createPrintToken";
 import { deleteFriendship } from "./deleteFriendship";
 import { deleteUser } from "./deleteUser";
 import { forgotPassword } from "./forgotPassword";
@@ -60,6 +61,7 @@ export const usersRouter = router({
   signInWithRedirectApple,
   login,
   logout,
+  createPrintToken,
   register,
   saveFCMToken,
   removeFCMToken,

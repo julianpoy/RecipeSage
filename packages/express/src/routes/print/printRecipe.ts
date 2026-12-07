@@ -1,4 +1,8 @@
-import { prisma, recipeSummary } from "@recipesage/prisma";
+import {
+  prisma,
+  PrintTokenResourceType,
+  recipeSummary,
+} from "@recipesage/prisma";
 import { z } from "zod";
 import { NotFoundError } from "../../errors";
 import { AuthenticationEnforcement } from "../../authenticationEnforcement";
@@ -42,6 +46,7 @@ const schema = {
     scale: z.string().optional(),
     unitSystem: z.enum(["original", "metric", "imperial"]).optional(),
     token: z.string().optional(),
+    printToken: z.string().optional(),
     preferredLanguage: z.string().optional(),
     today: z
       .string()
@@ -57,6 +62,10 @@ export const printRecipeHandler = defineHandler(
   {
     schema,
     authentication: AuthenticationEnforcement.Optional,
+    printTokenScope: (params) => ({
+      resourceType: PrintTokenResourceType.RECIPE,
+      resourceId: params.recipeId,
+    }),
   },
   async (req, res) => {
     const recipe = await prisma.recipe.findUnique({

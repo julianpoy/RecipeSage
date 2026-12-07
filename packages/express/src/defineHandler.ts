@@ -10,7 +10,9 @@ import { logError } from "./logError";
 import {
   validateSession,
   extendSession,
+  validatePrintToken,
   RateLimitTier,
+  type PrintTokenScope,
 } from "@recipesage/util/server/general";
 import { Session } from "@recipesage/prisma";
 import { rateLimitHandler } from "./rateLimitHandler";
@@ -37,10 +39,20 @@ const handleServerError = (e: unknown, res: Response) => {
   }
 };
 
+type AuthenticatedSession = Pick<Session, "userId">;
 type SessionPresent = {
-  [AuthenticationEnforcement.Required]: Session;
-  [AuthenticationEnforcement.Optional]: Session | undefined;
+  [AuthenticationEnforcement.Required]: AuthenticatedSession;
+  [AuthenticationEnforcement.Optional]: AuthenticatedSession | undefined;
   [AuthenticationEnforcement.None]: undefined;
+};
+
+const getUserSessionFromToken = async (token: string | undefined) => {
+  if (!token) return undefined;
+
+  const session = await validateSession(token);
+  if (session) extendSession(session);
+
+  return session;
 };
 type Zodifiable<P, Q, B, R> = {
   params?: ZodSchema<P>;
@@ -67,6 +79,7 @@ export const defineHandler = <
     beforeHandlers?: Handler[];
     afterHandlers?: Handler[];
     openapi?: OpenApiRouteMeta;
+    printTokenScope?: (params: GParams) => PrintTokenScope;
   },
   handler: (
     req: Request<GParams, GResponse, GBody, GQuery>,
@@ -93,8 +106,9 @@ export const defineHandler = <
     ...(opts.rateLimit ? [rateLimitHandler(opts.rateLimit)] : []),
     async (req: Request, res: Response, next: NextFunction) => {
       try {
+        let params: GParams | undefined;
         try {
-          opts.schema.params?.parse(req.params);
+          params = opts.schema.params?.parse(req.params);
           opts.schema.query?.parse(req.query);
           opts.schema.body?.parse(req.body);
         } catch (e) {
@@ -104,32 +118,46 @@ export const defineHandler = <
           throw new InternalServerError("Unknown error parsing request");
         }
 
-        let session: Session | undefined;
+        let session: AuthenticatedSession | undefined;
         if (opts.authentication !== AuthenticationEnforcement.None) {
           const authorization = req.headers.authorization;
-          const queryToken = req.query.token as string | undefined;
+          const sessionTokenFromQuery =
+            typeof req.query.token === "string" ? req.query.token : undefined;
+          const printToken =
+            opts.printTokenScope && typeof req.query.printToken === "string"
+              ? req.query.printToken
+              : undefined;
+          const printTokenScope =
+            printToken && opts.printTokenScope && params
+              ? opts.printTokenScope(params)
+              : undefined;
+
           if (
             opts.authentication === AuthenticationEnforcement.Required &&
-            !(authorization || queryToken)
+            !authorization &&
+            !sessionTokenFromQuery &&
+            !printToken
           ) {
             throw new UnauthorizedError(
               "You must pass an authorization header",
             );
           }
 
-          if (authorization || queryToken) {
-            const token = authorization
-              ? authorization.split(" ").at(1)
-              : queryToken;
-            session = token ? await validateSession(token) : undefined;
-            if (session) extendSession(session);
+          if (authorization || sessionTokenFromQuery) {
+            session = await getUserSessionFromToken(
+              authorization
+                ? authorization.split(" ").at(1)
+                : sessionTokenFromQuery,
+            );
+          } else if (printToken && printTokenScope) {
+            session = await validatePrintToken(printToken, printTokenScope);
+          }
 
-            if (
-              opts.authentication === AuthenticationEnforcement.Required &&
-              !session
-            ) {
-              throw new UnauthorizedError("Token is not valid");
-            }
+          if (
+            opts.authentication === AuthenticationEnforcement.Required &&
+            !session
+          ) {
+            throw new UnauthorizedError("Token is not valid");
           }
         }
 

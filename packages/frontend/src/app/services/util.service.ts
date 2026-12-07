@@ -639,12 +639,12 @@ export class UtilService {
       sortBy?: string;
       preferredLanguage?: string;
       today?: string;
+      printToken?: string;
     },
   ) {
-    let query = `${this.getTokenQuery()}&version=${
-      (window as any).version
-    }&print=true`;
+    let query = `?version=${(window as any).version}&print=true`;
 
+    if (options.printToken) query += `&printToken=${options.printToken}`;
     if (options.groupSimilar) query += "&groupSimilar=true";
     if (options.groupCategories) query += "&groupCategories=true";
     if (options.preferredLanguage)
@@ -664,12 +664,12 @@ export class UtilService {
       startOfWeek?: string;
       preferredLanguage?: string;
       today?: string;
+      printToken?: string;
     },
   ) {
-    let query = `${this.getTokenQuery()}&version=${
-      (window as any).version
-    }&print=true`;
+    let query = `?version=${(window as any).version}&print=true`;
 
+    if (options.printToken) query += `&printToken=${options.printToken}`;
     query += `&viewType=${options.viewType}`;
     if (options.calendarMonth !== undefined)
       query += `&calendarMonth=${options.calendarMonth}`;
