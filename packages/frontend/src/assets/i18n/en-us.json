@@ -926,6 +926,7 @@
   "pages.printRecipeModal.print": "Print",
   "pages.printRecipeModal.template.standard": "Standard",
   "pages.printRecipeModal.template.standardNoImg": "Standard No Image",
+  "pages.printRecipeModal.template.fullPageIngrCols": "Full Page, Ingredient Columns",
   "pages.printRecipeModal.template.halfSheetCols": "Half Sheet, Columns",
   "pages.printRecipeModal.template.halfSheetCompactNoCols": "Half Sheet, Compact, No Columns",
 
