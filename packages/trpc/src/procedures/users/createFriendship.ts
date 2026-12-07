@@ -3,6 +3,10 @@ import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { getIsBlockBetweenUsers } from "@recipesage/util/server/db";
+import {
+  WSBroadcastEventType,
+  broadcastWSEventIgnoringErrors,
+} from "@recipesage/util/server/general";
 
 export const createFriendship = authenticatedProcedure
   .meta({
@@ -60,6 +64,14 @@ export const createFriendship = authenticatedProcedure
       },
       update: {},
     });
+
+    for (const notifyUser of [ctx.session.userId, input.friendId]) {
+      broadcastWSEventIgnoringErrors(
+        notifyUser,
+        WSBroadcastEventType.FriendshipsUpdated,
+        {},
+      );
+    }
 
     return "Created";
   });

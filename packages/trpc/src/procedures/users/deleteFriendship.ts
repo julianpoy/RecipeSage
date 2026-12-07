@@ -1,6 +1,10 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
+import {
+  WSBroadcastEventType,
+  broadcastWSEventIgnoringErrors,
+} from "@recipesage/util/server/general";
 
 export const deleteFriendship = authenticatedProcedure
   .meta({
@@ -34,6 +38,14 @@ export const deleteFriendship = authenticatedProcedure
         ],
       },
     });
+
+    for (const notifyUser of [ctx.session.userId, input.friendId]) {
+      broadcastWSEventIgnoringErrors(
+        notifyUser,
+        WSBroadcastEventType.FriendshipsUpdated,
+        {},
+      );
+    }
 
     return "Ok";
   });

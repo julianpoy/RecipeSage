@@ -369,6 +369,14 @@ export class AppComponent {
       this.loadFriendRequestCount();
     });
 
+    this.events.subscribe(EventName.ApplicationMultitaskingResumed, () => {
+      this.loadFriendRequestCount();
+    });
+
+    this.websocketService.on("friendships:updated", () => {
+      this.loadFriendRequestCount();
+    });
+
     this.websocketService.on("messages:new", async (payload) => {
       const currentPath = this.router.url.split("?")[0];
       if (currentPath === RouteMap.MessagesPage.getPath()) return;

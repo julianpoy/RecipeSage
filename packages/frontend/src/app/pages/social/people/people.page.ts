@@ -13,6 +13,7 @@ import { IS_SELFHOST } from "../../../../environments/environment";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { LoadingService } from "../../../services/loading.service";
+import { WebsocketService } from "../../../services/websocket.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { AddFriendModalPage } from "../add-friend-modal/add-friend-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
@@ -108,6 +109,7 @@ export class PeoplePage {
   utilService = inject(UtilService);
   loadingService = inject(LoadingService);
   serverActionsService = inject(ServerActionsService);
+  websocketService = inject(WebsocketService);
 
   isNativeIOS = IS_NATIVE_IOS;
 
@@ -124,6 +126,12 @@ export class PeoplePage {
 
   ionViewWillEnter() {
     this.load();
+
+    this.websocketService.on("friendships:updated", this.loadFriendships);
+  }
+
+  ionViewWillLeave() {
+    this.websocketService.off("friendships:updated", this.loadFriendships);
   }
 
   load() {
@@ -131,14 +139,17 @@ export class PeoplePage {
 
     this.meQuery.refresh();
 
-    this.serverActionsService.users.getMyFriends().then((friendships) => {
+    this.loadFriendships().finally(() => {
       loading.dismiss();
-      this.friendships = friendships;
     });
 
     this.loadInboxCount();
     this.loadShowBlockedUsersItem();
   }
+
+  loadFriendships = async () => {
+    this.friendships = await this.serverActionsService.users.getMyFriends();
+  };
 
   async loadShowBlockedUsersItem() {
     const blockedUsers =
