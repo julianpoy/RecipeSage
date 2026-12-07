@@ -3,6 +3,7 @@ import {
   Input,
   inject,
   ChangeDetectionStrategy,
+  OnInit,
 } from "@angular/core";
 import {
   AlertController,
@@ -28,6 +29,10 @@ import type {
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
 import { preventPopoverBackdropDismissWhileBusy } from "../../../utils/preventPopoverBackdropDismissWhileBusy";
+import {
+  PrintTokenService,
+  type PrintTokenResource,
+} from "../../../services/print-token.service";
 import { ShoppingListCategoryOrderModalPage } from "../shopping-list-category-order-modal/shopping-list-category-order-modal.page";
 import { ShoppingListIgnoreModalPage } from "../shopping-list-ignore-modal/shopping-list-ignore-modal.page";
 import {
@@ -70,7 +75,7 @@ import { addIcons } from "ionicons";
     IonSpinner,
   ],
 })
-export class ShoppingListPopoverPage {
+export class ShoppingListPopoverPage implements OnInit {
   constructor() {
     addIcons({
       banOutline,
@@ -92,6 +97,7 @@ export class ShoppingListPopoverPage {
   private popoverCtrl = inject(PopoverController);
   private alertCtrl = inject(AlertController);
   private modalCtrl = inject(ModalController);
+  private printTokenService = inject(PrintTokenService);
 
   @Input({
     required: true,
@@ -110,6 +116,21 @@ export class ShoppingListPopoverPage {
   })
   isOwner!: boolean;
   @Input() setReference?: (reference: string) => void;
+
+  isLoadingPrintToken = false;
+
+  get printTokenResource(): PrintTokenResource {
+    return {
+      resourceType: "SHOPPING_LIST",
+      resourceId: this.shoppingListId,
+    };
+  }
+
+  async ngOnInit() {
+    await this.printTokenService.fetchPrintToken(this.printTokenResource, {
+      "*": () => {},
+    });
+  }
 
   preferences = this.preferencesService.preferences;
   preferenceKeys = ShoppingListPreferenceKey;
@@ -132,7 +153,19 @@ export class ShoppingListPopoverPage {
     this.popoverCtrl.dismiss();
   }
 
-  print() {
+  async print() {
+    let printToken = this.printTokenService.getValidPrintToken(
+      this.printTokenResource,
+    );
+    if (!printToken) {
+      this.isLoadingPrintToken = true;
+      printToken = await this.printTokenService.fetchPrintToken(
+        this.printTokenResource,
+      );
+      this.isLoadingPrintToken = false;
+      if (!printToken) return;
+    }
+
     window.open(
       this.utilService.generatePrintShoppingListURL(this.shoppingListId, {
         groupSimilar: this.preferences[ShoppingListPreferenceKey.GroupSimilar],
@@ -142,6 +175,7 @@ export class ShoppingListPopoverPage {
         preferredLanguage:
           this.preferences[GlobalPreferenceKey.Language] || undefined,
         today: dayjs().format("YYYY-MM-DD"),
+        printToken,
       }),
     );
   }

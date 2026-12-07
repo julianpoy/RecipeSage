@@ -277,6 +277,21 @@ model PersonalAccessToken {
   @@map("PersonalAccessTokens")
 }
 
+model PrintToken {
+  id           String                 @id @default(uuid()) @db.Uuid
+  userId       String                 @db.Uuid
+  tokenHash    String                 @unique @db.VarChar(255)
+  resourceType PrintTokenResourceType
+  resourceId   String                 @db.Uuid
+  expiresAt    DateTime               @db.Timestamptz(6)
+  createdAt    DateTime               @default(now()) @db.Timestamptz(6)
+  user         User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("PrintTokens")
+}
+
 model ProfileItem {
   id         String   @id @default(uuid()) @db.Uuid
   userId     String   @db.Uuid
@@ -767,6 +782,7 @@ model User {
   appleAuthTokens           AppleAuthToken[]
   oauthRecords              OAuthRecord[]
   personalAccessTokens      PersonalAccessToken[]
+  printTokens               PrintToken[]
 
   @@map("Users")
 }
@@ -843,4 +859,10 @@ enum UserReportStatus {
   OPEN
   ACTIONED
   DISMISSED
+}
+
+enum PrintTokenResourceType {
+  RECIPE
+  MEAL_PLAN
+  SHOPPING_LIST
 }

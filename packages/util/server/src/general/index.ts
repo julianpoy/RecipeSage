@@ -15,6 +15,11 @@ export * from "./auth/PERSONAL_ACCESS_TOKEN_PREFIX";
 export * from "./auth/generatePersonalAccessToken";
 export * from "./auth/hashPersonalAccessToken";
 export * from "./auth/validatePersonalAccessToken";
+export * from "./auth/PrintTokenScope";
+export * from "./auth/hashPrintToken";
+export * from "./auth/generatePrintToken";
+export * from "./auth/validatePrintToken";
+export * from "./auth/purgeExpiredPrintTokens";
 
 export * from "./mcp/MCP_MOUNT_PATH";
 export * from "./mcp/getMcpResourceUrl";

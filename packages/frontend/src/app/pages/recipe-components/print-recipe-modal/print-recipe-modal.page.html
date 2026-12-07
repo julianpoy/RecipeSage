@@ -29,9 +29,13 @@
   <ion-button
     expand="block"
     (click)="print()"
-    [disabled]="selectedTemplate === -1"
+    [disabled]="selectedTemplate === -1 || isLoadingPrintToken"
   >
-    <ion-icon name="print-outline" slot="start"></ion-icon>
+    @if (isLoadingPrintToken) {
+      <ion-spinner slot="start"></ion-spinner>
+    } @else {
+      <ion-icon name="print-outline" slot="start"></ion-icon>
+    }
     <ion-label> {{ "pages.printRecipeModal.print" | translate }} </ion-label>
   </ion-button>
 </ion-footer>

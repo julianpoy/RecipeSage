@@ -1,5 +1,6 @@
 import {
   prisma,
+  PrintTokenResourceType,
   ShoppingListItemSummary,
   shoppingListSummaryWithItems,
 } from "@recipesage/prisma";
@@ -29,6 +30,7 @@ import {
 const schema = {
   query: z.object({
     version: z.string(),
+    printToken: z.string().optional(),
     groupCategories: z.string().optional(),
     groupSimilar: z.string().optional(),
     sortBy: z.enum(ShoppingListSortOptions).optional(),
@@ -47,6 +49,10 @@ export const printShoppingListHandler = defineHandler(
   {
     schema,
     authentication: AuthenticationEnforcement.Required,
+    printTokenScope: (params) => ({
+      resourceType: PrintTokenResourceType.SHOPPING_LIST,
+      resourceId: params.shoppingListId,
+    }),
   },
   async (req, res) => {
     const shoppingList = await prisma.shoppingList.findUnique({
