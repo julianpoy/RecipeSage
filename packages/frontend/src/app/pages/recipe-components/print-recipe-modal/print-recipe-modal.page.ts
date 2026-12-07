@@ -90,6 +90,9 @@ export class PrintRecipeModalPage {
     const fullPageIngrCols = await this.translate
       .get("pages.printRecipeModal.template.fullPageIngrCols")
       .toPromise();
+    const fullPageIngrColsNoImg = await this.translate
+      .get("pages.printRecipeModal.template.fullPageIngrColsNoImg")
+      .toPromise();
     const halfSheetCols = await this.translate
       .get("pages.printRecipeModal.template.halfSheetCols")
       .toPromise();
@@ -129,6 +132,16 @@ export class PrintRecipeModalPage {
           printPreview: true,
         },
         description: fullPageIngrCols,
+        orientation: "portrait",
+        url: "",
+      },
+      {
+        modifiers: {
+          verticalInstrIng: true,
+          twocolIngr: true,
+          printPreview: true,
+        },
+        description: fullPageIngrColsNoImg,
         orientation: "portrait",
         url: "",
       },
