@@ -3,6 +3,9 @@ import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { getIsBlockBetweenUsers } from "@recipesage/util/server/db";
+
+// Change here
+
 import {
   WSBroadcastEventType,
   broadcastWSEventIgnoringErrors,
@@ -65,9 +68,9 @@ export const createFriendship = authenticatedProcedure
       update: {},
     });
 
-    for (const notifyUser of [ctx.session.userId, input.friendId]) {
+    for (const subscriberId of [ctx.session.userId, input.friendId]) {
       broadcastWSEventIgnoringErrors(
-        notifyUser,
+        subscriberId,
         WSBroadcastEventType.FriendshipsUpdated,
         {},
       );

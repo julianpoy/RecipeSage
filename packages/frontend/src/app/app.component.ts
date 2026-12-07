@@ -375,6 +375,11 @@ export class AppComponent {
 
     this.websocketService.on("friendships:updated", () => {
       this.loadFriendRequestCount();
+      this.syncService.syncMyFriends();
+    });
+
+    this.websocketService.on("connected", () => {
+      this.loadFriendRequestCount();
     });
 
     this.websocketService.on("messages:new", async (payload) => {
