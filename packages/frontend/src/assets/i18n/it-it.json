@@ -2638,5 +2638,7 @@
     "pages.connectedApps.tokens.deleteConfirm.message": "Le app che utilizzano il token “{{name}}” smetteranno di funzionare finché non verrà loro assegnato un nuovo token.",
     "pages.connectedApps.tokens.create.title": "Crea un token di accesso",
     "pages.connectedApps.tokens.create.name": "Nome",
-    "pages.connectedApps.tokens.create.permissions": "Cosa può fare questo token?"
+    "pages.connectedApps.tokens.create.permissions": "Cosa può fare questo token?",
+    "components.startTimer.name": "Nome",
+    "pages.settings.connectedApps": "App connesse"
 }

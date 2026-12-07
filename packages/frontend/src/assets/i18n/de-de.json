@@ -2678,5 +2678,7 @@
     "components.startTimer.stepLabel": "Schritt {{step}}: {{recipeTitle}}",
     "components.startTimer.defaultLabel": "Timer",
     "components.startTimer.title": "Einen Timer starten",
-    "components.timersToolbar.stopHeader": "Diesen Timer stoppen?"
+    "components.timersToolbar.stopHeader": "Diesen Timer stoppen?",
+    "pages.printRecipeModal.template.fullPageIngrColsNoImg": "Ganze Seite, Zutaten-Spalten, kein Bild",
+    "pages.printRecipeModal.template.fullPageIngrCols": "Ganze Seite, Zutaten-Spalten"
 }
