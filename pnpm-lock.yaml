@@ -159,8 +159,8 @@ importers:
         specifier: 2.0.2
         version: 2.0.2(@capacitor/core@8.6.2)(@ionic/core@9.0.11)
       '@rdlabo/ionic-theme-md3':
-        specifier: ^9.1.3
-        version: 9.1.3(@ionic/core@9.0.11)
+        specifier: ^9.3.0
+        version: 9.3.0(@ionic/core@9.0.11)
       '@recipesage/unitz-ts':
         specifier: ^1.0.2
         version: 1.0.2
@@ -5404,16 +5404,10 @@ packages:
       '@capacitor/core':
         optional: true
 
-  '@rdlabo/ionic-theme-md3@9.1.3':
-    resolution: {integrity: sha512-DJheNiKS3Yg/I11tNaMN3JqkrhDBRbVa5yKpCX5jomKUz+gZoUSa2vj/GbDQNDs9sgvVjMuDP+zCu0nTh2OcGw==}
+  '@rdlabo/ionic-theme-md3@9.3.0':
+    resolution: {integrity: sha512-NMWYXkoqW+QccIy61CfzWL/Xvoou34yE8LLrNAlGJ6lDnKT4W9kEc7ptKEUa9VNICx2a2G69Qb5YblDND8utqQ==}
     peerDependencies:
       '@ionic/core': '>=8.8.0 <10'
-
-  '@rdlabo/ionic-theme-utils@0.1.2':
-    resolution: {integrity: sha512-Z62SkE0IbSuKgGxj50hHBjS+6WZvcGGjiAr1ZAODumZxh5wFerMYDdfdWcn6vEeqjcu0M2lW/xW3NP3NyIzaaw==}
-    hasBin: true
-    peerDependencies:
-      '@ionic/core': '>=8.8.1 <10'
 
   '@rdlabo/ionic-theme-utils@0.1.5':
     resolution: {integrity: sha512-LTf+GQ3S786xF1R6ITs9PtfDfSZxPcWJqzIzk046X9dvwgS+9+cCmdA5ENXYbo2Xbdv4KnxS/LKvm4fPL9THGQ==}
@@ -18939,14 +18933,10 @@ snapshots:
     optionalDependencies:
       '@capacitor/core': 8.6.2
 
-  '@rdlabo/ionic-theme-md3@9.1.3(@ionic/core@9.0.11)':
+  '@rdlabo/ionic-theme-md3@9.3.0(@ionic/core@9.0.11)':
     dependencies:
       '@ionic/core': 9.0.11
-      '@rdlabo/ionic-theme-utils': 0.1.2(@ionic/core@9.0.11)
-
-  '@rdlabo/ionic-theme-utils@0.1.2(@ionic/core@9.0.11)':
-    dependencies:
-      '@ionic/core': 9.0.11
+      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.0.11)
 
   '@rdlabo/ionic-theme-utils@0.1.5(@ionic/core@9.0.11)':
     optionalDependencies:
