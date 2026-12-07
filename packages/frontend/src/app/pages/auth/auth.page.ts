@@ -15,7 +15,6 @@ import { TranslateService } from "@ngx-translate/core";
 import { IS_SELFHOST } from "../../../environments/environment";
 
 import { EventName, EventService } from "../../services/event.service";
-import { LoadingService } from "../../services/loading.service";
 import { MessagingService } from "../../services/messaging.service";
 import { RouteMap, AuthType } from "../../services/util.service";
 import { ServerActionsService } from "../../services/server-actions.service";
@@ -23,6 +22,7 @@ import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 import type { SessionDTO } from "@recipesage/prisma";
 import { SwCommunicationService } from "../../services/sw-communication.service";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
+import { createBusyState } from "../../utils/createBusyState";
 import { SignInWithGoogleComponent } from "../../components/sign-in-with-google/sign-in-with-google.component";
 import { SignInWithAppleComponent } from "../../components/sign-in-with-apple/sign-in-with-apple.component";
 import { LogoIconComponent } from "../../components/logo-icon/logo-icon.component";
@@ -41,6 +41,7 @@ import {
   IonTitle,
   IonContent,
   IonList,
+  IonSpinner,
 } from "@ionic/angular";
 import { closeOutline, eyeOutline, eyeOffOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -68,6 +69,7 @@ import { addIcons } from "ionicons";
     IonTitle,
     IonContent,
     IonList,
+    IonSpinner,
   ],
 })
 export class AuthPage {
@@ -75,7 +77,6 @@ export class AuthPage {
   private translate = inject(TranslateService);
   private modalCtrl = inject(ModalController);
   private navCtrl = inject(NavController);
-  private loadingService = inject(LoadingService);
   private messagingService = inject(MessagingService);
   private swCommunicationService = inject(SwCommunicationService);
   private websocketService = inject(WebsocketService);
@@ -103,7 +104,8 @@ export class AuthPage {
   defaultBackHref: string = RouteMap.GetStartedPage.getPath();
 
   revealPassword = false;
-  loading = false;
+  loggingIn = createBusyState();
+  sendingPasswordReset = createBusyState();
 
   constructor() {
     addIcons({ closeOutline, eyeOutline, eyeOffOutline });
@@ -156,6 +158,8 @@ export class AuthPage {
   }
 
   async auth() {
+    if (this.loggingIn.busy()) return;
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!this.showLogin && !emailRegex.test(this.email)) {
       this.presentAlert("generic.error", "pages.auth.error.invalidEmail");
@@ -182,53 +186,56 @@ export class AuthPage {
       return;
     }
 
-    const loading = this.loadingService.start();
-    this.loading = true;
-
-    const response = this.showLogin
-      ? await this.serverActionsService.users.login(
-          {
-            email: this.email,
-            password: this.password,
-          },
-          {
-            403: () =>
-              this.presentAlert(
-                "generic.error",
-                "pages.auth.error.incorrectPassword",
-              ),
-            404: () =>
-              this.presentAlert(
-                "generic.error",
-                "pages.auth.error.incorrectEmail",
-              ),
-            409: () =>
-              this.presentAlert("generic.error", "pages.auth.error.ssoAccount"),
-          },
-        )
-      : await this.serverActionsService.users.register(
-          {
-            name: this.name,
-            email: this.email,
-            password: this.password,
-          },
-          {
-            400: () =>
-              this.presentAlert(
-                "generic.error",
-                "pages.auth.error.invalidEmailPassword",
-              ),
-            403: () =>
-              this.presentAlert(
-                "generic.error",
-                "pages.auth.error.registrationDisabled",
-              ),
-            409: () =>
-              this.presentAlert("generic.error", "pages.auth.error.emailTaken"),
-          },
-        );
-    loading.dismiss();
-    this.loading = false;
+    const response = await this.loggingIn.run(() =>
+      this.showLogin
+        ? this.serverActionsService.users.login(
+            {
+              email: this.email,
+              password: this.password,
+            },
+            {
+              403: () =>
+                this.presentAlert(
+                  "generic.error",
+                  "pages.auth.error.incorrectPassword",
+                ),
+              404: () =>
+                this.presentAlert(
+                  "generic.error",
+                  "pages.auth.error.incorrectEmail",
+                ),
+              409: () =>
+                this.presentAlert(
+                  "generic.error",
+                  "pages.auth.error.ssoAccount",
+                ),
+            },
+          )
+        : this.serverActionsService.users.register(
+            {
+              name: this.name,
+              email: this.email,
+              password: this.password,
+            },
+            {
+              400: () =>
+                this.presentAlert(
+                  "generic.error",
+                  "pages.auth.error.invalidEmailPassword",
+                ),
+              403: () =>
+                this.presentAlert(
+                  "generic.error",
+                  "pages.auth.error.registrationDisabled",
+                ),
+              409: () =>
+                this.presentAlert(
+                  "generic.error",
+                  "pages.auth.error.emailTaken",
+                ),
+            },
+          ),
+    );
     if (!response) return;
 
     localStorage.setItem("token", response.token);
@@ -303,19 +310,20 @@ export class AuthPage {
       return;
     }
 
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.users.forgotPassword(
-      {
-        email: this.email,
-      },
-      {
-        404: () =>
-          this.presentAlert("generic.error", "pages.auth.error.incorrectEmail"),
-      },
+    const response = await this.sendingPasswordReset.run(() =>
+      this.serverActionsService.users.forgotPassword(
+        {
+          email: this.email,
+        },
+        {
+          404: () =>
+            this.presentAlert(
+              "generic.error",
+              "pages.auth.error.incorrectEmail",
+            ),
+        },
+      ),
     );
-
-    loading.dismiss();
 
     if (!response) return;
 

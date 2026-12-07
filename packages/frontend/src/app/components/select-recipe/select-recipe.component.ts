@@ -6,7 +6,6 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { LoadingService } from "../../services/loading.service";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../services/server-actions.service";
 import type {
@@ -49,7 +48,6 @@ import { addIcons } from "ionicons";
   ],
 })
 export class SelectRecipeComponent {
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
 
   private myProfileQuery = this.serverActionsService.users.getMe({
@@ -106,14 +104,11 @@ export class SelectRecipeComponent {
   }
 
   async search(text: string) {
-    const loading = this.loadingService.start();
-
     const response = await this.serverActionsService.recipes.searchRecipes({
       searchTerm: text,
       folder: "main",
       includeAllFriends: this.includeAllFriends,
     });
-    loading.dismiss();
     this.searching = false;
 
     if (!response) return;

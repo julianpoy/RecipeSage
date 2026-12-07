@@ -19,12 +19,32 @@
 </ion-content>
 
 <ion-footer class="ion-padding">
-  <ion-button expand="block" (click)="send()" [disabled]="!recipientId">
-    <ion-icon name="send-outline" slot="start"></ion-icon>
+  <ion-button
+    expand="block"
+    (click)="send()"
+    [disabled]="
+      !recipientId || sendingFriendRequest.busy() || openingProfile.busy()
+    "
+  >
+    @if (sendingFriendRequest.busy()) {
+      <ion-spinner slot="start" name="crescent"></ion-spinner>
+    } @else {
+      <ion-icon name="send-outline" slot="start"></ion-icon>
+    }
     <ion-label> {{ "pages.addFriendModal.send" | translate }} </ion-label>
   </ion-button>
-  <ion-button expand="block" (click)="open()" [disabled]="!recipientId">
-    <ion-icon name="open-outline" slot="start"></ion-icon>
+  <ion-button
+    expand="block"
+    (click)="open()"
+    [disabled]="
+      !recipientId || sendingFriendRequest.busy() || openingProfile.busy()
+    "
+  >
+    @if (openingProfile.busy()) {
+      <ion-spinner slot="start" name="crescent"></ion-spinner>
+    } @else {
+      <ion-icon name="open-outline" slot="start"></ion-icon>
+    }
     <ion-label> {{ "pages.addFriendModal.open" | translate }} </ion-label>
   </ion-button>
 </ion-footer>

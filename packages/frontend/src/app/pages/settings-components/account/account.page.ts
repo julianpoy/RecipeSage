@@ -10,7 +10,6 @@ import { AlertController, NavController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 import dayjs from "dayjs";
 
-import { LoadingService } from "../../../services/loading.service";
 import {
   UtilService,
   RouteMap,
@@ -25,7 +24,9 @@ import type { AppRouter } from "@recipesage/trpc";
 
 type RouterOutputs = inferRouterOutputs<AppRouter>;
 import { appIdbStorageManager } from "../../../utils/appIdbStorageManager";
+import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import {
   IonHeader,
   IonToolbar,
@@ -41,6 +42,7 @@ import {
   IonNote,
   IonInput,
   IonButton,
+  IonSpinner,
 } from "@ionic/angular";
 
 @Component({
@@ -51,6 +53,7 @@ import {
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
+    NullStateComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -65,6 +68,7 @@ import {
     IonNote,
     IonInput,
     IonButton,
+    IonSpinner,
   ],
 })
 export class AccountPage {
@@ -72,7 +76,6 @@ export class AccountPage {
   private translate = inject(TranslateService);
   private alertCtrl = inject(AlertController);
   private utilService = inject(UtilService);
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
   private capabilitiesService = inject(CapabilitiesService);
 
@@ -85,6 +88,13 @@ export class AccountPage {
   myStats: RouterOutputs["users"]["getMyStats"] | null = null;
 
   myCreditUsage: RouterOutputs["users"]["getMyCreditUsage"] | null = null;
+
+  loading = true;
+  savingName = createBusyState();
+  savingEmail = createBusyState();
+  savingPassword = createBusyState();
+  deletingAllRecipes = createBusyState();
+  deletingAccount = createBusyState();
 
   name = "";
   nameChanged = false;
@@ -109,8 +119,6 @@ export class AccountPage {
 
     this.meQuery = this.serverActionsService.users.getMe();
     this.me = this.meQuery.value;
-
-    const loading = this.loadingService.start();
 
     let meRef: EffectRef;
     meRef = effect(() => {
@@ -149,7 +157,9 @@ export class AccountPage {
 
         this.buildCapabilitySubscriptions();
       })
-      .finally(() => loading.dismiss());
+      .finally(() => {
+        this.loading = false;
+      });
   }
 
   buildCapabilitySubscriptions() {
@@ -229,13 +239,11 @@ export class AccountPage {
       return;
     }
 
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.users.updateUser({
-      name: this.name,
-    });
-
-    loading.dismiss();
+    const response = await this.savingName.run(() =>
+      this.serverActionsService.users.updateUser({
+        name: this.name,
+      }),
+    );
     if (!response) return;
 
     this.nameChanged = false;
@@ -276,39 +284,37 @@ export class AccountPage {
       return;
     }
 
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.users.updateUser(
-      {
-        email: this.email,
-      },
-      {
-        400: async () => {
-          const message = await this.translate
-            .get("pages.account.emailInvalid")
-            .toPromise();
-
-          (
-            await this.alertCtrl.create({
-              message,
-            })
-          ).present();
+    const response = await this.savingEmail.run(() =>
+      this.serverActionsService.users.updateUser(
+        {
+          email: this.email,
         },
-        409: async () => {
-          const message = await this.translate
-            .get("pages.account.emailConflict")
-            .toPromise();
+        {
+          400: async () => {
+            const message = await this.translate
+              .get("pages.account.emailInvalid")
+              .toPromise();
 
-          (
-            await this.alertCtrl.create({
-              message,
-            })
-          ).present();
+            (
+              await this.alertCtrl.create({
+                message,
+              })
+            ).present();
+          },
+          409: async () => {
+            const message = await this.translate
+              .get("pages.account.emailConflict")
+              .toPromise();
+
+            (
+              await this.alertCtrl.create({
+                message,
+              })
+            ).present();
+          },
         },
-      },
+      ),
     );
-
-    loading.dismiss();
     if (!response) return;
 
     this.emailChanged = false;
@@ -365,12 +371,11 @@ export class AccountPage {
       return;
     }
 
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.users.updateUser({
-      password: this.password,
-    });
-    loading.dismiss();
+    const response = await this.savingPassword.run(() =>
+      this.serverActionsService.users.updateUser({
+        password: this.password,
+      }),
+    );
     if (!response) return;
 
     this.password = "*".repeat(this.password.length);
@@ -424,26 +429,25 @@ export class AccountPage {
         },
         {
           text: confirm,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: async () => {
-            const loading = this.loadingService.start();
-
-            const response = await this.serverActionsService.users.deleteUser();
-
-            loading.dismiss();
-            if (!response) return;
-
-            localStorage.removeItem("token");
-            await appIdbStorageManager.removeSession();
-
-            this.navCtrl.navigateRoot(
-              RouteMap.AuthPage.getPath(AuthType.Login),
-            );
-          },
         },
       ],
     });
-    alert.present();
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    if (role !== "destructive") return;
+
+    const response = await this.deletingAccount.run(() =>
+      this.serverActionsService.users.deleteUser(),
+    );
+    if (!response) return;
+
+    localStorage.removeItem("token");
+    await appIdbStorageManager.removeSession();
+
+    this.navCtrl.navigateRoot(RouteMap.AuthPage.getPath(AuthType.Login));
   }
 
   async deleteAllRecipes() {
@@ -475,32 +479,32 @@ export class AccountPage {
         },
         {
           text: confirm,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: async () => {
-            const loading = this.loadingService.start();
-
-            const response =
-              await this.serverActionsService.recipes.deleteAllRecipes();
-
-            loading.dismiss();
-            if (!response) return;
-
-            (
-              await this.alertCtrl.create({
-                header: successHeader,
-                message: successMessage,
-                buttons: [
-                  {
-                    text: okay,
-                  },
-                ],
-              })
-            ).present();
-          },
         },
       ],
     });
-    alert.present();
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    if (role !== "destructive") return;
+
+    const response = await this.deletingAllRecipes.run(() =>
+      this.serverActionsService.recipes.deleteAllRecipes(),
+    );
+    if (!response) return;
+
+    (
+      await this.alertCtrl.create({
+        header: successHeader,
+        message: successMessage,
+        buttons: [
+          {
+            text: okay,
+          },
+        ],
+      })
+    ).present();
   }
 
   formatDate(date: Date) {

@@ -13,7 +13,6 @@ import {
 import { TranslateService } from "@ngx-translate/core";
 import dayjs from "dayjs";
 
-import { LoadingService } from "../../../services/loading.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { PreferencesService } from "../../../services/preferences.service";
 import {
@@ -27,6 +26,8 @@ import type {
   ShoppingListSummary,
 } from "@recipesage/prisma";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
+import { preventPopoverBackdropDismissWhileBusy } from "../../../utils/preventPopoverBackdropDismissWhileBusy";
 import { ShoppingListCategoryOrderModalPage } from "../shopping-list-category-order-modal/shopping-list-category-order-modal.page";
 import { ShoppingListIgnoreModalPage } from "../shopping-list-ignore-modal/shopping-list-ignore-modal.page";
 import {
@@ -38,6 +39,7 @@ import {
   IonToggle,
   IonLabel,
   IonIcon,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   banOutline,
@@ -65,6 +67,7 @@ import { addIcons } from "ionicons";
     IonToggle,
     IonLabel,
     IonIcon,
+    IonSpinner,
   ],
 })
 export class ShoppingListPopoverPage {
@@ -77,13 +80,16 @@ export class ShoppingListPopoverPage {
       reorderThreeOutline,
       trashOutline,
     });
+
+    preventPopoverBackdropDismissWhileBusy(
+      () => this.removingAllItems.busy() || this.deleting.busy(),
+    );
   }
 
   private navCtrl = inject(NavController);
   private translate = inject(TranslateService);
   private utilService = inject(UtilService);
   private preferencesService = inject(PreferencesService);
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
   private popoverCtrl = inject(PopoverController);
   private alertCtrl = inject(AlertController);
@@ -109,6 +115,8 @@ export class ShoppingListPopoverPage {
 
   preferences = this.preferencesService.preferences;
   preferenceKeys = ShoppingListPreferenceKey;
+  removingAllItems = createBusyState();
+  deleting = createBusyState();
 
   savePreferences() {
     this.preferencesService.save();
@@ -157,15 +165,15 @@ export class ShoppingListPopoverPage {
         },
         {
           text: del,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: () => {
-            this._removeAllItems();
-          },
         },
       ],
     });
     await alert.present();
-    await alert.onDidDismiss();
+    const { role } = await alert.onDidDismiss();
+
+    if (role === "destructive") await this._removeAllItems();
 
     this.dismiss();
   }
@@ -175,16 +183,14 @@ export class ShoppingListPopoverPage {
       return;
     }
 
-    const loading = this.loadingService.start();
-
     const itemIds = this.shoppingListItems.map((el: any) => el.id);
 
-    await this.serverActionsService.shoppingLists.deleteShoppingListItems({
-      ids: itemIds,
-      shoppingListId: this.shoppingListId,
-    });
-
-    loading.dismiss();
+    await this.removingAllItems.run(() =>
+      this.serverActionsService.shoppingLists.deleteShoppingListItems({
+        ids: itemIds,
+        shoppingListId: this.shoppingListId,
+      }),
+    );
   }
 
   async deleteList() {
@@ -217,32 +223,32 @@ export class ShoppingListPopoverPage {
         },
         {
           text: this.isOwner ? delOwner : delCollaborator,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: () => {
-            this._deleteList();
-          },
         },
       ],
     });
-    alert.present();
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+
+    if (role === "destructive") await this._deleteList();
   }
 
   async _deleteList() {
-    const loading = this.loadingService.start();
+    const response = await this.deleting.run(() => {
+      const reference = crypto.randomUUID();
+      this.setReference?.(reference);
 
-    const reference = crypto.randomUUID();
-    this.setReference?.(reference);
-
-    const response = this.isOwner
-      ? await this.serverActionsService.shoppingLists.deleteShoppingList({
-          id: this.shoppingListId,
-          reference,
-        })
-      : await this.serverActionsService.shoppingLists.detachShoppingList({
-          id: this.shoppingListId,
-          reference,
-        });
-    loading.dismiss();
+      return this.isOwner
+        ? this.serverActionsService.shoppingLists.deleteShoppingList({
+            id: this.shoppingListId,
+            reference,
+          })
+        : this.serverActionsService.shoppingLists.detachShoppingList({
+            id: this.shoppingListId,
+            reference,
+          });
+    });
     if (!response) return;
 
     this.popoverCtrl.dismiss({

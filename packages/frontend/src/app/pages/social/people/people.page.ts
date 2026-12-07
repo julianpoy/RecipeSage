@@ -12,10 +12,10 @@ import { IS_SELFHOST } from "../../../../environments/environment";
 
 import { ServerActionsService } from "../../../services/server-actions.service";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
-import { LoadingService } from "../../../services/loading.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { AddFriendModalPage } from "../add-friend-modal/add-friend-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { createBusyStateById } from "../../../utils/createBusyStateById";
 import { IS_NATIVE_IOS } from "../../../utils/isNativeIOS";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { SelfhostWarningItemComponent } from "../../../components/selfhost-warning-item/selfhost-warning-item.component";
@@ -106,7 +106,6 @@ export class PeoplePage {
   alertCtrl = inject(AlertController);
   modalCtrl = inject(ModalController);
   utilService = inject(UtilService);
-  loadingService = inject(LoadingService);
   serverActionsService = inject(ServerActionsService);
 
   isNativeIOS = IS_NATIVE_IOS;
@@ -119,6 +118,8 @@ export class PeoplePage {
   me = this.meQuery.value;
 
   friendships?: RouterOutputs["users"]["getMyFriends"];
+  acceptingFriend = createBusyStateById();
+  removingFriend = createBusyStateById();
   inboxCount?: number;
   showBlockedUsersItem = false;
 
@@ -127,12 +128,9 @@ export class PeoplePage {
   }
 
   load() {
-    const loading = this.loadingService.start();
-
     this.meQuery.refresh();
 
     this.serverActionsService.users.getMyFriends().then((friendships) => {
-      loading.dismiss();
       this.friendships = friendships;
     });
 
@@ -213,13 +211,28 @@ export class PeoplePage {
     });
   }
 
+  isUpdatingFriend(friendId: string) {
+    return (
+      this.acceptingFriend.isBusy(friendId) ||
+      this.removingFriend.isBusy(friendId)
+    );
+  }
+
   async addFriend(friendId: string) {
-    await this.serverActionsService.users.createFriendship({ friendId });
+    if (this.isUpdatingFriend(friendId)) return;
+
+    await this.acceptingFriend.run(friendId, () =>
+      this.serverActionsService.users.createFriendship({ friendId }),
+    );
     this.load();
   }
 
   async deleteFriend(friendId: string) {
-    await this.serverActionsService.users.deleteFriendship({ friendId });
+    if (this.isUpdatingFriend(friendId)) return;
+
+    await this.removingFriend.run(friendId, () =>
+      this.serverActionsService.users.deleteFriendship({ friendId }),
+    );
     this.load();
   }
 

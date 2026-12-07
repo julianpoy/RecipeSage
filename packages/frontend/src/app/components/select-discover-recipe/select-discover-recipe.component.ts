@@ -6,7 +6,6 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { LoadingService } from "../../services/loading.service";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../services/server-actions.service";
 import type { RouterOutputs } from "../../services/server-actions/actions-base";
@@ -43,7 +42,6 @@ type DiscoverRecipeAuthor = DiscoverRecipeSummary["author"];
   ],
 })
 export class SelectDiscoverRecipeComponent {
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
 
   @Input() excludeIds: string[] = [];
@@ -79,13 +77,10 @@ export class SelectDiscoverRecipeComponent {
       return;
     }
 
-    const loading = this.loadingService.start();
-
     const response =
       await this.serverActionsService.discover.searchDiscoverRecipes({
         searchTerm: text,
       });
-    loading.dismiss();
     this.searching = false;
 
     if (!response) return;
@@ -96,13 +91,10 @@ export class SelectDiscoverRecipeComponent {
   }
 
   private async lookupById(id: string) {
-    const loading = this.loadingService.start();
-
     const response = await this.serverActionsService.discover.getDiscoverRecipe(
       { id },
       { 404: () => {} },
     );
-    loading.dismiss();
     this.searching = false;
 
     if (!response || this.excludeIds.includes(response.id)) {

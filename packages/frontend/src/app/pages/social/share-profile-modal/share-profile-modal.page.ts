@@ -24,6 +24,7 @@ import {
   IonItem,
   IonFooter,
   IonLabel,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   closeOutline,
@@ -54,6 +55,7 @@ import { resolveStorageLocation } from "../../../utils/resolveStorageLocation";
     IonItem,
     IonFooter,
     IonLabel,
+    IonSpinner,
   ],
 })
 export class ShareProfileModalPage implements OnInit {

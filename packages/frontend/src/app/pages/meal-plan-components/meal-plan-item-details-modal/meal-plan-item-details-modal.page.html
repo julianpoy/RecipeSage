@@ -100,7 +100,11 @@
   <ion-list inset="true">
     <ion-item-group>
       @if (mealItem.recipe?.id) {
-        <ion-item (click)="addToShoppingList()" button>
+        <ion-item
+          (click)="addToShoppingList()"
+          button
+          [disabled]="addingToShoppingList.busy()"
+        >
           <ion-icon slot="start" name="cart-outline"></ion-icon>
           <ion-label>
             <h2>
@@ -110,6 +114,9 @@
               }}
             </h2>
           </ion-label>
+          @if (addingToShoppingList.busy()) {
+            <ion-spinner slot="end" name="crescent"></ion-spinner>
+          }
         </ion-item>
       }
       @if (mealItem.recipe && mealItem.recipe.id) {
@@ -142,35 +149,44 @@
         </ion-item>
       }
 
-      <ion-item (click)="edit()" button>
+      <ion-item (click)="edit()" button [disabled]="saving.busy()">
         <ion-icon slot="start" name="create-outline"></ion-icon>
         <ion-label>
           <h2>
             {{ "pages.mealPlanItemDetailsModal.actions.edit" | translate }}
           </h2>
         </ion-label>
+        @if (saving.busy()) {
+          <ion-spinner slot="end" name="crescent"></ion-spinner>
+        }
       </ion-item>
 
-      <ion-item (click)="clone()" button>
+      <ion-item (click)="clone()" button [disabled]="cloning.busy()">
         <ion-icon slot="start" name="copy-outline"></ion-icon>
         <ion-label>
           <h2>
             {{ "pages.mealPlanItemDetailsModal.actions.duplicate" | translate }}
           </h2>
         </ion-label>
+        @if (cloning.busy()) {
+          <ion-spinner slot="end" name="crescent"></ion-spinner>
+        }
       </ion-item>
     </ion-item-group>
   </ion-list>
 
   <ion-list inset="true">
     <ion-item-group>
-      <ion-item (click)="delete()" button>
+      <ion-item (click)="delete()" button [disabled]="deleting.busy()">
         <ion-icon slot="start" name="trash-outline" color="danger"></ion-icon>
         <ion-label color="danger">
           <h2>
             {{ "pages.mealPlanItemDetailsModal.actions.delete" | translate }}
           </h2>
         </ion-label>
+        @if (deleting.busy()) {
+          <ion-spinner slot="end" name="crescent" color="danger"></ion-spinner>
+        }
       </ion-item>
     </ion-item-group>
   </ion-list>

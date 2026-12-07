@@ -10,7 +10,6 @@ import {
   ToastController,
 } from "@ionic/angular";
 import { WebsocketService } from "../../../services/websocket.service";
-import { LoadingService } from "../../../services/loading.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 
 import { NewShoppingListModalPage } from "../new-shopping-list-modal/new-shopping-list-modal.page";
@@ -83,7 +82,6 @@ export class ShoppingListsPage {
   toastCtrl = inject(ToastController);
   serverActionsService = inject(ServerActionsService);
   websocketService = inject(WebsocketService);
-  loadingService = inject(LoadingService);
   utilService = inject(UtilService);
 
   isNativeIOS = IS_NATIVE_IOS;

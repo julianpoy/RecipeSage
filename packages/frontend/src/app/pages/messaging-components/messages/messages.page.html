@@ -86,7 +86,7 @@
         </ion-label>
       </null-state>
     }
-    @if (threads.length && loading) {
+    @if (loading && !threads.length) {
       <null-state>
         <ion-spinner virtualSlot="header"></ion-spinner>
         <ion-label virtualSlot="body">

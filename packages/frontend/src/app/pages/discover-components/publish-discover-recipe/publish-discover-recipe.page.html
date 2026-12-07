@@ -14,13 +14,23 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  @if (loading) {
+    <null-state>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.publishDiscoverRecipe.loading" | translate }}</p>
+      </ion-label>
+    </null-state>
+  }
+
   <multi-image-upload
+    [hidden]="loading"
     [images]="images"
     (imageUpdate)="markAsDirty()"
     (uploadingChange)="imageUploading = $event"
   ></multi-image-upload>
 
-  <div class="ion-padding edit-contents-container">
+  <div class="ion-padding edit-contents-container" [hidden]="loading">
     <text-input
       class="recipe-input"
       label="{{ 'pages.editRecipe.input.title' | translate }}"
@@ -145,7 +155,11 @@
               size="small"
               fill="clear"
               (click)="autofillNutritionFromText()"
+              [disabled]="autofillingNutrition.busy()"
             >
+              @if (autofillingNutrition.busy()) {
+                <ion-spinner slot="start" name="crescent"></ion-spinner>
+              }
               {{ "pages.editRecipe.input.nutritionAutofill" | translate }}
             </ion-button>
             <ion-button
@@ -437,6 +451,9 @@
 
     <div class="ion-padding">
       <ion-button expand="block" [disabled]="!canSubmit()" (click)="submit()">
+        @if (saving.busy()) {
+          <ion-spinner slot="start" name="crescent"></ion-spinner>
+        }
         @if (isEditMode) {
           {{ "pages.publishDiscoverRecipe.button.save" | translate }}
         } @else {

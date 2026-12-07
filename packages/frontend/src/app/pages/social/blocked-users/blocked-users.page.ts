@@ -3,9 +3,9 @@ import { NavController } from "@ionic/angular";
 
 import { ServerActionsService } from "../../../services/server-actions.service";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
-import { LoadingService } from "../../../services/loading.service";
 import { BlockAndReportUserService } from "../../../services/block-and-report-user.service";
 import { RouteMap } from "../../../services/util.service";
+import { createBusyStateById } from "../../../utils/createBusyStateById";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import {
@@ -52,7 +52,6 @@ import { addIcons } from "ionicons";
 })
 export class BlockedUsersPage {
   private navCtrl = inject(NavController);
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
   private blockAndReportUserService = inject(BlockAndReportUserService);
 
@@ -60,6 +59,7 @@ export class BlockedUsersPage {
 
   blockedUsers?: RouterOutputs["users"]["getMyBlockedUsers"];
   loading = true;
+  unblockingUser = createBusyStateById();
 
   constructor() {
     addIcons({ banOutline });
@@ -70,11 +70,9 @@ export class BlockedUsersPage {
   }
 
   async load() {
-    const loading = this.loadingService.start();
     const blockedUsers =
       await this.serverActionsService.users.getMyBlockedUsers();
     this.loading = false;
-    loading.dismiss();
 
     if (!blockedUsers) return;
     this.blockedUsers = blockedUsers;
@@ -83,8 +81,9 @@ export class BlockedUsersPage {
   async unblockUser(
     blockedUser: RouterOutputs["users"]["getMyBlockedUsers"][number],
   ) {
-    const unblocked =
-      await this.blockAndReportUserService.unblockUser(blockedUser);
+    const unblocked = await this.unblockingUser.run(blockedUser.id, () =>
+      this.blockAndReportUserService.unblockUser(blockedUser),
+    );
     if (unblocked) this.load();
   }
 

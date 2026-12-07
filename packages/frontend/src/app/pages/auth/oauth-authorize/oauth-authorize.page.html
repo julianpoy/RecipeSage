@@ -14,6 +14,8 @@
     @if (loading) {
       <div class="welcome">
         <h2>{{ "pages.oauthAuthorize.title" | translate }}</h2>
+        <ion-spinner></ion-spinner>
+        <br />
         <span>{{ "pages.oauthAuthorize.loading" | translate }}</span>
       </div>
     } @else if (invalidRequest || (session && !interaction)) {

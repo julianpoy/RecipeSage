@@ -10,7 +10,6 @@ import {
   ToastController,
 } from "@ionic/angular";
 
-import { LoadingService } from "../../../services/loading.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { TranslateService } from "@ngx-translate/core";
 import { ServerActionsService } from "../../../services/server-actions.service";
@@ -76,7 +75,6 @@ export class AssistantPage {
   private translate = inject(TranslateService);
   private toastCtrl = inject(ToastController);
   private alertCtrl = inject(AlertController);
-  private loadingService = inject(LoadingService);
   private utilService = inject(UtilService);
   private serverActionsService = inject(ServerActionsService);
   private thirdPartyAiConsentService = inject(ThirdPartyAiConsentService);
@@ -96,6 +94,7 @@ export class AssistantPage {
 
   pendingMessage = "";
   processing = false;
+  loading = true;
   reloading = false;
 
   isViewLoaded = true;
@@ -105,7 +104,7 @@ export class AssistantPage {
   ionViewWillEnter() {
     this.isViewLoaded = true;
 
-    const loading = this.loadingService.start();
+    this.loading = true;
 
     let messageArea: any;
     try {
@@ -115,11 +114,11 @@ export class AssistantPage {
     if (messageArea) messageArea.style.opacity = 0;
     this.loadMessages("bottom", false).then(
       () => {
-        loading.dismiss();
+        this.loading = false;
         if (messageArea) messageArea.style.opacity = 1;
       },
       () => {
-        loading.dismiss();
+        this.loading = false;
       },
     );
   }

@@ -11,7 +11,6 @@ import {
 import { TranslateService } from "@ngx-translate/core";
 
 import { RouteMap, UtilService } from "../../../services/util.service";
-import { LoadingService } from "../../../services/loading.service";
 import { RecipeCompletionTrackerService } from "../../../services/recipe-completion-tracker.service";
 import { TimerService } from "../../../services/timer.service";
 import { getClickedInstructionTimer } from "../../../utils/getClickedInstructionTimer";
@@ -32,6 +31,7 @@ import { AuthPage } from "../../auth/auth.page";
 import {
   DiscoverRecipePopoverPage,
   DiscoverRecipePopoverAction,
+  DiscoverRecipePopoverStayOpenAction,
 } from "../discover-recipe-popover/discover-recipe-popover.page";
 import {
   ParsedIngredient,
@@ -52,6 +52,8 @@ import { getShareLinkOrigin } from "../../../utils/serverConfig";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { RatingComponent } from "../../../components/rating/rating.component";
 import { IngredientsInstructionsLayoutComponent } from "../../../components/ingredients-instructions-layout/ingredients-instructions-layout.component";
+import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
   IonToolbar,
@@ -69,6 +71,7 @@ import {
   IonButton,
   IonChip,
   IonAvatar,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   bookOutline,
@@ -95,6 +98,7 @@ type DiscoverRecipeDetail = RouterOutputs["discover"]["getDiscoverRecipe"];
     ...SHARED_UI_IMPORTS,
     RatingComponent,
     IngredientsInstructionsLayoutComponent,
+    NullStateComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -111,6 +115,7 @@ type DiscoverRecipeDetail = RouterOutputs["discover"]["getDiscoverRecipe"];
     IonButton,
     IonChip,
     IonAvatar,
+    IonSpinner,
   ],
 })
 export class DiscoverRecipePage {
@@ -121,7 +126,6 @@ export class DiscoverRecipePage {
   private modalCtrl = inject(ModalController);
   private popoverCtrl = inject(PopoverController);
   private translate = inject(TranslateService);
-  private loadingService = inject(LoadingService);
   private titleService = inject(Title);
   private recipeCompletionTrackerService = inject(
     RecipeCompletionTrackerService,
@@ -139,6 +143,7 @@ export class DiscoverRecipePage {
 
   discoverRecipeId = "";
   recipe?: DiscoverRecipeDetail;
+  loading = true;
   notFound = false;
 
   ingredients?: ParsedIngredient[];
@@ -148,7 +153,7 @@ export class DiscoverRecipePage {
   decimalNotationMode: DecimalNotation = ".";
   unitSystem: UnitSystem = "original";
 
-  saving = false;
+  saving = createBusyState();
 
   wakeLockRequest: null | {
     release: () => void;
@@ -179,6 +184,8 @@ export class DiscoverRecipePage {
       componentProps: {
         recipeId: this.recipe.id,
         isAuthor: this.isAuthor(),
+        runAction: (action: DiscoverRecipePopoverStayOpenAction) =>
+          this.runPopoverAction(action),
       },
       event,
     });
@@ -192,8 +199,6 @@ export class DiscoverRecipePage {
     switch (data.action) {
       case "edit":
         return this.edit();
-      case "unpublish":
-        return this.unpublish();
       case "pin":
         return this.pinRecipe();
       case "unpin":
@@ -329,7 +334,7 @@ export class DiscoverRecipePage {
   }
 
   async load() {
-    const loading = this.loadingService.start();
+    this.loading = true;
 
     const response = await this.serverActionsService.discover.getDiscoverRecipe(
       { id: this.discoverRecipeId },
@@ -340,7 +345,7 @@ export class DiscoverRecipePage {
       },
     );
 
-    loading.dismiss();
+    this.loading = false;
     if (!response) return;
 
     this.recipe = response;
@@ -687,14 +692,12 @@ export class DiscoverRecipePage {
   }
 
   async save() {
-    if (this.saving) return;
-    if (!this.recipe) return;
+    const recipe = this.recipe;
+    if (!recipe) return;
 
-    this.saving = true;
-    try {
-      const title = this.recipe.title;
+    await this.saving.run(async () => {
+      const title = recipe.title;
 
-      const loading = this.loadingService.start();
       const conflictingRecipes =
         await this.serverActionsService.recipes.getRecipesByTitle({
           title,
@@ -703,7 +706,6 @@ export class DiscoverRecipePage {
         await this.serverActionsService.recipes.getUniqueRecipeTitle({
           title,
         });
-      loading.dismiss();
 
       if (!conflictingRecipes || !uniqueTitle) return;
 
@@ -750,15 +752,11 @@ export class DiscoverRecipePage {
 
       if (role === "rename") await this._save(uniqueTitle);
       if (role === "ignore") await this._save(title);
-    } finally {
-      this.saving = false;
-    }
+    });
   }
 
   private async _save(title: string) {
     if (!this.recipe) return;
-
-    const loading = this.loadingService.start();
 
     const response =
       await this.serverActionsService.discover.saveDiscoverRecipe({
@@ -766,7 +764,6 @@ export class DiscoverRecipePage {
         title,
       });
 
-    loading.dismiss();
     if (!response) return;
 
     const message = await this.translate
@@ -793,10 +790,7 @@ export class DiscoverRecipePage {
   }
 
   async authAndSave() {
-    if (this.saving) return;
-
-    this.saving = true;
-    try {
+    const authFinished = await this.saving.run(async () => {
       const authModal = await this.modalCtrl.create({
         component: AuthPage,
         componentProps: {
@@ -807,11 +801,10 @@ export class DiscoverRecipePage {
       await authModal.onDidDismiss();
 
       await this.meQuery.refresh();
-    } finally {
-      this.saving = false;
-    }
+      return true;
+    });
 
-    if (this.isLoggedIn()) {
+    if (authFinished && this.isLoggedIn()) {
       await this.save();
     }
   }
@@ -821,6 +814,16 @@ export class DiscoverRecipePage {
     this.navCtrl.navigateForward(
       RouteMap.EditDiscoverRecipePage.getPath(this.recipe.id),
     );
+  }
+
+  private async runPopoverAction(action: DiscoverRecipePopoverStayOpenAction) {
+    switch (action) {
+      case "unpublish":
+        return this.unpublish();
+      default:
+        const exhaustiveCheck: never = action;
+        throw new Error(`Unhandled action case: ${exhaustiveCheck}`);
+    }
   }
 
   async unpublish() {
@@ -847,27 +850,20 @@ export class DiscoverRecipePage {
         },
         {
           text: confirm,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: () => {
-            this._unpublish();
-          },
         },
       ],
     });
-    alert.present();
-  }
+    await alert.present();
 
-  private async _unpublish() {
-    if (!this.recipe) return;
-
-    const loading = this.loadingService.start();
+    const { role } = await alert.onDidDismiss();
+    if (role !== "destructive") return;
 
     const response =
       await this.serverActionsService.discover.unpublishDiscoverRecipe({
         id: this.recipe.id,
       });
-
-    loading.dismiss();
     if (!response) return;
 
     this.navCtrl.navigateRoot(RouteMap.DiscoverPage.getPath());

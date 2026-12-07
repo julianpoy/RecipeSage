@@ -28,8 +28,15 @@
 
     <ion-buttons slot="end">
       @if (selectionMode && selectedLabelIds.length > 0) {
-        <ion-button (click)="deleteSelectedLabels()">
-          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        <ion-button
+          (click)="deleteSelectedLabels()"
+          [disabled]="deletingSelectedLabels.busy()"
+        >
+          @if (deletingSelectedLabels.busy()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          }
         </ion-button>
       }
 

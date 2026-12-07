@@ -8,7 +8,6 @@ import {
 import { Router, NavigationEnd } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
 import * as Sentry from "@sentry/browser";
-import { NgxLoadingBar } from "@ngx-loading-bar/core";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { SplashScreen } from "@capacitor/splash-screen";
@@ -110,7 +109,6 @@ import { addIcons } from "ionicons";
     ...SHARED_UI_IMPORTS,
     CookingToolbarComponent,
     TimersToolbarComponent,
-    NgxLoadingBar,
     IonApp,
     IonSplitPane,
     IonMenu,

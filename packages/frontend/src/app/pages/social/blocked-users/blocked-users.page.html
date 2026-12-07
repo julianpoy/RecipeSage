@@ -56,7 +56,11 @@
             <ion-button
               slot="end"
               (click)="$event.stopPropagation(); unblockUser(blockedUser)"
+              [disabled]="unblockingUser.isBusy(blockedUser.id)"
             >
+              @if (unblockingUser.isBusy(blockedUser.id)) {
+                <ion-spinner slot="start" name="crescent"></ion-spinner>
+              }
               {{ "pages.blockedUsers.unblock" | translate }}
             </ion-button>
           </ion-item>

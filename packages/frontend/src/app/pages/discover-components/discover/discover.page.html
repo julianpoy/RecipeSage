@@ -163,6 +163,15 @@
       </div>
     }
 
+    @if (loading && recipes.length === 0) {
+      <null-state>
+        <ion-spinner virtualSlot="header"></ion-spinner>
+        <ion-label virtualSlot="body">
+          <p>{{ "pages.discover.loading" | translate }}</p>
+        </ion-label>
+      </null-state>
+    }
+
     @if (loadedAny && recipes.length === 0) {
       <div class="discover-empty">
         <ion-icon name="search-outline" class="big-icon"></ion-icon>

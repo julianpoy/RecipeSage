@@ -10,7 +10,6 @@ import {
 } from "@recipesage/util/shared";
 
 import { RouteMap, UtilService } from "../../../services/util.service";
-import { LoadingService } from "../../../services/loading.service";
 import { PreferencesService } from "../../../services/preferences.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { EventName, EventService } from "../../../services/event.service";
@@ -24,6 +23,7 @@ import {
 import { getScrollbarWidth } from "../../../utils/getScrollbarWidth";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { RatingComponent } from "../../../components/rating/rating.component";
+import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import {
   DiscoverFilterPopoverPage,
   DiscoverFilterResult,
@@ -45,6 +45,8 @@ import {
   IonSearchbar,
   IonButton,
   IonIcon,
+  IonLabel,
+  IonSpinner,
 } from "@ionic/angular";
 import { searchOutline, optionsOutline, closeOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -69,6 +71,7 @@ const RESIZE_DEBOUNCE_MS = 150;
   imports: [
     ...SHARED_UI_IMPORTS,
     RatingComponent,
+    NullStateComponent,
     UiScrollModule,
     IonHeader,
     IonToolbar,
@@ -80,6 +83,8 @@ const RESIZE_DEBOUNCE_MS = 150;
     IonSearchbar,
     IonButton,
     IonIcon,
+    IonLabel,
+    IonSpinner,
   ],
 })
 export class DiscoverPage {
@@ -89,7 +94,6 @@ export class DiscoverPage {
   private popoverCtrl = inject(PopoverController);
   private translate = inject(TranslateService);
   private utilService = inject(UtilService);
-  private loadingService = inject(LoadingService);
   private preferencesService = inject(PreferencesService);
   private serverActionsService = inject(ServerActionsService);
   private events = inject(EventService);
@@ -113,6 +117,7 @@ export class DiscoverPage {
   photo: DiscoverPhotoFilter = "optional";
   sortBy: DiscoverSortBy = "trending";
 
+  loading = false;
   loadedAny = false;
   recipes: DiscoverRecipeSummary[] = [];
   reachedEnd = false;
@@ -334,8 +339,8 @@ export class DiscoverPage {
   }
 
   async reload() {
-    const loading = this.loadingService.start();
     const generation = ++this.searchGeneration;
+    this.loading = true;
     this.recipes = [];
     this.reachedEnd = false;
     this.loadedAny = false;
@@ -344,10 +349,9 @@ export class DiscoverPage {
     await this.fetchPage(0);
 
     if (generation === this.searchGeneration) {
+      this.loading = false;
       await this.datasource.adapter.reset();
     }
-
-    loading.dismiss();
   }
 
   private async fetchUntil(target: number) {

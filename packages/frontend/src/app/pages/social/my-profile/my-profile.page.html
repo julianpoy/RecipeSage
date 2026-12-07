@@ -309,9 +309,17 @@
     <div class="page-wrapper">
       <ion-button
         expand="block"
-        [disabled]="!isUpdatePending() || !inputIsValid() || imageUploading"
+        [disabled]="
+          !isUpdatePending() ||
+          !inputIsValid() ||
+          imageUploading ||
+          saving.busy()
+        "
         (click)="save()"
       >
+        @if (saving.busy()) {
+          <ion-spinner slot="start" name="crescent"></ion-spinner>
+        }
         {{ "pages.myProfile.save" | translate }}<br />
       </ion-button>
     </div>

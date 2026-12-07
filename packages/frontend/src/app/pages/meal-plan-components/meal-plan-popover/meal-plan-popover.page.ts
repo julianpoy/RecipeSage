@@ -13,7 +13,6 @@ import {
 import { TranslateService } from "@ngx-translate/core";
 import dayjs from "dayjs";
 
-import { LoadingService } from "../../../services/loading.service";
 import { RouteMap, UtilService } from "../../../services/util.service";
 import { PreferencesService } from "../../../services/preferences.service";
 import {
@@ -23,6 +22,8 @@ import {
 } from "@recipesage/util/shared";
 import { ICalMealPlanModalPage } from "../ical-meal-plan-modal/ical-meal-plan-modal.page";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
+import { preventPopoverBackdropDismissWhileBusy } from "../../../utils/preventPopoverBackdropDismissWhileBusy";
 import { UpdateMealPlanModalPage } from "../update-meal-plan-modal/update-meal-plan-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import type { MealPlanSummary } from "@recipesage/prisma";
@@ -34,6 +35,7 @@ import {
   IonSelectOption,
   IonLabel,
   IonIcon,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   cartOutline,
@@ -63,6 +65,7 @@ import { addIcons } from "ionicons";
     IonSelectOption,
     IonLabel,
     IonIcon,
+    IonSpinner,
   ],
 })
 export class MealPlanPopoverPage {
@@ -78,6 +81,8 @@ export class MealPlanPopoverPage {
       shareOutline,
       trashOutline,
     });
+
+    preventPopoverBackdropDismissWhileBusy(() => this.deleting.busy());
   }
 
   private popoverCtrl = inject(PopoverController);
@@ -85,7 +90,6 @@ export class MealPlanPopoverPage {
   private translate = inject(TranslateService);
   private navCtrl = inject(NavController);
   private preferencesService = inject(PreferencesService);
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
   private alertCtrl = inject(AlertController);
   private utilService = inject(UtilService);
@@ -93,6 +97,7 @@ export class MealPlanPopoverPage {
   preferences = this.preferencesService.preferences;
   preferenceKeys = MealPlanPreferenceKey;
   viewTypeOptions = MealPlanViewTypeOptions;
+  deleting = createBusyState();
 
   @Input({
     required: true,
@@ -224,32 +229,32 @@ export class MealPlanPopoverPage {
         },
         {
           text: this.isOwner ? delOwner : delCollaborator,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: () => {
-            this._deleteMealPlan();
-          },
         },
       ],
     });
-    alert.present();
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+
+    if (role === "destructive") await this._deleteMealPlan();
   }
 
   async _deleteMealPlan() {
-    const loading = this.loadingService.start();
+    const result = await this.deleting.run(() => {
+      const reference = crypto.randomUUID();
+      this.setReference?.(reference);
 
-    const reference = crypto.randomUUID();
-    this.setReference?.(reference);
-
-    const result = this.isOwner
-      ? await this.serverActionsService.mealPlans.deleteMealPlan({
-          id: this.mealPlanId,
-          reference,
-        })
-      : await this.serverActionsService.mealPlans.detachMealPlan({
-          id: this.mealPlanId,
-          reference,
-        });
-    loading.dismiss();
+      return this.isOwner
+        ? this.serverActionsService.mealPlans.deleteMealPlan({
+            id: this.mealPlanId,
+            reference,
+          })
+        : this.serverActionsService.mealPlans.detachMealPlan({
+            id: this.mealPlanId,
+            reference,
+          });
+    });
     if (!result) return;
 
     this.popoverCtrl.dismiss();

@@ -8,7 +8,6 @@ import {
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 
-import { LoadingService } from "../../../services/loading.service";
 import { RouteMap, UtilService } from "../../../services/util.service";
 
 import { LabelsPopoverPage } from "../labels-popover/labels-popover.page";
@@ -20,6 +19,7 @@ import type { LabelGroupSummary, LabelSummary } from "@recipesage/prisma";
 import { NewLabelItemModalPage } from "../new-label-item-modal/new-label-item-modal.page";
 import { ManageLabelGroupModalPage } from "../manage-label-group-modal/manage-label-group-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { createBusyState } from "../../../utils/createBusyState";
 import { IS_NATIVE_IOS } from "../../../utils/isNativeIOS";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import {
@@ -109,7 +109,6 @@ export class LabelsPage {
   private router = inject(Router);
   private translate = inject(TranslateService);
   private popoverCtrl = inject(PopoverController);
-  private loadingService = inject(LoadingService);
   private alertCtrl = inject(AlertController);
   private modalCtrl = inject(ModalController);
   private utilService = inject(UtilService);
@@ -132,12 +131,13 @@ export class LabelsPage {
   filteredLabelGroups: LabelGroupSummary[] = [];
 
   loading = true;
+  deletingSelectedLabels = createBusyState();
   selectedLabelIds: string[] = [];
   selectionMode = false;
 
   ionViewWillEnter() {
     this.clearSelectedLabels();
-    this.loadWithBar();
+    this.load();
   }
 
   async load() {
@@ -187,13 +187,6 @@ export class LabelsPage {
     );
   }
 
-  loadWithBar() {
-    const loading = this.loadingService.start();
-    this.load().finally(() => {
-      loading.dismiss();
-    });
-  }
-
   async presentPopover(event: Event) {
     const popover = await this.popoverCtrl.create({
       component: LabelsPopoverPage,
@@ -226,7 +219,7 @@ export class LabelsPage {
     });
 
     newModal.onDidDismiss().then(() => {
-      this.loadWithBar();
+      this.load();
     });
 
     newModal.present();
@@ -241,7 +234,7 @@ export class LabelsPage {
     });
 
     manageModal.onDidDismiss().then(() => {
-      this.loadWithBar();
+      this.load();
     });
 
     manageModal.present();
@@ -256,7 +249,7 @@ export class LabelsPage {
     });
 
     manageModal.onDidDismiss().then(() => {
-      this.loadWithBar();
+      this.load();
     });
 
     manageModal.present();
@@ -304,26 +297,27 @@ export class LabelsPage {
         },
         {
           text: del,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: async () => {
-            const loading = this.loadingService.start();
-            const response =
-              await this.serverActionsService.labels.deleteLabels({
-                ids: this.selectedLabelIds,
-                includeAttachedRecipes: false,
-              });
-            if (!response) return loading.dismiss();
-
-            this.clearSelectedLabels();
-
-            await this.load();
-
-            loading.dismiss();
-          },
         },
       ],
     });
-    alert.present();
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    if (role !== "destructive") return;
+
+    const response = await this.deletingSelectedLabels.run(() =>
+      this.serverActionsService.labels.deleteLabels({
+        ids: this.selectedLabelIds,
+        includeAttachedRecipes: false,
+      }),
+    );
+    if (!response) return;
+
+    this.clearSelectedLabels();
+
+    await this.load();
   }
 
   browseLabelRecipes(label: LabelSummary) {

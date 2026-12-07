@@ -3,10 +3,10 @@
     <ion-buttons slot="start">
       <ion-back-button [defaultHref]="defaultBackHref"></ion-back-button>
     </ion-buttons>
-    @if (recipe.id) {
+    @if (recipeId) {
       <ion-title>{{ "pages.editRecipe.title.edit" | translate }}</ion-title>
     }
-    @if (!recipe.id) {
+    @if (!recipeId) {
       <ion-title>{{ "pages.editRecipe.title.new" | translate }}</ion-title>
     }
 
@@ -19,13 +19,23 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  @if (loading) {
+    <null-state>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.editRecipe.loading" | translate }}</p>
+      </ion-label>
+    </null-state>
+  }
+
   <multi-image-upload
+    [hidden]="loading"
     [images]="images"
     (imageUpdate)="markAsDirty()"
     (uploadingChange)="imageUploading = $event"
   ></multi-image-upload>
 
-  <div class="ion-padding edit-contents-container">
+  <div class="ion-padding edit-contents-container" [hidden]="loading">
     @if (!recipe.id) {
       <ion-button id="autoclip-popover-trigger">
         <ion-icon name="cut-outline" slot="start"></ion-icon>
@@ -703,8 +713,11 @@
         <ion-button
           expand="block"
           (click)="save()"
-          [disabled]="saving || imageUploading"
+          [disabled]="saving.busy() || imageUploading"
         >
+          @if (saving.busy()) {
+            <ion-spinner slot="start" name="crescent"></ion-spinner>
+          }
           {{ "pages.editRecipe.save" | translate }}
         </ion-button>
       }
@@ -712,8 +725,11 @@
         <ion-button
           expand="block"
           (click)="save()"
-          [disabled]="saving || imageUploading"
+          [disabled]="saving.busy() || imageUploading"
         >
+          @if (saving.busy()) {
+            <ion-spinner slot="start" name="crescent"></ion-spinner>
+          }
           {{ "pages.editRecipe.create" | translate }}
         </ion-button>
       }

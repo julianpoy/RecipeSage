@@ -7,7 +7,6 @@ import {
 import { NavController, ModalController } from "@ionic/angular";
 
 import { WebsocketService } from "../../../services/websocket.service";
-import { LoadingService } from "../../../services/loading.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { NewMealPlanModalPage } from "../new-meal-plan-modal/new-meal-plan-modal.page";
 import { ServerActionsService } from "../../../services/server-actions.service";
@@ -69,7 +68,6 @@ export class MealPlansPage {
   private modalCtrl = inject(ModalController);
   private serverActionsService = inject(ServerActionsService);
   private websocketService = inject(WebsocketService);
-  private loadingService = inject(LoadingService);
   private utilService = inject(UtilService);
 
   isNativeIOS = IS_NATIVE_IOS;

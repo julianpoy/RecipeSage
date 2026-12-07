@@ -204,7 +204,14 @@
         <div class="page-wrapper">
           @if (isBlockedByMe) {
             <div class="action-button-container">
-              <ion-button expand="block" (click)="unblock()">
+              <ion-button
+                expand="block"
+                (click)="unblock()"
+                [disabled]="unblocking.busy()"
+              >
+                @if (unblocking.busy()) {
+                  <ion-spinner slot="start" name="crescent"></ion-spinner>
+                }
                 {{ "pages.profile.unblock" | translate }}
               </ion-button>
             </div>
@@ -212,8 +219,16 @@
           @if (!isBlockedByMe && me()?.enableProfile) {
             <div class="action-button-container">
               @if (!incomingFriendship && !outgoingFriendship) {
-                <ion-button expand="block" (click)="addFriend()">
-                  {{ "pages.profile.send" | translate }}
+                <ion-button
+                  expand="block"
+                  (click)="addFriend()"
+                  [disabled]="addingFriend.busy() || deletingFriend.busy()"
+                >
+                  @if (addingFriend.busy()) {
+                    <ion-spinner name="crescent"></ion-spinner>
+                  } @else {
+                    {{ "pages.profile.send" | translate }}
+                  }
                 </ion-button>
               }
               @if (!incomingFriendship && outgoingFriendship) {
@@ -221,13 +236,26 @@
                   expand="block"
                   (click)="deleteFriend()"
                   color="danger"
+                  [disabled]="addingFriend.busy() || deletingFriend.busy()"
                 >
-                  {{ "pages.profile.cancel" | translate }}
+                  @if (deletingFriend.busy()) {
+                    <ion-spinner name="crescent"></ion-spinner>
+                  } @else {
+                    {{ "pages.profile.cancel" | translate }}
+                  }
                 </ion-button>
               }
               @if (incomingFriendship && !outgoingFriendship) {
-                <ion-button expand="block" (click)="addFriend()">
-                  {{ "pages.profile.accept" | translate }}
+                <ion-button
+                  expand="block"
+                  (click)="addFriend()"
+                  [disabled]="addingFriend.busy() || deletingFriend.busy()"
+                >
+                  @if (addingFriend.busy()) {
+                    <ion-spinner name="crescent"></ion-spinner>
+                  } @else {
+                    {{ "pages.profile.accept" | translate }}
+                  }
                 </ion-button>
               }
               @if (incomingFriendship && !outgoingFriendship) {
@@ -235,8 +263,13 @@
                   expand="block"
                   (click)="deleteFriend()"
                   color="danger"
+                  [disabled]="addingFriend.busy() || deletingFriend.busy()"
                 >
-                  {{ "pages.profile.decline" | translate }}
+                  @if (deletingFriend.busy()) {
+                    <ion-spinner name="crescent"></ion-spinner>
+                  } @else {
+                    {{ "pages.profile.decline" | translate }}
+                  }
                 </ion-button>
               }
               @if (incomingFriendship && outgoingFriendship) {
@@ -244,8 +277,13 @@
                   expand="block"
                   (click)="deleteFriend()"
                   color="danger"
+                  [disabled]="addingFriend.busy() || deletingFriend.busy()"
                 >
-                  {{ "pages.profile.unfriend" | translate }}
+                  @if (deletingFriend.busy()) {
+                    <ion-spinner name="crescent"></ion-spinner>
+                  } @else {
+                    {{ "pages.profile.unfriend" | translate }}
+                  }
                 </ion-button>
               }
             </div>

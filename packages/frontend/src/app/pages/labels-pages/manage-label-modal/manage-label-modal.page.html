@@ -57,30 +57,62 @@
         <ion-icon name="folder-open-outline" slot="start"></ion-icon>
         <ion-label>{{ "pages.manageLabelModal.view" | translate }}</ion-label>
       </ion-item>
-      <ion-item button [detail]="false" (click)="rename()">
+      <ion-item
+        button
+        [detail]="false"
+        (click)="rename()"
+        [disabled]="renaming.busy()"
+      >
         <ion-icon name="create-outline" slot="start"></ion-icon>
         <ion-label>{{ "pages.manageLabelModal.rename" | translate }}</ion-label>
+        @if (renaming.busy()) {
+          <ion-spinner slot="end" name="crescent"></ion-spinner>
+        }
       </ion-item>
-      <ion-item button [detail]="false" (click)="merge()">
+      <ion-item
+        button
+        [detail]="false"
+        (click)="merge()"
+        [disabled]="merging.busy()"
+      >
         <ion-icon name="git-network-outline" slot="start"></ion-icon>
         <ion-label>{{ "pages.manageLabelModal.merge" | translate }}</ion-label>
+        @if (merging.busy()) {
+          <ion-spinner slot="end" name="crescent"></ion-spinner>
+        }
       </ion-item>
     </ion-item-group>
   </ion-list>
 
   <ion-list inset="true">
     <ion-item-group>
-      <ion-item button [detail]="false" (click)="delete()">
+      <ion-item
+        button
+        [detail]="false"
+        (click)="delete()"
+        [disabled]="deleting.busy()"
+      >
         <ion-icon name="trash-outline" color="danger" slot="start"></ion-icon>
         <ion-label color="danger">
           {{ "pages.manageLabelModal.delete" | translate }}
         </ion-label>
+        @if (deleting.busy()) {
+          <ion-spinner slot="end" name="crescent" color="danger"></ion-spinner>
+        }
       </ion-item>
-      <ion-item button [detail]="false" (click)="deleteWithRecipes()">
+      <ion-item
+        button
+        [detail]="false"
+        (click)="deleteWithRecipes()"
+        [disabled]="deletingWithRecipes.busy()"
+      >
         <ion-icon name="trash-outline" color="danger" slot="start"></ion-icon>
         <ion-label color="danger">
           {{ "pages.manageLabelModal.deleteWithRecipes" | translate }}
         </ion-label>
+        @if (deletingWithRecipes.busy()) {
+          <ion-spinner slot="end" name="crescent" color="danger"></ion-spinner>
+        }
       </ion-item>
     </ion-item-group>
   </ion-list>

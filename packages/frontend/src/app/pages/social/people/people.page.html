@@ -136,7 +136,11 @@
                   (click)="
                     $event.stopPropagation(); deleteFriend(friendship.id)
                   "
+                  [disabled]="isUpdatingFriend(friendship.id)"
                 >
+                  @if (removingFriend.isBusy(friendship.id)) {
+                    <ion-spinner slot="start" name="crescent"></ion-spinner>
+                  }
                   {{ "pages.people.unfriend" | translate }}
                 </ion-button>
               </ion-item>
@@ -172,7 +176,11 @@
                 <ion-button
                   slot="end"
                   (click)="$event.stopPropagation(); addFriend(friendship.id)"
+                  [disabled]="isUpdatingFriend(friendship.id)"
                 >
+                  @if (acceptingFriend.isBusy(friendship.id)) {
+                    <ion-spinner slot="start" name="crescent"></ion-spinner>
+                  }
                   {{ "pages.people.accept" | translate }}
                 </ion-button>
                 <ion-button
@@ -181,7 +189,11 @@
                   (click)="
                     $event.stopPropagation(); deleteFriend(friendship.id)
                   "
+                  [disabled]="isUpdatingFriend(friendship.id)"
                 >
+                  @if (removingFriend.isBusy(friendship.id)) {
+                    <ion-spinner slot="start" name="crescent"></ion-spinner>
+                  }
                   {{ "pages.people.decline" | translate }}
                 </ion-button>
               </ion-item>
@@ -222,7 +234,11 @@
                   (click)="
                     $event.stopPropagation(); deleteFriend(friendship.id)
                   "
+                  [disabled]="isUpdatingFriend(friendship.id)"
                 >
+                  @if (removingFriend.isBusy(friendship.id)) {
+                    <ion-spinner slot="start" name="crescent"></ion-spinner>
+                  }
                   {{ "pages.people.cancel" | translate }}
                 </ion-button>
               </ion-item>

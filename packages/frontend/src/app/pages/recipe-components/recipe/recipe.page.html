@@ -779,11 +779,19 @@
           <ion-grid>
             <ion-row>
               <ion-col col-12 col-md-12 col-lg-6 col-xl-6>
-                <ion-button expand="block" (click)="moveToFolder('main')">
-                  <ion-icon
-                    name="cloud-download-outline"
-                    slot="start"
-                  ></ion-icon>
+                <ion-button
+                  expand="block"
+                  (click)="moveToFolder('main')"
+                  [disabled]="movingToFolder.busy()"
+                >
+                  @if (movingToFolder.busy()) {
+                    <ion-spinner slot="start" name="crescent"></ion-spinner>
+                  } @else {
+                    <ion-icon
+                      name="cloud-download-outline"
+                      slot="start"
+                    ></ion-icon>
+                  }
                   {{ "pages.recipeDetails.saveToMyRecipes" | translate }}
                 </ion-button>
               </ion-col>
@@ -792,8 +800,13 @@
                   color="danger"
                   expand="block"
                   (click)="deleteRecipe()"
+                  [disabled]="deleting.busy()"
                 >
-                  <ion-icon name="trash-outline" slot="start"></ion-icon>
+                  @if (deleting.busy()) {
+                    <ion-spinner slot="start" name="crescent"></ion-spinner>
+                  } @else {
+                    <ion-icon name="trash-outline" slot="start"></ion-icon>
+                  }
                   {{ "pages.recipeDetails.delete" | translate }}
                 </ion-button>
               </ion-col>
@@ -810,8 +823,16 @@
               </p>
             </ion-label>
           </ion-item>
-          <ion-button expand="block" (click)="cloneRecipe()">
-            <ion-icon name="cloud-download-outline" slot="start"></ion-icon>
+          <ion-button
+            expand="block"
+            (click)="cloneRecipe()"
+            [disabled]="cloning.busy()"
+          >
+            @if (cloning.busy()) {
+              <ion-spinner slot="start" name="crescent"></ion-spinner>
+            } @else {
+              <ion-icon name="cloud-download-outline" slot="start"></ion-icon>
+            }
             {{ "pages.recipeDetails.saveToMyRecipes" | translate }}
           </ion-button>
         </div>
@@ -881,8 +902,17 @@
             <ion-icon name="print-outline"></ion-icon>
             <span>{{ "pages.recipeDetails.print" | translate }}</span>
           </button>
-          <button type="button" class="action-tile" (click)="cloneRecipe()">
-            <ion-icon name="copy-outline"></ion-icon>
+          <button
+            type="button"
+            class="action-tile"
+            (click)="cloneRecipe()"
+            [disabled]="cloning.busy()"
+          >
+            @if (cloning.busy()) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <ion-icon name="copy-outline"></ion-icon>
+            }
             <span>{{ "pages.recipeDetails.makeACopy" | translate }}</span>
           </button>
           <button
@@ -906,13 +936,25 @@
             type="button"
             class="action-tile action-tile-danger"
             (click)="deleteRecipe()"
+            [disabled]="deleting.busy()"
           >
-            <ion-icon name="trash-outline"></ion-icon>
+            @if (deleting.busy()) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <ion-icon name="trash-outline"></ion-icon>
+            }
             <span>{{ "pages.recipeDetails.delete" | translate }}</span>
           </button>
         </div>
         <br />
       }
     </div>
+  } @else if (loading) {
+    <null-state>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.recipeDetails.loading" | translate }}</p>
+      </ion-label>
+    </null-state>
   }
 </ion-content>

@@ -9,7 +9,6 @@ import {
 import type { MessageThreadDTO } from "@recipesage/prisma";
 import { MessagingService } from "../../../services/messaging.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import { LoadingService } from "../../../services/loading.service";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventService } from "../../../services/event.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
@@ -72,7 +71,6 @@ export class MessagesPage {
   toastCtrl = inject(ToastController);
   modalCtrl = inject(ModalController);
   utilService = inject(UtilService);
-  loadingService = inject(LoadingService);
   websocketService = inject(WebsocketService);
   messagingService = inject(MessagingService);
   serverActionsService = inject(ServerActionsService);
@@ -106,10 +104,8 @@ export class MessagesPage {
   }
 
   loadThreadsWithProgress = () => {
-    const loading = this.loadingService.start();
     this.loadThreads().finally(() => {
       this.loading = false;
-      loading.dismiss();
     });
   };
 

@@ -15,7 +15,6 @@ import {
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 
-import { LoadingService } from "../../../services/loading.service";
 import { WebsocketService } from "../../../services/websocket.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { PreferencesService } from "../../../services/preferences.service";
@@ -31,6 +30,7 @@ import { ShoppingListPopoverPage } from "../shopping-list-popover/shopping-list-
 import { Title } from "@angular/platform-browser";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { IS_NATIVE_IOS } from "../../../utils/isNativeIOS";
+import { createBusyState } from "../../../utils/createBusyState";
 import { ShoppingListItemComponent } from "../../../components/shopping-list-item/shopping-list-item.component";
 import { ShoppingListGroupComponent } from "../../../components/shopping-list-group/shopping-list-group.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
@@ -100,7 +100,6 @@ import { addIcons } from "ionicons";
 export class ShoppingListPage {
   navCtrl = inject(NavController);
   translate = inject(TranslateService);
-  loadingService = inject(LoadingService);
   serverActionsService = inject(ServerActionsService);
   websocketService = inject(WebsocketService);
   utilService = inject(UtilService);
@@ -156,6 +155,8 @@ export class ShoppingListPage {
 
   items: ShoppingListItemSummary[] = [];
   completedItems: ShoppingListItemSummary[] = [];
+  restoringCompletedItems = createBusyState();
+  removingCompletedItems = createBusyState();
   groupTitles: string[] = [];
   categoryTitles: string[] = [];
   categoryTitleCollapsed: Record<string, boolean> = {};
@@ -313,8 +314,6 @@ export class ShoppingListPage {
       return this.removeItems(items);
     }
 
-    const loading = this.loadingService.start();
-
     const reference = crypto.randomUUID();
     this.reference = reference;
 
@@ -327,14 +326,15 @@ export class ShoppingListPage {
         })),
         reference,
       });
-    if (!response) {
-      loading.dismiss();
-      return;
-    }
+    if (!response) return;
 
     this.loadList();
+  }
 
-    loading.dismiss();
+  restoreCompletedItems() {
+    return this.restoringCompletedItems.run(() =>
+      this.completeItems(this.completedItems, false),
+    );
   }
 
   async recategorizeItems(
@@ -342,8 +342,6 @@ export class ShoppingListPage {
     categoryTitle: string,
   ) {
     if (!this.shoppingList()) return;
-
-    const loading = this.loadingService.start();
 
     const reference = crypto.randomUUID();
     this.reference = reference;
@@ -357,20 +355,13 @@ export class ShoppingListPage {
         })),
         reference,
       });
-    if (!response) {
-      loading.dismiss();
-      return;
-    }
+    if (!response) return;
 
     this.loadList();
-
-    loading.dismiss();
   }
 
   async retitleItems(items: ShoppingListItemSummary[], title: string) {
     if (!this.shoppingList()) return;
-
-    const loading = this.loadingService.start();
 
     const reference = crypto.randomUUID();
     this.reference = reference;
@@ -384,14 +375,9 @@ export class ShoppingListPage {
         })),
         reference,
       });
-    if (!response) {
-      loading.dismiss();
-      return;
-    }
+    if (!response) return;
 
     this.loadList();
-
-    loading.dismiss();
   }
 
   private async _createItemsInList(
@@ -425,10 +411,7 @@ export class ShoppingListPage {
     );
     if (!destination) return;
 
-    const loading = this.loadingService.start();
-
     const createResponse = await this._createItemsInList(items, destination.id);
-    loading.dismiss();
     if (!createResponse) return;
 
     const message = await this.translate
@@ -457,13 +440,8 @@ export class ShoppingListPage {
     );
     if (!destination) return;
 
-    const loading = this.loadingService.start();
-
     const createResponse = await this._createItemsInList(items, destination.id);
-    if (!createResponse) {
-      loading.dismiss();
-      return;
-    }
+    if (!createResponse) return;
 
     const reference = crypto.randomUUID();
     this.reference = reference;
@@ -482,7 +460,6 @@ export class ShoppingListPage {
       );
 
     this.loadList();
-    loading.dismiss();
 
     if (!deleteResponse) {
       const failureHeader = await this.translate
@@ -523,6 +500,19 @@ export class ShoppingListPage {
   }
 
   async removeItemsConfirm(items: ShoppingListItemSummary[]) {
+    const confirmed = await this.confirmRemoveItems();
+    if (confirmed) await this.removeItems(items);
+  }
+
+  async removeCompletedItemsConfirm() {
+    const items = this.completedItems;
+    const confirmed = await this.confirmRemoveItems();
+    if (confirmed) {
+      await this.removingCompletedItems.run(() => this.removeItems(items));
+    }
+  }
+
+  private async confirmRemoveItems() {
     const header = await this.translate
       .get("pages.shoppingList.removeMultiple.header")
       .toPromise();
@@ -543,21 +533,19 @@ export class ShoppingListPage {
         },
         {
           text: del,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: () => {
-            this.removeItems(items);
-          },
         },
       ],
     });
-    alert.present();
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    return role === "destructive";
   }
 
   async removeItems(items: ShoppingListItemSummary[]) {
     if (!this.shoppingList()) return;
     if (!items.length) return;
-
-    const loading = this.loadingService.start();
 
     const reference = crypto.randomUUID();
     this.reference = reference;
@@ -568,13 +556,9 @@ export class ShoppingListPage {
         ids: items.map((el) => el.id),
         reference,
       });
-    if (!response) {
-      loading.dismiss();
-      return;
-    }
+    if (!response) return;
 
     this.loadList();
-    loading.dismiss();
 
     const message = await this.translate
       .get("pages.shoppingList.removed", { itemCount: items.length })
@@ -622,8 +606,6 @@ export class ShoppingListPage {
 
     if (sanitizedItems.length === 0) return;
 
-    const loading = this.loadingService.start();
-
     const reference = crypto.randomUUID();
     this.reference = reference;
 
@@ -633,13 +615,9 @@ export class ShoppingListPage {
         items: sanitizedItems,
         reference,
       });
-    if (!response) {
-      loading.dismiss();
-      return;
-    }
+    if (!response) return;
 
     this.loadList();
-    loading.dismiss();
   }
 
   async newShoppingListItem(): Promise<void> {

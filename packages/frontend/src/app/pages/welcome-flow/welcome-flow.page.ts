@@ -19,9 +19,9 @@ import {
 } from "ionicons/icons";
 
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
+import { createBusyState } from "../../utils/createBusyState";
 import { RouteMap } from "../../services/util.service";
 import { ServerActionsService } from "../../services/server-actions.service";
-import { LoadingService } from "../../services/loading.service";
 
 @Component({
   standalone: true,
@@ -44,9 +44,8 @@ import { LoadingService } from "../../services/loading.service";
 export class WelcomeFlowPage {
   private navCtrl = inject(NavController);
   private serverActionsService = inject(ServerActionsService);
-  private loadingService = inject(LoadingService);
 
-  creating = false;
+  creatingExampleRecipes = createBusyState();
 
   constructor() {
     addIcons({
@@ -58,28 +57,21 @@ export class WelcomeFlowPage {
   }
 
   startBlank() {
-    if (this.creating) return;
+    if (this.creatingExampleRecipes.busy()) return;
     this.navCtrl.navigateRoot(RouteMap.HomePage.getPath("main"));
   }
 
   async addExampleRecipes() {
-    if (this.creating) return;
-    this.creating = true;
-    const loading = this.loadingService.start();
-
-    const response =
-      await this.serverActionsService.recipes.createExampleRecipes();
-
-    loading.dismiss();
-    this.creating = false;
-
+    const response = await this.creatingExampleRecipes.run(() =>
+      this.serverActionsService.recipes.createExampleRecipes(),
+    );
     if (!response) return;
 
     this.navCtrl.navigateRoot(RouteMap.HomePage.getPath("main"));
   }
 
   goToImport() {
-    if (this.creating) return;
+    if (this.creatingExampleRecipes.busy()) return;
     this.navCtrl.navigateRoot(RouteMap.ImportPage.getPath());
   }
 }

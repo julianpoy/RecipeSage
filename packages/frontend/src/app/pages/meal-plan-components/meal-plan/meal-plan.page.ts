@@ -18,7 +18,6 @@ import {
 import dayjs from "dayjs";
 import { TranslateService } from "@ngx-translate/core";
 
-import { LoadingService } from "../../../services/loading.service";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventName, EventService } from "../../../services/event.service";
 import { RouteMap, UtilService } from "../../../services/util.service";
@@ -103,7 +102,6 @@ export class MealPlanPage {
   private route = inject(ActivatedRoute);
   private translate = inject(TranslateService);
   private navCtrl = inject(NavController);
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
   private websocketService = inject(WebsocketService);
   private events = inject(EventService);
@@ -371,8 +369,6 @@ export class MealPlanPage {
   async _addItems(items: MealPlanItemDraft[]) {
     if (items.length === 0) return;
 
-    const loading = this.loadingService.start();
-
     const reference = crypto.randomUUID();
     this.reference = reference;
 
@@ -382,7 +378,6 @@ export class MealPlanPage {
         items,
         reference,
       });
-    loading.dismiss();
     if (!result) return;
 
     this.loadMealPlan();
@@ -485,7 +480,6 @@ export class MealPlanPage {
     const item = data?.items?.[0];
     if (!item) return;
 
-    const loading = this.loadingService.start();
     const reference = crypto.randomUUID();
     this.reference = reference;
     const result =
@@ -494,7 +488,6 @@ export class MealPlanPage {
         items: [{ id: mealItem.id, ...item }],
         reference,
       });
-    loading.dismiss();
     if (!result) return;
 
     this.loadWithProgress();
@@ -923,7 +916,6 @@ export class MealPlanPage {
       })
       .flat();
 
-    const loading = this.loadingService.start();
     const reference = crypto.randomUUID();
     this.reference = reference;
     const result =
@@ -932,7 +924,6 @@ export class MealPlanPage {
         items: updatedItems,
         reference,
       });
-    loading.dismiss();
     if (!result) return;
 
     this.loadWithProgress();
@@ -961,7 +952,6 @@ export class MealPlanPage {
       })
       .flat();
 
-    const loading = this.loadingService.start();
     const reference = crypto.randomUUID();
     this.reference = reference;
     const result =
@@ -970,7 +960,6 @@ export class MealPlanPage {
         items: newItems,
         reference,
       });
-    loading.dismiss();
     if (!result) return;
 
     this.loadWithProgress();
@@ -981,7 +970,6 @@ export class MealPlanPage {
       .map((day) => this.getItemsOnDay(day).map((item) => item.id))
       .flat();
 
-    const loading = this.loadingService.start();
     const reference = crypto.randomUUID();
     this.reference = reference;
     const result =
@@ -990,7 +978,6 @@ export class MealPlanPage {
         ids: itemIds,
         reference,
       });
-    loading.dismiss();
     if (!result) return;
 
     this.loadWithProgress();

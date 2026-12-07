@@ -29,7 +29,6 @@ import { USE_IOS_MODE } from "./app/utils/useIOSMode";
 import { appRoutes } from "./app/app.routes";
 
 import { provideTranslate } from "./app/providers/translate.provider";
-import { provideLoadingBar } from "./app/providers/loading-bar.provider";
 
 import { UnsavedChangesGuardService } from "./app/services/unsaved-changes-guard.service";
 
@@ -64,7 +63,6 @@ bootstrapApplication(AppComponent, {
       backButtonText: "",
     }),
     provideTranslate(),
-    provideLoadingBar(),
     {
       provide: ErrorHandler,
       useValue: Sentry.createErrorHandler(),

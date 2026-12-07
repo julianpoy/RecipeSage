@@ -9,10 +9,10 @@ import {
   AlertController,
   ToggleCustomEvent,
 } from "@ionic/angular";
-import { LoadingService } from "../../../services/loading.service";
 import { TranslateService } from "@ngx-translate/core";
 import type { LabelGroupSummary, LabelSummary } from "@recipesage/prisma";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 import {
   SelectableItem,
   SelectMultipleItemsComponent,
@@ -34,6 +34,7 @@ import {
   IonList,
   IonItemGroup,
   IonNote,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   arrowBackOutline,
@@ -67,6 +68,7 @@ import { addIcons } from "ionicons";
     IonList,
     IonItemGroup,
     IonNote,
+    IonSpinner,
   ],
 })
 export class NewLabelItemModalPage {
@@ -80,7 +82,6 @@ export class NewLabelItemModalPage {
   }
 
   private translate = inject(TranslateService);
-  private loadingService = inject(LoadingService);
   private modalCtrl = inject(ModalController);
   private alertCtrl = inject(AlertController);
   private serverActionsService = inject(ServerActionsService);
@@ -98,6 +99,8 @@ export class NewLabelItemModalPage {
   selectedLabels: LabelSummary[] = [];
 
   warnWhenNotPresent = false;
+
+  saving = createBusyState();
 
   async ionViewWillEnter() {
     if (this.labelGroup) {
@@ -166,48 +169,52 @@ export class NewLabelItemModalPage {
   async saveLabel() {
     if (!this.title) return;
 
-    const loading = this.loadingService.start();
-    await this.serverActionsService.labels.createLabel(
-      {
-        title: this.title,
-        labelGroupId: null,
-      },
-      {
-        400: async () => {
-          const header = await this.translate.get("generic.error").toPromise();
-          const message = await this.translate
-            .get("pages.newLabelItemModal.badLabelMessage")
-            .toPromise();
-          const okay = await this.translate.get("generic.okay").toPromise();
-
-          const alert = await this.alertCtrl.create({
-            header,
-            message,
-            buttons: [okay],
-          });
-
-          await alert.present();
+    await this.saving.run(async () => {
+      await this.serverActionsService.labels.createLabel(
+        {
+          title: this.title,
+          labelGroupId: null,
         },
-        409: async () => {
-          const header = await this.translate.get("generic.error").toPromise();
-          const message = await this.translate
-            .get("pages.newLabelItemModal.existingConflict")
-            .toPromise();
-          const okay = await this.translate.get("generic.okay").toPromise();
+        {
+          400: async () => {
+            const header = await this.translate
+              .get("generic.error")
+              .toPromise();
+            const message = await this.translate
+              .get("pages.newLabelItemModal.badLabelMessage")
+              .toPromise();
+            const okay = await this.translate.get("generic.okay").toPromise();
 
-          const alert = await this.alertCtrl.create({
-            header,
-            message,
-            buttons: [okay],
-          });
+            const alert = await this.alertCtrl.create({
+              header,
+              message,
+              buttons: [okay],
+            });
 
-          await alert.present();
+            await alert.present();
+          },
+          409: async () => {
+            const header = await this.translate
+              .get("generic.error")
+              .toPromise();
+            const message = await this.translate
+              .get("pages.newLabelItemModal.existingConflict")
+              .toPromise();
+            const okay = await this.translate.get("generic.okay").toPromise();
+
+            const alert = await this.alertCtrl.create({
+              header,
+              message,
+              buttons: [okay],
+            });
+
+            await alert.present();
+          },
         },
-      },
-    );
-    loading.dismiss();
+      );
 
-    this.cancel();
+      this.cancel();
+    });
   }
 
   async saveLabelGroup() {
@@ -249,39 +256,41 @@ export class NewLabelItemModalPage {
   async _saveLabelGroup() {
     if (!this.title) return;
 
-    const loading = this.loadingService.start();
-    const result = await this.serverActionsService.labelGroups.createLabelGroup(
-      {
-        title: this.title,
-        labelIds: this.selectedLabels.map((selectedLabel) => selectedLabel.id),
-        warnWhenNotPresent: this.warnWhenNotPresent,
-      },
-      {
-        409: async () => {
-          const header = await this.translate
-            .get("pages.manageLabelGroupModal.conflict")
-            .toPromise();
-          const message = await this.translate
-            .get("pages.manageLabelGroupModal.conflictMessage")
-            .toPromise();
-          const okay = await this.translate.get("generic.okay").toPromise();
-
-          const alert = await this.alertCtrl.create({
-            header,
-            message,
-            buttons: [
-              {
-                text: okay,
-                role: "cancel",
-              },
-            ],
-          });
-
-          alert.present();
+    const result = await this.saving.run(() =>
+      this.serverActionsService.labelGroups.createLabelGroup(
+        {
+          title: this.title,
+          labelIds: this.selectedLabels.map(
+            (selectedLabel) => selectedLabel.id,
+          ),
+          warnWhenNotPresent: this.warnWhenNotPresent,
         },
-      },
+        {
+          409: async () => {
+            const header = await this.translate
+              .get("pages.manageLabelGroupModal.conflict")
+              .toPromise();
+            const message = await this.translate
+              .get("pages.manageLabelGroupModal.conflictMessage")
+              .toPromise();
+            const okay = await this.translate.get("generic.okay").toPromise();
+
+            const alert = await this.alertCtrl.create({
+              header,
+              message,
+              buttons: [
+                {
+                  text: okay,
+                  role: "cancel",
+                },
+              ],
+            });
+
+            alert.present();
+          },
+        },
+      ),
     );
-    loading.dismiss();
     if (result) {
       this.cancel();
     }

@@ -17,7 +17,12 @@
     <p>{{ "pages.addRecipeToMealPlanModal.instructions1" | translate }}</p>
   }
   @if (!mealPlans) {
-    <p>{{ "pages.addRecipeToMealPlanModal.loading" | translate }}</p>
+    <ion-item lines="none">
+      <ion-spinner slot="start"></ion-spinner>
+      <ion-label>{{
+        "pages.addRecipeToMealPlanModal.loading" | translate
+      }}</ion-label>
+    </ion-item>
   }
   @if (mealPlans && mealPlans.length > 0) {
     <ion-list inset="true">
@@ -85,8 +90,16 @@
         ></select-meal>
       </ion-item-group>
     </ion-list>
-    <ion-button expand="block" (click)="save()" [disabled]="!isFormValid()">
-      <ion-icon name="calendar-outline" slot="start"></ion-icon>
+    <ion-button
+      expand="block"
+      (click)="save()"
+      [disabled]="!isFormValid() || saving.busy()"
+    >
+      @if (saving.busy()) {
+        <ion-spinner slot="start" name="crescent"></ion-spinner>
+      } @else {
+        <ion-icon name="calendar-outline" slot="start"></ion-icon>
+      }
       <ion-label>
         @if (isFormValid()) {
           <span>{{ "pages.addRecipeToMealPlanModal.add" | translate }}</span>

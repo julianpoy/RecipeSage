@@ -12,8 +12,8 @@ import { TranslateService } from "@ngx-translate/core";
 import { IS_SELFHOST } from "../../../../environments/environment";
 
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
-import { LoadingService } from "../../../services/loading.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { ImageViewerComponent } from "../../../modals/image-viewer/image-viewer.component";
 import { NewMessageModalPage } from "../../messaging-components/new-message-modal/new-message-modal.page";
@@ -97,7 +97,6 @@ export class ProfilePage {
   alertCtrl = inject(AlertController);
   modalCtrl = inject(ModalController);
   utilService = inject(UtilService);
-  loadingService = inject(LoadingService);
   serverActionsService = inject(ServerActionsService);
   featureFlagService = inject(FeatureFlagService);
   popoverCtrl = inject(PopoverController);
@@ -116,6 +115,9 @@ export class ProfilePage {
   incomingFriendship = false;
   outgoingFriendship = false;
   isBlockedByMe = false;
+  addingFriend = createBusyState();
+  deletingFriend = createBusyState();
+  unblocking = createBusyState();
 
   private meQuery = this.serverActionsService.users.getMe({ 401: () => {} });
   me = this.meQuery.value;
@@ -190,8 +192,6 @@ export class ProfilePage {
   }
 
   async load() {
-    const loading = this.loadingService.start();
-
     const profileResponse =
       await this.serverActionsService.users.getUserProfileByHandle(
         { handle: this.handle },
@@ -200,10 +200,7 @@ export class ProfilePage {
         },
       );
 
-    if (!profileResponse) {
-      loading.dismiss();
-      return;
-    }
+    if (!profileResponse) return;
 
     const loggedIn = this.isLoggedIn();
     const [items, friends, blockedUsers, publishedRecipes] = await Promise.all([
@@ -222,8 +219,6 @@ export class ProfilePage {
           })
         : Promise.resolve(undefined),
     ]);
-
-    loading.dismiss();
 
     this.profile = profileResponse;
     this.profileItems = items ?? [];
@@ -296,14 +291,15 @@ export class ProfilePage {
   }
 
   async addFriend() {
-    if (!this.profile) return;
+    const profile = this.profile;
+    if (!profile) return;
+    if (this.deletingFriend.busy()) return;
 
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.users.createFriendship({
-      friendId: this.profile.id,
-    });
-    loading.dismiss();
+    const response = await this.addingFriend.run(() =>
+      this.serverActionsService.users.createFriendship({
+        friendId: profile.id,
+      }),
+    );
 
     if (!response) return;
 
@@ -329,14 +325,15 @@ export class ProfilePage {
   }
 
   async deleteFriend() {
-    if (!this.profile) return;
+    const profile = this.profile;
+    if (!profile) return;
+    if (this.addingFriend.busy()) return;
 
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.users.deleteFriendship({
-      friendId: this.profile.id,
-    });
-    loading.dismiss();
+    const response = await this.deletingFriend.run(() =>
+      this.serverActionsService.users.deleteFriendship({
+        friendId: profile.id,
+      }),
+    );
 
     if (!response) return;
 
@@ -368,6 +365,8 @@ export class ProfilePage {
       component: UserActionsPopoverPage,
       componentProps: {
         isBlockedByMe: this.isBlockedByMe,
+        runAction: (action: UserActionsPopoverAction) =>
+          this.runPopoverAction(action),
       },
       event,
     });
@@ -383,9 +382,11 @@ export class ProfilePage {
         return this.blockAndReportUserService.reportUser(this.profile);
       case "block":
         return this.block();
-      case "unblock":
-        return this.unblock();
     }
+  }
+
+  private async runPopoverAction(action: UserActionsPopoverAction) {
+    if (action === "unblock") await this.unblock();
   }
 
   async block() {
@@ -398,10 +399,11 @@ export class ProfilePage {
   }
 
   async unblock() {
-    if (!this.profile) return;
+    const profile = this.profile;
+    if (!profile) return;
 
-    const unblocked = await this.blockAndReportUserService.unblockUser(
-      this.profile,
+    const unblocked = await this.unblocking.run(() =>
+      this.blockAndReportUserService.unblockUser(profile),
     );
     if (unblocked) this.load();
   }

@@ -11,7 +11,6 @@ import {
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 
-import { LoadingService } from "../../../services/loading.service";
 import { CookingToolbarService } from "../../../services/cooking-toolbar.service";
 import { RouteMap, UtilService } from "../../../services/util.service";
 
@@ -23,6 +22,7 @@ import type { MealPlanItemSummary } from "@recipesage/prisma";
 import { parseNotes, inferRecipeNotation } from "@recipesage/util/shared";
 import { linkifyHtml } from "../../../utils/linkify";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import {
   IonHeader,
@@ -38,6 +38,7 @@ import {
   IonFooter,
   IonList,
   IonItemGroup,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   calendarOutline,
@@ -73,6 +74,7 @@ import { addIcons } from "ionicons";
     IonFooter,
     IonList,
     IonItemGroup,
+    IonSpinner,
   ],
 })
 export class MealPlanItemDetailsModalPage {
@@ -97,7 +99,6 @@ export class MealPlanItemDetailsModalPage {
   private alertCtrl = inject(AlertController);
   private serverActionsService = inject(ServerActionsService);
   cookingToolbarService = inject(CookingToolbarService);
-  private loadingService = inject(LoadingService);
 
   @Input({
     required: true,
@@ -110,6 +111,11 @@ export class MealPlanItemDetailsModalPage {
   @Input() customMealOptions: string | null = null;
 
   modal?: HTMLIonModalElement;
+
+  saving = createBusyState();
+  cloning = createBusyState();
+  deleting = createBusyState();
+  addingToShoppingList = createBusyState();
 
   parsedNotes: ReturnType<typeof parseNotes> = [];
 
@@ -156,14 +162,12 @@ export class MealPlanItemDetailsModalPage {
     const item = data?.items?.[0];
     if (!item) return;
 
-    const loading = this.loadingService.start();
-
-    const result =
-      await this.serverActionsService.mealPlans.updateMealPlanItems({
+    const result = await this.saving.run(() =>
+      this.serverActionsService.mealPlans.updateMealPlanItems({
         mealPlanId: this.mealPlanId,
         items: [{ id: this.mealItem.id, ...item }],
-      });
-    loading.dismiss();
+      }),
+    );
     if (!result) return;
 
     this.close({
@@ -190,15 +194,13 @@ export class MealPlanItemDetailsModalPage {
     const { data } = await modal.onDidDismiss();
     if (!data?.items?.length) return;
 
-    const loading = this.loadingService.start();
-
-    const result =
-      await this.serverActionsService.mealPlans.createMealPlanItems({
+    const result = await this.cloning.run(() =>
+      this.serverActionsService.mealPlans.createMealPlanItems({
         mealPlanId: this.mealPlanId,
         items: data.items,
-      });
+      }),
+    );
 
-    loading.dismiss();
     if (!result) return;
 
     this.close({
@@ -238,14 +240,12 @@ export class MealPlanItemDetailsModalPage {
   }
 
   async _delete() {
-    const loading = this.loadingService.start();
-
-    const result =
-      await this.serverActionsService.mealPlans.deleteMealPlanItems({
+    const result = await this.deleting.run(() =>
+      this.serverActionsService.mealPlans.deleteMealPlanItems({
         mealPlanId: this.mealPlanId,
         ids: [this.mealItem.id],
-      });
-    loading.dismiss();
+      }),
+    );
     if (!result) return;
 
     this.close({
@@ -254,14 +254,15 @@ export class MealPlanItemDetailsModalPage {
   }
 
   async addToShoppingList() {
-    if (!this.mealItem.recipe) return;
+    const recipeId = this.mealItem.recipe?.id;
+    if (!recipeId) return;
 
-    const loading = this.loadingService.start();
     // Fetch complete recipe (this page is provided with only topical recipe details)
-    const response = await this.serverActionsService.recipes.getRecipe({
-      id: this.mealItem.recipe.id,
-    });
-    loading.dismiss();
+    const response = await this.addingToShoppingList.run(() =>
+      this.serverActionsService.recipes.getRecipe({
+        id: recipeId,
+      }),
+    );
 
     if (response) {
       const addRecipeToShoppingListModal = await this.modalCtrl.create({

@@ -38,6 +38,12 @@
         </p>
       </ion-label>
     </null-state>
+    @if (loading && !messages.length) {
+      <ion-item lines="none">
+        <ion-spinner slot="start"></ion-spinner>
+        <ion-label>{{ "pages.assistant.loading" | translate }}</ion-label>
+      </ion-item>
+    }
     @for (message of messages; track trackByFn(i, message); let i = $index) {
       <div
         class="message"

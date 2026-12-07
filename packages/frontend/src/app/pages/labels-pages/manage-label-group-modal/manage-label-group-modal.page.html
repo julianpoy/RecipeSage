@@ -60,10 +60,25 @@
 </ion-content>
 
 <ion-footer class="ion-padding">
-  <ion-button (click)="save()" [disabled]="!title.length" expand="block">
+  <ion-button
+    (click)="save()"
+    [disabled]="!title.length || saving.busy()"
+    expand="block"
+  >
+    @if (saving.busy()) {
+      <ion-spinner slot="start" name="crescent"></ion-spinner>
+    }
     {{ "generic.save" | translate }}
   </ion-button>
-  <ion-button color="danger" (click)="delete()" expand="block">
+  <ion-button
+    color="danger"
+    (click)="delete()"
+    [disabled]="deleting.busy()"
+    expand="block"
+  >
+    @if (deleting.busy()) {
+      <ion-spinner slot="start" name="crescent"></ion-spinner>
+    }
     {{ "generic.delete" | translate }}
   </ion-button>
 </ion-footer>

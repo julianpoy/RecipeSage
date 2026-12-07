@@ -305,17 +305,27 @@
             fill="clear"
             color="primary"
             [attr.aria-label]="'pages.shoppingList.restoreAll' | translate"
-            (click)="completeItems(completedItems, false)"
+            (click)="restoreCompletedItems()"
+            [disabled]="restoringCompletedItems.busy()"
           >
-            <ion-icon name="arrow-undo-outline" slot="icon-only"></ion-icon>
+            @if (restoringCompletedItems.busy()) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <ion-icon name="arrow-undo-outline" slot="icon-only"></ion-icon>
+            }
           </ion-button>
           <ion-button
             fill="clear"
             color="danger"
             [attr.aria-label]="'pages.shoppingList.deleteAll' | translate"
-            (click)="removeItemsConfirm(completedItems)"
+            (click)="removeCompletedItemsConfirm()"
+            [disabled]="removingCompletedItems.busy()"
           >
-            <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+            @if (removingCompletedItems.busy()) {
+              <ion-spinner name="crescent" color="danger"></ion-spinner>
+            } @else {
+              <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+            }
           </ion-button>
         </ion-list-header>
         <ion-item-group>

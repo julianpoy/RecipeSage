@@ -97,11 +97,19 @@
       </ion-label>
     </ion-item>
 
-    <ion-item (click)="closeWithAction('unpublish')" button [detail]="false">
+    <ion-item
+      (click)="runActionAndClose('unpublish')"
+      button
+      [detail]="false"
+      [disabled]="runningAction.isAnyBusy()"
+    >
       <ion-icon color="danger" name="trash-outline" slot="start"></ion-icon>
       <ion-label color="danger">
         {{ "pages.discoverRecipe.unpublish" | translate }}
       </ion-label>
+      @if (runningAction.isBusy("unpublish")) {
+        <ion-spinner slot="end" name="crescent" color="danger"></ion-spinner>
+      }
     </ion-item>
   } @else {
     <ion-item (click)="closeWithAction('report')" button [detail]="false">

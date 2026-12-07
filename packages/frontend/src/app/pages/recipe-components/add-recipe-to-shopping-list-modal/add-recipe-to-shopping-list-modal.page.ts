@@ -15,13 +15,13 @@ import {
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 
-import { LoadingService } from "../../../services/loading.service";
 import { UtilService } from "../../../services/util.service";
 import { NewShoppingListModalPage } from "../../shopping-list-components/new-shopping-list-modal/new-shopping-list-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { SelectIngredientsComponent } from "../../../components/select-ingredients/select-ingredients.component";
 import type { UnitSystem } from "../../../modals/scale-recipe/scale-recipe.component";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 import type { RecipeSummary, ShoppingListSummary } from "@recipesage/prisma";
 import {
   SHOPPING_LIST_ITEMS_TITLE_LENGTH_LIMIT,
@@ -40,6 +40,7 @@ import {
   IonSelectOption,
   IonLabel,
   IonFooter,
+  IonSpinner,
   IonList,
   IonItemGroup,
 } from "@ionic/angular";
@@ -67,6 +68,7 @@ import { addIcons } from "ionicons";
     IonSelectOption,
     IonLabel,
     IonFooter,
+    IonSpinner,
     IonList,
     IonItemGroup,
   ],
@@ -74,7 +76,6 @@ import { addIcons } from "ionicons";
 export class AddRecipeToShoppingListModalPage {
   navCtrl = inject(NavController);
   translate = inject(TranslateService);
-  loadingService = inject(LoadingService);
   utilService = inject(UtilService);
   toastCtrl = inject(ToastController);
   alertCtrl = inject(AlertController);
@@ -97,7 +98,7 @@ export class AddRecipeToShoppingListModalPage {
 
   destinationShoppingList?: ShoppingListSummary;
 
-  saving = false;
+  saving = createBusyState();
 
   constructor() {
     addIcons({ closeOutline, listOutline });
@@ -153,13 +154,11 @@ export class AddRecipeToShoppingListModalPage {
   }
 
   async save() {
-    if (this.saving) return;
     if (!this.destinationShoppingList) return;
 
-    this.saving = true;
-    const loading = this.loadingService.start();
-
     this.saveLastUsedShoppingList();
+
+    const shoppingListId = this.destinationShoppingList.id;
 
     const items = Object.entries(this.selectedIngredientsByRecipe)
       .map(([recipeId, ingredients]) =>
@@ -174,20 +173,16 @@ export class AddRecipeToShoppingListModalPage {
       .filter((item) => item.title.length > 0);
 
     if (items.length === 0) {
-      this.saving = false;
-      loading.dismiss();
       this.modalCtrl.dismiss();
       return;
     }
 
-    const response =
-      await this.serverActionsService.shoppingLists.createShoppingListItems({
-        shoppingListId: this.destinationShoppingList.id,
+    const response = await this.saving.run(() =>
+      this.serverActionsService.shoppingLists.createShoppingListItems({
+        shoppingListId,
         items,
-      });
-
-    this.saving = false;
-    loading.dismiss();
+      }),
+    );
     if (!response) return;
 
     this.modalCtrl.dismiss();

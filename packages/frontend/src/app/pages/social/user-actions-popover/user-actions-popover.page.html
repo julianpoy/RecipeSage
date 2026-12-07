@@ -7,11 +7,19 @@
   </ion-item>
 
   @if (isBlockedByMe) {
-    <ion-item (click)="closeWithAction('unblock')" button [detail]="false">
+    <ion-item
+      (click)="runActionAndClose('unblock')"
+      button
+      [detail]="false"
+      [disabled]="runningAction.isAnyBusy()"
+    >
       <ion-icon name="ban-outline" slot="start"></ion-icon>
       <ion-label>
         {{ "pages.userActionsPopover.unblock" | translate }}
       </ion-label>
+      @if (runningAction.isBusy("unblock")) {
+        <ion-spinner slot="end" name="crescent"></ion-spinner>
+      }
     </ion-item>
   } @else {
     <ion-item (click)="closeWithAction('block')" button [detail]="false">

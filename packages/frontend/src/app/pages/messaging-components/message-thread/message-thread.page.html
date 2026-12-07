@@ -23,6 +23,14 @@
 
 <ion-content #content class="ion-padding">
   <div class="page-wrapper">
+    @if (loading && !messages.length) {
+      <null-state>
+        <ion-spinner virtualSlot="header"></ion-spinner>
+        <ion-label virtualSlot="body">
+          <p>{{ "pages.messageThread.loading" | translate }}</p>
+        </ion-label>
+      </null-state>
+    }
     @for (item of messages; track trackByFn(i, item); let i = $index) {
       <div
         class="message"
@@ -138,7 +146,14 @@
               | translate: { name: otherUserName }
           }}
         </ion-label>
-        <ion-button (click)="unblock()" slot="end">
+        <ion-button
+          (click)="unblock()"
+          slot="end"
+          [disabled]="unblocking.busy()"
+        >
+          @if (unblocking.busy()) {
+            <ion-spinner slot="start" name="crescent"></ion-spinner>
+          }
           {{ "pages.messageThread.unblock" | translate }}
         </ion-button>
       </ion-item>

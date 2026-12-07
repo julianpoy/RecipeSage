@@ -122,6 +122,13 @@
           </ion-button>
         </ion-item>
       }
+    } @else if (loading) {
+      <null-state>
+        <ion-spinner virtualSlot="header"></ion-spinner>
+        <ion-label virtualSlot="body">
+          <p>{{ "pages.jobs.loading" | translate }}</p>
+        </ion-label>
+      </null-state>
     } @else {
       <null-state>
         <ion-icon

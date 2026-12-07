@@ -21,6 +21,7 @@ import {
   IonSelectOption,
   IonButton,
   IonIcon,
+  IonSpinner,
 } from "@ionic/angular";
 import { copyOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -28,7 +29,6 @@ import { OAUTH_SCOPES, type OAuthScope } from "@recipesage/util/shared";
 
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { RouteMap, UtilService } from "../../../services/util.service";
-import { LoadingService } from "../../../services/loading.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import type {
   RouterInputs,
@@ -36,6 +36,8 @@ import type {
 } from "../../../services/server-actions/actions-base";
 import { serverConfig } from "../../../utils/serverConfig";
 import { OAUTH_SCOPE_I18N } from "../../../utils/OAUTH_SCOPE_I18N";
+import { createBusyState } from "../../../utils/createBusyState";
+import { createBusyStateById } from "../../../utils/createBusyStateById";
 
 type ExpiresInDays =
   RouterInputs["personalAccessTokens"]["createPersonalAccessToken"]["expiresInDays"];
@@ -66,6 +68,7 @@ type ExpiresInDays =
     IonSelectOption,
     IonButton,
     IonIcon,
+    IonSpinner,
   ],
 })
 export class ConnectedAppsPage {
@@ -73,7 +76,6 @@ export class ConnectedAppsPage {
   private toastCtrl = inject(ToastController);
   private translate = inject(TranslateService);
   private utilService = inject(UtilService);
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
 
   defaultBackHref: string = RouteMap.SettingsPage.getPath();
@@ -90,7 +92,9 @@ export class ConnectedAppsPage {
   loading = true;
   connectionsLoadFailed = false;
   personalAccessTokensLoadFailed = false;
-  creatingToken = false;
+  creatingToken = createBusyState();
+  removingConnection = createBusyStateById();
+  deletingPersonalAccessToken = createBusyStateById();
 
   newTokenName = "";
   newTokenScopes = new Set<OAuthScope>(OAUTH_SCOPES);
@@ -106,12 +110,10 @@ export class ConnectedAppsPage {
   }
 
   async load() {
-    const loading = this.loadingService.start();
     const [connections, personalAccessTokens] = await Promise.all([
       this.serverActionsService.oauth.getOAuthConnections(),
       this.serverActionsService.personalAccessTokens.getPersonalAccessTokens(),
     ]);
-    loading.dismiss();
 
     this.connectionsLoadFailed = !connections;
     this.personalAccessTokensLoadFailed = !personalAccessTokens;
@@ -205,18 +207,20 @@ export class ConnectedAppsPage {
         {
           text: remove,
           role: "destructive",
-          handler: async () => {
-            const loading = this.loadingService.start();
-            await this.serverActionsService.oauth.revokeOAuthConnection({
-              id: connection.id,
-            });
-            loading.dismiss();
-            this.load();
-          },
         },
       ],
     });
-    alert.present();
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    if (role !== "destructive") return;
+
+    await this.removingConnection.run(connection.id, () =>
+      this.serverActionsService.oauth.revokeOAuthConnection({
+        id: connection.id,
+      }),
+    );
+    await this.load();
   }
 
   async deletePersonalAccessToken(
@@ -244,20 +248,20 @@ export class ConnectedAppsPage {
         {
           text: deleteText,
           role: "destructive",
-          handler: async () => {
-            const loading = this.loadingService.start();
-            await this.serverActionsService.personalAccessTokens.deletePersonalAccessToken(
-              {
-                id: personalAccessToken.id,
-              },
-            );
-            loading.dismiss();
-            this.load();
-          },
         },
       ],
     });
-    alert.present();
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    if (role !== "destructive") return;
+
+    await this.deletingPersonalAccessToken.run(personalAccessToken.id, () =>
+      this.serverActionsService.personalAccessTokens.deletePersonalAccessToken({
+        id: personalAccessToken.id,
+      }),
+    );
+    await this.load();
   }
 
   async createPersonalAccessToken() {
@@ -290,20 +294,13 @@ export class ConnectedAppsPage {
       return;
     }
 
-    if (this.creatingToken) return;
-    this.creatingToken = true;
-
-    const loading = this.loadingService.start();
-    const response =
-      await this.serverActionsService.personalAccessTokens.createPersonalAccessToken(
-        {
-          name,
-          scopes,
-          expiresInDays: this.newTokenExpiresInDays,
-        },
-      );
-    loading.dismiss();
-    this.creatingToken = false;
+    const response = await this.creatingToken.run(() =>
+      this.serverActionsService.personalAccessTokens.createPersonalAccessToken({
+        name,
+        scopes,
+        expiresInDays: this.newTokenExpiresInDays,
+      }),
+    );
     if (!response) return;
 
     this.createdToken = response.token;

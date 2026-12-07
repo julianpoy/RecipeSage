@@ -314,6 +314,7 @@
 
   "pages.recipeDetails.tabTitle": "Recipe Details - RecipeSage",
   "pages.recipeDetails.pageTitle": "Recipe Details",
+  "pages.recipeDetails.loading": "Loading recipe...",
   "pages.recipeDetails.rating": "Rating",
   "pages.recipeDetails.ratingValue": "{{rating}} out of 5",
   "pages.recipeDetails.untitled": "Untitled",
@@ -761,6 +762,7 @@
 
   "pages.assistant.tabTitle": "Cooking Assistant - RecipeSage",
   "pages.assistant.title": "Cooking Assistant",
+  "pages.assistant.loading": "Loading messages...",
   "pages.assistant.welcome.1": "Welcome to the RecipeSage cooking assistant!",
   "pages.assistant.welcome.2": "The cooking assistant can respond to your cooking questions and help create recipes.",
   "pages.assistant.welcome.3": "Each message you send consumes one cooking credit from your daily allowance, which is shared with features like recipe clipping and imports. Contributors receive unlimited messaging.",
@@ -769,6 +771,7 @@
   "pages.assistant.messageSize": "Your message is too long. Please send a shorter message.",
 
   "pages.messageThread.tabTitle": "Conversation - RecipeSage",
+  "pages.messageThread.loading": "Loading conversation...",
   "pages.messageThread.clickToOpen": "Click to open",
   "pages.messageThread.recipeDeleted": "Recipe deleted",
   "pages.messageThread.yourRecipeDeleted": "Your copy of this recipe no longer exists",
@@ -822,6 +825,7 @@
   "pages.editRecipe.tabTitle": "Edit Recipe - RecipeSage",
   "pages.editRecipe.title.edit": "Edit Recipe",
   "pages.editRecipe.title.new": "New Recipe",
+  "pages.editRecipe.loading": "Loading recipe...",
   "pages.editRecipe.showClipOptions": "Autofill recipe from...",
   "pages.editRecipe.autoclip": "Autofill from URL",
   "pages.editRecipe.clipText": "Autofill from text",
@@ -932,6 +936,7 @@
   "pages.account.tabTitle": "Account & Credentials - RecipeSage",
   "pages.account.title": "Account & Credentials",
   "pages.account.description": "Here you can update and change aspects about your account",
+  "pages.account.loading": "Loading your account...",
   "pages.account.creds.title": "Credentials and Details",
   "pages.account.creds.name": "Name/Nickname",
   "pages.account.creds.name.save": "Save Name",
@@ -1750,6 +1755,7 @@
   "pages.jobs.title": "Background Jobs",
   "pages.jobs.subtitle": "Background jobs continue to run even if you close the app once started.",
   "pages.jobs.empty": "You have no background jobs yet.",
+  "pages.jobs.loading": "Loading your jobs...",
   "pages.jobs.job.import": "Import",
   "pages.jobs.job.export": "Export",
   "pages.jobs.job.export.pdf": "PDF export",
@@ -1915,6 +1921,7 @@
 
   "pages.connectedApps.tabTitle": "Connected Apps - RecipeSage",
   "pages.connectedApps.title": "Connected Apps",
+  "pages.connectedApps.loading": "Loading...",
   "pages.connectedApps.address.title": "Connection Address",
   "pages.connectedApps.address.description": "Connect external apps or AI assistants to your RecipeSage account. Paste this address into the app, then sign in and choose what the app can do.",
   "pages.connectedApps.address.personalUseOnly": "Like all of RecipeSage, connected apps and access tokens are for personal use only, under the RecipeSage Terms of Service. Any commercial use of RecipeSage requires a commercial license. Contact me to request one.",
@@ -2258,6 +2265,7 @@
 
   "pages.discover.tabTitle": "Discover Recipes - RecipeSage",
   "pages.discover.title": "Discover",
+  "pages.discover.loading": "Loading recipes...",
   "pages.discover.search.placeholder": "Search for titles or ingredients",
   "pages.discover.filters.title": "Filter",
   "pages.discover.filters.language": "Language",
@@ -2342,6 +2350,7 @@
   "pages.discover.categories.noCook": "No-cook",
   "pages.discoverRecipe.tabTitle": "Discover Recipe - RecipeSage",
   "pages.discoverRecipe.pageTitle": "Discover",
+  "pages.discoverRecipe.loading": "Loading recipe...",
   "pages.discoverRecipe.categories": "Categories",
   "pages.discoverRecipe.author": "Author:",
   "pages.discoverRecipe.rateThis": "Rate this recipe:",
@@ -2364,6 +2373,7 @@
   "pages.publishDiscoverRecipe.tabTitle": "Publish to Discover - RecipeSage",
   "pages.publishDiscoverRecipe.title.publish": "Publish to Discover",
   "pages.publishDiscoverRecipe.title.edit": "Edit Discover Recipe",
+  "pages.publishDiscoverRecipe.loading": "Loading recipe...",
   "pages.publishDiscoverRecipe.input.language": "Language",
   "pages.publishDiscoverRecipe.input.linkedRecipes": "Linked recipes",
   "pages.publishDiscoverRecipe.tos.agreeLabel": "I agree to the RecipeSage Terms of Service and Sharing Policy.",
@@ -2408,6 +2418,7 @@
   "pages.shareProfileModal.shareTitle": "{{name}}'s RecipeSage profile",
   "pages.shareProfileModal.shareBody": "Click to view {{name}}'s public RecipeSage profile:",
   "pages.shareProfileModal.errorLoadingProfileUrl": "Error loading profile url",
+  "pages.shareProfileModal.loading": "Loading profile...",
 
   "components.cookingToolbar.clear": "Clear All Pinned Recipes?",
   "components.timersToolbar.done": "Done",
@@ -2499,6 +2510,7 @@
   "components.selectLabel.select": "Click to select",
   "components.selectLabel.search": "Type to search for a label...",
   "components.selectLabel.null": "No labels called \"{{name}}\"",
+  "components.selectLabel.loading": "Loading labels...",
 
   "components.selectMultipleItems.null": "No results for {{searchText}}",
   "components.selectMultipleItems.select": "Click to select",

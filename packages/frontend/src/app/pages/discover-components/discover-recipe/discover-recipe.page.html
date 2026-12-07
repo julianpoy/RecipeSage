@@ -17,6 +17,15 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
+  @if (loading) {
+    <null-state>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.discoverRecipe.loading" | translate }}</p>
+      </ion-label>
+    </null-state>
+  }
+
   @if (notFound) {
     <div class="not-found">
       <p>{{ "pages.discoverRecipe.notFound" | translate }}</p>
@@ -122,13 +131,21 @@
       @if (!isAuthor()) {
         <div class="actions">
           @if (isLoggedIn()) {
-            <ion-button (click)="save()" [disabled]="saving">
-              <ion-icon name="bookmark-outline" slot="start"></ion-icon>
+            <ion-button (click)="save()" [disabled]="saving.busy()">
+              @if (saving.busy()) {
+                <ion-spinner slot="start" name="crescent"></ion-spinner>
+              } @else {
+                <ion-icon name="bookmark-outline" slot="start"></ion-icon>
+              }
               {{ "pages.discoverRecipe.save" | translate }}
             </ion-button>
           } @else {
-            <ion-button (click)="authAndSave()" [disabled]="saving">
-              <ion-icon name="bookmark-outline" slot="start"></ion-icon>
+            <ion-button (click)="authAndSave()" [disabled]="saving.busy()">
+              @if (saving.busy()) {
+                <ion-spinner slot="start" name="crescent"></ion-spinner>
+              } @else {
+                <ion-icon name="bookmark-outline" slot="start"></ion-icon>
+              }
               {{ "pages.discoverRecipe.save" | translate }}
             </ion-button>
           }

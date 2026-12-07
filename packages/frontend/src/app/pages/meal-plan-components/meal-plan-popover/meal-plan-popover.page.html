@@ -123,10 +123,18 @@
   <ion-list-header>
     {{ "pages.mealPlanPopover.dangerZone.title" | translate }}
   </ion-list-header>
-  <ion-item (click)="deleteMealPlan()" button [detail]="false">
+  <ion-item
+    (click)="deleteMealPlan()"
+    button
+    [detail]="false"
+    [disabled]="deleting.busy()"
+  >
     <ion-icon color="danger" name="trash-outline" slot="start"></ion-icon>
     <ion-label color="danger">
       {{ "pages.mealPlanPopover.dangerZone.delete" | translate }}
     </ion-label>
+    @if (deleting.busy()) {
+      <ion-spinner slot="end" name="crescent" color="danger"></ion-spinner>
+    }
   </ion-item>
 </ion-list>

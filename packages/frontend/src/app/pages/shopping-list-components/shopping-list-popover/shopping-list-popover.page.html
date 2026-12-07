@@ -137,7 +137,12 @@
     {{ "pages.shoppingListPopover.dangerZone.title" | translate }}
   </ion-list-header>
 
-  <ion-item (click)="removeAllItems()" button [detail]="false">
+  <ion-item
+    (click)="removeAllItems()"
+    button
+    [detail]="false"
+    [disabled]="removingAllItems.busy()"
+  >
     <ion-icon
       color="danger"
       name="remove-circle-outline"
@@ -146,12 +151,23 @@
     <ion-label color="danger">
       {{ "pages.shoppingListPopover.removeAll" | translate }}
     </ion-label>
+    @if (removingAllItems.busy()) {
+      <ion-spinner slot="end" name="crescent" color="danger"></ion-spinner>
+    }
   </ion-item>
 
-  <ion-item (click)="deleteList()" button [detail]="false">
+  <ion-item
+    (click)="deleteList()"
+    button
+    [detail]="false"
+    [disabled]="deleting.busy()"
+  >
     <ion-icon color="danger" name="trash-outline" slot="start"></ion-icon>
     <ion-label color="danger">
       {{ "pages.shoppingListPopover.delete" | translate }}
     </ion-label>
+    @if (deleting.busy()) {
+      <ion-spinner slot="end" name="crescent" color="danger"></ion-spinner>
+    }
   </ion-item>
 </ion-list>

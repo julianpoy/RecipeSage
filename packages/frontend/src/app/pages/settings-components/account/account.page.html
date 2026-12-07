@@ -33,7 +33,11 @@
                 (click)="saveName()"
                 slot="end"
                 class="ion-align-self-center"
+                [disabled]="savingName.busy()"
               >
+                @if (savingName.busy()) {
+                  <ion-spinner slot="start" name="crescent"></ion-spinner>
+                }
                 {{ "pages.account.creds.name.save" | translate }}
               </ion-button>
             }
@@ -54,7 +58,11 @@
                 (click)="saveEmail()"
                 slot="end"
                 class="ion-align-self-center"
+                [disabled]="savingEmail.busy()"
               >
+                @if (savingEmail.busy()) {
+                  <ion-spinner slot="start" name="crescent"></ion-spinner>
+                }
                 {{ "pages.account.creds.email.save" | translate }}
               </ion-button>
             }
@@ -85,7 +93,11 @@
                 (click)="savePassword()"
                 slot="end"
                 class="ion-align-self-center"
+                [disabled]="savingPassword.busy()"
               >
+                @if (savingPassword.busy()) {
+                  <ion-spinner slot="start" name="crescent"></ion-spinner>
+                }
                 {{ "pages.account.creds.password.save" | translate }}
               </ion-button>
             </ion-item>
@@ -441,15 +453,39 @@
           }}</ion-label>
         </ion-list-header>
         <ion-item-group>
-          <ion-item button [detail]="false" (click)="deleteAllRecipes()">
+          <ion-item
+            button
+            [detail]="false"
+            (click)="deleteAllRecipes()"
+            [disabled]="deletingAllRecipes.busy()"
+          >
             <ion-label color="danger">
               {{ "pages.account.dangerZone.deleteAllRecipes" | translate }}
             </ion-label>
+            @if (deletingAllRecipes.busy()) {
+              <ion-spinner
+                slot="end"
+                name="crescent"
+                color="danger"
+              ></ion-spinner>
+            }
           </ion-item>
-          <ion-item button [detail]="false" (click)="deleteAccount()">
+          <ion-item
+            button
+            [detail]="false"
+            (click)="deleteAccount()"
+            [disabled]="deletingAccount.busy()"
+          >
             <ion-label color="danger">
               {{ "pages.account.dangerZone.deleteAccount" | translate }}
             </ion-label>
+            @if (deletingAccount.busy()) {
+              <ion-spinner
+                slot="end"
+                name="crescent"
+                color="danger"
+              ></ion-spinner>
+            }
           </ion-item>
         </ion-item-group>
         <ion-note>
@@ -459,5 +495,14 @@
         </ion-note>
       </ion-list>
     </div>
+  </ion-content>
+} @else if (loading || !me()) {
+  <ion-content [fullscreen]="true">
+    <null-state>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.account.loading" | translate }}</p>
+      </ion-label>
+    </null-state>
   </ion-content>
 }

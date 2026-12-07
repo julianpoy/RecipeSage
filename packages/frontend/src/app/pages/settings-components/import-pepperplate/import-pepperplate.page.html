@@ -52,7 +52,10 @@
 
     <br />
 
-    <ion-button (click)="submit()">
+    <ion-button (click)="submit()" [disabled]="submitting.busy()">
+      @if (submitting.busy()) {
+        <ion-spinner slot="start" name="crescent"></ion-spinner>
+      }
       {{ "generic.submit" | translate }}
     </ion-button>
   </div>

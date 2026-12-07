@@ -133,14 +133,28 @@
 
       <div class="ion-padding">
         @if (showLogin) {
-          <ion-button expand="block" [disabled]="loading" (click)="auth()">{{
-            "pages.auth.button.login" | translate
-          }}</ion-button>
+          <ion-button
+            expand="block"
+            [disabled]="loggingIn.busy()"
+            (click)="auth()"
+          >
+            @if (loggingIn.busy()) {
+              <ion-spinner slot="start" name="crescent"></ion-spinner>
+            }
+            {{ "pages.auth.button.login" | translate }}
+          </ion-button>
         }
         @if (!showLogin) {
-          <ion-button expand="block" [disabled]="loading" (click)="auth()">{{
-            "pages.auth.button.register" | translate
-          }}</ion-button>
+          <ion-button
+            expand="block"
+            [disabled]="loggingIn.busy()"
+            (click)="auth()"
+          >
+            @if (loggingIn.busy()) {
+              <ion-spinner slot="start" name="crescent"></ion-spinner>
+            }
+            {{ "pages.auth.button.register" | translate }}
+          </ion-button>
         }
       </div>
 
@@ -168,9 +182,17 @@
 
       <div>
         @if (showLogin) {
-          <ion-button fill="clear" expand="block" (click)="forgotPassword()">{{
-            "pages.auth.button.forgotPassword" | translate
-          }}</ion-button>
+          <ion-button
+            fill="clear"
+            expand="block"
+            [disabled]="sendingPasswordReset.busy()"
+            (click)="forgotPassword()"
+          >
+            @if (sendingPasswordReset.busy()) {
+              <ion-spinner slot="start" name="crescent"></ion-spinner>
+            }
+            {{ "pages.auth.button.forgotPassword" | translate }}
+          </ion-button>
         }
       </div>
 

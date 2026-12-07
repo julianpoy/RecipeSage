@@ -13,7 +13,6 @@ import {
 } from "@ionic/angular";
 import { Datasource, UiScrollModule } from "ngx-ui-scroll";
 
-import { LoadingService } from "../../services/loading.service";
 import { WebsocketService } from "../../services/websocket.service";
 import { EventName, EventService } from "../../services/event.service";
 import { RouteMap, UtilService } from "../../services/util.service";
@@ -39,6 +38,7 @@ import type {
 import { countActiveNutritionRanges } from "../../utils/nutritionFilter";
 import { maybeRequestPersistentStorage } from "../../utils/persistentStorage";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
+import { createBusyState } from "../../utils/createBusyState";
 import { IS_NATIVE_IOS } from "../../utils/isNativeIOS";
 import { LogoIconComponent } from "../../components/logo-icon/logo-icon.component";
 import { NullStateComponent } from "../../components/null-state/null-state.component";
@@ -122,7 +122,6 @@ export class HomePage implements OnDestroy {
   private events = inject(EventService);
   private translate = inject(TranslateService);
   private popoverCtrl = inject(PopoverController);
-  private loadingService = inject(LoadingService);
   private alertCtrl = inject(AlertController);
   private preferencesService = inject(PreferencesService);
   private websocketService = inject(WebsocketService);
@@ -150,6 +149,8 @@ export class HomePage implements OnDestroy {
   inFlightFetches = new Map<number, Promise<void>>();
 
   loading = true;
+  labelingSelectedRecipes = createBusyState();
+  deletingSelectedRecipes = createBusyState();
   selectedRecipeIds: string[] = [];
   selectionMode = false;
 
@@ -316,10 +317,7 @@ export class HomePage implements OnDestroy {
     }
 
     if (this.reloadPending) {
-      const loading = this.loadingService.start();
-      this.resetAndLoadAll(true).finally(() => {
-        loading.dismiss();
-      });
+      this.resetAndLoadAll(true);
     }
 
     this.fetchFriends();
@@ -351,15 +349,8 @@ export class HomePage implements OnDestroy {
   };
 
   onImportComplete = () => {
-    this.resetAndLoadAllWithProgressIndicator(true);
+    this.resetAndLoadAll(true);
   };
-
-  resetAndLoadAllWithProgressIndicator(scrollToLastPosition?: boolean) {
-    const loading = this.loadingService.start();
-    this.resetAndLoadAll(scrollToLastPosition).finally(() => {
-      loading.dismiss();
-    });
-  }
 
   setReloadPending = () => {
     this.reloadPending = true;
@@ -604,7 +595,7 @@ export class HomePage implements OnDestroy {
     const generation = this.recipeLoadGeneration;
 
     if (this.searchText && this.searchText.trim().length > 0) {
-      await this.search(this.searchText, generation);
+      await this.fetchSearchResults(this.searchText, generation);
     } else {
       await this.loadRecipes(0);
     }
@@ -777,42 +768,32 @@ export class HomePage implements OnDestroy {
     event.target.blur();
   }
 
-  async search(text: string, existingGeneration?: number) {
-    if (text.trim().length === 0) {
-      this.searchText = "";
-      this.resetAndLoadRecipes();
-      return;
-    }
+  async search(text: string) {
+    this.searchText = text.trim().length === 0 ? "" : text;
+    await this.resetAndLoadRecipes();
+  }
 
-    const generation = existingGeneration ?? ++this.recipeLoadGeneration;
-    const loading = this.loadingService.start();
-
-    this.searchText = text;
-
+  private async fetchSearchResults(text: string, generation: number) {
     const includeAllFriends =
       !this.userId &&
       (this.preferences[MyRecipesPreferenceKey.IncludeFriends] === "yes" ||
         this.preferences[MyRecipesPreferenceKey.IncludeFriends] === "search");
 
-    const result = await this.serverActionsService.recipes
-      .searchRecipes({
-        searchTerm: text,
-        folder: this.folder,
-        labels: this.selectedLabels.length ? this.selectedLabels : undefined,
-        labelIntersection:
-          this.preferences[MyRecipesPreferenceKey.EnableLabelIntersection],
-        includeAllFriends,
-        ratings: this.ratingFilter.length ? this.ratingFilter : undefined,
-        nutritionFilter: this.activeNutritionFilter(),
-        userIds: this.userId ? [this.userId] : undefined,
-      })
-      .finally(loading.dismiss);
+    const result = await this.serverActionsService.recipes.searchRecipes({
+      searchTerm: text,
+      folder: this.folder,
+      labels: this.selectedLabels.length ? this.selectedLabels : undefined,
+      labelIntersection:
+        this.preferences[MyRecipesPreferenceKey.EnableLabelIntersection],
+      includeAllFriends,
+      ratings: this.ratingFilter.length ? this.ratingFilter : undefined,
+      nutritionFilter: this.activeNutritionFilter(),
+      userIds: this.userId ? [this.userId] : undefined,
+    });
 
     if (this.recipeLoadGeneration !== generation) return;
 
-    this.resetRecipes();
     this.recipes = result?.recipes || [];
-    await this.datasource.adapter.reset();
   }
 
   selectRecipe(recipe: RecipeSummaryLite) {
@@ -895,24 +876,27 @@ export class HomePage implements OnDestroy {
         },
         {
           text: save,
-          handler: async ({ labelName }) => {
-            if (!this.selectedRecipeIds.length) return;
-
-            const loading = this.loadingService.start();
-            const response = await this.serverActionsService.labels.upsertLabel(
-              {
-                title: labelName.toLowerCase(),
-                addToRecipeIds: this.selectedRecipeIds,
-              },
-            );
-            if (!response) return loading.dismiss();
-            await this.resetAndLoadAll();
-            loading.dismiss();
-          },
+          role: "confirm",
         },
       ],
     });
-    prompt.present();
+    await prompt.present();
+
+    const { data, role } = await prompt.onDidDismiss<{
+      values: { labelName: string };
+    }>();
+    if (role !== "confirm" || !data) return;
+    if (!this.selectedRecipeIds.length) return;
+
+    const labelName = data.values.labelName;
+    await this.labelingSelectedRecipes.run(async () => {
+      const response = await this.serverActionsService.labels.upsertLabel({
+        title: labelName.toLowerCase(),
+        addToRecipeIds: this.selectedRecipeIds,
+      });
+      if (!response) return;
+      await this.resetAndLoadAll();
+    });
   }
 
   async exportSelectedRecipes() {
@@ -1031,30 +1015,29 @@ export class HomePage implements OnDestroy {
         },
         {
           text: del,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: async () => {
-            if (!this.selectedRecipeIds.length) return;
-
-            const loading = this.loadingService.start();
-            try {
-              const response =
-                await this.serverActionsService.recipes.deleteRecipesByIds({
-                  ids: this.selectedRecipeIds,
-                });
-              if (!response) return;
-              for (const id of this.selectedRecipeIds) {
-                this.cookingToolbarService.unpinRecipe(id);
-              }
-              this.clearSelectedRecipes();
-              await this.resetAndLoadAll();
-            } finally {
-              loading.dismiss();
-            }
-          },
         },
       ],
     });
-    alert.present();
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    if (role !== "destructive") return;
+    if (!this.selectedRecipeIds.length) return;
+
+    await this.deletingSelectedRecipes.run(async () => {
+      const response =
+        await this.serverActionsService.recipes.deleteRecipesByIds({
+          ids: this.selectedRecipeIds,
+        });
+      if (!response) return;
+      for (const id of this.selectedRecipeIds) {
+        this.cookingToolbarService.unpinRecipe(id);
+      }
+      this.clearSelectedRecipes();
+      await this.resetAndLoadAll();
+    });
   }
 
   getCardClass(recipe: RecipeSummaryLite) {
