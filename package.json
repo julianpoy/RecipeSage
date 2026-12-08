@@ -36,7 +36,7 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.113",
     "@ai-sdk/google": "^4.0.130",
-    "@ai-sdk/openai": "^4.0.127",
+    "@ai-sdk/openai": "^4.0.128",
     "@angular/common": "22.2.6",
     "@angular/core": "22.2.6",
     "@angular/forms": "22.2.6",
@@ -93,7 +93,7 @@
     "@trpc/client": "^11.36.0",
     "@trpc/server": "^11.36.0",
     "accept-language": "^3.0.20",
-    "ai": "^7.0.187",
+    "ai": "^7.0.188",
     "apple-signin-auth": "^2.1.0",
     "axios": "^1.20.0",
     "body-parser": "~2.4.0",
