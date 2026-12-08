@@ -117,8 +117,8 @@ importers:
         specifier: ^42.2.0
         version: 42.2.0
       '@ionic/angular':
-        specifier: ^9.0.11
-        version: 9.0.11(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/forms@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2))(@angular/router@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2))(rxjs@7.8.2)(zone.js@0.16.3)
+        specifier: ^9.0.15
+        version: 9.0.15(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/forms@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2))(@angular/router@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2))(rxjs@7.8.2)(zone.js@0.16.3)
       '@mindlib-capacitor/send-intent':
         specifier: ^8.0.6
         version: 8.0.6(@capacitor/core@8.6.2)
@@ -157,10 +157,10 @@ importers:
         version: 7.10.1(@opentelemetry/api@1.10.0)
       '@rdlabo/ionic-theme-ios27':
         specifier: 2.0.2
-        version: 2.0.2(@capacitor/core@8.6.2)(@ionic/core@9.0.11)
+        version: 2.0.2(@capacitor/core@8.6.2)(@ionic/core@9.0.15)
       '@rdlabo/ionic-theme-md3':
         specifier: ^9.3.0
-        version: 9.3.0(@ionic/core@9.0.11)
+        version: 9.3.0(@ionic/core@9.0.15)
       '@recipesage/unitz-ts':
         specifier: ^1.0.2
         version: 1.0.2
@@ -3701,8 +3701,8 @@ packages:
       '@schematics/angular': '>=21.0.0 <23.0.0'
       typescript: '>=5.9.0 <6.1.0'
 
-  '@ionic/angular@9.0.11':
-    resolution: {integrity: sha512-icfrZkFIByewTG+FH84acKP2YqbkH9PxKy1VP1Y0v2GiTqo5ZroxmrqB5DcXCmn5M1XIEWMtm0qh/SjParz4Jw==}
+  '@ionic/angular@9.0.15':
+    resolution: {integrity: sha512-rbnYVTXy+1cU+5ojpl/JrGu76Dt3Z9aLBqTRIcHaeUXqH9CTMLoVzLq80O+jrRtgteY2Wim2u5PQfBmqX9Qjfw==}
     peerDependencies:
       '@angular/core': '>=18.0.0'
       '@angular/forms': '>=18.0.0'
@@ -3717,8 +3717,8 @@ packages:
     resolution: {integrity: sha512-TshtaFQsovB4NWRBydbNFawql6yul7d5bMiW1WYYf17hd99V6xdDdk3vtF51bw6sLkxON3bDQpWsnUc9/hVo3g==}
     engines: {node: '>=16.0.0'}
 
-  '@ionic/core@9.0.11':
-    resolution: {integrity: sha512-QK0GC6Wnd2VH6fyVf6e89Ckr2kYEDBf0WBRXPJmKuJFNUYAd0WAvpxu0FSJMmpSH60v0mWvyj1VUYoI+e9awaQ==}
+  '@ionic/core@9.0.15':
+    resolution: {integrity: sha512-wAW5Z0VkVnwXZvtHL0JWI1uPm1XsloyaDT483mF2Wm/Tu7blLxYi0A0sITqnQS5yMBttVC02HMU7lTnotTubaA==}
     engines: {node: '>= 16'}
 
   '@ionic/utils-array@2.1.6':
@@ -6068,8 +6068,8 @@ packages:
     engines: {node: '>=16.0.0', npm: '>=7.10.0'}
     hasBin: true
 
-  '@stencil/core@4.45.3':
-    resolution: {integrity: sha512-QcQv3786blBPbINSIXXqpufsQGJosp++GCjcPpSwcxks2/UtVV2ILggpGG4SSd+AteSbMv+8ewpGea00nGqOEw==}
+  '@stencil/core@4.45.6':
+    resolution: {integrity: sha512-nmg+4zTPOc691c4+ZJvjuGBghGWLS98H23CtHWrry9tWWhCzXIsXnB3qwNB3Mr1xJcTDNiWitMclW7jxD7H1+g==}
     engines: {node: '>=16.0.0', npm: '>=7.10.0'}
     hasBin: true
 
@@ -9215,6 +9215,9 @@ packages:
 
   ionicons@8.1.0:
     resolution: {integrity: sha512-XSM2gYWTXxSYTwjmKWAoy4yR7AbAFDjpc5ZIivAiGXskM0fe5CdMPfs6InQRUcrYtVb2WZ/0HQ1/jeh3JW78SA==}
+
+  ionicons@8.1.1:
+    resolution: {integrity: sha512-VJjbZjjyzFmI0MAtlUKRprLpD4MbGbwcijk2aduu/a3jhGhlSUC/tQ2wM3p0/SF44/oDFdl0bdZMya3rZxnoyg==}
 
   ioredis@6.0.0:
     resolution: {integrity: sha512-f+Dtubxfpf6KYFq7WVXJoOLn0bk4TJrMrN9SzeE+jrWrCWj7XX3fA6vkryafhADX+GMymRxgDJDOI33COkJc0w==}
@@ -17447,13 +17450,13 @@ snapshots:
       '@schematics/angular': 22.2.7(chokidar@5.0.0)
       typescript: 6.0.3
 
-  '@ionic/angular@9.0.11(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/forms@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2))(@angular/router@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2))(rxjs@7.8.2)(zone.js@0.16.3)':
+  '@ionic/angular@9.0.15(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/forms@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2))(@angular/router@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2))(rxjs@7.8.2)(zone.js@0.16.3)':
     dependencies:
       '@angular/core': 22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)
       '@angular/forms': 22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2)
       '@angular/router': 22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.6(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2)
-      '@ionic/core': 9.0.11
-      ionicons: 8.0.13
+      '@ionic/core': 9.0.15
+      ionicons: 8.1.1
       jsonc-parser: 3.3.1
       rxjs: 7.8.2
       tslib: 2.9.1
@@ -17468,10 +17471,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@ionic/core@9.0.11':
+  '@ionic/core@9.0.15':
     dependencies:
-      '@stencil/core': 4.45.3
-      ionicons: 8.1.0
+      '@stencil/core': 4.45.6
+      ionicons: 8.1.1
       tslib: 2.9.1
 
   '@ionic/utils-array@2.1.6':
@@ -18924,31 +18927,31 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@rdlabo/capacitor-native-ui@2.0.2(@capacitor/core@8.6.2)(@ionic/core@9.0.11)':
+  '@rdlabo/capacitor-native-ui@2.0.2(@capacitor/core@8.6.2)(@ionic/core@9.0.15)':
     dependencies:
-      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.0.11)
+      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.0.15)
     optionalDependencies:
       '@capacitor/core': 8.6.2
-      '@ionic/core': 9.0.11
+      '@ionic/core': 9.0.15
 
-  '@rdlabo/ionic-theme-ios27@2.0.2(@capacitor/core@8.6.2)(@ionic/core@9.0.11)':
+  '@rdlabo/ionic-theme-ios27@2.0.2(@capacitor/core@8.6.2)(@ionic/core@9.0.15)':
     dependencies:
-      '@ionic/core': 9.0.11
-      '@rdlabo/capacitor-native-ui': 2.0.2(@capacitor/core@8.6.2)(@ionic/core@9.0.11)
-      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.0.11)
+      '@ionic/core': 9.0.15
+      '@rdlabo/capacitor-native-ui': 2.0.2(@capacitor/core@8.6.2)(@ionic/core@9.0.15)
+      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.0.15)
       '@stencil/core': 4.45.2
       ionicons: 8.1.0
     optionalDependencies:
       '@capacitor/core': 8.6.2
 
-  '@rdlabo/ionic-theme-md3@9.3.0(@ionic/core@9.0.11)':
+  '@rdlabo/ionic-theme-md3@9.3.0(@ionic/core@9.0.15)':
     dependencies:
-      '@ionic/core': 9.0.11
-      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.0.11)
+      '@ionic/core': 9.0.15
+      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.0.15)
 
-  '@rdlabo/ionic-theme-utils@0.1.5(@ionic/core@9.0.11)':
+  '@rdlabo/ionic-theme-utils@0.1.5(@ionic/core@9.0.15)':
     optionalDependencies:
-      '@ionic/core': 9.0.11
+      '@ionic/core': 9.0.15
 
   '@recipesage/unitz-ts@1.0.2': {}
 
@@ -19453,7 +19456,7 @@ snapshots:
       '@rollup/rollup-win32-arm64-msvc': 4.44.0
       '@rollup/rollup-win32-x64-msvc': 4.44.0
 
-  '@stencil/core@4.45.3':
+  '@stencil/core@4.45.6':
     optionalDependencies:
       '@rollup/rollup-darwin-arm64': 4.44.0
       '@rollup/rollup-darwin-x64': 4.44.0
@@ -23131,6 +23134,10 @@ snapshots:
   ionicons@8.1.0:
     dependencies:
       '@stencil/core': 4.45.2
+
+  ionicons@8.1.1:
+    dependencies:
+      '@stencil/core': 4.45.6
 
   ioredis@6.0.0:
     dependencies:
