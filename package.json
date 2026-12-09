@@ -107,7 +107,7 @@
     "csv-parse": "^7.0.3",
     "dayjs": "^1.11.21",
     "debug": "~4.4.3",
-    "dotenv": "^18.0.9",
+    "dotenv": "^18.0.10",
     "express": "~5.2.1",
     "firebase": "^12.14.0",
     "firebase-admin": "^14.5.1",
