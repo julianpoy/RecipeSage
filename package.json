@@ -130,7 +130,7 @@
     "multer": "v2.5.0",
     "ngx-ui-scroll": "^4.2.0",
     "node-fetch": "^3.3.2",
-    "oidc-provider": "^9.15.1",
+    "oidc-provider": "^9.16.0",
     "p-debounce": "^6.0.0",
     "p-limit": "^7.2.0",
     "p-throttle": "^8.1.0",
