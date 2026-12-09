@@ -330,8 +330,8 @@ importers:
         specifier: ^11.2.0
         version: 11.2.3
       request-filtering-agent:
-        specifier: 3.2.1
-        version: 3.2.1
+        specifier: 3.3.1
+        version: 3.3.1
       sanitize-html:
         specifier: ^2.18.1
         version: 2.18.1
@@ -11602,8 +11602,8 @@ packages:
     resolution: {integrity: sha512-PV0dzCYDNfRi1jCDbJzpW7jNNDRuCOG/jI5ctQcGKt/clZD+YcPS3yIlWuTJMmESC8aevCFmWJy5wjAFgNqN6w==}
     engines: {node: '>=0.10'}
 
-  request-filtering-agent@3.2.1:
-    resolution: {integrity: sha512-NUz5G9n6GRSgB9JNurHCeeJX60s+qxL/DKTPjC6+fXrQ20w7iQy+ST6h4hKjeu1AjfH7FtIV+uw5eOq4CqWe8Q==}
+  request-filtering-agent@3.3.1:
+    resolution: {integrity: sha512-EMa5wWfqP59Rbb/WKHtkYrqr6y5hYWMDVrkfr1qW6o9rGSDGUnme9Sbm7mUEqskDTyWrRHpaOm08iLSI5u35Qw==}
     engines: {node: '>=20.0.0'}
 
   request-light@0.5.8:
@@ -25868,7 +25868,7 @@ snapshots:
   repeat-string@1.6.1:
     optional: true
 
-  request-filtering-agent@3.2.1:
+  request-filtering-agent@3.3.1:
     dependencies:
       ipaddr.js: 2.5.0
 
