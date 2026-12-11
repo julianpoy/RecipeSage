@@ -165,7 +165,7 @@
     "yauzl-promise": "^4.0.0",
     "zip-stream": "^7.0.5",
     "zod": "^4.4.3",
-    "zod-openapi": "5.4.6",
+    "zod-openapi": "6.0.3",
     "zone.js": "0.16.3"
   },
   "devDependencies": {
