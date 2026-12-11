@@ -258,8 +258,8 @@ importers:
         specifier: ^12.0.0
         version: 12.0.0
       ical-generator:
-        specifier: ^11.0.0
-        version: 11.1.2(@types/node@26.6.11)(dayjs@1.11.23)(luxon@3.7.2)
+        specifier: ^11.1.4
+        version: 11.1.4(@types/node@26.6.11)(dayjs@1.11.23)(luxon@3.7.2)
       idb:
         specifier: ^8.0.3
         version: 8.0.4
@@ -9466,8 +9466,8 @@ packages:
     resolution: {integrity: sha512-Y93lCzHYgGWdrJ66yIktxiaGULYc6oGiABxhcO5AufBeOyoIdZF7bIfLaOrbM0iGIOXQQgxxRrFEnb+Y6w1n4A==}
     engines: {node: '>=10.18'}
 
-  ical-generator@11.1.2:
-    resolution: {integrity: sha512-/pr2IbEhMoEGsLvCsgRoK5yEtFwLC08JuI6sQy0jejJq/94CTttaRHgnrmsvsM2290YOXfZjwyZc9J4UQhB+vA==}
+  ical-generator@11.1.4:
+    resolution: {integrity: sha512-mQRAdCWEroPJOG3j/xDom+AzG31bgplmGLIoGXG+mko26LB+80iexHsCnfoycvMldkaHMjW76E6aTFuGRG6JWQ==}
     engines: {node: 22 || >=24.0.0}
     peerDependencies:
       '@touch4it/ical-timezones': '>=1.6.0'
@@ -23568,7 +23568,7 @@ snapshots:
 
   hyperdyperid@1.2.0: {}
 
-  ical-generator@11.1.2(@types/node@26.6.11)(dayjs@1.11.23)(luxon@3.7.2):
+  ical-generator@11.1.4(@types/node@26.6.11)(dayjs@1.11.23)(luxon@3.7.2):
     optionalDependencies:
       '@types/node': 26.6.11
       dayjs: 1.11.23
