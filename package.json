@@ -152,7 +152,7 @@
     "trpc-to-openapi": "^3.3.0",
     "ts-dedent": "^2.2.0",
     "tsconfig-paths": "^4.2.0",
-    "tslib": "^2.6.2",
+    "tslib": "^2.9.1",
     "tsx": "^4.21.0",
     "uuid": "^14.0.2",
     "workbox-core": "^7.4.1",
