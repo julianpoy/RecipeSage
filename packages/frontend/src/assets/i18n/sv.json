@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Vid problem, fel eller förslag på funktioner kan du kontakta mig på något av följande sätt:",
     "pages.contact.discordOption": "Discord (föredras):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "E-post"
+    "pages.contact.emailOption": "E-post",
+    "components.timersToolbar.done": "Klart",
+    "components.startTimer.minutes": "15 minuter",
+    "pages.oauthAuthorize.loading": "Läser in...",
+    "pages.oauthAuthorize.signIn": "Logga in",
+    "pages.oauthAuthorize.signedInAs": "Du är inloggad som {{email}}",
+    "pages.oauthAuthorize.deny": "Tillåt inte",
+    "pages.oauthAuthorize.useDifferentAccount": "Använd ett annat konto",
+    "pages.connectedApps.tokens.neverExpires": "Upphör aldrig",
+    "pages.connectedApps.tokens.create.neverExpires": "Aldrig",
+    "pages.connectedApps.address.viewTerms": "Användarvillkor",
+    "pages.connectedApps.connections.loadFailed": "Det gick inte att läsa in det här receptet. Kontrollera din anslutning och försök igen.",
+    "pages.connectedApps.tokens.loadFailed": "Det gick inte att läsa in det här receptet. Kontrollera din anslutning och försök igen.",
+    "pages.connectedApps.tokens.expiresOn": "Upphörde {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Ta bort detta objekt"
 }

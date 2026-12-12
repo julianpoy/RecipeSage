@@ -19,34 +19,17 @@ export const saveFCMToken = authenticatedProcedure
   )
   .output(z.string())
   .mutation(async ({ input, ctx }): Promise<string> => {
-    await prisma.$transaction(async (tx) => {
-      await tx.fCMToken.deleteMany({
-        where: {
-          token: input.fcmToken,
-          userId: {
-            not: ctx.session.userId,
-          },
-        },
-      });
-
-      const existing = await tx.fCMToken.findFirst({
-        where: {
-          token: input.fcmToken,
-          userId: ctx.session.userId,
-        },
-        select: {
-          id: true,
-        },
-      });
-
-      if (!existing) {
-        await tx.fCMToken.create({
-          data: {
-            token: input.fcmToken,
-            userId: ctx.session.userId,
-          },
-        });
-      }
+    await prisma.fCMToken.upsert({
+      where: {
+        token: input.fcmToken,
+      },
+      create: {
+        token: input.fcmToken,
+        userId: ctx.session.userId,
+      },
+      update: {
+        userId: ctx.session.userId,
+      },
     });
 
     return "Ok";

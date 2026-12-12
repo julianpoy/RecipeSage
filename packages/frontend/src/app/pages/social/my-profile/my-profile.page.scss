@@ -29,7 +29,7 @@ multi-image-upload {
 
   .profile-details {
     padding-top: 20px;
-    min-width: 400px;
+    min-width: min(400px, 100%);
 
     &.break {
       flex-basis: 100%;

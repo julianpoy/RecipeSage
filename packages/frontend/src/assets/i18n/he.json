@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "לכל בעיה, באג או הצעה לתכונה, ניתן ליצור איתי קשר באחת מהדרכים הבאות:",
     "pages.contact.discordOption": "Discord (מועדף):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "מייל"
+    "pages.contact.emailOption": "מייל",
+    "components.timersToolbar.done": "בוצע",
+    "components.startTimer.minutes": "15 דקות",
+    "pages.oauthAuthorize.loading": "בטעינה...",
+    "pages.oauthAuthorize.signIn": "התחברות",
+    "pages.oauthAuthorize.signedInAs": "אתם מחוברים בתור {{email}}",
+    "pages.oauthAuthorize.deny": "אין לאפשר",
+    "pages.oauthAuthorize.useDifferentAccount": "שימוש בחשבון אחר",
+    "pages.connectedApps.tokens.neverExpires": "לתמיד",
+    "pages.connectedApps.tokens.create.neverExpires": "לא",
+    "pages.connectedApps.address.viewTerms": "תנאי שירות",
+    "pages.connectedApps.connections.loadFailed": "לא הצלחנו לטעון את המתכון הזה. נא לבדוק את החיבור ולנסות שוב.",
+    "pages.connectedApps.tokens.loadFailed": "לא הצלחנו לטעון את המתכון הזה. נא לבדוק את החיבור ולנסות שוב.",
+    "pages.connectedApps.tokens.expiresOn": "פג תוקף {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "מחיקה של פריט זה"
 }

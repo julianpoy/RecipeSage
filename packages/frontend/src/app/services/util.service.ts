@@ -17,6 +17,7 @@ export interface RecipeTemplateModifiers {
   version?: string;
   halfsheet?: boolean;
   verticalInstrIng?: boolean;
+  twocolIngr?: boolean;
   titleImage?: boolean;
   hideNotes?: boolean;
   hideSource?: boolean;

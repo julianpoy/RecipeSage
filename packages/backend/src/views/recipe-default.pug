@@ -100,14 +100,27 @@ html(lang=language, dir=direction)
         margin-bottom: 10px;
       }
 
+      .verticalInstrIng.twocolIngr .ingrInstrContainer {
+        display: block;
+      }
+
       .twocolIngr .ingredients {
         column-count: 2;
+        column-gap: 20px;
       }
 
       .ingredient {
         margin-top: 0px;
         margin-bottom: 8px;
         padding-inline-end: 20px;
+      }
+
+      .twocolIngr .ingredient {
+        break-inside: avoid;
+      }
+
+      .twocolIngr .ingredient.ingredientHeader {
+        break-after: avoid;
       }
 
       .verticalInstrIng .ingredient {

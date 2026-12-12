@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "V případě jakýchkoli potíží, chyb či návrhů na funkce mě můžete kontaktovat některým z těchto způsobů:",
     "pages.contact.discordOption": "Discord (preferovaný):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "E-mail"
+    "pages.contact.emailOption": "E-mail",
+    "components.timersToolbar.done": "Hotovo",
+    "components.startTimer.minutes": "15 minut",
+    "pages.oauthAuthorize.loading": "Načítání...",
+    "pages.oauthAuthorize.signIn": "Přihlásit se",
+    "pages.oauthAuthorize.signedInAs": "Jste přihlášeni jako {{email}}",
+    "pages.oauthAuthorize.deny": "Nepovolit",
+    "pages.oauthAuthorize.useDifferentAccount": "Použít jiný účet",
+    "pages.connectedApps.tokens.neverExpires": "Nikdy nevyprší",
+    "pages.connectedApps.tokens.create.neverExpires": "Nikdy",
+    "pages.connectedApps.address.viewTerms": "Podmínky služby",
+    "pages.connectedApps.connections.loadFailed": "Tento recept se nepodařilo načíst. Zkontrolujte prosím připojení a zkuste to znovu.",
+    "pages.connectedApps.tokens.loadFailed": "Tento recept se nepodařilo načíst. Zkontrolujte prosím připojení a zkuste to znovu.",
+    "pages.connectedApps.tokens.expiresOn": "Platnost vypršela {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Odstranit tuto položku"
 }

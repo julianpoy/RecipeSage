@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Dėl bet kokių problemų, klaidų ar funkcijų pasiūlymų galite susisiekti su manimi bet kuriuo iš šių būdų:",
     "pages.contact.discordOption": "Discord (pageidaujama):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "El. paštas"
+    "pages.contact.emailOption": "El. paštas",
+    "components.timersToolbar.done": "Atlikta",
+    "components.startTimer.minutes": "15 minučių",
+    "pages.oauthAuthorize.loading": "Įkeliama...",
+    "pages.oauthAuthorize.signIn": "Prisijungti",
+    "pages.oauthAuthorize.signedInAs": "Esate prisijungę kaip {{email}}",
+    "pages.oauthAuthorize.deny": "Neleisti",
+    "pages.oauthAuthorize.useDifferentAccount": "Naudoti kitą paskyrą",
+    "pages.connectedApps.tokens.neverExpires": "Niekada nesibaigia",
+    "pages.connectedApps.tokens.create.neverExpires": "Niekada",
+    "pages.connectedApps.address.viewTerms": "Paslaugų teikimo sąlygomis",
+    "pages.connectedApps.connections.loadFailed": "Nepavyko įkelti šio recepto. Patikrinkite interneto ryšį ir bandykite dar kartą.",
+    "pages.connectedApps.tokens.loadFailed": "Nepavyko įkelti šio recepto. Patikrinkite interneto ryšį ir bandykite dar kartą.",
+    "pages.connectedApps.tokens.expiresOn": "Baigė galioti {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Ištrinti šį elementą"
 }

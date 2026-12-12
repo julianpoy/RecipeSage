@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Her türlü sorun, hata veya özellik önerisi için bana şu yollardan herhangi biriyle ulaşabilirsiniz:",
     "pages.contact.discordOption": "Discord (tercihen):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "E-posta"
+    "pages.contact.emailOption": "E-posta",
+    "components.timersToolbar.done": "Tamam",
+    "components.startTimer.minutes": "15 Dakika",
+    "pages.oauthAuthorize.loading": "Yükleniyor...",
+    "pages.oauthAuthorize.signIn": "Oturum aç",
+    "pages.oauthAuthorize.signedInAs": "{{email}} olarak oturum açtınız",
+    "pages.oauthAuthorize.deny": "İzin Verme",
+    "pages.oauthAuthorize.useDifferentAccount": "Farklı bir hesap kullan",
+    "pages.connectedApps.tokens.neverExpires": "Süresi Asla Dolmaz",
+    "pages.connectedApps.tokens.create.neverExpires": "Asla",
+    "pages.connectedApps.address.viewTerms": "Hizmet Şartları",
+    "pages.connectedApps.connections.loadFailed": "Bu tarifi yükleyemedik. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+    "pages.connectedApps.tokens.loadFailed": "Bu tarifi yükleyemedik. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+    "pages.connectedApps.tokens.expiresOn": "Süresi {{date}} tarihinde doldu",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Bu öğeyi silin"
 }

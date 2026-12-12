@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "問題、不具合、機能の提案については、以下のいずれかの方法でご連絡いただけます：",
     "pages.contact.discordOption": "Discord（推奨）：",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "メールアドレス"
+    "pages.contact.emailOption": "メールアドレス",
+    "components.timersToolbar.done": "完了",
+    "components.startTimer.minutes": "15分",
+    "pages.oauthAuthorize.loading": "読み込んでいます...",
+    "pages.oauthAuthorize.signIn": "サインイン",
+    "pages.oauthAuthorize.signedInAs": "{{email}} としてサインインしています",
+    "pages.oauthAuthorize.deny": "許可しない",
+    "pages.oauthAuthorize.useDifferentAccount": "別のアカウントを使用",
+    "pages.connectedApps.tokens.neverExpires": "期限なし",
+    "pages.connectedApps.tokens.create.neverExpires": "決して",
+    "pages.connectedApps.address.viewTerms": "利用規約",
+    "pages.connectedApps.connections.loadFailed": "このレシピを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "pages.connectedApps.tokens.loadFailed": "このレシピを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "pages.connectedApps.tokens.expiresOn": "{{date}} に期限切れ",
+    "pages.connectedApps.tokens.deleteConfirm.header": "この項目を削除"
 }

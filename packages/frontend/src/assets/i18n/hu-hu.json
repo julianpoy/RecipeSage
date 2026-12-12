@@ -2572,6 +2572,20 @@
     "components.selectIngredients.editIngredient.placeholder": "Hozzávaló...",
     "pages.contact.intro": "Bármilyen probléma, hiba vagy funkciójavaslat esetén az alábbi módokon érhet el:",
     "pages.contact.discordOption": "Discord (előnyben részesített):",
-    "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "Email"
+    "pages.contact.githubOption": "GitHub:",
+    "pages.contact.emailOption": "E-mail:",
+    "components.timersToolbar.done": "Kész",
+    "components.startTimer.minutes": "15 perc",
+    "pages.oauthAuthorize.loading": "Betöltés...",
+    "pages.oauthAuthorize.signIn": "Bejelentkezés",
+    "pages.oauthAuthorize.signedInAs": "Ön {{email}} címmel van bejelentkezve",
+    "pages.oauthAuthorize.deny": "Nem engedélyezem",
+    "pages.oauthAuthorize.useDifferentAccount": "Másik fiók használata",
+    "pages.connectedApps.tokens.neverExpires": "Soha nem jár le",
+    "pages.connectedApps.tokens.create.neverExpires": "Soha",
+    "pages.connectedApps.address.viewTerms": "Szolgáltatás feltételei",
+    "pages.connectedApps.connections.loadFailed": "Nem sikerült betölteni ezt a receptet. Ellenőrizze a kapcsolatát, majd próbálja újra.",
+    "pages.connectedApps.tokens.loadFailed": "Nem sikerült betölteni ezt a receptet. Ellenőrizze a kapcsolatát, majd próbálja újra.",
+    "pages.connectedApps.tokens.expiresOn": "Lejárt: {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Törölje ezt az elemet"
 }

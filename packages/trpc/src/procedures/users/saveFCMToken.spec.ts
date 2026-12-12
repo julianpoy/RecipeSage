@@ -31,6 +31,25 @@ describe("saveFCMToken", () => {
       expect(tokens).toHaveLength(1);
     });
 
+    test("does not duplicate when saving the same token concurrently", async ({
+      trpc,
+      user,
+    }) => {
+      const token = faker.string.alphanumeric(24);
+
+      await Promise.all([
+        trpc.users.saveFCMToken({ fcmToken: token }),
+        trpc.users.saveFCMToken({ fcmToken: token }),
+        trpc.users.saveFCMToken({ fcmToken: token }),
+      ]);
+
+      const tokens = await prisma.fCMToken.findMany({
+        where: { token },
+      });
+      expect(tokens).toHaveLength(1);
+      expect(tokens[0].userId).toEqual(user.id);
+    });
+
     test("reassigns a token previously held by another user", async ({
       trpc,
       user,

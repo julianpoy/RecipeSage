@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "Para cualquier problema, error o sugerencia de funciones, puede ponerse en contacto conmigo de cualquiera de estas formas:",
     "pages.contact.discordOption": "Discord (preferido):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "Correo electrónico"
+    "pages.contact.emailOption": "Correo electrónico",
+    "components.timersToolbar.done": "Listo",
+    "components.startTimer.minutes": "15 minutos",
+    "pages.oauthAuthorize.loading": "Cargando...",
+    "pages.oauthAuthorize.signIn": "Iniciar sesión",
+    "pages.oauthAuthorize.signedInAs": "Ha iniciado sesión como {{email}}",
+    "pages.oauthAuthorize.deny": "No permitir",
+    "pages.oauthAuthorize.useDifferentAccount": "Usar una cuenta diferente",
+    "pages.connectedApps.tokens.neverExpires": "No caduca",
+    "pages.connectedApps.tokens.create.neverExpires": "Nunca",
+    "pages.connectedApps.address.viewTerms": "Condiciones de uso",
+    "pages.connectedApps.connections.loadFailed": "No se ha podido cargar esta receta. Compruebe su conexión e inténtelo de nuevo.",
+    "pages.connectedApps.tokens.loadFailed": "No se ha podido cargar esta receta. Compruebe su conexión e inténtelo de nuevo.",
+    "pages.connectedApps.tokens.expiresOn": "Caducado {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Eliminar este elemento"
 }

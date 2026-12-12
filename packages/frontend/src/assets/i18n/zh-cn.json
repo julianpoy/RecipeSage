@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "如有任何问题、错误或功能建议，您可以通过以下任一方式联系我：",
     "pages.contact.discordOption": "Discord（首选）：",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "Email"
+    "pages.contact.emailOption": "Email",
+    "components.timersToolbar.done": "完成",
+    "components.startTimer.minutes": "15 分钟",
+    "pages.oauthAuthorize.loading": "正在加载……",
+    "pages.oauthAuthorize.signIn": "登录",
+    "pages.oauthAuthorize.signedInAs": "您已以 {{email}} 身份登录",
+    "pages.oauthAuthorize.deny": "不允许",
+    "pages.oauthAuthorize.useDifferentAccount": "使用其他账户",
+    "pages.connectedApps.tokens.neverExpires": "永不过期",
+    "pages.connectedApps.tokens.create.neverExpires": "永不",
+    "pages.connectedApps.address.viewTerms": "服务条款",
+    "pages.connectedApps.connections.loadFailed": "无法加载此食谱。请检查您的网络连接后重试。",
+    "pages.connectedApps.tokens.loadFailed": "无法加载此食谱。请检查您的网络连接后重试。",
+    "pages.connectedApps.tokens.expiresOn": "已过期 {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "删除这个项目"
 }

@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "W przypadku jakichkolwiek problemów, błędów lub sugestii dotyczących funkcji możesz skontaktować się ze mną na jeden z następujących sposobów:",
     "pages.contact.discordOption": "Discord (preferowany):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "E-mail"
+    "pages.contact.emailOption": "E-mail",
+    "components.timersToolbar.done": "Gotowe",
+    "components.startTimer.minutes": "15 minut",
+    "pages.oauthAuthorize.loading": "Ładowanie...",
+    "pages.oauthAuthorize.signIn": "Zaloguj się",
+    "pages.oauthAuthorize.signedInAs": "Zalogowano jako {{email}}",
+    "pages.oauthAuthorize.deny": "Nie zezwalaj",
+    "pages.oauthAuthorize.useDifferentAccount": "Użyj innego konta",
+    "pages.connectedApps.tokens.neverExpires": "Nigdy nie wygasa",
+    "pages.connectedApps.tokens.create.neverExpires": "Nigdy",
+    "pages.connectedApps.address.viewTerms": "Warunki korzystania z usługi",
+    "pages.connectedApps.connections.loadFailed": "Nie udało się wczytać tego przepisu. Sprawdź połączenie i spróbuj ponownie.",
+    "pages.connectedApps.tokens.loadFailed": "Nie udało się wczytać tego przepisu. Sprawdź połączenie i spróbuj ponownie.",
+    "pages.connectedApps.tokens.expiresOn": "Wygasło {{date}}",
+    "pages.connectedApps.tokens.deleteConfirm.header": "Usuń tę pozycję"
 }

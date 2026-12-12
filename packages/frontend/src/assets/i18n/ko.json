@@ -2573,5 +2573,19 @@
     "pages.contact.intro": "문제, 버그 또는 기능 제안이 있으시면 다음 방법 중 하나로 연락하실 수 있습니다:",
     "pages.contact.discordOption": "Discord(권장):",
     "pages.contact.githubOption": "GitHub",
-    "pages.contact.emailOption": "이메일"
+    "pages.contact.emailOption": "이메일",
+    "components.timersToolbar.done": "완료",
+    "components.startTimer.minutes": "15분",
+    "pages.oauthAuthorize.loading": "불러오는 중...",
+    "pages.oauthAuthorize.signIn": "로그인",
+    "pages.oauthAuthorize.signedInAs": "{{email}} 계정으로 로그인되어 있습니다",
+    "pages.oauthAuthorize.deny": "허용 안 함",
+    "pages.oauthAuthorize.useDifferentAccount": "다른 계정 사용",
+    "pages.connectedApps.tokens.neverExpires": "만료되지 않음",
+    "pages.connectedApps.tokens.create.neverExpires": "표시 안 함",
+    "pages.connectedApps.address.viewTerms": "서비스 약관",
+    "pages.connectedApps.connections.loadFailed": "이 레시피를 불러올 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요.",
+    "pages.connectedApps.tokens.loadFailed": "이 레시피를 불러올 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요.",
+    "pages.connectedApps.tokens.expiresOn": "{{date}}에 만료됨",
+    "pages.connectedApps.tokens.deleteConfirm.header": "이 항목 삭제"
 }
