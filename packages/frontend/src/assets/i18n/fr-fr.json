@@ -2678,5 +2678,7 @@
     "pages.connectedApps.connections.lastUsed": "Dernière utilisation : {{date}}",
     "pages.connectedApps.connections.neverUsed": "Jamais utilisé",
     "pages.connectedApps.connections.remove": "Supprimer",
-    "pages.connectedApps.connections.removeConfirm.header": "Supprimer cette application ?"
+    "pages.connectedApps.connections.removeConfirm.header": "Supprimer cette application ?",
+    "pages.printRecipeModal.template.fullPageIngrCols": "Pleine page, colonnes d'ingrédients",
+    "pages.printRecipeModal.template.fullPageIngrColsNoImg": "Pleine page, colonnes d'ingrédients, sans image"
 }
