@@ -1,4 +1,4 @@
-import { prisma } from "@recipesage/prisma";
+import { prisma, PrintTokenResourceType } from "@recipesage/prisma";
 import { z } from "zod";
 import {
   getAccessToMealPlan,
@@ -26,6 +26,7 @@ import {
 const schema = {
   query: z.object({
     version: z.string(),
+    printToken: z.string().optional(),
     viewType: z.enum(["calendar", "list"]),
     calendarMonth: z.string().optional(),
     calendarYear: z.string().optional(),
@@ -79,6 +80,10 @@ export const printMealPlanHandler = defineHandler(
   {
     schema,
     authentication: AuthenticationEnforcement.Required,
+    printTokenScope: (params) => ({
+      resourceType: PrintTokenResourceType.MEAL_PLAN,
+      resourceId: params.mealPlanId,
+    }),
   },
   async (req, res) => {
     const mealPlan = await prisma.mealPlan.findUnique({

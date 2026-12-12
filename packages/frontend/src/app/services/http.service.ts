@@ -131,7 +131,7 @@ export class HttpService {
     const { axiosOverrides, path, method, payload, query, errorHandlers } =
       opts;
 
-    let url = serverConfig.apiBase + path + this.utilService.getTokenQuery();
+    let url = serverConfig.apiBase + path;
 
     if (query) {
       const params = Object.entries(query)
@@ -140,7 +140,7 @@ export class HttpService {
           return encodeURIComponent(key) + "=" + encodeURIComponent(value);
         })
         .join("&");
-      url += `&${params}`;
+      if (params) url += `?${params}`;
     }
 
     try {
