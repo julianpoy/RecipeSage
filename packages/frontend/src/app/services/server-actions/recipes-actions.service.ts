@@ -37,6 +37,28 @@ const passesNutritionFilter = (
   );
 };
 
+const passesLabelFilter = (
+  recipe: RecipeSummary,
+  labels: string[] | undefined,
+  labelIntersection: boolean | undefined,
+): boolean => {
+  if (!labels) return true;
+
+  const mustBeUnlabeled = labels.includes("unlabeled");
+  if (mustBeUnlabeled && recipe.recipeLabels.length) return false;
+
+  const selectedLabelTitles = labels.filter((label) => label !== "unlabeled");
+  if (!selectedLabelTitles.length) return true;
+
+  const recipeLabelTitles = new Set(
+    recipe.recipeLabels.map((recipeLabel) => recipeLabel.label.title),
+  );
+  if (labelIntersection) {
+    return selectedLabelTitles.every((label) => recipeLabelTitles.has(label));
+  }
+  return selectedLabelTitles.some((label) => recipeLabelTitles.has(label));
+};
+
 import { ErrorHandlers } from "../http-error-handler.service";
 import { EventName, EventService } from "../event.service";
 import { ActionsBase, RouterInputs, RouterOutputs } from "./actions-base";
@@ -163,23 +185,9 @@ export class RecipesActionsService extends ActionsBase {
           recipes = recipes.filter((recipe) => recipeIdsSet.has(recipe.id));
         }
 
-        if (labels) {
-          const labelsSet = new Set(labels);
-          recipes = recipes.filter((recipe) => {
-            if (labelIntersection) {
-              for (const requiredLabel of labelsSet) {
-                const hasLabel = recipe.recipeLabels.some((recipeLabel) => {
-                  return recipeLabel.label.title === requiredLabel;
-                });
-                if (!hasLabel) return false;
-              }
-              return true;
-            }
-            return recipe.recipeLabels.some((recipeLabel) => {
-              return labelsSet.has(recipeLabel.label.title);
-            });
-          });
-        }
+        recipes = recipes.filter((recipe) =>
+          passesLabelFilter(recipe, labels, labelIntersection),
+        );
 
         if (!includeAllFriends) {
           recipes = recipes.filter((recipe) => {
@@ -403,23 +411,9 @@ export class RecipesActionsService extends ActionsBase {
 
         recipes = recipes.filter((recipe) => recipe.folder === folder);
 
-        if (labels) {
-          const labelsSet = new Set(labels);
-          recipes = recipes.filter((recipe) => {
-            if (labelIntersection) {
-              for (const requiredLabel of labelsSet) {
-                const hasLabel = recipe.recipeLabels.some((recipeLabel) => {
-                  return recipeLabel.label.title === requiredLabel;
-                });
-                if (!hasLabel) return false;
-              }
-              return true;
-            }
-            return recipe.recipeLabels.some((recipeLabel) => {
-              return labelsSet.has(recipeLabel.label.title);
-            });
-          });
-        }
+        recipes = recipes.filter((recipe) =>
+          passesLabelFilter(recipe, labels, labelIntersection),
+        );
 
         if (!includeAllFriends) {
           recipes = recipes.filter((recipe) => {
