@@ -19,7 +19,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  @if (loading) {
+  @if (loading && !recipe) {
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
       <ion-label virtualSlot="body">
