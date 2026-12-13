@@ -141,7 +141,7 @@
     (click)="removeAllItems()"
     button
     [detail]="false"
-    [disabled]="removingAllItems.busy()"
+    [disabled]="isBusy()"
   >
     <ion-icon
       color="danger"
@@ -160,7 +160,7 @@
     (click)="deleteList()"
     button
     [detail]="false"
-    [disabled]="deleting.busy()"
+    [disabled]="isBusy()"
   >
     <ion-icon color="danger" name="trash-outline" slot="start"></ion-icon>
     <ion-label color="danger">

@@ -81,9 +81,7 @@ export class ShoppingListPopoverPage {
       trashOutline,
     });
 
-    preventPopoverBackdropDismissWhileBusy(
-      () => this.removingAllItems.busy() || this.deleting.busy(),
-    );
+    preventPopoverBackdropDismissWhileBusy(() => this.isBusy());
   }
 
   private navCtrl = inject(NavController);
@@ -117,6 +115,10 @@ export class ShoppingListPopoverPage {
   preferenceKeys = ShoppingListPreferenceKey;
   removingAllItems = createBusyState();
   deleting = createBusyState();
+
+  isBusy() {
+    return this.removingAllItems.busy() || this.deleting.busy();
+  }
 
   savePreferences() {
     this.preferencesService.save();
