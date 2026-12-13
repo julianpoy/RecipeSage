@@ -11,7 +11,6 @@ import { TranslateService } from "@ngx-translate/core";
 import { IS_SELFHOST } from "../../../../environments/environment";
 
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventName, EventService } from "../../../services/event.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
@@ -121,7 +120,9 @@ export class PeoplePage {
   private meQuery = this.serverActionsService.users.getMe();
   me = this.meQuery.value;
 
-  friendships?: RouterOutputs["users"]["getMyFriends"];
+  private friendshipsQuery =
+    this.serverActionsService.users.getMyFriendsAsSignal();
+  friendships = this.friendshipsQuery.value;
   acceptingFriend = createBusyStateById();
   removingFriend = createBusyStateById();
   inboxCount?: number;
@@ -173,11 +174,7 @@ export class PeoplePage {
     this.loadShowBlockedUsersItem();
   }
 
-  loadFriendships = async () => {
-    const response = await this.serverActionsService.users.getMyFriends();
-    if (!response) return;
-    this.friendships = response;
-  };
+  loadFriendships = () => this.friendshipsQuery.refresh();
 
   async loadShowBlockedUsersItem() {
     const blockedUsers =
