@@ -22,7 +22,7 @@
 
 <ion-content [fullscreen]="true">
   <br />
-  @if (!allMealPlanItems()) {
+  @if (!allMealPlanItems() && mealPlanItemsLoading()) {
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
       <ion-label virtualSlot="body">

@@ -147,6 +147,7 @@ export class ShoppingListPage {
     this.serverActionsService.shoppingLists.getShoppingLists();
   shoppingList = this.shoppingListQuery.value;
   shoppingListItems = this.shoppingListItemsQuery.value;
+  shoppingListItemsLoading = this.shoppingListItemsQuery.loading;
   otherShoppingLists = computed<ShoppingListSummary[]>(() =>
     (this.shoppingListsQuery.value() || [])
       .filter((shoppingList) => shoppingList.id !== this.shoppingListId)
@@ -189,7 +190,7 @@ export class ShoppingListPage {
       const shoppingListItems = this.shoppingListItems();
       if (!shoppingList || !shoppingListItems) return;
       this.processList(shoppingListItems, shoppingList.categoryOrder);
-      void this.translate
+      this.translate
         .get("generic.labeledPageTitle", { title: shoppingList.title })
         .toPromise()
         .then((title) => this.titleService.setTitle(title));

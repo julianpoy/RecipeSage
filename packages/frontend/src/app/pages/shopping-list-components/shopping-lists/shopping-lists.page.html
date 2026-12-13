@@ -114,7 +114,7 @@
           }
         </ion-item-group>
       }
-      @if (shoppingLists() === undefined) {
+      @if (shoppingLists() === undefined && shoppingListsLoading()) {
         <null-state loading>
           <ion-spinner virtualSlot="header"></ion-spinner>
           <ion-label virtualSlot="body">

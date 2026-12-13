@@ -80,6 +80,7 @@ export class MealPlansPage {
     if (!plans) return plans;
     return [...plans].sort((a, b) => a.title.localeCompare(b.title));
   });
+  mealPlansLoading = this.mealPlansQuery.loading;
 
   ionViewWillEnter() {
     this.loadPlans();

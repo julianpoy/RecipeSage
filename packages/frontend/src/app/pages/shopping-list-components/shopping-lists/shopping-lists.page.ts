@@ -95,6 +95,7 @@ export class ShoppingListsPage {
     if (!lists) return lists;
     return [...lists].sort((a, b) => a.title.localeCompare(b.title));
   });
+  shoppingListsLoading = this.shoppingListsQuery.loading;
 
   constructor() {
     addIcons({

@@ -115,6 +115,7 @@ export class ShoppingListsActionsService extends ActionsBase {
     return this.executeQueryAsSignal(
       () => this.trpc.shoppingLists.getShoppingLists.query(),
       async () => {
+        if (!(await this.hasCompletedSync())) return undefined;
         const localDb = await getLocalDb();
         return localDb.getAll(ObjectStoreName.ShoppingLists);
       },
