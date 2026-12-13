@@ -15,7 +15,13 @@ import {
 } from "../../../services/util.service";
 import type { UnitSystem } from "../../../modals/scale-recipe/scale-recipe.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import {
+  PrintTokenService,
+  type PrintableResource,
+} from "../../../services/print-token.service";
 import { RecipePreviewComponent } from "../../../components/recipe-preview/recipe-preview.component";
+import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
   IonToolbar,
@@ -26,6 +32,7 @@ import {
   IonContent,
   IonFooter,
   IonLabel,
+  IonSpinner,
 } from "@ionic/angular";
 import { closeOutline, printOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -46,6 +53,7 @@ export interface PrintOption {
   imports: [
     ...SHARED_UI_IMPORTS,
     RecipePreviewComponent,
+    NullStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -55,6 +63,7 @@ export interface PrintOption {
     IonContent,
     IonFooter,
     IonLabel,
+    IonSpinner,
   ],
 })
 export class PrintRecipeModalPage {
@@ -65,6 +74,7 @@ export class PrintRecipeModalPage {
   private translate = inject(TranslateService);
   private modalCtrl = inject(ModalController);
   private utilService = inject(UtilService);
+  private printTokenService = inject(PrintTokenService);
 
   @Input({
     required: true,
@@ -79,8 +89,23 @@ export class PrintRecipeModalPage {
 
   selectedTemplate = -1;
   templates: PrintOption[] = [];
+  loading = true;
+  loadingPrintToken = createBusyState();
+
+  get printableResource(): PrintableResource {
+    return {
+      resourceType: "RECIPE",
+      resourceId: this.recipe.id,
+    };
+  }
 
   async ionViewWillEnter() {
+    const printToken = this.utilService.isLoggedIn()
+      ? await this.printTokenService.fetchPrintToken(this.printableResource, {
+          "*": () => {},
+        })
+      : undefined;
+
     const standard = await this.translate
       .get("pages.printRecipeModal.template.standard")
       .toPromise();
@@ -178,7 +203,6 @@ export class PrintRecipeModalPage {
       },
     ];
 
-    const token = this.utilService.getToken();
     for (const template of this.templates) {
       template.modifiers.scale = this.scale;
       template.modifiers.unitSystem = this.unitSystem;
@@ -191,18 +215,33 @@ export class PrintRecipeModalPage {
         this.recipe.id,
         template.modifiers,
       );
-      if (token) template.url += `&token=${token}`;
+      if (printToken) template.url += `&printToken=${printToken}`;
     }
+
+    this.loading = false;
   }
 
-  print() {
+  async print() {
+    let printToken: string | undefined;
+    if (this.utilService.isLoggedIn()) {
+      printToken = this.printTokenService.getValidPrintToken(
+        this.printableResource,
+      );
+      if (!printToken) {
+        printToken = await this.loadingPrintToken.run(() =>
+          this.printTokenService.fetchPrintToken(this.printableResource, {
+            "*": () => {},
+          }),
+        );
+      }
+    }
+
     const template = this.templates[this.selectedTemplate];
     let printUrl = this.utilService.generateRecipeTemplateURL(this.recipe.id, {
       ...template.modifiers,
       print: true,
     });
-    const token = this.utilService.getToken();
-    if (token) printUrl += `&token=${token}`;
+    if (printToken) printUrl += `&printToken=${printToken}`;
     window.open(printUrl, "_blank", 'rel="noopener"');
     this.modalCtrl.dismiss();
   }

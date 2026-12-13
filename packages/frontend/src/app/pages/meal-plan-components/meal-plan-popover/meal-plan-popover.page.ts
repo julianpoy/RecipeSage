@@ -3,6 +3,7 @@ import {
   inject,
   Input,
   ChangeDetectionStrategy,
+  OnInit,
 } from "@angular/core";
 import {
   NavController,
@@ -26,6 +27,10 @@ import { createBusyState } from "../../../utils/createBusyState";
 import { preventPopoverBackdropDismissWhileBusy } from "../../../utils/preventPopoverBackdropDismissWhileBusy";
 import { UpdateMealPlanModalPage } from "../update-meal-plan-modal/update-meal-plan-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import {
+  PrintTokenService,
+  type PrintableResource,
+} from "../../../services/print-token.service";
 import type { MealPlanSummary } from "@recipesage/prisma";
 import {
   IonList,
@@ -68,7 +73,7 @@ import { addIcons } from "ionicons";
     IonSpinner,
   ],
 })
-export class MealPlanPopoverPage {
+export class MealPlanPopoverPage implements OnInit {
   constructor() {
     addIcons({
       cartOutline,
@@ -93,6 +98,7 @@ export class MealPlanPopoverPage {
   private serverActionsService = inject(ServerActionsService);
   private alertCtrl = inject(AlertController);
   private utilService = inject(UtilService);
+  private printTokenService = inject(PrintTokenService);
 
   preferences = this.preferencesService.preferences;
   preferenceKeys = MealPlanPreferenceKey;
@@ -114,6 +120,23 @@ export class MealPlanPopoverPage {
   @Input() setReference?: (reference: string) => void;
   @Input() calendarCenter?: Date;
   @Input() viewType?: string;
+
+  loadingPrintToken = createBusyState();
+
+  get printableResource(): PrintableResource {
+    return {
+      resourceType: "MEAL_PLAN",
+      resourceId: this.mealPlanId,
+    };
+  }
+
+  async ngOnInit() {
+    await this.loadingPrintToken.run(() =>
+      this.printTokenService.fetchPrintToken(this.printableResource, {
+        "*": () => {},
+      }),
+    );
+  }
 
   savePreferences() {
     this.preferencesService.save();
@@ -139,7 +162,17 @@ export class MealPlanPopoverPage {
     this.dismiss();
   }
 
-  print() {
+  async print() {
+    let printToken = this.printTokenService.getValidPrintToken(
+      this.printableResource,
+    );
+    if (!printToken) {
+      printToken = await this.loadingPrintToken.run(() =>
+        this.printTokenService.fetchPrintToken(this.printableResource),
+      );
+      if (!printToken) return;
+    }
+
     const viewType =
       this.viewType || this.preferences[MealPlanPreferenceKey.ViewType];
 
@@ -157,6 +190,7 @@ export class MealPlanPopoverPage {
         preferredLanguage:
           this.preferences[GlobalPreferenceKey.Language] || undefined,
         today: dayjs().format("YYYY-MM-DD"),
+        printToken,
       }),
     );
 

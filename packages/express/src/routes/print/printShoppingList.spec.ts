@@ -5,6 +5,8 @@ import request from "supertest";
 
 const shoppingListFindUniqueMock = vi.fn();
 const getAccessToShoppingListMock = vi.fn();
+const validateSessionMock = vi.fn();
+const validatePrintTokenMock = vi.fn();
 
 vi.mock("@recipesage/prisma", () => ({
   prisma: {
@@ -13,6 +15,11 @@ vi.mock("@recipesage/prisma", () => ({
     },
   },
   shoppingListSummaryWithItems: {},
+  PrintTokenResourceType: {
+    RECIPE: "RECIPE",
+    MEAL_PLAN: "MEAL_PLAN",
+    SHOPPING_LIST: "SHOPPING_LIST",
+  },
 }));
 
 vi.mock("@recipesage/util/server/db", () => ({
@@ -26,11 +33,9 @@ vi.mock("@recipesage/util/server/db", () => ({
 }));
 
 vi.mock("@recipesage/util/server/general", () => ({
-  validateSession: vi.fn(async () => ({
-    id: "session-id",
-    userId: "user-id",
-  })),
+  validateSession: (...args: unknown[]) => validateSessionMock(...args),
   extendSession: vi.fn(),
+  validatePrintToken: (...args: unknown[]) => validatePrintTokenMock(...args),
   RateLimitTier: {},
   getRequestLanguage: () => "en-us",
   formatDateUTC: () => "2026-08-05",
@@ -95,6 +100,14 @@ describe("GET /print/shoppingList/:shoppingListId", () => {
     shoppingListFindUniqueMock.mockReset();
     getAccessToShoppingListMock.mockReset();
     getAccessToShoppingListMock.mockResolvedValue({ level: "write" });
+    validateSessionMock.mockReset();
+    validateSessionMock.mockResolvedValue({
+      id: "session-id",
+      userId: "user-id",
+    });
+    validatePrintTokenMock.mockReset();
+    validatePrintTokenMock.mockResolvedValue(undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
   it("translates every built in category, including the newer ones", async () => {
@@ -180,5 +193,79 @@ describe("GET /print/shoppingList/:shoppingListId", () => {
       .set("Authorization", "Bearer token");
 
     expect(response.status).toBe(404);
+  });
+
+  describe("authentication", () => {
+    beforeEach(() => {
+      shoppingListFindUniqueMock.mockResolvedValue({
+        id: "list-id",
+        title: "Groceries",
+        categoryOrder: null,
+        items: [item("Apples", "::produce")],
+      });
+    });
+
+    it("prints for the user of a valid print token for this shopping list", async () => {
+      validatePrintTokenMock.mockResolvedValue({ userId: "print-user-id" });
+
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/shoppingList/list-id")
+        .query({ version: "1", printToken: "print-token" });
+
+      expect(response.status).toBe(200);
+      expect(validatePrintTokenMock).toHaveBeenCalledWith("print-token", {
+        resourceType: "SHOPPING_LIST",
+        resourceId: "list-id",
+      });
+      expect(getAccessToShoppingListMock).toHaveBeenCalledWith(
+        "print-user-id",
+        "list-id",
+      );
+    });
+
+    it("returns unauthorized when the print token is not valid", async () => {
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/shoppingList/list-id")
+        .query({ version: "1", printToken: "print-token" });
+
+      expect(response.status).toBe(401);
+      expect(renderedLocals).toHaveLength(0);
+    });
+
+    it("returns unauthorized when no token is passed", async () => {
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/shoppingList/list-id")
+        .query({ version: "1" });
+
+      expect(response.status).toBe(401);
+      expect(renderedLocals).toHaveLength(0);
+    });
+
+    it("returns not found when the user of the print token no longer has access", async () => {
+      validatePrintTokenMock.mockResolvedValue({ userId: "print-user-id" });
+      getAccessToShoppingListMock.mockResolvedValue({ level: "none" });
+
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/shoppingList/list-id")
+        .query({ version: "1", printToken: "print-token" });
+
+      expect(response.status).toBe(404);
+      expect(renderedLocals).toHaveLength(0);
+    });
+
+    it("still accepts a session token in the query", async () => {
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/shoppingList/list-id")
+        .query({ version: "1", token: "session-token" });
+
+      expect(response.status).toBe(200);
+      expect(validateSessionMock).toHaveBeenCalledWith("session-token");
+      expect(validatePrintTokenMock).not.toHaveBeenCalled();
+    });
   });
 });

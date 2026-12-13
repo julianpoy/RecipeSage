@@ -4,6 +4,8 @@ import path from "path";
 import request from "supertest";
 
 const recipeFindUniqueMock = vi.fn();
+const validateSessionMock = vi.fn();
+const validatePrintTokenMock = vi.fn();
 
 vi.mock("@recipesage/prisma", () => ({
   prisma: {
@@ -12,16 +14,19 @@ vi.mock("@recipesage/prisma", () => ({
     },
   },
   recipeSummary: {},
+  PrintTokenResourceType: {
+    RECIPE: "RECIPE",
+    MEAL_PLAN: "MEAL_PLAN",
+    SHOPPING_LIST: "SHOPPING_LIST",
+  },
 }));
 
 vi.mock("@recipesage/util/server/db", () => ({}));
 
 vi.mock("@recipesage/util/server/general", () => ({
-  validateSession: vi.fn(async () => ({
-    id: "session-id",
-    userId: "user-id",
-  })),
+  validateSession: (...args: unknown[]) => validateSessionMock(...args),
   extendSession: vi.fn(),
+  validatePrintToken: (...args: unknown[]) => validatePrintTokenMock(...args),
   RateLimitTier: {},
   config: {
     appUi: {
@@ -65,7 +70,13 @@ const recipe = {
   nutritionServingSize: null,
   nutritionOtherDetails: null,
   recipeImages: [],
-  recipeLabels: [],
+  recipeLabels: [
+    {
+      label: {
+        title: "Owner Label",
+      },
+    },
+  ],
   recipeLinks: [
     {
       id: "link-id",
@@ -81,6 +92,10 @@ describe("GET /print/recipe/:recipeId", () => {
   beforeEach(() => {
     recipeFindUniqueMock.mockReset();
     recipeFindUniqueMock.mockResolvedValue(recipe);
+    validateSessionMock.mockReset();
+    validateSessionMock.mockResolvedValue(undefined);
+    validatePrintTokenMock.mockReset();
+    validatePrintTokenMock.mockResolvedValue(undefined);
   });
 
   it("does not show the last made date unless it is enabled", async () => {
@@ -124,5 +139,84 @@ describe("GET /print/recipe/:recipeId", () => {
 
     expect(response.status).toBe(200);
     expect(response.text).not.toContain("Linked Recipe");
+  });
+
+  describe("authentication", () => {
+    it("checks the print token against this recipe", async () => {
+      validatePrintTokenMock.mockResolvedValue({ userId: "owner-id" });
+
+      const app = await buildApp();
+      await request(app)
+        .get("/print/recipe/recipe-id")
+        .query({ version: "1", printToken: "print-token" });
+
+      expect(validatePrintTokenMock).toHaveBeenCalledWith("print-token", {
+        resourceType: "RECIPE",
+        resourceId: "recipe-id",
+      });
+    });
+
+    it("shows the labels to the owner when opened with the owner's print token", async () => {
+      validatePrintTokenMock.mockResolvedValue({ userId: "owner-id" });
+
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/recipe/recipe-id")
+        .query({ version: "1", printToken: "print-token" });
+
+      expect(response.status).toBe(200);
+      expect(response.text).toContain("Owner Label");
+    });
+
+    it("does not show the labels when opened with the print token of another user", async () => {
+      validatePrintTokenMock.mockResolvedValue({ userId: "other-user-id" });
+
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/recipe/recipe-id")
+        .query({ version: "1", printToken: "print-token" });
+
+      expect(response.status).toBe(200);
+      expect(response.text).not.toContain("Owner Label");
+    });
+
+    it("prints without the labels when the print token is not valid", async () => {
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/recipe/recipe-id")
+        .query({ version: "1", printToken: "print-token" });
+
+      expect(response.status).toBe(200);
+      expect(response.text).toContain("Test Recipe");
+      expect(response.text).not.toContain("Owner Label");
+    });
+
+    it("prints without the labels when no token is passed", async () => {
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/recipe/recipe-id")
+        .query({ version: "1" });
+
+      expect(response.status).toBe(200);
+      expect(response.text).toContain("Test Recipe");
+      expect(response.text).not.toContain("Owner Label");
+      expect(validatePrintTokenMock).not.toHaveBeenCalled();
+    });
+
+    it("still accepts the owner's session token in the query", async () => {
+      validateSessionMock.mockResolvedValue({
+        id: "session-id",
+        userId: "owner-id",
+      });
+
+      const app = await buildApp();
+      const response = await request(app)
+        .get("/print/recipe/recipe-id")
+        .query({ version: "1", token: "session-token" });
+
+      expect(response.status).toBe(200);
+      expect(response.text).toContain("Owner Label");
+      expect(validateSessionMock).toHaveBeenCalledWith("session-token");
+    });
   });
 });
