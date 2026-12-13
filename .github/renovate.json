@@ -1,0 +1,141 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommitTypeAll(chore)"],
+  "enabledManagers": [
+    "npm",
+    "nvm",
+    "dockerfile",
+    "docker-compose",
+    "github-actions",
+    "circleci",
+    "custom.regex"
+  ],
+  "prConcurrentLimit": 5,
+  "minimumReleaseAge": "5 days",
+  "automergeStrategy": "merge-commit",
+  "major": {
+    "minimumReleaseAge": "10 days"
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.circleci/config\\.yml$/"],
+      "matchStrings": [
+        "node-version: \"(?<currentValue>[\\d.]+)\"",
+        "nvm (?:install|use) (?<currentValue>[\\d.]+)"
+      ],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.circleci/config\\.yml$/",
+        "/(^|/)(production\\.)?Dockerfile$/",
+        "/^README\\.md$/"
+      ],
+      "matchStrings": ["corepack@(?<currentValue>[\\d.]+)"],
+      "depNameTemplate": "corepack",
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "prConcurrentLimit": 0
+    },
+    {
+      "matchPackageNames": ["nx", "@nx/*"],
+      "enabled": false
+    },
+    {
+      "groupName": "node",
+      "matchPackageNames": ["node", "cimg/node"],
+      "overrideDatasource": "docker",
+      "overridePackageName": "node",
+      "rangeStrategy": "replace"
+    },
+    {
+      "groupName": "multer",
+      "matchPackageNames": ["multer", "@types/multer"]
+    },
+    {
+      "groupName": "ai-sdk",
+      "matchPackageNames": ["ai", "@ai-sdk/*", "@openrouter/ai-sdk-provider"]
+    },
+    {
+      "groupName": "eslint",
+      "matchPackageNames": ["eslint", "@eslint/*", "typescript-eslint"]
+    },
+    {
+      "groupName": "prisma",
+      "matchPackageNames": ["@prisma/*", "prisma*"]
+    },
+    {
+      "groupName": "trpc",
+      "matchPackageNames": ["@trpc/*"]
+    },
+    {
+      "groupName": "modelcontextprotocol",
+      "matchPackageNames": ["@modelcontextprotocol/*"]
+    },
+    {
+      "groupName": "workbox",
+      "matchPackageNames": ["workbox-*"]
+    },
+    {
+      "groupName": "aws",
+      "matchPackageNames": ["@aws-sdk/*"]
+    },
+    {
+      "groupName": "sentry",
+      "matchPackageNames": ["@sentry/*"]
+    },
+    {
+      "groupName": "ionic",
+      "matchPackageNames": ["@ionic/*"]
+    },
+    {
+      "groupName": "swc",
+      "matchPackageNames": ["@swc/*", "@swc-node/*"]
+    },
+    {
+      "groupName": "capacitor",
+      "matchPackageNames": ["@capacitor/*", "@capawesome/*"]
+    },
+    {
+      "groupName": "fanout",
+      "matchPackageNames": ["@fanoutio/*"]
+    },
+    {
+      "groupName": "ngx-translate",
+      "matchPackageNames": ["@ngx-translate/*"]
+    },
+    {
+      "groupName": "vite",
+      "matchPackageNames": ["vite", "vite-*", "vitest", "@vitest/*"]
+    },
+    {
+      "groupName": "angular",
+      "matchPackageNames": [
+        "@angular/*",
+        "@angular-devkit/*",
+        "@angular-eslint/*",
+        "angular-eslint",
+        "zone.js"
+      ]
+    },
+    {
+      "groupName": "opentelemetry",
+      "matchPackageNames": ["@opentelemetry/*"]
+    }
+  ]
+}
