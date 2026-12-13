@@ -1,6 +1,10 @@
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
-import { prisma, UserDiscoverStanding } from "@recipesage/prisma";
+import {
+  prisma,
+  DiscoverApprovalState,
+  UserDiscoverStanding,
+} from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
 import { createDiscoverRecipeFromRecipe } from "@recipesage/util/server/db";
 import { enqueueJob } from "@recipesage/util/server/general";
@@ -98,6 +102,17 @@ export const publishDiscoverRecipe = authenticatedProcedure
     const linkedIds = [...new Set(input.linkedDiscoverRecipeIds)];
     await assertDiscoverRecipesExist(linkedIds);
 
+    const moderatorShadowbannedDiscoverRecipe =
+      await prisma.discoverRecipe.findFirst({
+        where: {
+          sourceRecipeId: sourceRecipe.id,
+          approvalState: DiscoverApprovalState.MODERATOR_SHADOWBANNED,
+        },
+        select: {
+          id: true,
+        },
+      });
+
     const persistDiscoverRecipe = createDiscoverRecipeFromRecipe({
       sourceRecipeId: sourceRecipe.id,
       authorId: ctx.session.userId,
@@ -105,6 +120,9 @@ export const publishDiscoverRecipe = authenticatedProcedure
       language: input.language.trim().toLowerCase(),
       tosVersion: DISCOVER_TOS_VERSION,
       imageIds: input.imageIds,
+      approvalState: moderatorShadowbannedDiscoverRecipe
+        ? DiscoverApprovalState.MODERATOR_SHADOWBANNED
+        : DiscoverApprovalState.PENDING,
     });
 
     const discoverRecipe = await prisma.$transaction(async (tx) => {
@@ -123,20 +141,22 @@ export const publishDiscoverRecipe = authenticatedProcedure
       return created;
     });
 
-    await enqueueJob(
-      {
-        discoverModeration: {
-          discoverRecipeId: discoverRecipe.id,
+    if (!moderatorShadowbannedDiscoverRecipe) {
+      await enqueueJob(
+        {
+          discoverModeration: {
+            discoverRecipeId: discoverRecipe.id,
+          },
         },
-      },
-      {
-        attempts: 3,
-        backoff: {
-          type: "exponential",
-          delay: 5000,
+        {
+          attempts: 3,
+          backoff: {
+            type: "exponential",
+            delay: 5000,
+          },
         },
-      },
-    );
+      );
+    }
 
     return {
       id: discoverRecipe.id,

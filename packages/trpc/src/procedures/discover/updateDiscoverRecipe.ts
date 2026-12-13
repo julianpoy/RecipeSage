@@ -42,6 +42,7 @@ export const updateDiscoverRecipe = authenticatedProcedure
       },
       select: {
         id: true,
+        approvalState: true,
       },
     });
 
@@ -59,6 +60,9 @@ export const updateDiscoverRecipe = authenticatedProcedure
     );
     await assertDiscoverRecipesExist(linkedIds);
 
+    const isModeratorShadowbanned =
+      existing.approvalState === DiscoverApprovalState.MODERATOR_SHADOWBANNED;
+
     await prisma.$transaction(async (tx) => {
       await tx.discoverRecipe.update({
         where: {
@@ -67,7 +71,9 @@ export const updateDiscoverRecipe = authenticatedProcedure
         data: {
           ...input.content,
           language: input.language.trim().toLowerCase(),
-          approvalState: DiscoverApprovalState.PENDING,
+          approvalState: isModeratorShadowbanned
+            ? DiscoverApprovalState.MODERATOR_SHADOWBANNED
+            : DiscoverApprovalState.PENDING,
           modifiedAt: new Date(),
         },
       });
@@ -129,20 +135,22 @@ export const updateDiscoverRecipe = authenticatedProcedure
       }
     });
 
-    await enqueueJob(
-      {
-        discoverModeration: {
-          discoverRecipeId: existing.id,
+    if (!isModeratorShadowbanned) {
+      await enqueueJob(
+        {
+          discoverModeration: {
+            discoverRecipeId: existing.id,
+          },
         },
-      },
-      {
-        attempts: 3,
-        backoff: {
-          type: "exponential",
-          delay: 5000,
+        {
+          attempts: 3,
+          backoff: {
+            type: "exponential",
+            delay: 5000,
+          },
         },
-      },
-    );
+      );
+    }
 
     return {
       id: existing.id,

@@ -4,7 +4,8 @@ import { discoverPubliclyVisibleWhere } from "@recipesage/util/server/db";
 import { sanitizeRemoveHtmlFromString } from "@recipesage/util/server/general";
 
 const toPublicApprovalState = (approvalState: DiscoverApprovalState) =>
-  approvalState === DiscoverApprovalState.SHADOWBANNED
+  approvalState === DiscoverApprovalState.SHADOWBANNED ||
+  approvalState === DiscoverApprovalState.MODERATOR_SHADOWBANNED
     ? DiscoverApprovalState.PENDING
     : approvalState;
 
@@ -12,6 +13,7 @@ export const DISCOVER_APPROVAL_STATES = [
   "PENDING",
   "ACTIVE",
   "SHADOWBANNED",
+  "MODERATOR_SHADOWBANNED",
 ] as const;
 
 export const discoverRecipeImageSchema = z.object({

@@ -836,6 +836,7 @@ enum DiscoverApprovalState {
   PENDING
   ACTIVE
   SHADOWBANNED
+  MODERATOR_SHADOWBANNED
 }
 
 enum UserDiscoverStanding {

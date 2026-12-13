@@ -5,6 +5,7 @@ import {
   prisma,
   DiscoverApprovalState,
   DiscoverReportSource,
+  DiscoverReportStatus,
 } from "@recipesage/prisma";
 import {
   DISCOVER_CATEGORIES,
@@ -72,6 +73,11 @@ export const moderateDiscoverRecipe = async (discoverRecipeId: string) => {
     },
   });
   if (!discoverRecipe) return;
+  if (
+    discoverRecipe.approvalState ===
+    DiscoverApprovalState.MODERATOR_SHADOWBANNED
+  )
+    return;
 
   const imageParts: ImagePart[] = discoverRecipe.discoverRecipeImages.map(
     (discoverRecipeImage) => ({
@@ -192,6 +198,7 @@ export const moderateDiscoverRecipe = async (discoverRecipeId: string) => {
       where: {
         discoverRecipeId: discoverRecipe.id,
         source: DiscoverReportSource.SYSTEM,
+        status: DiscoverReportStatus.OPEN,
       },
     });
 

@@ -4,6 +4,7 @@ import {
   User,
   DiscoverApprovalState,
   DiscoverReportSource,
+  DiscoverReportStatus,
 } from "@recipesage/prisma";
 import {
   DISCOVER_CATEGORIES,
@@ -196,6 +197,75 @@ describe("moderateDiscoverRecipe", () => {
     });
     expect(userReports).toHaveLength(1);
     expect(userReports[0].reason).toEqual("user report");
+  });
+
+  it("keeps closed SYSTEM reports", async () => {
+    const recipe = await createPendingRecipe();
+
+    await prisma.discoverRecipeReport.create({
+      data: {
+        discoverRecipeId: recipe.id,
+        source: DiscoverReportSource.SYSTEM,
+        reason: "actioned system flag",
+        status: DiscoverReportStatus.ACTIONED,
+      },
+    });
+    await prisma.discoverRecipeReport.create({
+      data: {
+        discoverRecipeId: recipe.id,
+        source: DiscoverReportSource.SYSTEM,
+        reason: "dismissed system flag",
+        status: DiscoverReportStatus.DISMISSED,
+      },
+    });
+
+    mockModerationOutput({
+      appropriate: true,
+      reason: "",
+      categories: [],
+      language: "en",
+    });
+
+    await moderateDiscoverRecipe(recipe.id);
+
+    const systemReports = await prisma.discoverRecipeReport.findMany({
+      where: {
+        discoverRecipeId: recipe.id,
+        source: DiscoverReportSource.SYSTEM,
+      },
+      orderBy: {
+        reason: "asc",
+      },
+    });
+    expect(systemReports.map((report) => report.reason)).toEqual([
+      "actioned system flag",
+      "dismissed system flag",
+    ]);
+  });
+
+  it("does not moderate a moderator shadowbanned recipe", async () => {
+    const recipe = await prisma.discoverRecipe.create({
+      data: {
+        ...discoverRecipeFactory(author.id),
+        approvalState: DiscoverApprovalState.MODERATOR_SHADOWBANNED,
+      },
+    });
+    mockModerationOutput({
+      appropriate: true,
+      reason: "",
+      categories: [],
+      language: "en",
+    });
+
+    await moderateDiscoverRecipe(recipe.id);
+
+    const updated = await prisma.discoverRecipe.findUniqueOrThrow({
+      where: { id: recipe.id },
+    });
+    expect(updated.approvalState).toEqual(
+      DiscoverApprovalState.MODERATOR_SHADOWBANNED,
+    );
+    expect(generateTextMock).not.toHaveBeenCalled();
   });
 
   it("persists only valid category keys from the model output", async () => {

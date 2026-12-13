@@ -63,6 +63,37 @@ describe("updateDiscoverRecipe", () => {
       );
     });
 
+    test("keeps a moderator shadowbanned recipe shadowbanned and skips moderation", async ({
+      trpc,
+      user,
+    }) => {
+      await createActiveSubscription(user.id);
+      const recipe = await prisma.discoverRecipe.create({
+        data: {
+          ...discoverRecipeFactory(user.id),
+          approvalState: DiscoverApprovalState.MODERATOR_SHADOWBANNED,
+        },
+      });
+
+      const content = discoverRecipeContentFactory();
+      await trpc.discover.updateDiscoverRecipe({
+        id: recipe.id,
+        content,
+        language: "en",
+        imageIds: [],
+        linkedDiscoverRecipeIds: [],
+      });
+
+      const updated = await prisma.discoverRecipe.findUnique({
+        where: { id: recipe.id },
+      });
+      expect(updated?.title).toEqual(content.title);
+      expect(updated?.approvalState).toEqual(
+        DiscoverApprovalState.MODERATOR_SHADOWBANNED,
+      );
+      expect(enqueueJobMock).not.toHaveBeenCalled();
+    });
+
     test("adds and removes links across edits", async ({ trpc, user }) => {
       await createActiveSubscription(user.id);
       const recipe = await prisma.discoverRecipe.create({
