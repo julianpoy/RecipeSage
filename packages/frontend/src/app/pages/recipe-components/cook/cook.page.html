@@ -19,7 +19,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  @if (loading) {
+  @if (loadingRecipe && !recipe) {
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
       <ion-label virtualSlot="body">
@@ -27,14 +27,14 @@
       </ion-label>
     </null-state>
   }
-  @if (!loading && !recipe) {
+  @if (!loadingRecipe && !recipe) {
     <null-state>
       <ion-icon
         name="alert-circle-outline"
         class="big-icon"
         virtualSlot="header"
       ></ion-icon>
-      @if (notFound) {
+      @if (recipeNotFound) {
         <ion-label virtualSlot="body">
           <p>{{ "pages.cook.notFound" | translate }}</p>
           <ion-button fill="clear" (click)="backToRecipes()">

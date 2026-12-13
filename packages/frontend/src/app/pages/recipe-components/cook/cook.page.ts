@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  effect,
+} from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { NavController, ModalController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
@@ -32,6 +37,7 @@ import {
 import { System } from "@recipesage/unitz-ts";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { Title } from "@angular/platform-browser";
+import type { RecipeSummary } from "@recipesage/prisma";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { IngredientsInstructionsLayoutComponent } from "../../../components/ingredients-instructions-layout/ingredients-instructions-layout.component";
@@ -103,8 +109,27 @@ export class CookPage {
   loading = true;
   notFound = false;
   recipe: CookableRecipe | null = null;
-  isDiscover = false;
-  recipeId = "";
+  isDiscover = !!this.route.snapshot.data["isDiscover"];
+  recipeId: string = (() => {
+    const recipeId = this.route.snapshot.paramMap.get(
+      this.isDiscover ? "discoverRecipeId" : "recipeId",
+    );
+    if (!recipeId) {
+      this.navCtrl.navigateBack(RouteMap.HomePage.getPath("main"));
+      throw new Error("No recipeId was provided");
+    }
+    return recipeId;
+  })();
+  private recipeQuery = this.isDiscover
+    ? undefined
+    : this.serverActionsService.recipes.getRecipeAsSignal(
+        {
+          id: this.recipeId,
+        },
+        {
+          404: () => {},
+        },
+      );
   ingredients?: ParsedIngredient[];
   instructions?: ParsedInstruction[];
   notes?: ParsedNote[];
@@ -114,23 +139,27 @@ export class CookPage {
 
   constructor() {
     addIcons({ alertCircleOutline, closeOutline, timerOutline });
-    this.applyRouteParams();
+    effect(() => {
+      if (!this.recipeQuery) return;
+      const response = this.recipeQuery.value();
+      if (!response) {
+        this.recipe = null;
+        return;
+      }
+      this.setRecipe(this.toCookableRecipe(response));
+    });
   }
 
-  private get routeParamName() {
-    return this.route.snapshot.data["isDiscover"]
-      ? "discoverRecipeId"
-      : "recipeId";
+  get loadingRecipe() {
+    return this.recipeQuery
+      ? this.recipeQuery.status() === "loading"
+      : this.loading;
   }
 
-  private applyRouteParams() {
-    this.isDiscover = !!this.route.snapshot.data["isDiscover"];
-    const recipeId = this.route.snapshot.paramMap.get(this.routeParamName);
-    if (!recipeId) {
-      this.navCtrl.navigateBack(RouteMap.HomePage.getPath("main"));
-      throw new Error("No recipeId was provided");
-    }
-    this.recipeId = recipeId;
+  get recipeNotFound() {
+    return this.recipeQuery
+      ? this.recipeQuery.status() === "notFound"
+      : this.notFound;
   }
 
   ionViewWillEnter() {
@@ -140,10 +169,14 @@ export class CookPage {
     this.unitSystem = this.recipeCompletionTrackerService.getRecipeUnitSystem(
       this.recipeId,
     );
-    this.recipe = null;
-    this.ingredients = undefined;
-    this.instructions = undefined;
-    this.notes = undefined;
+    if (this.isDiscover) {
+      this.recipe = null;
+      this.ingredients = undefined;
+      this.instructions = undefined;
+      this.notes = undefined;
+    } else {
+      this.applyScale();
+    }
     this.load();
 
     this.setupWakeLock();
@@ -161,48 +194,41 @@ export class CookPage {
   }
 
   async load() {
+    if (this.recipeQuery) {
+      await this.recipeQuery.refresh();
+      return;
+    }
+
     this.loading = true;
     this.notFound = false;
-    const recipe = this.isDiscover
-      ? await this.loadDiscoverRecipe()
-      : await this.loadRecipe();
-
-    this.recipe = recipe;
+    const recipe = await this.loadDiscoverRecipe();
     this.loading = false;
-    if (!this.recipe) return;
-
-    const title = await this.translate
-      .get("generic.labeledPageTitle", {
-        title: this.recipe.title,
-      })
-      .toPromise();
-    this.titleService.setTitle(title);
-
-    this.applyScale();
+    if (recipe) this.setRecipe(recipe);
   }
 
-  private async loadRecipe(): Promise<CookableRecipe | null> {
-    const response = await this.serverActionsService.recipes.getRecipe(
-      {
-        id: this.recipeId,
-      },
-      {
-        404: () => (this.notFound = true),
-      },
-    );
-    if (!response) return null;
-
+  private toCookableRecipe(recipe: RecipeSummary): CookableRecipe {
     return {
-      title: response.title,
-      yield: response.yield,
-      ingredients: response.ingredients,
-      instructions: response.instructions,
-      notes: response.notes,
-      images: response.recipeImages.map((recipeImage) => ({
+      title: recipe.title,
+      yield: recipe.yield,
+      ingredients: recipe.ingredients,
+      instructions: recipe.instructions,
+      notes: recipe.notes,
+      images: recipe.recipeImages.map((recipeImage) => ({
         location: recipeImage.image.location,
         order: recipeImage.order,
       })),
     };
+  }
+
+  private setRecipe(recipe: CookableRecipe) {
+    this.recipe = recipe;
+    this.translate
+      .get("generic.labeledPageTitle", {
+        title: recipe.title,
+      })
+      .toPromise()
+      .then((title) => this.titleService.setTitle(title));
+    this.applyScale();
   }
 
   private async loadDiscoverRecipe(): Promise<CookableRecipe | null> {
