@@ -76,6 +76,39 @@ describe("publishDiscoverRecipe", () => {
       );
     });
 
+    test("publishes a recipe that a moderator shadowbanned before as shadowbanned and skips moderation", async ({
+      trpc,
+      user,
+    }) => {
+      await createActiveSubscription(user.id);
+      const recipe = await eligibleRecipe(user.id);
+      await prisma.discoverRecipe.create({
+        data: {
+          ...discoverRecipeFactory(user.id),
+          sourceRecipeId: recipe.id,
+          approvalState: DiscoverApprovalState.MODERATOR_SHADOWBANNED,
+          deletedAt: new Date(),
+        },
+      });
+
+      const response = await trpc.discover.publishDiscoverRecipe({
+        recipeId: recipe.id,
+        content: discoverRecipeContentFactory(),
+        language: "en",
+        imageIds: [],
+        linkedDiscoverRecipeIds: [],
+        agreedToTos: true,
+      });
+
+      const discoverRecipe = await prisma.discoverRecipe.findUnique({
+        where: { id: response.id },
+      });
+      expect(discoverRecipe?.approvalState).toEqual(
+        DiscoverApprovalState.MODERATOR_SHADOWBANNED,
+      );
+      expect(enqueueJobMock).not.toHaveBeenCalled();
+    });
+
     test("persists linked recipes", async ({ trpc, user }) => {
       await createActiveSubscription(user.id);
       const recipe = await eligibleRecipe(user.id);

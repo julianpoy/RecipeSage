@@ -40,13 +40,14 @@ export const createDiscoverRecipeFromRecipe = (params: {
   language: string;
   tosVersion: string;
   imageIds: string[];
+  approvalState: DiscoverApprovalState;
 }) => {
   return async (tx: PrismaTransactionClient) => {
     const discoverRecipe = await tx.discoverRecipe.create({
       data: {
         authorId: params.authorId,
         sourceRecipeId: params.sourceRecipeId,
-        approvalState: DiscoverApprovalState.PENDING,
+        approvalState: params.approvalState,
         categories: [],
         language: params.language,
         tosAgreedAt: new Date(),

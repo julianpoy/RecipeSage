@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "DiscoverApprovalState" ADD VALUE 'MODERATOR_SHADOWBANNED';
