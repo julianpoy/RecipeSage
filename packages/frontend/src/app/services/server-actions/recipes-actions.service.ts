@@ -39,7 +39,12 @@ const passesNutritionFilter = (
 
 import { ErrorHandlers } from "../http-error-handler.service";
 import { EventName, EventService } from "../event.service";
-import { ActionsBase, RouterInputs, RouterOutputs } from "./actions-base";
+import {
+  ActionsBase,
+  RefreshableSignal,
+  RouterInputs,
+  RouterOutputs,
+} from "./actions-base";
 import {
   getKvStoreEntry,
   getLocalDb,
@@ -59,6 +64,20 @@ export class RecipesActionsService extends ActionsBase {
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["recipes"]["getRecipe"] | undefined> {
     return this.executeQuery(
+      () => this.trpc.recipes.getRecipe.query(input),
+      async () => {
+        const localDb = await getLocalDb();
+        return localDb.get(ObjectStoreName.Recipes, input.id);
+      },
+      errorHandlers,
+    );
+  }
+
+  getRecipeAsSignal(
+    input: RouterInputs["recipes"]["getRecipe"],
+    errorHandlers?: ErrorHandlers,
+  ): RefreshableSignal<RouterOutputs["recipes"]["getRecipe"]> {
+    return this.executeQueryAsSignal(
       () => this.trpc.recipes.getRecipe.query(input),
       async () => {
         const localDb = await getLocalDb();

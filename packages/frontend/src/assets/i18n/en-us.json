@@ -315,6 +315,7 @@
   "pages.recipeDetails.tabTitle": "Recipe Details - RecipeSage",
   "pages.recipeDetails.pageTitle": "Recipe Details",
   "pages.recipeDetails.loading": "Loading recipe...",
+  "pages.recipeDetails.notFound": "This recipe is no longer available. It may have been deleted.",
   "pages.recipeDetails.rating": "Rating",
   "pages.recipeDetails.ratingValue": "{{rating}} out of 5",
   "pages.recipeDetails.untitled": "Untitled",

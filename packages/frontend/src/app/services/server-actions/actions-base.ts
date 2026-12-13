@@ -214,6 +214,13 @@ export abstract class ActionsBase {
       const myGeneration = ++generation;
       const isCurrent = () => myGeneration === generation;
 
+      if (offlineModeState.enabled) {
+        return this.runOfflineFallback(fallback).then((cached) => {
+          if (!isCurrent()) return;
+          if (cached !== undefined) result.set(cached);
+        });
+      }
+
       const networkPromise = invoke();
 
       const slowHandle = setTimeout(() => {
