@@ -124,7 +124,7 @@ export class MyProfilePage {
   revealNameInput: boolean = false;
   revealHandleInput: boolean = false;
 
-  private meQuery = this.serverActionsService.users.getMe({
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
     401: () =>
       this.navCtrl.navigateRoot(RouteMap.AuthPage.getPath(AuthType.Login)),
   });

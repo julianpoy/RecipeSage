@@ -9,14 +9,18 @@ import { ErrorHandlers } from "../http-error-handler.service";
 import { SyncService } from "../sync.service";
 import { SearchService } from "../search.service";
 import { offlineModeState } from "../offlineModeState";
+import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 
 const SLOW_READ_PROMPT_MS = 5_000;
 
 export type RouterInputs = inferRouterInputs<AppRouter>;
 export type RouterOutputs = inferRouterOutputs<AppRouter>;
 
+export type QueryStatus = "loading" | "ready" | "error" | "notFound";
+
 export type RefreshableSignal<T> = {
   value: Signal<T | undefined>;
+  status: Signal<QueryStatus>;
   refresh: () => Promise<void>;
 };
 
@@ -53,6 +57,14 @@ export abstract class ActionsBase {
     }
     offlineModeState.showBlockedError();
     return undefined;
+  }
+
+  protected async hasCompletedSync(): Promise<boolean> {
+    return !!(await appIdbStorageManager.getLastSync());
+  }
+
+  protected isNotFoundError(error: unknown): boolean {
+    return error instanceof TRPCClientError && error.data?.httpStatus === 404;
   }
 
   protected shouldAttemptFallback(error: unknown): boolean {
@@ -206,61 +218,107 @@ export abstract class ActionsBase {
     invoke: () => Promise<T>,
     fallback: () => Promise<T | undefined>,
     errorHandlers?: ErrorHandlers,
+    options?: Pick<ExecuteQueryOptions, "timeoutMs">,
   ): RefreshableSignal<T> {
+    const { timeoutMs = 10000 } = options || {};
     const result = signal<T | undefined>(undefined);
+    const status = signal<QueryStatus>("loading");
     let generation = 0;
 
     const run = (): Promise<void> => {
       const myGeneration = ++generation;
       const isCurrent = () => myGeneration === generation;
+      status.set("loading");
+
+      const settleStatus = () => {
+        status.set(result() === undefined ? "error" : "ready");
+      };
+
+      const applyLocal = async () => {
+        const cached = await this.runOfflineFallback(fallback);
+        if (!isCurrent()) return;
+        if (cached !== undefined) result.set(cached);
+        settleStatus();
+      };
 
       if (offlineModeState.enabled) {
-        return this.runOfflineFallback(fallback).then((cached) => {
-          if (!isCurrent()) return;
-          if (cached !== undefined) result.set(cached);
-        });
+        return applyLocal();
       }
 
       const networkPromise = invoke();
 
-      const slowHandle = setTimeout(() => {
-        offlineModeState.notifySlowRead();
-      }, SLOW_READ_PROMPT_MS);
-
-      const cachePromise = fallback().catch((fe) => {
-        console.warn("Local fallback failed", fe);
-        return undefined;
-      });
-
-      void cachePromise.then((cached) => {
-        if (!isCurrent()) return;
-        if (cached !== undefined && result() === undefined) {
+      const cachePromise = this.runOfflineFallback(fallback).then((cached) => {
+        if (isCurrent() && cached !== undefined && result() === undefined) {
           result.set(cached);
         }
       });
 
-      return networkPromise.then(
+      const networkSettled = networkPromise.then(
         (fresh) => {
-          clearTimeout(slowHandle);
           if (!isCurrent()) return;
           result.set(fresh);
+          status.set("ready");
         },
         async (e) => {
-          clearTimeout(slowHandle);
-          if (!isCurrent()) return;
           await cachePromise;
           if (!isCurrent()) return;
+          if (this.isNotFoundError(e)) {
+            result.set(undefined);
+            status.set("notFound");
+            this.trpcService.handle(Promise.reject(e), errorHandlers);
+            return;
+          }
           if (result() === undefined || !this.shouldAttemptFallback(e)) {
             this.trpcService.handle(Promise.reject(e), errorHandlers);
           } else {
             console.warn("Network fetch failed; using cached value", e);
           }
+          settleStatus();
+        },
+      );
+
+      const slowHandle = setTimeout(() => {
+        if (isCurrent() && result() === undefined) {
+          offlineModeState.notifySlowRead();
+        }
+      }, SLOW_READ_PROMPT_MS);
+
+      let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+      const timedOut = new Promise<void>((resolve) => {
+        timeoutHandle = setTimeout(resolve, timeoutMs);
+      })
+        .then(() => cachePromise)
+        .then(() => (result() === undefined ? networkSettled : undefined));
+
+      const offlineWaiter = offlineModeState.whenEnabled();
+      const switchedOffline = offlineWaiter.promise.then(applyLocal);
+
+      return Promise.race([networkSettled, timedOut, switchedOffline]).finally(
+        () => {
+          clearTimeout(slowHandle);
+          clearTimeout(timeoutHandle);
+          offlineWaiter.dispose();
         },
       );
     };
 
-    void run();
+    let initialRun: Promise<void> | undefined = run().finally(() => {
+      initialRun = undefined;
+    });
 
-    return { value: result.asReadonly(), refresh: run };
+    const refresh = (): Promise<void> => {
+      if (initialRun) {
+        const pending = initialRun;
+        initialRun = undefined;
+        return pending;
+      }
+      return run();
+    };
+
+    return {
+      value: result.asReadonly(),
+      status: status.asReadonly(),
+      refresh,
+    };
   }
 }

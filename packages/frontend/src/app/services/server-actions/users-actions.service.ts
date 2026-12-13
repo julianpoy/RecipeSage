@@ -13,7 +13,7 @@ import { getKvStoreEntry, KVStoreKeys } from "../../utils/localDb";
   providedIn: "root",
 })
 export class UsersActionsService extends ActionsBase {
-  getMe(
+  getMeAsSignal(
     errorHandlers?: ErrorHandlers,
   ): RefreshableSignal<RouterOutputs["users"]["getMe"]> {
     return this.executeQueryAsSignal(
@@ -166,8 +166,11 @@ export class UsersActionsService extends ActionsBase {
     input: RouterInputs["users"]["updateUser"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["updateUser"] | undefined> {
-    return this.passThrough(
+    return this.executeMutation(
       () => this.trpc.users.updateUser.mutate(input),
+      () => {
+        this.syncService.syncMyUserProfile();
+      },
       errorHandlers,
     );
   }
@@ -282,8 +285,11 @@ export class UsersActionsService extends ActionsBase {
     input: RouterInputs["users"]["updateMyProfile"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["updateMyProfile"] | undefined> {
-    return this.passThrough(
+    return this.executeMutation(
       () => this.trpc.users.updateMyProfile.mutate(input),
+      () => {
+        this.syncService.syncMyUserProfile();
+      },
       errorHandlers,
     );
   }

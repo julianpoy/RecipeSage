@@ -123,7 +123,9 @@ export class ProfilePage {
   deletingFriend = createBusyState();
   unblocking = createBusyState();
 
-  private meQuery = this.serverActionsService.users.getMe({ 401: () => {} });
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
+    401: () => {},
+  });
   me = this.meQuery.value;
 
   constructor() {

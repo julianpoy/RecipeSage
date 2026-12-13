@@ -1,0 +1,16 @@
+<null-state>
+  <ion-icon
+    name="alert-circle-outline"
+    class="big-icon"
+    virtualSlot="header"
+  ></ion-icon>
+  <ion-label virtualSlot="body">
+    <p>
+      {{ "components.loadError.message" | translate }}
+      <br /><br />
+      <ion-button (click)="retry.emit()">
+        {{ "generic.retry" | translate }}
+      </ion-button>
+    </p>
+  </ion-label>
+</null-state>

@@ -65,6 +65,7 @@ import { createBusyState } from "../../../utils/createBusyState";
 import { RatingComponent } from "../../../components/rating/rating.component";
 import { IngredientsInstructionsLayoutComponent } from "../../../components/ingredients-instructions-layout/ingredients-instructions-layout.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import {
   IonHeader,
   IonToolbar,
@@ -117,6 +118,7 @@ import { resolveStorageLocation } from "../../../utils/resolveStorageLocation";
     RatingComponent,
     IngredientsInstructionsLayoutComponent,
     NullStateComponent,
+    LoadErrorComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -171,19 +173,20 @@ export class RecipePage implements OnDestroy {
     }
     return recipeId;
   })();
-  private meQuery = this.serverActionsService.users.getMe({ 401: () => {} });
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
+    401: () => {},
+  });
   me = this.meQuery.value;
   private recipeQuery = this.serverActionsService.recipes.getRecipeAsSignal(
     {
       id: this.recipeId,
     },
     {
-      404: () => this.handleNotFound(),
+      404: () => {},
     },
   );
+  recipeStatus = this.recipeQuery.status;
   recipe: RecipeSummary | null = null;
-  loading = true;
-  notFound = false;
   private isActive = false;
   deleting = createBusyState();
   cloning = createBusyState();
@@ -259,7 +262,10 @@ export class RecipePage implements OnDestroy {
     this.updateIsLoggedIn();
     effect(() => {
       const recipe = this.recipeQuery.value();
-      if (!recipe) return;
+      if (!recipe) {
+        this.recipe = null;
+        return;
+      }
       this.processRecipe(recipe);
     });
     this.events.subscribe(EventName.RecipeUpdated, this.onRecipeUpdated);
@@ -277,11 +283,6 @@ export class RecipePage implements OnDestroy {
     this.recipe = null;
   };
 
-  private handleNotFound() {
-    this.notFound = true;
-    this.recipe = null;
-  }
-
   ionViewWillEnter() {
     this.isActive = true;
 
@@ -293,10 +294,7 @@ export class RecipePage implements OnDestroy {
     );
     this.applyScale();
 
-    this.loading = true;
-    this.load().finally(() => {
-      this.loading = false;
-    });
+    this.load();
 
     this.setupWakeLock();
   }
@@ -314,7 +312,7 @@ export class RecipePage implements OnDestroy {
     return Promise.all([
       this.recipeQuery.refresh().then(() => {
         const recipe = this.recipeQuery.value();
-        if (!this.recipe && !this.notFound && recipe) {
+        if (!this.recipe && recipe) {
           this.processRecipe(recipe);
         }
       }),
@@ -323,7 +321,6 @@ export class RecipePage implements OnDestroy {
   }
 
   private processRecipe(recipe: RecipeSummary) {
-    this.notFound = false;
     this.recipe = recipe;
     this.linkedRecipes =
       "recipeLinks" in recipe

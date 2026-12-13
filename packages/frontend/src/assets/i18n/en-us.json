@@ -2435,6 +2435,7 @@
   "components.timersToolbar.stop": "Stop Timer",
   "components.timersToolbar.stopHeader": "Stop This Timer?",
   "components.startTimer.title": "Start a Timer",
+  "components.loadError.message": "We couldn't load this. Please check your connection and try again.",
   "components.startTimer.name": "Name",
   "components.startTimer.defaultLabel": "Timer",
   "components.startTimer.stepLabel": "Step {{step}}: {{recipeTitle}}",

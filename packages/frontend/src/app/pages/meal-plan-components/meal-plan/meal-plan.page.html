@@ -22,13 +22,16 @@
 
 <ion-content [fullscreen]="true">
   <br />
-  @if (!allMealPlanItems()) {
+  @if (!allMealPlanItems() && mealPlanItemsStatus() === "loading") {
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
       <ion-label virtualSlot="body">
         <p>{{ "pages.mealPlan.loading" | translate }}</p>
       </ion-label>
     </null-state>
+  }
+  @if (mealPlanItemsStatus() === "error") {
+    <load-error (retry)="loadMealPlan()"></load-error>
   }
   @if (allMealPlanItems(); as mealPlanItemsValue) {
     @if (preferences[preferenceKeys.ViewType] === viewTypeOptions.List) {

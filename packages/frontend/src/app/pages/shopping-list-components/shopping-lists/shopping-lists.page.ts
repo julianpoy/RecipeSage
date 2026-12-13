@@ -17,6 +17,7 @@ import { ShoppingListIgnoreModalPage } from "../shopping-list-ignore-modal/shopp
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { IS_NATIVE_IOS } from "../../../utils/isNativeIOS";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import {
   IonHeader,
@@ -56,6 +57,7 @@ import { addIcons } from "ionicons";
   imports: [
     ...SHARED_UI_IMPORTS,
     NullStateComponent,
+    LoadErrorComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -86,15 +88,16 @@ export class ShoppingListsPage {
 
   isNativeIOS = IS_NATIVE_IOS;
 
-  private meQuery = this.serverActionsService.users.getMe();
+  private meQuery = this.serverActionsService.users.getMeAsSignal();
   me = this.meQuery.value;
   private shoppingListsQuery =
-    this.serverActionsService.shoppingLists.getShoppingLists();
+    this.serverActionsService.shoppingLists.getShoppingListsAsSignal();
   shoppingLists = computed(() => {
     const lists = this.shoppingListsQuery.value();
     if (!lists) return lists;
     return [...lists].sort((a, b) => a.title.localeCompare(b.title));
   });
+  shoppingListsStatus = this.shoppingListsQuery.status;
 
   constructor() {
     addIcons({
@@ -104,6 +107,10 @@ export class ShoppingListsPage {
       listOutline,
       optionsOutline,
     });
+  }
+
+  loadLists() {
+    this.shoppingListsQuery.refresh();
   }
 
   ionViewWillEnter() {

@@ -117,7 +117,7 @@ export class AccountPage {
     const resetToken = getQueryParam("token");
     if (resetToken) localStorage.setItem("token", resetToken);
 
-    this.meQuery = this.serverActionsService.users.getMe();
+    this.meQuery = this.serverActionsService.users.getMeAsSignal();
     this.me = this.meQuery.value;
 
     let meRef: EffectRef;

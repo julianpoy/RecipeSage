@@ -167,10 +167,10 @@ export class HomePage implements OnDestroy {
 
   userId?: string;
 
-  private myProfileQuery = this.serverActionsService.users.getMe({
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
     401: () => {},
   });
-  myProfile = this.myProfileQuery.value;
+  myProfile = this.meQuery.value;
   friendsById?: {
     [key: string]: UserPublic;
   };

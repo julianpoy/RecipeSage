@@ -159,7 +159,9 @@ export class DiscoverRecipePage {
     release: () => void;
   } = null;
 
-  private meQuery = this.serverActionsService.users.getMe({ 401: () => {} });
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
+    401: () => {},
+  });
   me = this.meQuery.value;
 
   constructor() {

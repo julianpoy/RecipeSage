@@ -114,13 +114,18 @@
           }
         </ion-item-group>
       }
-      @if (shoppingLists() === undefined) {
+      @if (
+        shoppingLists() === undefined && shoppingListsStatus() === "loading"
+      ) {
         <null-state loading>
           <ion-spinner virtualSlot="header"></ion-spinner>
           <ion-label virtualSlot="body">
             <p>{{ "pages.shoppingLists.loading" | translate }}</p>
           </ion-label>
         </null-state>
+      }
+      @if (shoppingListsStatus() === "error") {
+        <load-error (retry)="loadLists()"></load-error>
       }
       @if (shoppingLists()?.length === 0) {
         <null-state>

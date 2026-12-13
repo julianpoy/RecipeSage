@@ -13,6 +13,7 @@ import { ServerActionsService } from "../../../services/server-actions.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { IS_NATIVE_IOS } from "../../../utils/isNativeIOS";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import {
   IonHeader,
   IonToolbar,
@@ -42,6 +43,7 @@ import { addIcons } from "ionicons";
   imports: [
     ...SHARED_UI_IMPORTS,
     NullStateComponent,
+    LoadErrorComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -72,14 +74,16 @@ export class MealPlansPage {
 
   isNativeIOS = IS_NATIVE_IOS;
 
-  private meQuery = this.serverActionsService.users.getMe();
+  private meQuery = this.serverActionsService.users.getMeAsSignal();
   me = this.meQuery.value;
-  private mealPlansQuery = this.serverActionsService.mealPlans.getMealPlans();
+  private mealPlansQuery =
+    this.serverActionsService.mealPlans.getMealPlansAsSignal();
   mealPlans = computed(() => {
     const plans = this.mealPlansQuery.value();
     if (!plans) return plans;
     return [...plans].sort((a, b) => a.title.localeCompare(b.title));
   });
+  mealPlansStatus = this.mealPlansQuery.status;
 
   ionViewWillEnter() {
     this.loadPlans();

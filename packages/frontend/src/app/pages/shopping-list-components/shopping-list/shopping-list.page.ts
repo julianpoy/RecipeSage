@@ -34,6 +34,7 @@ import { createBusyState } from "../../../utils/createBusyState";
 import { ShoppingListItemComponent } from "../../../components/shopping-list-item/shopping-list-item.component";
 import { ShoppingListGroupComponent } from "../../../components/shopping-list-group/shopping-list-group.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import type {
   ShoppingListItemSummary,
@@ -79,6 +80,7 @@ import { addIcons } from "ionicons";
     ShoppingListItemComponent,
     ShoppingListGroupComponent,
     NullStateComponent,
+    LoadErrorComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -115,7 +117,7 @@ export class ShoppingListPage {
 
   defaultBackHref: string = RouteMap.ShoppingListsPage.getPath();
 
-  private meQuery = this.serverActionsService.users.getMe();
+  private meQuery = this.serverActionsService.users.getMeAsSignal();
   me = this.meQuery.value;
   shoppingListId: string = (() => {
     const id = this.route.snapshot.paramMap.get("shoppingListId");
@@ -126,7 +128,7 @@ export class ShoppingListPage {
     return id;
   })();
   private shoppingListQuery =
-    this.serverActionsService.shoppingLists.getShoppingList(
+    this.serverActionsService.shoppingLists.getShoppingListAsSignal(
       {
         id: this.shoppingListId,
       },
@@ -135,7 +137,7 @@ export class ShoppingListPage {
       },
     );
   private shoppingListItemsQuery =
-    this.serverActionsService.shoppingLists.getShoppingListItems(
+    this.serverActionsService.shoppingLists.getShoppingListItemsAsSignal(
       {
         shoppingListId: this.shoppingListId,
       },
@@ -144,9 +146,10 @@ export class ShoppingListPage {
       },
     );
   private shoppingListsQuery =
-    this.serverActionsService.shoppingLists.getShoppingLists();
+    this.serverActionsService.shoppingLists.getShoppingListsAsSignal();
   shoppingList = this.shoppingListQuery.value;
   shoppingListItems = this.shoppingListItemsQuery.value;
+  shoppingListItemsStatus = this.shoppingListItemsQuery.status;
   otherShoppingLists = computed<ShoppingListSummary[]>(() =>
     (this.shoppingListsQuery.value() || [])
       .filter((shoppingList) => shoppingList.id !== this.shoppingListId)
@@ -189,7 +192,7 @@ export class ShoppingListPage {
       const shoppingListItems = this.shoppingListItems();
       if (!shoppingList || !shoppingListItems) return;
       this.processList(shoppingListItems, shoppingList.categoryOrder);
-      void this.translate
+      this.translate
         .get("generic.labeledPageTitle", { title: shoppingList.title })
         .toPromise()
         .then((title) => this.titleService.setTitle(title));

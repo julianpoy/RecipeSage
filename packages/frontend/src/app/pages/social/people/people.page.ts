@@ -118,7 +118,7 @@ export class PeoplePage {
   defaultBackHref: string = RouteMap.MorePage.getPath();
   isSelfHost = IS_SELFHOST;
 
-  private meQuery = this.serverActionsService.users.getMe();
+  private meQuery = this.serverActionsService.users.getMeAsSignal();
   me = this.meQuery.value;
 
   friendships?: RouterOutputs["users"]["getMyFriends"];
