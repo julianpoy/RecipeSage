@@ -14,6 +14,8 @@ import { IS_SELFHOST } from "../../../../environments/environment";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { LoadingService } from "../../../services/loading.service";
+import { WebsocketService } from "../../../services/websocket.service";
+import { EventName, EventService } from "../../../services/event.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { ImageViewerComponent } from "../../../modals/image-viewer/image-viewer.component";
 import { NewMessageModalPage } from "../../messaging-components/new-message-modal/new-message-modal.page";
@@ -102,6 +104,8 @@ export class ProfilePage {
   featureFlagService = inject(FeatureFlagService);
   popoverCtrl = inject(PopoverController);
   blockAndReportUserService = inject(BlockAndReportUserService);
+  websocketService = inject(WebsocketService);
+  events = inject(EventService);
 
   defaultBackHref: string = RouteMap.PeoplePage.getPath();
   isSelfHost = IS_SELFHOST;
@@ -187,6 +191,73 @@ export class ProfilePage {
 
     this.meQuery.refresh();
     this.load();
+
+    this.websocketService.on(
+      "friendships:updated",
+      this.loadFriendshipStateAndProfileItems,
+    );
+    this.websocketService.on(
+      "connected",
+      this.loadFriendshipStateAndProfileItems,
+    );
+    this.events.subscribe(
+      EventName.ApplicationMultitaskingResumed,
+      this.loadFriendshipStateAndProfileItems,
+    );
+  }
+
+  ionViewWillLeave() {
+    this.websocketService.off(
+      "friendships:updated",
+      this.loadFriendshipStateAndProfileItems,
+    );
+    this.websocketService.off(
+      "connected",
+      this.loadFriendshipStateAndProfileItems,
+    );
+    this.events.unsubscribe(
+      EventName.ApplicationMultitaskingResumed,
+      this.loadFriendshipStateAndProfileItems,
+    );
+  }
+
+  loadFriendshipStateAndProfileItems = async () => {
+    const profileId = this.profile?.id;
+    if (!profileId) return;
+
+    const [friends, blockedUsers, items] = await Promise.all([
+      this.serverActionsService.users.getMyFriends(),
+      this.serverActionsService.users.getMyBlockedUsers(),
+      this.serverActionsService.users.getVisibleUserProfileItems({
+        userId: profileId,
+      }),
+    ]);
+    if (this.profile?.id !== profileId) return;
+
+    if (friends) this.applyFriendshipState(friends, profileId);
+    if (blockedUsers) {
+      this.isBlockedByMe = blockedUsers.some(
+        (blockedUser) => blockedUser.id === profileId,
+      );
+    }
+    if (items) this.profileItems = items;
+  };
+
+  applyFriendshipState(
+    friends: RouterOutputs["users"]["getMyFriends"] | undefined,
+    profileId: string,
+  ) {
+    this.incomingFriendship = false;
+    this.outgoingFriendship = false;
+    if (!friends) return;
+
+    const isFriend = friends.friends.some((friend) => friend.id === profileId);
+    this.incomingFriendship =
+      isFriend ||
+      friends.incomingRequests.some((friend) => friend.id === profileId);
+    this.outgoingFriendship =
+      isFriend ||
+      friends.outgoingRequests.some((friend) => friend.id === profileId);
   }
 
   async load() {
@@ -232,23 +303,7 @@ export class ProfilePage {
       (blockedUser) => blockedUser.id === profileResponse.id,
     );
 
-    this.incomingFriendship = false;
-    this.outgoingFriendship = false;
-    if (friends) {
-      const isFriend = friends.friends.some(
-        (friend) => friend.id === profileResponse.id,
-      );
-      this.incomingFriendship =
-        isFriend ||
-        friends.incomingRequests.some(
-          (friend) => friend.id === profileResponse.id,
-        );
-      this.outgoingFriendship =
-        isFriend ||
-        friends.outgoingRequests.some(
-          (friend) => friend.id === profileResponse.id,
-        );
-    }
+    this.applyFriendshipState(friends, profileResponse.id);
   }
 
   isMyProfile(): boolean {
