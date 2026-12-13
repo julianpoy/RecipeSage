@@ -23,7 +23,6 @@ import {
 import { ServerActionsService } from "../../services/server-actions.service";
 import type { UserPublic, RecipeSummary } from "@recipesage/prisma";
 import type { UnitSystem } from "../../modals/scale-recipe/scale-recipe.component";
-import { LoadingService } from "../../services/loading.service";
 import {
   UtilService,
   RecipeTemplateModifiers,
@@ -35,6 +34,7 @@ import { CopyWithWebshareComponent } from "../../components/copy-with-webshare/c
 import { RecipePreviewComponent } from "../../components/recipe-preview/recipe-preview.component";
 import { TextInputComponent } from "../../components/forms/text-input/text-input.component";
 import { getShareLinkOrigin } from "../../utils/serverConfig";
+import { createBusyState } from "../../utils/createBusyState";
 import {
   IonHeader,
   IonToolbar,
@@ -53,6 +53,7 @@ import {
   IonFooter,
   IonItemGroup,
   IonNote,
+  IonSpinner,
   type SegmentCustomEvent,
 } from "@ionic/angular";
 import {
@@ -101,13 +102,13 @@ import { serverConfig } from "../../utils/serverConfig";
     IonFooter,
     IonItemGroup,
     IonNote,
+    IonSpinner,
   ],
 })
 export class ShareModalPage {
   navCtrl = inject(NavController);
   toastCtrl = inject(ToastController);
   utilService = inject(UtilService);
-  loadingService = inject(LoadingService);
   serverActionsService = inject(ServerActionsService);
   modalCtrl = inject(ModalController);
   translate = inject(TranslateService);
@@ -124,6 +125,7 @@ export class ShareModalPage {
 
   selectedUser?: UserPublic;
   recipientId?: string;
+  sendingMessage = createBusyState();
 
   shareMethod = "link";
 
@@ -334,21 +336,21 @@ export class ShareModalPage {
   }
 
   async send() {
-    if (!this.recipientId) return;
+    const recipientId = this.recipientId;
+    if (!recipientId) return;
 
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.messages.createMessage({
-      to: this.recipientId,
-      body: "",
-      recipeId: this.recipe.id,
-    });
-    loading.dismiss();
+    const response = await this.sendingMessage.run(() =>
+      this.serverActionsService.messages.createMessage({
+        to: recipientId,
+        body: "",
+        recipeId: this.recipe.id,
+      }),
+    );
     if (!response) return;
 
     this.modalCtrl.dismiss();
     this.navCtrl.navigateForward(
-      RouteMap.MessageThreadPage.getPath(this.recipientId),
+      RouteMap.MessageThreadPage.getPath(recipientId),
     );
   }
 

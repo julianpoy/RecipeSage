@@ -41,9 +41,13 @@
   <ion-button
     expand="block"
     (click)="save()"
-    [disabled]="!loaded || !mealPlanTitle"
+    [disabled]="!loaded || !mealPlanTitle || saving.busy()"
   >
-    <ion-icon name="list-outline" slot="start"></ion-icon>
+    @if (saving.busy()) {
+      <ion-spinner slot="start" name="crescent"></ion-spinner>
+    } @else {
+      <ion-icon name="list-outline" slot="start"></ion-icon>
+    }
     @if (selectedCollaboratorIds.length > 0) {
       <ion-label>
         {{ "pages.updateMealPlanModal.updateAndShare" | translate }}

@@ -10,13 +10,13 @@ import {
   NavController,
 } from "@ionic/angular";
 
-import { LoadingService } from "../../../services/loading.service";
 import { MessagingService } from "../../../services/messaging.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { SelectCollaboratorsComponent } from "../../../components/select-collaborators/select-collaborators.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
   IonToolbar,
@@ -26,6 +26,7 @@ import {
   IonIcon,
   IonContent,
   IonFooter,
+  IonSpinner,
   IonLabel,
 } from "@ionic/angular";
 import { closeOutline, listOutline } from "ionicons/icons";
@@ -49,6 +50,7 @@ import { addIcons } from "ionicons";
     IonIcon,
     IonContent,
     IonFooter,
+    IonSpinner,
     IonLabel,
   ],
 })
@@ -60,32 +62,24 @@ export class NewShoppingListModalPage {
   modalCtrl = inject(ModalController);
   navCtrl = inject(NavController);
   utilService = inject(UtilService);
-  loadingService = inject(LoadingService);
   serverActionsService = inject(ServerActionsService);
   messagingService = inject(MessagingService);
   toastCtrl = inject(ToastController);
 
   @Input() openAfterCreate = true;
 
-  saving = false;
+  saving = createBusyState();
   listTitle = "";
 
   selectedCollaboratorIds: string[] = [];
 
   async save() {
-    if (this.saving) return;
-
-    this.saving = true;
-    const loading = this.loadingService.start();
-
-    const response =
-      await this.serverActionsService.shoppingLists.createShoppingList({
+    const response = await this.saving.run(() =>
+      this.serverActionsService.shoppingLists.createShoppingList({
         title: this.listTitle,
         collaboratorUserIds: this.selectedCollaboratorIds,
-      });
-
-    this.saving = false;
-    loading.dismiss();
+      }),
+    );
     if (!response) return;
 
     this.modalCtrl.dismiss({

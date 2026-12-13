@@ -25,6 +25,11 @@
       [webshareURL]="profileUrl"
       [copyText]="profileUrl"
     ></copy-with-webshare>
+  } @else {
+    <ion-item lines="none">
+      <ion-spinner slot="start"></ion-spinner>
+      <ion-label>{{ "pages.shareProfileModal.loading" | translate }}</ion-label>
+    </ion-item>
   }
 
   <div class="share-icon-container">

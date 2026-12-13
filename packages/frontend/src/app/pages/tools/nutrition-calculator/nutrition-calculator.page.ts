@@ -20,7 +20,6 @@ import { addIcons } from "ionicons";
 import { RouteMap, UtilService } from "../../../services/util.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { EventName, EventService } from "../../../services/event.service";
-import { LoadingService } from "../../../services/loading.service";
 import { TranslateService } from "@ngx-translate/core";
 import { parseQuantity } from "@recipesage/util/shared";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
@@ -182,7 +181,6 @@ export class NutritionCalculatorPage implements OnInit, OnDestroy {
   private utilService = inject(UtilService);
   private router = inject(Router);
   private events = inject(EventService);
-  private loadingService = inject(LoadingService);
   private translate = inject(TranslateService);
 
   private presetRecipeIds: string[] = [];
@@ -244,12 +242,7 @@ export class NutritionCalculatorPage implements OnInit, OnDestroy {
 
   async ionViewWillEnter() {
     if (this.reloadPending && this.recipes.length) {
-      const loading = this.loadingService.start();
-      try {
-        await this.reloadCachedRecipes();
-      } finally {
-        loading.dismiss();
-      }
+      await this.reloadCachedRecipes();
     }
     this.reloadPending = false;
   }

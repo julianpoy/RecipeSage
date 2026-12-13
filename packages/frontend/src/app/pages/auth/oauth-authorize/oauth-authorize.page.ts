@@ -11,6 +11,7 @@ import {
   IonLabel,
   IonIcon,
   IonButton,
+  IonSpinner,
 } from "@ionic/angular";
 import { checkmarkCircleOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -45,6 +46,7 @@ import type { RouterOutputs } from "../../../services/server-actions/actions-bas
     IonLabel,
     IonIcon,
     IonButton,
+    IonSpinner,
   ],
 })
 export class OAuthAuthorizePage {

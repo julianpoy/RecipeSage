@@ -9,7 +9,6 @@ import {
 } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 
-import { LoadingService } from "../../services/loading.service";
 import { MessagingService } from "../../services/messaging.service";
 import { ToastController, ModalController } from "@ionic/angular";
 import { UtilService } from "../../services/util.service";
@@ -44,7 +43,6 @@ export class SelectCollaboratorsComponent implements AfterViewInit {
   modalCtrl = inject(ModalController);
   serverActionsService = inject(ServerActionsService);
   utilService = inject(UtilService);
-  loadingService = inject(LoadingService);
   messagingService = inject(MessagingService);
   translate = inject(TranslateService);
 

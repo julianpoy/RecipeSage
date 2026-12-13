@@ -12,7 +12,6 @@ import { Capacitor } from "@capacitor/core";
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
 
 import { ImageService } from "../../services/image.service";
-import { LoadingService } from "../../services/loading.service";
 import { CapabilitiesService } from "../../services/capabilities.service";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import type { ImageSummary } from "@recipesage/prisma";
@@ -48,7 +47,6 @@ export class MultiImageUploadComponent {
   private toastCtrl = inject(ToastController);
   private alertCtrl = inject(AlertController);
   private imageService = inject(ImageService);
-  private loadingService = inject(LoadingService);
   private translate = inject(TranslateService);
   capabilitiesService = inject(CapabilitiesService);
 
@@ -133,8 +131,6 @@ export class MultiImageUploadComponent {
     this.pendingUploads = [...this.pendingUploads, ...files];
     this.uploadingChange.emit(true);
 
-    const loading = this.loadingService.start();
-
     const MAX_FILE_SIZE_MB = 39;
 
     let someUploadFailed = false;
@@ -180,8 +176,6 @@ export class MultiImageUploadComponent {
       });
       imageUploadErrorToast.present();
     }
-
-    loading.dismiss();
 
     this.imageUpdate.emit(this.images);
   }

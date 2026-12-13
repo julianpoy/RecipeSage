@@ -1,9 +1,9 @@
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { NavController, ModalController } from "@ionic/angular";
 
-import { LoadingService } from "../../../services/loading.service";
 import { RouteMap } from "../../../services/util.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { SelectCollaboratorsComponent } from "../../../components/select-collaborators/select-collaborators.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
@@ -21,6 +21,7 @@ import {
   IonList,
   IonItemGroup,
   IonFooter,
+  IonSpinner,
 } from "@ionic/angular";
 import { closeOutline, listOutline, reorderThreeOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -47,6 +48,7 @@ import { addIcons } from "ionicons";
     IonList,
     IonItemGroup,
     IonFooter,
+    IonSpinner,
   ],
 })
 export class NewMealPlanModalPage {
@@ -56,11 +58,10 @@ export class NewMealPlanModalPage {
 
   private navCtrl = inject(NavController);
   private modalCtrl = inject(ModalController);
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
 
   mealPlanTitle = "";
-  saving = false;
+  saving = createBusyState();
   customMealOptions: string | null = null;
   selectedCollaboratorIds: any = [];
 
@@ -81,18 +82,13 @@ export class NewMealPlanModalPage {
   }
 
   async save() {
-    if (this.saving) return;
-
-    this.saving = true;
-    const loading = this.loadingService.start();
-
-    const result = await this.serverActionsService.mealPlans.createMealPlan({
-      title: this.mealPlanTitle,
-      collaboratorUserIds: this.selectedCollaboratorIds,
-      customMealOptions: this.customMealOptions,
-    });
-    loading.dismiss();
-    this.saving = false;
+    const result = await this.saving.run(() =>
+      this.serverActionsService.mealPlans.createMealPlan({
+        title: this.mealPlanTitle,
+        collaboratorUserIds: this.selectedCollaboratorIds,
+        customMealOptions: this.customMealOptions,
+      }),
+    );
     if (!result) return;
 
     this.modalCtrl.dismiss({

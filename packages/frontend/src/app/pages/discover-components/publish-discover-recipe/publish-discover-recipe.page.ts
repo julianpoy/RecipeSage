@@ -11,7 +11,6 @@ import type { ImageSummary } from "@recipesage/prisma";
 import { decodeBasicHtmlEntities } from "@recipesage/util/shared";
 
 import { RouteMap, UtilService } from "../../../services/util.service";
-import { LoadingService } from "../../../services/loading.service";
 import { UnsavedChangesService } from "../../../services/unsaved-changes.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { ThirdPartyAiConsentService } from "../../../services/third-party-ai-consent.service";
@@ -27,6 +26,8 @@ import {
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { TextAreaComponent } from "../../../components/forms/text-area/text-area.component";
+import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { createBusyState } from "../../../utils/createBusyState";
 import { MultiImageUploadComponent } from "../../../components/multi-image-upload/multi-image-upload.component";
 import { RecipeFormatToolbarComponent } from "../../../components/recipe-format-toolbar/recipe-format-toolbar.component";
 import { SelectDiscoverRecipeComponent } from "../../../components/select-discover-recipe/select-discover-recipe.component";
@@ -48,6 +49,7 @@ import {
   IonAccordion,
   IonAvatar,
   IonIcon,
+  IonSpinner,
 } from "@ionic/angular";
 import { closeCircleOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -170,6 +172,7 @@ const emptyForm = (): PublishRecipeForm => ({
     TextInputComponent,
     TextAreaComponent,
     MultiImageUploadComponent,
+    NullStateComponent,
     RecipeFormatToolbarComponent,
     IonHeader,
     IonToolbar,
@@ -188,6 +191,7 @@ const emptyForm = (): PublishRecipeForm => ({
     IonAccordion,
     IonAvatar,
     IonIcon,
+    IonSpinner,
     SelectDiscoverRecipeComponent,
   ],
 })
@@ -198,7 +202,6 @@ export class PublishDiscoverRecipePage {
   private toastCtrl = inject(ToastController);
   private translate = inject(TranslateService);
   private utilService = inject(UtilService);
-  private loadingService = inject(LoadingService);
   private unsavedChangesService = inject(UnsavedChangesService);
   private serverActionsService = inject(ServerActionsService);
   private thirdPartyAiConsentService = inject(ThirdPartyAiConsentService);
@@ -210,7 +213,9 @@ export class PublishDiscoverRecipePage {
   discoverRecipeId?: string;
   defaultBackHref = RouteMap.DiscoverPage.getPath();
 
-  saving = false;
+  loading = true;
+  saving = createBusyState();
+  autofillingNutrition = createBusyState();
   imageUploading = false;
   agreedToTos = false;
   legalHref = RouteMap.LegalPage.getPath();
@@ -286,11 +291,13 @@ export class PublishDiscoverRecipePage {
   }
 
   async load() {
+    this.loading = true;
     if (this.isEditMode) {
       await this.loadDiscoverRecipe();
     } else {
       await this.loadSourceRecipe();
     }
+    this.loading = false;
   }
 
   private applySource(source: ContentSource) {
@@ -329,11 +336,9 @@ export class PublishDiscoverRecipePage {
   private async loadSourceRecipe() {
     if (!this.recipeId) return;
 
-    const loading = this.loadingService.start();
     const response = await this.serverActionsService.recipes.getRecipe({
       id: this.recipeId,
     });
-    loading.dismiss();
     if (!response) return;
 
     if (response.source || response.url) {
@@ -350,13 +355,11 @@ export class PublishDiscoverRecipePage {
   private async loadDiscoverRecipe() {
     if (!this.discoverRecipeId) return;
 
-    const loading = this.loadingService.start();
     const response = await this.serverActionsService.discover.getDiscoverRecipe(
       {
         id: this.discoverRecipeId,
       },
     );
-    loading.dismiss();
     if (!response) return;
 
     this.applySource(response);
@@ -586,12 +589,11 @@ export class PublishDiscoverRecipePage {
   }
 
   private async parseAndApplyNutrition(text: string) {
-    const loading = this.loadingService.start();
-    const response = await this.serverActionsService.ml
-      .getNutritionFromText({
+    const response = await this.autofillingNutrition.run(() =>
+      this.serverActionsService.ml.getNutritionFromText({
         text,
-      })
-      .finally(() => loading.dismiss());
+      }),
+    );
     if (!response) return;
 
     this.form.nutritionServingSize = response.servingSize;
@@ -665,7 +667,7 @@ export class PublishDiscoverRecipePage {
   }
 
   canSubmit() {
-    if (this.saving) return false;
+    if (this.saving.busy()) return false;
     if (this.imageUploading) return false;
     if (!this.form.title.trim()) return false;
     if (!this.isEditMode && !this.agreedToTos) return false;
@@ -691,15 +693,13 @@ export class PublishDiscoverRecipePage {
   }
 
   private async submitPublish() {
-    if (!this.recipeId) return;
+    const recipeId = this.recipeId;
+    if (!recipeId) return;
 
-    const loading = this.loadingService.start();
-    this.saving = true;
-
-    const response = await this.serverActionsService.discover
-      .publishDiscoverRecipe(
+    const response = await this.saving.run(() =>
+      this.serverActionsService.discover.publishDiscoverRecipe(
         {
-          recipeId: this.recipeId,
+          recipeId,
           content: this.buildContent(),
           language: this.language,
           imageIds: this.images.map((image) => image.id),
@@ -711,11 +711,8 @@ export class PublishDiscoverRecipePage {
         {
           429: () => this.showPublishLimitAlert(),
         },
-      )
-      .finally(() => {
-        loading.dismiss();
-        this.saving = false;
-      });
+      ),
+    );
 
     if (!response) return;
 
@@ -728,25 +725,20 @@ export class PublishDiscoverRecipePage {
   }
 
   private async submitEdit() {
-    if (!this.discoverRecipeId) return;
+    const discoverRecipeId = this.discoverRecipeId;
+    if (!discoverRecipeId) return;
 
-    const loading = this.loadingService.start();
-    this.saving = true;
-
-    const response = await this.serverActionsService.discover
-      .updateDiscoverRecipe({
-        id: this.discoverRecipeId,
+    const response = await this.saving.run(() =>
+      this.serverActionsService.discover.updateDiscoverRecipe({
+        id: discoverRecipeId,
         content: this.buildContent(),
         language: this.language,
         imageIds: this.images.map((image) => image.id),
         linkedDiscoverRecipeIds: this.selectedLinkedRecipes.map(
           (recipe) => recipe.id,
         ),
-      })
-      .finally(() => {
-        loading.dismiss();
-        this.saving = false;
-      });
+      }),
+    );
 
     if (!response) return;
 

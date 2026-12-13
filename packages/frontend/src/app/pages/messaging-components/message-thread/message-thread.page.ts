@@ -10,14 +10,15 @@ import { ActivatedRoute } from "@angular/router";
 import { NavController, PopoverController } from "@ionic/angular";
 
 import { linkifyStr } from "../../../utils/linkify";
+import { createBusyState } from "../../../utils/createBusyState";
 import type { MessageSummary } from "@recipesage/prisma";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import { LoadingService } from "../../../services/loading.service";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventName, EventService } from "../../../services/event.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { TranslateService } from "@ngx-translate/core";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { BlockAndReportUserService } from "../../../services/block-and-report-user.service";
 import {
   UserActionsPopoverPage,
@@ -37,6 +38,7 @@ import {
   IonLabel,
   IonFooter,
   IonTextarea,
+  IonSpinner,
 } from "@ionic/angular";
 import { optionsOutline, refreshOutline, sendOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -74,6 +76,8 @@ interface ThreadMessage {
     IonLabel,
     IonFooter,
     IonTextarea,
+    IonSpinner,
+    NullStateComponent,
   ],
 })
 export class MessageThreadPage {
@@ -82,7 +86,6 @@ export class MessageThreadPage {
   private translate = inject(TranslateService);
   private route = inject(ActivatedRoute);
   private events = inject(EventService);
-  private loadingService = inject(LoadingService);
   private websocketService = inject(WebsocketService);
   private utilService = inject(UtilService);
   private serverActionsService = inject(ServerActionsService);
@@ -96,6 +99,7 @@ export class MessageThreadPage {
   contentElement!: ElementRef<HTMLElement>;
 
   messages: ThreadMessage[] = [];
+  loading = true;
   private parsedBodyById = new Map<string, string>();
 
   otherUserId = "";
@@ -104,6 +108,7 @@ export class MessageThreadPage {
   messagePlaceholder = "";
   reloading = false;
   isBlockedByMe = false;
+  unblocking = createBusyState();
 
   selectedChatIdx = -1;
 
@@ -140,7 +145,7 @@ export class MessageThreadPage {
       .toPromise()
       .then((str: string) => (this.messagePlaceholder = str));
 
-    const loading = this.loadingService.start();
+    this.loading = true;
 
     let messageArea: HTMLElement | undefined;
     try {
@@ -151,7 +156,7 @@ export class MessageThreadPage {
 
     if (messageArea) messageArea.style.opacity = "0";
     this.loadMessages(true).finally(() => {
-      loading.dismiss();
+      this.loading = false;
       if (messageArea) messageArea.style.opacity = "1";
     });
 
@@ -254,6 +259,8 @@ export class MessageThreadPage {
       component: UserActionsPopoverPage,
       componentProps: {
         isBlockedByMe: this.isBlockedByMe,
+        runAction: (action: UserActionsPopoverAction) =>
+          this.runPopoverAction(action),
       },
       event,
     });
@@ -269,9 +276,11 @@ export class MessageThreadPage {
         return this.blockAndReportUserService.reportUser(this.getOtherUser());
       case "block":
         return this.block();
-      case "unblock":
-        return this.unblock();
     }
+  }
+
+  private async runPopoverAction(action: UserActionsPopoverAction) {
+    if (action === "unblock") await this.unblock();
   }
 
   private getOtherUser() {
@@ -289,8 +298,8 @@ export class MessageThreadPage {
   }
 
   async unblock() {
-    const unblocked = await this.blockAndReportUserService.unblockUser(
-      this.getOtherUser(),
+    const unblocked = await this.unblocking.run(() =>
+      this.blockAndReportUserService.unblockUser(this.getOtherUser()),
     );
     if (unblocked) this.isBlockedByMe = false;
   }

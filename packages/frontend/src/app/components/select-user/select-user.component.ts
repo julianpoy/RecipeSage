@@ -8,7 +8,6 @@ import {
   ChangeDetectionStrategy,
 } from "@angular/core";
 
-import { LoadingService } from "../../services/loading.service";
 import { ServerActionsService } from "../../services/server-actions.service";
 import type { UserPublic } from "@recipesage/prisma";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
@@ -52,7 +51,6 @@ export class SelectUserComponent implements OnInit {
   }
 
   private serverActionsService = inject(ServerActionsService);
-  private loadingService = inject(LoadingService);
 
   @Input() selectedUser?: UserPublic;
   @Input() enableSelectedMode = true;
@@ -115,8 +113,6 @@ export class SelectUserComponent implements OnInit {
     const handle = input.startsWith("@") ? input.substring(1) : input;
     if (!handle) return;
 
-    const loading = this.loadingService.start();
-
     const results: UserPublic[] = [];
 
     const profileResponse =
@@ -164,8 +160,6 @@ export class SelectUserComponent implements OnInit {
     this.results = merged.filter(
       (user) => !this.excludeUserIds.includes(user.id),
     );
-
-    loading.dismiss();
   }
 
   selectUser(user: UserPublic) {

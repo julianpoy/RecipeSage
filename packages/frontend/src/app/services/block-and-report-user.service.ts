@@ -3,7 +3,6 @@ import { AlertController, ToastController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 
 import { ServerActionsService } from "./server-actions.service";
-import { LoadingService } from "./loading.service";
 
 interface BlockAndReportUserTarget {
   id: string;
@@ -17,7 +16,6 @@ export class BlockAndReportUserService {
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
   private translate = inject(TranslateService);
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
 
   async reportUser(user: BlockAndReportUserTarget): Promise<void> {
@@ -83,12 +81,10 @@ export class BlockAndReportUserService {
     user: BlockAndReportUserTarget,
     reason: string,
   ) {
-    const loading = this.loadingService.start();
     const response = await this.serverActionsService.users.reportUser({
       userId: user.id,
       reason,
     });
-    loading.dismiss();
 
     if (!response) return;
 
@@ -131,11 +127,9 @@ export class BlockAndReportUserService {
     const { role } = await alert.onDidDismiss();
     if (role !== "confirm") return false;
 
-    const loading = this.loadingService.start();
     const response = await this.serverActionsService.users.blockUser({
       userId: user.id,
     });
-    loading.dismiss();
 
     if (!response) return false;
 
@@ -148,11 +142,9 @@ export class BlockAndReportUserService {
   }
 
   async unblockUser(user: BlockAndReportUserTarget): Promise<boolean> {
-    const loading = this.loadingService.start();
     const response = await this.serverActionsService.users.unblockUser({
       userId: user.id,
     });
-    loading.dismiss();
 
     if (!response) return false;
 

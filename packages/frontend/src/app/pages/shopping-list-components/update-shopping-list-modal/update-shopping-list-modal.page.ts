@@ -11,10 +11,10 @@ import {
 } from "@ionic/angular";
 import type { ShoppingListSummary } from "@recipesage/prisma";
 
-import { LoadingService } from "../../../services/loading.service";
 import { MessagingService } from "../../../services/messaging.service";
 import { UtilService } from "../../../services/util.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { SelectCollaboratorsComponent } from "../../../components/select-collaborators/select-collaborators.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
@@ -27,6 +27,7 @@ import {
   IonIcon,
   IonContent,
   IonFooter,
+  IonSpinner,
   IonLabel,
 } from "@ionic/angular";
 import { closeOutline, listOutline } from "ionicons/icons";
@@ -50,6 +51,7 @@ import { addIcons } from "ionicons";
     IonIcon,
     IonContent,
     IonFooter,
+    IonSpinner,
     IonLabel,
   ],
 })
@@ -61,7 +63,6 @@ export class UpdateShoppingListModalPage {
   modalCtrl = inject(ModalController);
   navCtrl = inject(NavController);
   utilService = inject(UtilService);
-  loadingService = inject(LoadingService);
   serverActionsService = inject(ServerActionsService);
   messagingService = inject(MessagingService);
   toastCtrl = inject(ToastController);
@@ -72,6 +73,7 @@ export class UpdateShoppingListModalPage {
   shoppingList!: Readonly<ShoppingListSummary>;
 
   loaded = false;
+  saving = createBusyState();
   listTitle = "";
   selectedCollaboratorIds: string[] = [];
 
@@ -84,16 +86,13 @@ export class UpdateShoppingListModalPage {
   }
 
   async save() {
-    const loading = this.loadingService.start();
-
-    const response =
-      await this.serverActionsService.shoppingLists.updateShoppingList({
+    const response = await this.saving.run(() =>
+      this.serverActionsService.shoppingLists.updateShoppingList({
         id: this.shoppingList.id,
         title: this.listTitle,
         collaboratorUserIds: this.selectedCollaboratorIds,
-      });
-
-    loading.dismiss();
+      }),
+    );
     if (!response) return;
 
     this.modalCtrl.dismiss({

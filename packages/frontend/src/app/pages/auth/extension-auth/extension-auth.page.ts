@@ -8,6 +8,7 @@ import {
   IonContent,
   IonList,
   IonButton,
+  IonSpinner,
 } from "@ionic/angular";
 import type { SessionDTO } from "@recipesage/prisma";
 
@@ -57,6 +58,7 @@ function isOfficialRedirectUri(value: string): boolean {
     IonContent,
     IonList,
     IonButton,
+    IonSpinner,
   ],
 })
 export class ExtensionAuthPage {

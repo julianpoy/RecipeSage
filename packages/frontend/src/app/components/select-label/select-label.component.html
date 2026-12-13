@@ -40,8 +40,16 @@
                   </ion-label>
                 </ion-item>
               }
+              @if (loading) {
+                <ion-item>
+                  <ion-spinner slot="start"></ion-spinner>
+                  <ion-label>
+                    {{ "components.selectLabel.loading" | translate }}
+                  </ion-label>
+                </ion-item>
+              }
               <!-- Searching for label which does not exist -->
-              @if (results.length === 0 && searchText.length > 0) {
+              @if (!loading && results.length === 0 && searchText.length > 0) {
                 <ion-item>
                   <ion-icon name="folder-open-outline" slot="start"></ion-icon>
                   <ion-label>

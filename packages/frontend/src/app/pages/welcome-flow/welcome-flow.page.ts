@@ -28,9 +28,9 @@ import {
 } from "ionicons/icons";
 
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
+import { createBusyState } from "../../utils/createBusyState";
 import { RouteMap } from "../../services/util.service";
 import { ServerActionsService } from "../../services/server-actions.service";
-import { LoadingService } from "../../services/loading.service";
 import { SystemBarsStyleService } from "../../services/system-bars-style.service";
 
 @Component({
@@ -55,7 +55,6 @@ export class WelcomeFlowPage implements AfterViewInit, OnDestroy {
   private navCtrl = inject(NavController);
   private ngZone = inject(NgZone);
   private serverActionsService = inject(ServerActionsService);
-  private loadingService = inject(LoadingService);
   private systemBarsStyleService = inject(SystemBarsStyleService);
 
   @ViewChild("header", { read: ElementRef, static: true })
@@ -65,7 +64,7 @@ export class WelcomeFlowPage implements AfterViewInit, OnDestroy {
   private headerResizeObserver?: ResizeObserver;
   private heroIntersectionObserver?: IntersectionObserver;
 
-  creating = false;
+  creatingExampleRecipes = createBusyState();
   headerSolid = false;
 
   constructor() {
@@ -113,28 +112,21 @@ export class WelcomeFlowPage implements AfterViewInit, OnDestroy {
   }
 
   startBlank() {
-    if (this.creating) return;
+    if (this.creatingExampleRecipes.busy()) return;
     this.navCtrl.navigateRoot(RouteMap.HomePage.getPath("main"));
   }
 
   async addExampleRecipes() {
-    if (this.creating) return;
-    this.creating = true;
-    const loading = this.loadingService.start();
-
-    const response =
-      await this.serverActionsService.recipes.createExampleRecipes();
-
-    loading.dismiss();
-    this.creating = false;
-
+    const response = await this.creatingExampleRecipes.run(() =>
+      this.serverActionsService.recipes.createExampleRecipes(),
+    );
     if (!response) return;
 
     this.navCtrl.navigateRoot(RouteMap.HomePage.getPath("main"));
   }
 
   goToImport() {
-    if (this.creating) return;
+    if (this.creatingExampleRecipes.busy()) return;
     this.navCtrl.navigateRoot(RouteMap.ImportPage.getPath());
   }
 }

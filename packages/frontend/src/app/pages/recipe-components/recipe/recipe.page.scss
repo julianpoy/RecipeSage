@@ -257,6 +257,12 @@ h2.recipeTitle {
     font-size: 24px;
   }
 
+  ion-spinner {
+    --color: currentColor;
+    width: 24px;
+    height: 24px;
+  }
+
   &:active {
     background: rgba(var(--ion-color-primary-rgb), 0.2);
   }

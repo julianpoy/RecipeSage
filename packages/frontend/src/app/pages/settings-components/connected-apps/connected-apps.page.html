@@ -77,7 +77,15 @@
               fill="clear"
               color="danger"
               (click)="removeConnection(connection)"
+              [disabled]="removingConnection.isBusy(connection.id)"
             >
+              @if (removingConnection.isBusy(connection.id)) {
+                <ion-spinner
+                  slot="start"
+                  name="crescent"
+                  color="danger"
+                ></ion-spinner>
+              }
               {{ "pages.connectedApps.connections.remove" | translate }}
             </ion-button>
           </ion-item>
@@ -88,7 +96,14 @@
                 {{ "pages.connectedApps.connections.loadFailed" | translate }}
               </ion-label>
             </ion-item>
-          } @else if (!loading) {
+          } @else if (loading) {
+            <ion-item lines="none">
+              <ion-spinner slot="start"></ion-spinner>
+              <ion-label class="ion-text-wrap">
+                {{ "pages.connectedApps.loading" | translate }}
+              </ion-label>
+            </ion-item>
+          } @else {
             <ion-item lines="none">
               <ion-label class="ion-text-wrap">
                 {{ "pages.connectedApps.connections.empty" | translate }}
@@ -149,7 +164,17 @@
               fill="clear"
               color="danger"
               (click)="deletePersonalAccessToken(personalAccessToken)"
+              [disabled]="
+                deletingPersonalAccessToken.isBusy(personalAccessToken.id)
+              "
             >
+              @if (deletingPersonalAccessToken.isBusy(personalAccessToken.id)) {
+                <ion-spinner
+                  slot="start"
+                  name="crescent"
+                  color="danger"
+                ></ion-spinner>
+              }
               {{ "generic.delete" | translate }}
             </ion-button>
           </ion-item>
@@ -160,7 +185,14 @@
                 {{ "pages.connectedApps.tokens.loadFailed" | translate }}
               </ion-label>
             </ion-item>
-          } @else if (!loading) {
+          } @else if (loading) {
+            <ion-item lines="none">
+              <ion-spinner slot="start"></ion-spinner>
+              <ion-label class="ion-text-wrap">
+                {{ "pages.connectedApps.loading" | translate }}
+              </ion-label>
+            </ion-item>
+          } @else {
             <ion-item lines="none">
               <ion-label class="ion-text-wrap">
                 {{ "pages.connectedApps.tokens.empty" | translate }}
@@ -276,9 +308,12 @@
             <ion-button
               expand="block"
               class="full-width"
-              [disabled]="creatingToken"
+              [disabled]="creatingToken.busy()"
               (click)="createPersonalAccessToken()"
             >
+              @if (creatingToken.busy()) {
+                <ion-spinner slot="start" name="crescent"></ion-spinner>
+              }
               {{ "pages.connectedApps.tokens.create.submit" | translate }}
             </ion-button>
           </ion-item>

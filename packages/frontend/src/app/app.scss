@@ -103,10 +103,6 @@ ion-thumbnail {
   white-space: pre-line;
 }
 
-#loading-bar-spinner {
-  display: none !important;
-}
-
 .alert-message {
   overflow: auto;
 }
@@ -387,6 +383,18 @@ ion-button.button-solid.button-disabled {
   --ion-color-base: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.12);
   --ion-color-contrast: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.38);
   opacity: 1;
+}
+
+ion-button.button-solid.button-disabled.ion-color {
+  --ion-color-base: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.12) !important;
+  --ion-color-contrast: rgba(
+    var(--ion-text-color-rgb, 0, 0, 0),
+    0.38
+  ) !important;
+}
+
+ion-button ion-spinner[slot="start"] {
+  margin-inline: -0.3em 0.3em;
 }
 
 ion-button.md {

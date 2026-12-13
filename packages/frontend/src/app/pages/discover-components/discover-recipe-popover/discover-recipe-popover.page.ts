@@ -11,6 +11,8 @@ import { CookingToolbarService } from "../../../services/cooking-toolbar.service
 import { PreferencesService } from "../../../services/preferences.service";
 import { WakeLockService } from "../../../services/wakelock.service";
 import { TimerService } from "../../../services/timer.service";
+import { createBusyStateById } from "../../../utils/createBusyStateById";
+import { preventPopoverBackdropDismissWhileBusy } from "../../../utils/preventPopoverBackdropDismissWhileBusy";
 import {
   RecipeDetailsPreferenceKey,
   RecipeDetailsLayoutOptions,
@@ -24,6 +26,7 @@ import {
   IonIcon,
   IonSelect,
   IonSelectOption,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   browsersOutline,
@@ -38,9 +41,10 @@ import {
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
+export type DiscoverRecipePopoverStayOpenAction = "unpublish";
+
 export type DiscoverRecipePopoverAction =
   | "edit"
-  | "unpublish"
   | "pin"
   | "unpin"
   | "enterCookMode"
@@ -65,6 +69,7 @@ export type DiscoverRecipePopoverAction =
     IonIcon,
     IonSelect,
     IonSelectOption,
+    IonSpinner,
   ],
 })
 export class DiscoverRecipePopoverPage {
@@ -76,12 +81,17 @@ export class DiscoverRecipePopoverPage {
 
   @Input({ required: true }) recipeId!: string;
   @Input() isAuthor = false;
+  @Input({ required: true }) runAction!: (
+    action: DiscoverRecipePopoverStayOpenAction,
+  ) => Promise<void>;
 
   preferences = this.preferencesService.preferences;
   preferenceKeys = RecipeDetailsPreferenceKey;
   layoutOptions = RecipeDetailsLayoutOptions;
 
   wakeLockCapable: boolean;
+
+  runningAction = createBusyStateById();
 
   constructor() {
     addIcons({
@@ -96,6 +106,10 @@ export class DiscoverRecipePopoverPage {
       trashOutline,
     });
     this.wakeLockCapable = this.wakeLockService.isCapable;
+
+    preventPopoverBackdropDismissWhileBusy(() =>
+      this.runningAction.isAnyBusy(),
+    );
   }
 
   savePreferences() {
@@ -103,8 +117,17 @@ export class DiscoverRecipePopoverPage {
   }
 
   closeWithAction(action: DiscoverRecipePopoverAction) {
+    if (this.runningAction.isAnyBusy()) return;
+
     this.popoverCtrl.dismiss({
       action,
     });
+  }
+
+  async runActionAndClose(action: DiscoverRecipePopoverStayOpenAction) {
+    if (this.runningAction.isAnyBusy()) return;
+
+    await this.runningAction.run(action, () => this.runAction(action));
+    this.popoverCtrl.dismiss();
   }
 }

@@ -36,12 +36,12 @@
       <button
         type="button"
         class="choice ion-activatable"
-        [disabled]="creating"
-        [attr.aria-busy]="creating"
+        [disabled]="creatingExampleRecipes.busy()"
+        [attr.aria-busy]="creatingExampleRecipes.busy()"
         (click)="addExampleRecipes()"
       >
         <span class="choice-icon">
-          @if (creating) {
+          @if (creatingExampleRecipes.busy()) {
             <ion-spinner name="crescent"></ion-spinner>
           } @else {
             <ion-icon name="restaurant-outline"></ion-icon>
@@ -61,7 +61,7 @@
       <button
         type="button"
         class="choice ion-activatable"
-        [disabled]="creating"
+        [disabled]="creatingExampleRecipes.busy()"
         (click)="goToImport()"
       >
         <span class="choice-icon">
@@ -81,7 +81,7 @@
       <button
         type="button"
         class="choice ion-activatable"
-        [disabled]="creating"
+        [disabled]="creatingExampleRecipes.busy()"
         (click)="startBlank()"
       >
         <span class="choice-icon">

@@ -21,6 +21,7 @@ import {
   IonButton,
   IonList,
   IonText,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   bookOutline,
@@ -58,6 +59,7 @@ const JOB_POLL_INTERVAL_MS = 60_000;
     IonButton,
     IonList,
     IonText,
+    IonSpinner,
     NullStateComponent,
   ],
 })
@@ -80,6 +82,7 @@ export class JobsPage {
 
   showJobs = 10;
   jobs: JobSummary[] = [];
+  loading = true;
   expandedFailedUrlsJobIds = new Set<string>();
   jobPollInterval?: NodeJS.Timeout;
   consecutiveJobPollFailures = 0;
@@ -114,6 +117,7 @@ export class JobsPage {
         ? { "0": () => {}, 500: () => {} }
         : { "0": () => {} },
     );
+    this.loading = false;
 
     if (!response) {
       this.consecutiveJobPollFailures++;

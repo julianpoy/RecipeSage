@@ -260,8 +260,16 @@
 
 <ion-footer class="ion-padding">
   @if (shareMethod === "account") {
-    <ion-button expand="block" (click)="send()" [disabled]="!recipientId">
-      <ion-icon name="send-outline" slot="start"></ion-icon>
+    <ion-button
+      expand="block"
+      (click)="send()"
+      [disabled]="!recipientId || sendingMessage.busy()"
+    >
+      @if (sendingMessage.busy()) {
+        <ion-spinner slot="start" name="crescent"></ion-spinner>
+      } @else {
+        <ion-icon name="send-outline" slot="start"></ion-icon>
+      }
       <ion-label> {{ "pages.share.send" | translate }} </ion-label>
     </ion-button>
   } @else {

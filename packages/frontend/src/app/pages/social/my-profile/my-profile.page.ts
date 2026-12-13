@@ -23,7 +23,6 @@ import type {
   RouterOutputs,
 } from "../../../services/server-actions/actions-base";
 import type { ImageSummary, ProfileItemSummary } from "@recipesage/prisma";
-import { LoadingService } from "../../../services/loading.service";
 import {
   UtilService,
   RouteMap,
@@ -32,6 +31,7 @@ import {
 import { ImageService } from "../../../services/image.service";
 import { UnsavedChangesService } from "../../../services/unsaved-changes.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { createBusyState } from "../../../utils/createBusyState";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { MultiImageUploadComponent } from "../../../components/multi-image-upload/multi-image-upload.component";
 import {
@@ -115,7 +115,6 @@ export class MyProfilePage {
   alertCtrl = inject(AlertController);
   modalCtrl = inject(ModalController);
   utilService = inject(UtilService);
-  loadingService = inject(LoadingService);
   unsavedChangesService = inject(UnsavedChangesService);
   imageService = inject(ImageService);
   serverActionsService = inject(ServerActionsService);
@@ -138,6 +137,7 @@ export class MyProfilePage {
   checkingHandleAvailable = false;
   isHandleAvailable = true;
   imageUploading = false;
+  saving = createBusyState();
   handleInputTimeout?: NodeJS.Timeout;
 
   updatedProfileFields: Partial<ProfileForm> = {};
@@ -294,7 +294,6 @@ export class MyProfilePage {
   }
 
   async save() {
-    const loading = this.loadingService.start();
     const update: RouterInputs["users"]["updateMyProfile"] = {
       name: this.updatedProfileFields.name,
       handle: this.updatedProfileFields.handle ?? undefined,
@@ -319,9 +318,9 @@ export class MyProfilePage {
       );
     }
 
-    const updated =
-      await this.serverActionsService.users.updateMyProfile(update);
-    loading.dismiss();
+    const updated = await this.saving.run(() =>
+      this.serverActionsService.users.updateMyProfile(update),
+    );
     if (updated) {
       this.updatedProfileFields = {};
       this.markAsClean();

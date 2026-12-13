@@ -27,7 +27,6 @@ import {
 } from "@capacitor/camera";
 
 import { RouteMap } from "../../../services/util.service";
-import { LoadingService } from "../../../services/loading.service";
 import { UnsavedChangesService } from "../../../services/unsaved-changes.service";
 import { CapabilitiesService } from "../../../services/capabilities.service";
 import { ImageService } from "../../../services/image.service";
@@ -71,6 +70,8 @@ import { RecipeFormatToolbarComponent } from "../../../components/recipe-format-
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { TextAreaComponent } from "../../../components/forms/text-area/text-area.component";
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
+import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
   IonToolbar,
@@ -88,6 +89,7 @@ import {
   IonLabel,
   IonBadge,
   IonAvatar,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   cameraOutline,
@@ -115,6 +117,7 @@ import { addIcons } from "ionicons";
     TextInputComponent,
     TextAreaComponent,
     AlertModalComponent,
+    NullStateComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -131,6 +134,7 @@ import { addIcons } from "ionicons";
     IonLabel,
     IonBadge,
     IonAvatar,
+    IonSpinner,
   ],
 })
 export class EditRecipePage {
@@ -146,7 +150,6 @@ export class EditRecipePage {
   private unsavedChangesService = inject(UnsavedChangesService);
   private events = inject(EventService);
   private loadingCtrl = inject(LoadingController);
-  private loadingService = inject(LoadingService);
   private imageService = inject(ImageService);
   private capabilitiesService = inject(CapabilitiesService);
   private preferencesService = inject(PreferencesService);
@@ -154,7 +157,8 @@ export class EditRecipePage {
   @ViewChild(MultiImageUploadComponent, { static: true })
   multiImageUpload!: MultiImageUploadComponent;
 
-  saving = false;
+  loading = false;
+  saving = createBusyState();
   imageUploading = false;
   defaultBackHref: string = RouteMap.HomePage.getPath("main");
 
@@ -246,7 +250,7 @@ export class EditRecipePage {
   }
 
   async load() {
-    const loading = this.loadingService.start();
+    this.loading = !!this.recipeId;
 
     // Important that we load all in parallel so that user isn't left waiting for slow connections
     await Promise.all([
@@ -273,7 +277,7 @@ export class EditRecipePage {
       }));
     }
 
-    loading.dismiss();
+    this.loading = false;
   }
 
   async _loadRecipe() {
@@ -1033,18 +1037,13 @@ export class EditRecipePage {
   }
 
   async _save() {
-    if (!this.recipe.title) return;
-    if (this.saving) return;
+    const title = this.recipe.title;
+    if (!title) return;
 
-    const loading = this.loadingService.start();
-    this.saving = true;
-
-    const response = await (this.recipe.id
-      ? this._update(this.recipe.id, this.recipe.title)
-      : this._create(this.recipe.title));
-
-    loading.dismiss();
-    this.saving = false;
+    const recipeId = this.recipe.id;
+    const response = await this.saving.run(() =>
+      recipeId ? this._update(recipeId, title) : this._create(title),
+    );
     if (!response) return;
 
     this.markAsClean();
@@ -1055,22 +1054,27 @@ export class EditRecipePage {
   }
 
   async _saveCheckConflict() {
-    if (!this.recipe.title) return;
+    const title = this.recipe.title;
+    if (!title) return;
 
-    const loading = this.loadingService.start();
+    const recipeId = this.recipe.id;
+    const titleCheck = await this.saving.run(async () => {
+      const conflictingRecipes =
+        await this.serverActionsService.recipes.getRecipesByTitle({
+          title,
+        });
 
-    const conflictingRecipes =
-      await this.serverActionsService.recipes.getRecipesByTitle({
-        title: this.recipe.title,
-      });
+      const uniqueTitle =
+        await this.serverActionsService.recipes.getUniqueRecipeTitle({
+          title,
+          ignoreIds: recipeId ? [recipeId] : undefined,
+        });
 
-    const uniqueTitle =
-      await this.serverActionsService.recipes.getUniqueRecipeTitle({
-        title: this.recipe.title,
-        ignoreIds: this.recipe.id ? [this.recipe.id] : undefined,
-      });
+      return { conflictingRecipes, uniqueTitle };
+    });
+    if (!titleCheck) return;
 
-    loading.dismiss();
+    const { conflictingRecipes, uniqueTitle } = titleCheck;
     if (!conflictingRecipes || !uniqueTitle) return;
 
     // We do not want to warn user if they haven't modified the title

@@ -119,7 +119,14 @@
 }
 @if (type) {
   <ion-footer class="ion-padding">
-    <ion-button (click)="save()" [disabled]="!title.length" expand="block">
+    <ion-button
+      (click)="save()"
+      [disabled]="!title.length || saving.busy()"
+      expand="block"
+    >
+      @if (saving.busy()) {
+        <ion-spinner slot="start" name="crescent"></ion-spinner>
+      }
       {{ "generic.save" | translate }}
     </ion-button>
   </ion-footer>

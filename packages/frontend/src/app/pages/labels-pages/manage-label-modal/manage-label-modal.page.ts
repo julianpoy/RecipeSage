@@ -11,12 +11,12 @@ import {
   ToastController,
 } from "@ionic/angular";
 import { UtilService, RouteMap } from "../../../services/util.service";
-import { LoadingService } from "../../../services/loading.service";
 import { TranslateService } from "@ngx-translate/core";
 import type { LabelSummary } from "@recipesage/prisma";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
 import {
@@ -31,6 +31,7 @@ import {
   IonLabel,
   IonList,
   IonItemGroup,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   closeOutline,
@@ -63,12 +64,12 @@ import { addIcons } from "ionicons";
     IonLabel,
     IonList,
     IonItemGroup,
+    IonSpinner,
   ],
 })
 export class ManageLabelModalPage {
   navCtrl = inject(NavController);
   translate = inject(TranslateService);
-  loadingService = inject(LoadingService);
   toastCtrl = inject(ToastController);
   modalCtrl = inject(ModalController);
   alertCtrl = inject(AlertController);
@@ -86,6 +87,11 @@ export class ManageLabelModalPage {
   renameInput = "";
   isMergeModalOpen = false;
   mergeInput = "";
+
+  renaming = createBusyState();
+  merging = createBusyState();
+  deleting = createBusyState();
+  deletingWithRecipes = createBusyState();
 
   constructor() {
     addIcons({
@@ -139,32 +145,31 @@ export class ManageLabelModalPage {
       return;
     }
 
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.labels.updateLabel(
-      {
-        id: this.label.id,
-        title: cleanedTitle,
-      },
-      {
-        400: presentInvalidTitle,
-        409: async () => {
-          (
-            await this.alertCtrl.create({
-              header,
-              message,
-              buttons: [
-                {
-                  text: okay,
-                  handler: () => {},
-                },
-              ],
-            })
-          ).present();
+    const response = await this.renaming.run(() =>
+      this.serverActionsService.labels.updateLabel(
+        {
+          id: this.label.id,
+          title: cleanedTitle,
         },
-      },
+        {
+          400: presentInvalidTitle,
+          409: async () => {
+            (
+              await this.alertCtrl.create({
+                header,
+                message,
+                buttons: [
+                  {
+                    text: okay,
+                    handler: () => {},
+                  },
+                ],
+              })
+            ).present();
+          },
+        },
+      ),
     );
-    loading.dismiss();
     if (!response) return;
 
     this.label.title = cleanedTitle;
@@ -197,25 +202,23 @@ export class ManageLabelModalPage {
   }
 
   async _delete() {
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.labels.deleteLabel({
-      id: this.label.id,
-    });
-    loading.dismiss();
+    const response = await this.deleting.run(() =>
+      this.serverActionsService.labels.deleteLabel({
+        id: this.label.id,
+      }),
+    );
     if (!response) return;
 
     this.modalCtrl.dismiss();
   }
 
   async _deleteWithRecipes() {
-    const loading = this.loadingService.start();
-
-    const response = await this.serverActionsService.labels.deleteLabel({
-      id: this.label.id,
-      includeAttachedRecipes: true,
-    });
-    loading.dismiss();
+    const response = await this.deletingWithRecipes.run(() =>
+      this.serverActionsService.labels.deleteLabel({
+        id: this.label.id,
+        includeAttachedRecipes: true,
+      }),
+    );
     if (!response) return;
 
     this.modalCtrl.dismiss();
@@ -286,83 +289,81 @@ export class ManageLabelModalPage {
   }
 
   async _merge(targetTitle: string) {
-    const loading = this.loadingService.start();
-
-    const targetLabel = await this.serverActionsService.labels.getLabelByTitle(
-      {
-        title: targetTitle,
-      },
-      {
-        404: async () => {
-          const header = await this.translate
-            .get("pages.manageLabelModal.notFound.header")
-            .toPromise();
-          const subHeader = await this.translate
-            .get("pages.manageLabelModal.notFound.subHeader", {
-              name: targetTitle,
-            })
-            .toPromise();
-          const message = await this.translate
-            .get("pages.manageLabelModal.notFound.message")
-            .toPromise();
-          const okay = await this.translate.get("generic.okay").toPromise();
-
-          const notFoundAlert = await this.alertCtrl.create({
-            header,
-            subHeader,
-            message,
-            buttons: [
-              {
-                text: okay,
-                role: "cancel",
-              },
-            ],
-          });
-
-          await notFoundAlert.present();
-        },
-      },
-    );
-    if (!targetLabel) {
-      loading.dismiss();
-      return;
-    }
-
-    if (targetLabel.id === this.label.id) {
-      const header = await this.translate
-        .get("pages.manageLabelModal.selfMerge.header")
-        .toPromise();
-      const subHeader = await this.translate
-        .get("pages.manageLabelModal.selfMerge.subHeader", {
-          name: targetTitle,
-        })
-        .toPromise();
-      const okay = await this.translate.get("generic.okay").toPromise();
-
-      const sameIdAlert = await this.alertCtrl.create({
-        header,
-        subHeader,
-        buttons: [
+    const mergedIntoLabel = await this.merging.run(async () => {
+      const targetLabel =
+        await this.serverActionsService.labels.getLabelByTitle(
           {
-            text: okay,
-            role: "cancel",
+            title: targetTitle,
           },
-        ],
+          {
+            404: async () => {
+              const header = await this.translate
+                .get("pages.manageLabelModal.notFound.header")
+                .toPromise();
+              const subHeader = await this.translate
+                .get("pages.manageLabelModal.notFound.subHeader", {
+                  name: targetTitle,
+                })
+                .toPromise();
+              const message = await this.translate
+                .get("pages.manageLabelModal.notFound.message")
+                .toPromise();
+              const okay = await this.translate.get("generic.okay").toPromise();
+
+              const notFoundAlert = await this.alertCtrl.create({
+                header,
+                subHeader,
+                message,
+                buttons: [
+                  {
+                    text: okay,
+                    role: "cancel",
+                  },
+                ],
+              });
+
+              await notFoundAlert.present();
+            },
+          },
+        );
+      if (!targetLabel) return;
+
+      if (targetLabel.id === this.label.id) {
+        const header = await this.translate
+          .get("pages.manageLabelModal.selfMerge.header")
+          .toPromise();
+        const subHeader = await this.translate
+          .get("pages.manageLabelModal.selfMerge.subHeader", {
+            name: targetTitle,
+          })
+          .toPromise();
+        const okay = await this.translate.get("generic.okay").toPromise();
+
+        const sameIdAlert = await this.alertCtrl.create({
+          header,
+          subHeader,
+          buttons: [
+            {
+              text: okay,
+              role: "cancel",
+            },
+          ],
+        });
+
+        await sameIdAlert.present();
+
+        return;
+      }
+
+      const mergeResponse = await this.serverActionsService.labels.mergeLabels({
+        sourceId: this.label.id,
+        targetId: targetLabel.id,
       });
+      if (!mergeResponse) return;
 
-      await sameIdAlert.present();
-      loading.dismiss();
-
-      return;
-    }
-
-    const mergeResponse = await this.serverActionsService.labels.mergeLabels({
-      sourceId: this.label.id,
-      targetId: targetLabel.id,
+      return targetLabel;
     });
-
-    loading.dismiss();
-    if (!mergeResponse) return;
+    if (!mergedIntoLabel) return;
 
     const header = await this.translate
       .get("pages.manageLabelModal.mergeComplete.header")
@@ -370,13 +371,13 @@ export class ManageLabelModalPage {
     const subHeader = await this.translate
       .get("pages.manageLabelModal.mergeComplete.subHeader", {
         sourceTitle: this.label.title,
-        targetTitle: targetLabel.title,
+        targetTitle: mergedIntoLabel.title,
       })
       .toPromise();
     const message = await this.translate
       .get("pages.manageLabelModal.mergeComplete.message", {
         sourceTitle: this.label.title,
-        targetTitle: targetLabel.title,
+        targetTitle: mergedIntoLabel.title,
       })
       .toPromise();
     const okay = await this.translate.get("generic.okay").toPromise();

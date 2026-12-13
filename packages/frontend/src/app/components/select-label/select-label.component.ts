@@ -6,7 +6,6 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { LoadingService } from "../../services/loading.service";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../services/server-actions.service";
 import type { LabelSummary } from "@recipesage/prisma";
@@ -17,6 +16,7 @@ import {
   IonIcon,
   IonLabel,
   IonSearchbar,
+  IonSpinner,
 } from "@ionic/angular";
 import {
   folderOpenOutline,
@@ -39,10 +39,10 @@ import { addIcons } from "ionicons";
     IonIcon,
     IonLabel,
     IonSearchbar,
+    IonSpinner,
   ],
 })
 export class SelectLabelComponent {
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
 
   searchText = "";
@@ -62,6 +62,7 @@ export class SelectLabelComponent {
 
   labels: LabelSummary[] = [];
   results: LabelSummary[] = [];
+  loading = true;
 
   constructor() {
     addIcons({ folderOpenOutline, pricetagOutline, closeOutline });
@@ -69,17 +70,20 @@ export class SelectLabelComponent {
   }
 
   async load() {
-    const loading = this.loadingService.start();
     const response = await this.serverActionsService.labels.getLabels();
-    loading.dismiss();
+    this.loading = false;
     if (!response) return;
 
     this.labels = response.sort((a, b) => a.title.localeCompare(b.title));
-    this.results = this.labels;
+    this.filterResults();
   }
 
   onSearchInputChange(event: any) {
     this.searchText = event.detail.value || "";
+    this.filterResults();
+  }
+
+  private filterResults() {
     if (!this.searchText) {
       this.results = this.labels;
       return;

@@ -82,7 +82,7 @@
         </ion-item-group>
       }
       @if (mealPlans() === undefined) {
-        <null-state>
+        <null-state loading>
           <ion-spinner virtualSlot="header"></ion-spinner>
           <ion-label virtualSlot="body">
             <p>{{ "pages.mealPlans.loading" | translate }}</p>

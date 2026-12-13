@@ -10,11 +10,10 @@ import {
 } from "@angular/core";
 import { ToastController, ModalController } from "@ionic/angular";
 
-import { LoadingService } from "../../../services/loading.service";
-
 import { NewMealPlanModalPage } from "../../meal-plan-components/new-meal-plan-modal/new-meal-plan-modal.page";
 import { TranslateService } from "@ngx-translate/core";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 import { RefreshableSignal } from "../../../services/server-actions/actions-base";
 import type { MealPlanItemSummary, MealPlanSummary } from "@recipesage/prisma";
 import { MEAL_PLAN_ITEMS_NOTES_LENGTH_LIMIT } from "@recipesage/util/shared";
@@ -37,6 +36,7 @@ import {
   IonList,
   IonItemGroup,
   IonFooter,
+  IonSpinner,
 } from "@ionic/angular";
 import { calendarOutline, closeOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -66,12 +66,12 @@ import { addIcons } from "ionicons";
     IonList,
     IonItemGroup,
     IonFooter,
+    IonSpinner,
   ],
 })
 export class AddRecipeToMealPlanModalPage {
   private translate = inject(TranslateService);
   private serverActionsService = inject(ServerActionsService);
-  private loadingService = inject(LoadingService);
   private toastCtrl = inject(ToastController);
   private modalCtrl = inject(ModalController);
   private injector = inject(Injector);
@@ -88,7 +88,7 @@ export class AddRecipeToMealPlanModalPage {
   selectedMealPlanItems?: MealPlanItemSummary[];
   meal?: string;
   notes = "";
-  saving = false;
+  saving = createBusyState();
 
   readonly notesMaxLength = MEAL_PLAN_ITEMS_NOTES_LENGTH_LIMIT;
 
@@ -160,19 +160,16 @@ export class AddRecipeToMealPlanModalPage {
   }
 
   async save() {
-    if (this.saving) return;
     if (!this.selectedMealPlan || !this.selectedDays[0] || !this.meal) return;
-
-    this.saving = true;
-    const loading = this.loadingService.start();
 
     this.saveLastUsedMealPlan();
 
+    const mealPlanId = this.selectedMealPlan.id;
     const meal = this.meal;
 
-    const result =
-      await this.serverActionsService.mealPlans.createMealPlanItems({
-        mealPlanId: this.selectedMealPlan.id,
+    const result = await this.saving.run(() =>
+      this.serverActionsService.mealPlans.createMealPlanItems({
+        mealPlanId,
         items: this.selectedDays.map((scheduledDate) => ({
           title: this.recipe.title,
           recipeId: this.recipe.id,
@@ -180,9 +177,8 @@ export class AddRecipeToMealPlanModalPage {
           notes: this.notes,
           scheduledDate,
         })),
-      });
-    loading.dismiss();
-    this.saving = false;
+      }),
+    );
 
     if (result) this.modalCtrl.dismiss();
   }

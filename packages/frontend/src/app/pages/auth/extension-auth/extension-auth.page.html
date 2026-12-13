@@ -25,6 +25,8 @@
         } @else if (loadingSession) {
           <div class="welcome">
             <h2>{{ "pages.extensionAuth.title" | translate }}</h2>
+            <ion-spinner></ion-spinner>
+            <br />
             <span>{{ "pages.extensionAuth.loading" | translate }}</span>
           </div>
         } @else if (existingSession) {

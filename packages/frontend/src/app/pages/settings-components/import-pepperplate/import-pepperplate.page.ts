@@ -4,9 +4,9 @@ import { RouteMap, UtilService } from "../../../services/util.service";
 import { ImportService } from "../../../services/import.service";
 import { AlertController, NavController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
-import { LoadingService } from "../../../services/loading.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
+import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
   IonToolbar,
@@ -19,6 +19,7 @@ import {
   IonList,
   IonItemGroup,
   IonButton,
+  IonSpinner,
 } from "@ionic/angular";
 
 @Component({
@@ -41,10 +42,10 @@ import {
     IonList,
     IonItemGroup,
     IonButton,
+    IonSpinner,
   ],
 })
 export class ImportPepperplatePage {
-  private loadingService = inject(LoadingService);
   private importService = inject(ImportService);
   private utilService = inject(UtilService);
   private alertCtrl = inject(AlertController);
@@ -55,6 +56,7 @@ export class ImportPepperplatePage {
 
   username: string = "";
   password: string = "";
+  submitting = createBusyState();
 
   async alertIncorrectCredentials() {
     const header = await this.translate
@@ -79,19 +81,19 @@ export class ImportPepperplatePage {
   }
 
   async submit() {
-    const loading = this.loadingService.start();
-    const response = await this.importService.importPepperplate(
-      {
-        username: this.username,
-        password: this.password,
-      },
-      {
-        406: () => this.alertIncorrectCredentials(),
-      },
+    const response = await this.submitting.run(() =>
+      this.importService.importPepperplate(
+        {
+          username: this.username,
+          password: this.password,
+        },
+        {
+          406: () => this.alertIncorrectCredentials(),
+        },
+      ),
     );
-    loading.dismiss();
 
-    if (!response.success) return;
+    if (!response?.success) return;
 
     const header = await this.translate
       .get("pages.import.jobCreated.header")

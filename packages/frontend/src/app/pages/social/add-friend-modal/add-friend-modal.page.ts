@@ -8,10 +8,10 @@ import {
 import { TranslateService } from "@ngx-translate/core";
 
 import { ServerActionsService } from "../../../services/server-actions.service";
-import { LoadingService } from "../../../services/loading.service";
 import { RouteMap } from "../../../services/util.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { SelectUserComponent } from "../../../components/select-user/select-user.component";
+import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
   IonToolbar,
@@ -23,6 +23,7 @@ import {
   IonLabel,
   IonNote,
   IonFooter,
+  IonSpinner,
 } from "@ionic/angular";
 import { closeOutline, openOutline, sendOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -46,6 +47,7 @@ import { addIcons } from "ionicons";
     IonLabel,
     IonNote,
     IonFooter,
+    IonSpinner,
   ],
 })
 export class AddFriendModalPage {
@@ -57,11 +59,12 @@ export class AddFriendModalPage {
   private translate = inject(TranslateService);
   private toastCtrl = inject(ToastController);
   private alertCtrl = inject(AlertController);
-  private loadingService = inject(LoadingService);
   private serverActionsService = inject(ServerActionsService);
   private modalCtrl = inject(ModalController);
 
   recipientId?: string;
+  sendingFriendRequest = createBusyState();
+  openingProfile = createBusyState();
 
   cancel() {
     this.modalCtrl.dismiss();
@@ -96,27 +99,27 @@ export class AddFriendModalPage {
   }
 
   async send() {
-    if (!this.recipientId) return;
+    const recipientId = this.recipientId;
+    if (!recipientId) return;
+    if (this.openingProfile.busy()) return;
 
-    const loading = this.loadingService.start();
+    const friendRequest = await this.sendingFriendRequest.run(async () => {
+      const profiles =
+        await this.serverActionsService.users.getUserProfilesById({
+          ids: [recipientId],
+        });
 
-    const profiles = await this.serverActionsService.users.getUserProfilesById({
-      ids: [this.recipientId],
-    });
+      const profile = profiles?.[0];
+      if (!profile) return;
+      if (!profile.enableProfile) {
+        this.profileDisabledError();
+        return;
+      }
 
-    loading.dismiss();
-
-    const profile = profiles?.[0];
-    if (!profile) return;
-    if (!profile.enableProfile) {
-      this.profileDisabledError();
-      return;
-    }
-
-    const friendRequest =
-      await this.serverActionsService.users.createFriendship({
-        friendId: this.recipientId,
+      return this.serverActionsService.users.createFriendship({
+        friendId: recipientId,
       });
+    });
     if (!friendRequest) return;
 
     const message = await this.translate
@@ -132,15 +135,15 @@ export class AddFriendModalPage {
   }
 
   async open() {
-    if (!this.recipientId) return;
+    const recipientId = this.recipientId;
+    if (!recipientId) return;
+    if (this.sendingFriendRequest.busy()) return;
 
-    const loading = this.loadingService.start();
-
-    const profiles = await this.serverActionsService.users.getUserProfilesById({
-      ids: [this.recipientId],
-    });
-
-    loading.dismiss();
+    const profiles = await this.openingProfile.run(() =>
+      this.serverActionsService.users.getUserProfilesById({
+        ids: [recipientId],
+      }),
+    );
 
     const profile = profiles?.[0];
     if (!profile) return;
