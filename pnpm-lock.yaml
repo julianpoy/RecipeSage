@@ -57,10 +57,10 @@ importers:
         specifier: 8.6.3
         version: 8.6.3(@capacitor/core@8.6.3)
       '@capacitor/app':
-        specifier: ^8.1.1
+        specifier: ^8.1.2
         version: 8.1.2(@capacitor/core@8.6.3)
       '@capacitor/browser':
-        specifier: ^8.0.4
+        specifier: ^8.0.5
         version: 8.0.5(@capacitor/core@8.6.3)
       '@capacitor/camera':
         specifier: ^8.2.7
@@ -93,7 +93,7 @@ importers:
         specifier: ^0.1.5
         version: 0.1.5(@capacitor/core@8.6.3)
       '@capawesome/capacitor-file-picker':
-        specifier: ^8.0.4
+        specifier: ^8.1.1
         version: 8.1.1(@capacitor/core@8.6.3)
       '@capgo/capacitor-native-navigation':
         specifier: ^8.14.0
