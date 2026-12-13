@@ -27,6 +27,11 @@ export type ExecuteQueryOptions = {
   promptOnSlowRead?: boolean;
 };
 
+export type ExecuteQueryAsSignalOptions = {
+  timeoutMs?: number;
+  lazy?: boolean;
+};
+
 export abstract class ActionsBase {
   protected trpcService = inject(TRPCService);
   protected syncService = inject(SyncService);
@@ -212,11 +217,11 @@ export abstract class ActionsBase {
     invoke: () => Promise<T>,
     fallback: () => Promise<T | undefined>,
     errorHandlers?: ErrorHandlers,
-    options?: Pick<ExecuteQueryOptions, "timeoutMs">,
+    options?: ExecuteQueryAsSignalOptions,
   ): RefreshableSignal<T> {
-    const { timeoutMs = 10000 } = options || {};
+    const { timeoutMs = 10000, lazy = false } = options || {};
     const result = signal<T | undefined>(undefined);
-    const loading = signal(true);
+    const loading = signal(!lazy);
     let generation = 0;
 
     const run = (): Promise<void> => {
@@ -284,9 +289,11 @@ export abstract class ActionsBase {
       );
     };
 
-    let initialRun: Promise<void> | undefined = run().finally(() => {
-      initialRun = undefined;
-    });
+    let initialRun: Promise<void> | undefined = lazy
+      ? undefined
+      : run().finally(() => {
+          initialRun = undefined;
+        });
 
     const refresh = (): Promise<void> => {
       if (initialRun) {
