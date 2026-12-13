@@ -118,16 +118,15 @@
     (click)="print()"
     button
     [detail]="false"
-    [disabled]="isLoadingPrintToken"
+    [disabled]="loadingPrintToken.busy()"
   >
-    @if (isLoadingPrintToken) {
-      <ion-spinner slot="start"></ion-spinner>
-    } @else {
-      <ion-icon name="print-outline" slot="start"></ion-icon>
-    }
+    <ion-icon name="print-outline" slot="start"></ion-icon>
     <ion-label>
       {{ "pages.mealPlanPopover.actions.print" | translate }}
     </ion-label>
+    @if (loadingPrintToken.busy()) {
+      <ion-spinner slot="end" name="crescent"></ion-spinner>
+    }
   </ion-item>
   <ion-list-header>
     {{ "pages.mealPlanPopover.dangerZone.title" | translate }}

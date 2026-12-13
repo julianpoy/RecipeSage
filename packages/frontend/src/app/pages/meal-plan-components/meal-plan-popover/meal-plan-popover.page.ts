@@ -121,7 +121,7 @@ export class MealPlanPopoverPage implements OnInit {
   @Input() calendarCenter?: Date;
   @Input() viewType?: string;
 
-  isLoadingPrintToken = true;
+  loadingPrintToken = createBusyState();
 
   get printableResource(): PrintableResource {
     return {
@@ -131,10 +131,11 @@ export class MealPlanPopoverPage implements OnInit {
   }
 
   async ngOnInit() {
-    await this.printTokenService.fetchPrintToken(this.printableResource, {
-      "*": () => {},
-    });
-    this.isLoadingPrintToken = false;
+    await this.loadingPrintToken.run(() =>
+      this.printTokenService.fetchPrintToken(this.printableResource, {
+        "*": () => {},
+      }),
+    );
   }
 
   savePreferences() {
@@ -166,11 +167,9 @@ export class MealPlanPopoverPage implements OnInit {
       this.printableResource,
     );
     if (!printToken) {
-      this.isLoadingPrintToken = true;
-      printToken = await this.printTokenService.fetchPrintToken(
-        this.printableResource,
+      printToken = await this.loadingPrintToken.run(() =>
+        this.printTokenService.fetchPrintToken(this.printableResource),
       );
-      this.isLoadingPrintToken = false;
       if (!printToken) return;
     }
 

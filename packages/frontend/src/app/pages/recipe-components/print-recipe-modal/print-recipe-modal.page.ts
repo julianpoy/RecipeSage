@@ -21,6 +21,7 @@ import {
 } from "../../../services/print-token.service";
 import { RecipePreviewComponent } from "../../../components/recipe-preview/recipe-preview.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
   IonToolbar,
@@ -89,7 +90,7 @@ export class PrintRecipeModalPage {
   selectedTemplate = -1;
   templates: PrintOption[] = [];
   loading = true;
-  isLoadingPrintToken = false;
+  loadingPrintToken = createBusyState();
 
   get printableResource(): PrintableResource {
     return {
@@ -227,14 +228,11 @@ export class PrintRecipeModalPage {
         this.printableResource,
       );
       if (!printToken) {
-        this.isLoadingPrintToken = true;
-        printToken = await this.printTokenService.fetchPrintToken(
-          this.printableResource,
-          {
+        printToken = await this.loadingPrintToken.run(() =>
+          this.printTokenService.fetchPrintToken(this.printableResource, {
             "*": () => {},
-          },
+          }),
         );
-        this.isLoadingPrintToken = false;
       }
     }
 

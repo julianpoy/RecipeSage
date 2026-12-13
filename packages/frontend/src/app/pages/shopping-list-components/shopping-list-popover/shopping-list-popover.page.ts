@@ -117,7 +117,7 @@ export class ShoppingListPopoverPage implements OnInit {
   isOwner!: boolean;
   @Input() setReference?: (reference: string) => void;
 
-  isLoadingPrintToken = true;
+  loadingPrintToken = createBusyState();
 
   get printableResource(): PrintableResource {
     return {
@@ -127,10 +127,11 @@ export class ShoppingListPopoverPage implements OnInit {
   }
 
   async ngOnInit() {
-    await this.printTokenService.fetchPrintToken(this.printableResource, {
-      "*": () => {},
-    });
-    this.isLoadingPrintToken = false;
+    await this.loadingPrintToken.run(() =>
+      this.printTokenService.fetchPrintToken(this.printableResource, {
+        "*": () => {},
+      }),
+    );
   }
 
   preferences = this.preferencesService.preferences;
@@ -159,11 +160,9 @@ export class ShoppingListPopoverPage implements OnInit {
       this.printableResource,
     );
     if (!printToken) {
-      this.isLoadingPrintToken = true;
-      printToken = await this.printTokenService.fetchPrintToken(
-        this.printableResource,
+      printToken = await this.loadingPrintToken.run(() =>
+        this.printTokenService.fetchPrintToken(this.printableResource),
       );
-      this.isLoadingPrintToken = false;
       if (!printToken) return;
     }
 
