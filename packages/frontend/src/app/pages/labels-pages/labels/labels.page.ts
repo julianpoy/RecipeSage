@@ -1,4 +1,10 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  computed,
+  effect,
+} from "@angular/core";
 import { Router } from "@angular/router";
 import {
   AlertController,
@@ -22,6 +28,7 @@ import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyState } from "../../../utils/createBusyState";
 import { IS_NATIVE_IOS } from "../../../utils/isNativeIOS";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import {
   IonHeader,
   IonToolbar,
@@ -65,6 +72,7 @@ import { addIcons } from "ionicons";
   imports: [
     ...SHARED_UI_IMPORTS,
     NullStateComponent,
+    LoadErrorComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -103,6 +111,13 @@ export class LabelsPage {
     if (this.router.currentNavigation()?.extras.state?.showBack) {
       this.showBack = true;
     }
+
+    effect(() => {
+      const labels = this.labelsQuery.value();
+      const labelGroups = this.labelGroupsQuery.value();
+      if (!labels || !labelGroups) return;
+      this.processLabels(labels, labelGroups);
+    });
   }
 
   private navCtrl = inject(NavController);
@@ -123,6 +138,20 @@ export class LabelsPage {
   preferences = this.preferencesService.preferences;
   preferenceKeys = ManageLabelsPreferenceKey;
 
+  private labelsQuery = this.serverActionsService.labels.getLabelsAsSignal();
+  private labelGroupsQuery =
+    this.serverActionsService.labelGroups.getLabelGroupsAsSignal();
+  hasLabels = computed(
+    () => !!this.labelsQuery.value() && !!this.labelGroupsQuery.value(),
+  );
+  labelsStatus = computed(() => {
+    if (this.hasLabels()) return "ready";
+    const statuses = [
+      this.labelsQuery.status(),
+      this.labelGroupsQuery.status(),
+    ];
+    return statuses.includes("loading") ? "loading" : "error";
+  });
   labels: LabelSummary[] = [];
   labelGroups: LabelGroupSummary[] = [];
 
@@ -130,7 +159,6 @@ export class LabelsPage {
   filteredLabels: LabelSummary[] = [];
   filteredLabelGroups: LabelGroupSummary[] = [];
 
-  loading = true;
   deletingSelectedLabels = createBusyState();
   selectedLabelIds: string[] = [];
   selectionMode = false;
@@ -141,21 +169,18 @@ export class LabelsPage {
   }
 
   async load() {
-    this.labels = [];
-    this.labelGroups = [];
-    this.applyFilter();
-    this.loading = true;
-
-    const [labelsResponse, labelGroupsResponse] = await Promise.all([
-      this.serverActionsService.labels.getLabels(),
-      this.serverActionsService.labelGroups.getLabelGroups(),
+    await Promise.all([
+      this.labelsQuery.refresh(),
+      this.labelGroupsQuery.refresh(),
     ]);
+  }
 
-    this.loading = false;
-    if (!labelsResponse || !labelGroupsResponse) return;
-
-    this.labels = labelsResponse.sort((a, b) => a.title.localeCompare(b.title));
-    this.labelGroups = labelGroupsResponse.sort((a, b) =>
+  private processLabels(
+    labels: LabelSummary[],
+    labelGroups: LabelGroupSummary[],
+  ) {
+    this.labels = [...labels].sort((a, b) => a.title.localeCompare(b.title));
+    this.labelGroups = [...labelGroups].sort((a, b) =>
       a.title.localeCompare(b.title),
     );
 

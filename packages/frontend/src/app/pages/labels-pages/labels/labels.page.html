@@ -55,7 +55,11 @@
 
 <ion-content [fullscreen]="true" class="grouped-content" #contentContainer>
   <div class="page-wrapper">
-    @if (loading) {
+    @if (labelsStatus() === "error") {
+      <load-error (retry)="load()"></load-error>
+    }
+
+    @if (labelsStatus() === "loading") {
       <null-state loading>
         <ion-spinner virtualSlot="header"></ion-spinner>
         <ion-label virtualSlot="body">
@@ -64,7 +68,7 @@
       </null-state>
     }
 
-    @if (!loading) {
+    @if (hasLabels()) {
       <ion-searchbar
         clearIcon="close-outline"
         [(ngModel)]="searchText"
@@ -75,7 +79,7 @@
     }
 
     @if (
-      !loading &&
+      hasLabels() &&
       searchText &&
       !filteredLabels.length &&
       !filteredLabelGroups.length
@@ -92,7 +96,7 @@
       </null-state>
     }
 
-    @if (!loading && (!searchText || filteredLabels.length)) {
+    @if (hasLabels() && (!searchText || filteredLabels.length)) {
       <ion-list inset="true">
         <ion-list-header>
           <ion-label>
@@ -191,7 +195,7 @@
         }
       </ion-list>
     }
-    @if (!loading && (!searchText || filteredLabelGroups.length)) {
+    @if (hasLabels() && (!searchText || filteredLabelGroups.length)) {
       <ion-list inset="true">
         <ion-list-header>
           <ion-label>
