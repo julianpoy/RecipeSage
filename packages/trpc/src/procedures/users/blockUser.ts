@@ -196,6 +196,13 @@ export const blockUser = authenticatedProcedure
         );
       }
     }
+    for (const subscriberId of [ctx.session.userId, input.userId]) {
+      broadcastWSEventIgnoringErrors(
+        subscriberId,
+        WSBroadcastEventType.FriendshipsUpdated,
+        {},
+      );
+    }
 
     return "Blocked";
   });

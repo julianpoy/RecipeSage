@@ -12,6 +12,8 @@ import { IS_SELFHOST } from "../../../../environments/environment";
 
 import { ServerActionsService } from "../../../services/server-actions.service";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
+import { WebsocketService } from "../../../services/websocket.service";
+import { EventName, EventService } from "../../../services/event.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { AddFriendModalPage } from "../add-friend-modal/add-friend-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
@@ -107,6 +109,8 @@ export class PeoplePage {
   modalCtrl = inject(ModalController);
   utilService = inject(UtilService);
   serverActionsService = inject(ServerActionsService);
+  websocketService = inject(WebsocketService);
+  events = inject(EventService);
 
   isNativeIOS = IS_NATIVE_IOS;
 
@@ -125,18 +129,55 @@ export class PeoplePage {
 
   ionViewWillEnter() {
     this.load();
+
+    this.websocketService.on(
+      "friendships:updated",
+      this.loadFriendshipsAndBlockedUsersItem,
+    );
+    this.websocketService.on(
+      "connected",
+      this.loadFriendshipsAndBlockedUsersItem,
+    );
+    this.events.subscribe(
+      EventName.ApplicationMultitaskingResumed,
+      this.loadFriendshipsAndBlockedUsersItem,
+    );
   }
+
+  ionViewWillLeave() {
+    this.websocketService.off(
+      "friendships:updated",
+      this.loadFriendshipsAndBlockedUsersItem,
+    );
+    this.websocketService.off(
+      "connected",
+      this.loadFriendshipsAndBlockedUsersItem,
+    );
+    this.events.unsubscribe(
+      EventName.ApplicationMultitaskingResumed,
+      this.loadFriendshipsAndBlockedUsersItem,
+    );
+  }
+
+  loadFriendshipsAndBlockedUsersItem = () => {
+    this.loadFriendships();
+    this.loadShowBlockedUsersItem();
+  };
 
   load() {
     this.meQuery.refresh();
 
-    this.serverActionsService.users.getMyFriends().then((friendships) => {
-      this.friendships = friendships;
-    });
+    this.loadFriendships();
 
     this.loadInboxCount();
     this.loadShowBlockedUsersItem();
   }
+
+  loadFriendships = async () => {
+    const response = await this.serverActionsService.users.getMyFriends();
+    if (!response) return;
+    this.friendships = response;
+  };
 
   async loadShowBlockedUsersItem() {
     const blockedUsers =

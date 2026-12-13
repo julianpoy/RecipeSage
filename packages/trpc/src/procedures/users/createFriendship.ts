@@ -4,6 +4,13 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { getIsBlockBetweenUsers } from "@recipesage/util/server/db";
 
+// Change here
+
+import {
+  WSBroadcastEventType,
+  broadcastWSEventIgnoringErrors,
+} from "@recipesage/util/server/general";
+
 export const createFriendship = authenticatedProcedure
   .meta({
     openapi: {
@@ -60,6 +67,14 @@ export const createFriendship = authenticatedProcedure
       },
       update: {},
     });
+
+    for (const subscriberId of [ctx.session.userId, input.friendId]) {
+      broadcastWSEventIgnoringErrors(
+        subscriberId,
+        WSBroadcastEventType.FriendshipsUpdated,
+        {},
+      );
+    }
 
     return "Created";
   });
