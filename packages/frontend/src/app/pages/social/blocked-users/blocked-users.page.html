@@ -11,7 +11,7 @@
 <ion-content [fullscreen]="true">
   <div class="page-wrapper">
     @if (loading) {
-      <null-state>
+      <null-state loading>
         <ion-spinner virtualSlot="header"></ion-spinner>
         <ion-label virtualSlot="body">
           <p>{{ "pages.blockedUsers.loading" | translate }}</p>

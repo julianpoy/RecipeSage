@@ -229,7 +229,7 @@
         </ion-list>
       }
       @if (shoppingListItems() === undefined) {
-        <null-state>
+        <null-state loading>
           <ion-spinner virtualSlot="header"></ion-spinner>
           <ion-label virtualSlot="body">
             <p>{{ "pages.shoppingList.loading" | translate }}</p>

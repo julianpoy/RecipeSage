@@ -498,7 +498,7 @@
   </ion-content>
 } @else if (loading || !me()) {
   <ion-content [fullscreen]="true">
-    <null-state>
+    <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
       <ion-label virtualSlot="body">
         <p>{{ "pages.account.loading" | translate }}</p>

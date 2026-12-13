@@ -28,7 +28,7 @@
 
 <ion-content>
   @if (!profile) {
-    <null-state>
+    <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
       <ion-label virtualSlot="body">
         <p>{{ "pages.profile.loading" | translate }}</p>

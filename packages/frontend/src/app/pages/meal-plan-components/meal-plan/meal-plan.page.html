@@ -23,7 +23,7 @@
 <ion-content [fullscreen]="true">
   <br />
   @if (!allMealPlanItems()) {
-    <null-state>
+    <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
       <ion-label virtualSlot="body">
         <p>{{ "pages.mealPlan.loading" | translate }}</p>

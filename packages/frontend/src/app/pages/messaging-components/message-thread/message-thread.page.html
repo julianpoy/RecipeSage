@@ -24,7 +24,7 @@
 <ion-content #content class="ion-padding">
   <div class="page-wrapper">
     @if (loading && !messages.length) {
-      <null-state>
+      <null-state loading>
         <ion-spinner virtualSlot="header"></ion-spinner>
         <ion-label virtualSlot="body">
           <p>{{ "pages.messageThread.loading" | translate }}</p>

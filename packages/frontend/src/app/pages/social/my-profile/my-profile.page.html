@@ -11,7 +11,7 @@
 <ion-content>
   <div class="page-wrapper">
     @if (!myProfile) {
-      <null-state>
+      <null-state loading>
         <ion-spinner virtualSlot="header"></ion-spinner>
         <ion-label virtualSlot="body">
           <p>{{ "pages.myProfile.loading" | translate }}</p>

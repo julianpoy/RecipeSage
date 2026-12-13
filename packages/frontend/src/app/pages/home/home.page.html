@@ -283,7 +283,7 @@
     <div>
       <ng-container [ngTemplateOutlet]="labelChips"></ng-container>
       @if (loading) {
-        <null-state>
+        <null-state loading>
           <ion-spinner virtualSlot="header"></ion-spinner>
           <ion-label virtualSlot="body">
             <p>{{ "pages.home.loading" | translate }}</p>

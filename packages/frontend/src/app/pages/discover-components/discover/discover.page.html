@@ -164,7 +164,7 @@
     }
 
     @if (loading && recipes.length === 0) {
-      <null-state>
+      <null-state loading>
         <ion-spinner virtualSlot="header"></ion-spinner>
         <ion-label virtualSlot="body">
           <p>{{ "pages.discover.loading" | translate }}</p>

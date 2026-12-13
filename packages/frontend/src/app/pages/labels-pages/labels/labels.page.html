@@ -56,7 +56,7 @@
 <ion-content [fullscreen]="true" class="grouped-content" #contentContainer>
   <div class="page-wrapper">
     @if (loading) {
-      <null-state>
+      <null-state loading>
         <ion-spinner virtualSlot="header"></ion-spinner>
         <ion-label virtualSlot="body">
           <p>{{ "pages.labels.loading" | translate }}</p>

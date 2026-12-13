@@ -1,0 +1,13 @@
+.loading {
+  animation: loading-appear 200ms ease-in 300ms both;
+}
+
+@keyframes loading-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
