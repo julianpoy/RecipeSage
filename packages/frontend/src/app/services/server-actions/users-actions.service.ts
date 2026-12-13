@@ -3,6 +3,7 @@ import { Injectable } from "@angular/core";
 import { ErrorHandlers } from "../http-error-handler.service";
 import {
   ActionsBase,
+  ExecuteQueryAsSignalOptions,
   RefreshableSignal,
   RouterInputs,
   RouterOutputs,
@@ -231,13 +232,15 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  getMyCapabilities(
+  getMyCapabilitiesAsSignal(
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["users"]["getMyCapabilities"] | undefined> {
-    return this.executeQuery(
+    options?: ExecuteQueryAsSignalOptions,
+  ): RefreshableSignal<RouterOutputs["users"]["getMyCapabilities"]> {
+    return this.executeQueryAsSignal(
       () => this.trpc.users.getMyCapabilities.query(),
       async () => getKvStoreEntry(KVStoreKeys.MyCapabilities),
       errorHandlers,
+      options,
     );
   }
 

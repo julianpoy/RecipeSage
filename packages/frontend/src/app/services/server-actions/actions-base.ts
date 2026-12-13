@@ -22,11 +22,17 @@ export type RefreshableSignal<T> = {
   value: Signal<T | undefined>;
   status: Signal<QueryStatus>;
   refresh: () => Promise<void>;
+  reset: () => void;
 };
 
 export type ExecuteQueryOptions = {
   timeoutMs?: number;
   promptOnSlowRead?: boolean;
+};
+
+export type ExecuteQueryAsSignalOptions = {
+  timeoutMs?: number;
+  lazy?: boolean;
 };
 
 export abstract class ActionsBase {
@@ -218,9 +224,9 @@ export abstract class ActionsBase {
     invoke: () => Promise<T>,
     fallback: () => Promise<T | undefined>,
     errorHandlers?: ErrorHandlers,
-    options?: Pick<ExecuteQueryOptions, "timeoutMs">,
+    options?: ExecuteQueryAsSignalOptions,
   ): RefreshableSignal<T> {
-    const { timeoutMs = 10000 } = options || {};
+    const { timeoutMs = 10000, lazy = false } = options || {};
     const result = signal<T | undefined>(undefined);
     const status = signal<QueryStatus>("loading");
     let generation = 0;
@@ -302,9 +308,11 @@ export abstract class ActionsBase {
       );
     };
 
-    let initialRun: Promise<void> | undefined = run().finally(() => {
-      initialRun = undefined;
-    });
+    let initialRun: Promise<void> | undefined = lazy
+      ? undefined
+      : run().finally(() => {
+          initialRun = undefined;
+        });
 
     const refresh = (): Promise<void> => {
       if (initialRun) {
@@ -315,10 +323,18 @@ export abstract class ActionsBase {
       return run();
     };
 
+    const reset = () => {
+      generation++;
+      initialRun = undefined;
+      result.set(undefined);
+      status.set("loading");
+    };
+
     return {
       value: result.asReadonly(),
       status: status.asReadonly(),
       refresh,
+      reset,
     };
   }
 }
