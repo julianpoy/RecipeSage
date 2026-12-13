@@ -33,6 +33,16 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
+  getMyFriendsAsSignal(
+    errorHandlers?: ErrorHandlers,
+  ): RefreshableSignal<RouterOutputs["users"]["getMyFriends"]> {
+    return this.executeQueryAsSignal(
+      () => this.trpc.users.getMyFriends.query(),
+      async () => getKvStoreEntry(KVStoreKeys.MyFriends),
+      errorHandlers,
+    );
+  }
+
   getMyStats(
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["getMyStats"] | undefined> {
