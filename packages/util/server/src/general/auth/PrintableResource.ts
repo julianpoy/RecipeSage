@@ -1,6 +1,6 @@
 import type { PrintTokenResourceType } from "@recipesage/prisma";
 
-export interface PrintTokenScope {
+export interface PrintableResource {
   resourceType: PrintTokenResourceType;
   resourceId: string;
 }

@@ -31,7 +31,7 @@ import { createBusyState } from "../../../utils/createBusyState";
 import { preventPopoverBackdropDismissWhileBusy } from "../../../utils/preventPopoverBackdropDismissWhileBusy";
 import {
   PrintTokenService,
-  type PrintTokenResource,
+  type PrintableResource,
 } from "../../../services/print-token.service";
 import { ShoppingListCategoryOrderModalPage } from "../shopping-list-category-order-modal/shopping-list-category-order-modal.page";
 import { ShoppingListIgnoreModalPage } from "../shopping-list-ignore-modal/shopping-list-ignore-modal.page";
@@ -117,9 +117,9 @@ export class ShoppingListPopoverPage implements OnInit {
   isOwner!: boolean;
   @Input() setReference?: (reference: string) => void;
 
-  isLoadingPrintToken = false;
+  isLoadingPrintToken = true;
 
-  get printTokenResource(): PrintTokenResource {
+  get printableResource(): PrintableResource {
     return {
       resourceType: "SHOPPING_LIST",
       resourceId: this.shoppingListId,
@@ -127,9 +127,10 @@ export class ShoppingListPopoverPage implements OnInit {
   }
 
   async ngOnInit() {
-    await this.printTokenService.fetchPrintToken(this.printTokenResource, {
+    await this.printTokenService.fetchPrintToken(this.printableResource, {
       "*": () => {},
     });
+    this.isLoadingPrintToken = false;
   }
 
   preferences = this.preferencesService.preferences;
@@ -155,12 +156,12 @@ export class ShoppingListPopoverPage implements OnInit {
 
   async print() {
     let printToken = this.printTokenService.getValidPrintToken(
-      this.printTokenResource,
+      this.printableResource,
     );
     if (!printToken) {
       this.isLoadingPrintToken = true;
       printToken = await this.printTokenService.fetchPrintToken(
-        this.printTokenResource,
+        this.printableResource,
       );
       this.isLoadingPrintToken = false;
       if (!printToken) return;

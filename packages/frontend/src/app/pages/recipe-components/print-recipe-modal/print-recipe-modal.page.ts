@@ -17,9 +17,10 @@ import type { UnitSystem } from "../../../modals/scale-recipe/scale-recipe.compo
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import {
   PrintTokenService,
-  type PrintTokenResource,
+  type PrintableResource,
 } from "../../../services/print-token.service";
 import { RecipePreviewComponent } from "../../../components/recipe-preview/recipe-preview.component";
+import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import {
   IonHeader,
   IonToolbar,
@@ -51,6 +52,7 @@ export interface PrintOption {
   imports: [
     ...SHARED_UI_IMPORTS,
     RecipePreviewComponent,
+    NullStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -86,9 +88,10 @@ export class PrintRecipeModalPage {
 
   selectedTemplate = -1;
   templates: PrintOption[] = [];
+  loading = true;
   isLoadingPrintToken = false;
 
-  get printTokenResource(): PrintTokenResource {
+  get printableResource(): PrintableResource {
     return {
       resourceType: "RECIPE",
       resourceId: this.recipe.id,
@@ -97,7 +100,7 @@ export class PrintRecipeModalPage {
 
   async ionViewWillEnter() {
     const printToken = this.utilService.isLoggedIn()
-      ? await this.printTokenService.fetchPrintToken(this.printTokenResource, {
+      ? await this.printTokenService.fetchPrintToken(this.printableResource, {
           "*": () => {},
         })
       : undefined;
@@ -213,21 +216,25 @@ export class PrintRecipeModalPage {
       );
       if (printToken) template.url += `&printToken=${printToken}`;
     }
+
+    this.loading = false;
   }
 
   async print() {
     let printToken: string | undefined;
     if (this.utilService.isLoggedIn()) {
       printToken = this.printTokenService.getValidPrintToken(
-        this.printTokenResource,
+        this.printableResource,
       );
       if (!printToken) {
         this.isLoadingPrintToken = true;
         printToken = await this.printTokenService.fetchPrintToken(
-          this.printTokenResource,
+          this.printableResource,
+          {
+            "*": () => {},
+          },
         );
         this.isLoadingPrintToken = false;
-        if (!printToken) return;
       }
     }
 

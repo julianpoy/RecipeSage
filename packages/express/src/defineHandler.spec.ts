@@ -119,7 +119,7 @@ describe("defineHandler authentication", () => {
           }),
         },
         authentication: AuthenticationEnforcement.Required,
-        printTokenScope: options.acceptPrintToken
+        printableResource: options.acceptPrintToken
           ? (params) => ({
               resourceType: "RECIPE",
               resourceId: params.recipeId,
@@ -135,6 +135,83 @@ describe("defineHandler authentication", () => {
     app.get("/recipes/:recipeId", ...handler);
     return app;
   };
+
+  const buildOptionalAuthApp = () => {
+    const handler = defineHandler(
+      {
+        schema: {
+          params: z.object({
+            recipeId: z.string(),
+          }),
+        },
+        authentication: AuthenticationEnforcement.Optional,
+        printableResource: (params) => ({
+          resourceType: "RECIPE",
+          resourceId: params.recipeId,
+        }),
+      },
+      async (_req, res) => ({
+        statusCode: 200,
+        data: { userId: res.locals.session?.userId ?? null },
+      }),
+    );
+    const app = express();
+    app.get("/recipes/:recipeId", ...handler);
+    return app;
+  };
+
+  it("rejects a request with no token", async () => {
+    const response = await request(
+      buildAuthApp({ acceptPrintToken: true }),
+    ).get(`/recipes/${RECIPE_ID}`);
+
+    expect(response.status).toBe(401);
+    expect(validateSessionMock).not.toHaveBeenCalled();
+    expect(validatePrintTokenMock).not.toHaveBeenCalled();
+  });
+
+  it("ignores a print token that is passed more than once", async () => {
+    const response = await request(
+      buildAuthApp({ acceptPrintToken: true }),
+    ).get(`/recipes/${RECIPE_ID}?printToken=abc&printToken=def`);
+
+    expect(response.status).toBe(401);
+    expect(validatePrintTokenMock).not.toHaveBeenCalled();
+  });
+
+  it("uses a session token in the query before a print token", async () => {
+    validateSessionMock.mockResolvedValue({ userId: "session-user" });
+
+    const response = await request(
+      buildAuthApp({ acceptPrintToken: true }),
+    ).get(`/recipes/${RECIPE_ID}?token=session-token&printToken=abc`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ userId: "session-user" });
+    expect(validatePrintTokenMock).not.toHaveBeenCalled();
+  });
+
+  it("accepts a print token on an optional route", async () => {
+    validatePrintTokenMock.mockResolvedValue({ userId: "print-user" });
+
+    const response = await request(buildOptionalAuthApp()).get(
+      `/recipes/${RECIPE_ID}?printToken=abc`,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ userId: "print-user" });
+  });
+
+  it("continues with no user on an optional route when the print token does not validate", async () => {
+    validatePrintTokenMock.mockResolvedValue(undefined);
+
+    const response = await request(buildOptionalAuthApp()).get(
+      `/recipes/${RECIPE_ID}?printToken=abc`,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ userId: null });
+  });
 
   it("accepts a print token on a route that allows it, for that route's resource", async () => {
     validatePrintTokenMock.mockResolvedValue({ userId: "print-user" });

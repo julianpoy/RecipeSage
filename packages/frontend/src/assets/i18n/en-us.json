@@ -928,6 +928,7 @@
 
   "pages.printRecipeModal.title": "Select print layout",
   "pages.printRecipeModal.print": "Print",
+  "pages.printRecipeModal.loading": "Loading print layouts...",
   "pages.printRecipeModal.template.standard": "Standard",
   "pages.printRecipeModal.template.standardNoImg": "Standard No Image",
   "pages.printRecipeModal.template.fullPageIngrCols": "Full Page, Ingredient Columns",

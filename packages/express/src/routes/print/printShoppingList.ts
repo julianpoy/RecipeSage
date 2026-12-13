@@ -49,7 +49,7 @@ export const printShoppingListHandler = defineHandler(
   {
     schema,
     authentication: AuthenticationEnforcement.Required,
-    printTokenScope: (params) => ({
+    printableResource: (params) => ({
       resourceType: PrintTokenResourceType.SHOPPING_LIST,
       resourceId: params.shoppingListId,
     }),

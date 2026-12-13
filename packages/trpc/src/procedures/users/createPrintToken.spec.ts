@@ -85,6 +85,58 @@ describe("createPrintToken", () => {
         }),
       ).toEqual({ userId: user.id });
     });
+
+    test("creates a token for another user's recipe that only works for the caller", async ({
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+
+      const response = await trpc2.users.createPrintToken({
+        resourceType: PrintTokenResourceType.RECIPE,
+        resourceId: recipe.id,
+      });
+
+      expect(
+        await validatePrintToken(response.token, {
+          resourceType: PrintTokenResourceType.RECIPE,
+          resourceId: recipe.id,
+        }),
+      ).toEqual({ userId: user2.id });
+    });
+
+    test("creates a token for a shopping list the caller collaborates on", async ({
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const shoppingList = await prisma.shoppingList.create({
+        data: {
+          title: "Groceries",
+          userId: user.id,
+          collaboratorUsers: {
+            createMany: {
+              data: [{ userId: user2.id }],
+            },
+          },
+        },
+      });
+
+      const response = await trpc2.users.createPrintToken({
+        resourceType: PrintTokenResourceType.SHOPPING_LIST,
+        resourceId: shoppingList.id,
+      });
+
+      expect(
+        await validatePrintToken(response.token, {
+          resourceType: PrintTokenResourceType.SHOPPING_LIST,
+          resourceId: shoppingList.id,
+        }),
+      ).toEqual({ userId: user2.id });
+    });
   });
 
   describe("error", () => {

@@ -80,7 +80,7 @@ export const printMealPlanHandler = defineHandler(
   {
     schema,
     authentication: AuthenticationEnforcement.Required,
-    printTokenScope: (params) => ({
+    printableResource: (params) => ({
       resourceType: PrintTokenResourceType.MEAL_PLAN,
       resourceId: params.mealPlanId,
     }),

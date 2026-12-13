@@ -8,18 +8,20 @@ import {
   MealPlanAccessLevel,
   ShoppingListAccessLevel,
 } from "@recipesage/util/server/db";
-import { generatePrintToken } from "@recipesage/util/server/general";
+import {
+  generatePrintToken,
+  type PrintableResource,
+} from "@recipesage/util/server/general";
 
-const getCanPrintResource = async (
+const canPrintResource = async (
   userId: string,
-  resourceType: PrintTokenResourceType,
-  resourceId: string,
+  printableResource: PrintableResource,
 ) => {
-  switch (resourceType) {
+  switch (printableResource.resourceType) {
     case PrintTokenResourceType.RECIPE: {
       const recipe = await prisma.recipe.findUnique({
         where: {
-          id: resourceId,
+          id: printableResource.resourceId,
         },
         select: {
           id: true,
@@ -28,11 +30,17 @@ const getCanPrintResource = async (
       return !!recipe;
     }
     case PrintTokenResourceType.MEAL_PLAN: {
-      const access = await getAccessToMealPlan(userId, resourceId);
+      const access = await getAccessToMealPlan(
+        userId,
+        printableResource.resourceId,
+      );
       return access.level !== MealPlanAccessLevel.None;
     }
     case PrintTokenResourceType.SHOPPING_LIST: {
-      const access = await getAccessToShoppingList(userId, resourceId);
+      const access = await getAccessToShoppingList(
+        userId,
+        printableResource.resourceId,
+      );
       return access.level !== ShoppingListAccessLevel.None;
     }
   }
@@ -62,11 +70,7 @@ export const createPrintToken = authenticatedProcedure
     }),
   )
   .mutation(async ({ ctx, input }) => {
-    const canPrint = await getCanPrintResource(
-      ctx.session.userId,
-      input.resourceType,
-      input.resourceId,
-    );
+    const canPrint = await canPrintResource(ctx.session.userId, input);
 
     if (!canPrint) {
       throw new TRPCError({
@@ -75,8 +79,5 @@ export const createPrintToken = authenticatedProcedure
       });
     }
 
-    return generatePrintToken(ctx.session.userId, {
-      resourceType: input.resourceType,
-      resourceId: input.resourceId,
-    });
+    return generatePrintToken(ctx.session.userId, input);
   });

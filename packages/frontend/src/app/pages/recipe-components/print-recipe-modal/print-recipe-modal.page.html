@@ -11,18 +11,27 @@
 </ion-header>
 
 <ion-content class="ion-padding grouped-content">
-  <div class="templates">
-    @for (template of templates; track template; let i = $index) {
-      <recipe-preview
-        [selected]="selectedTemplate === i"
-        [landscape]="template.orientation === 'landscape'"
-        [url]="template.url"
-        [description]="template.description"
-        (click)="selectedTemplate = i"
-        (previewClick)="selectedTemplate = i"
-      ></recipe-preview>
-    }
-  </div>
+  @if (loading) {
+    <null-state>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.printRecipeModal.loading" | translate }}</p>
+      </ion-label>
+    </null-state>
+  } @else {
+    <div class="templates">
+      @for (template of templates; track template; let i = $index) {
+        <recipe-preview
+          [selected]="selectedTemplate === i"
+          [landscape]="template.orientation === 'landscape'"
+          [url]="template.url"
+          [description]="template.description"
+          (click)="selectedTemplate = i"
+          (previewClick)="selectedTemplate = i"
+        ></recipe-preview>
+      }
+    </div>
+  }
 </ion-content>
 
 <ion-footer class="ion-padding">

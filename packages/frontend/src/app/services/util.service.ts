@@ -9,6 +9,7 @@ import { NavController } from "@ionic/angular";
 import dayjs from "dayjs";
 import { serverConfig, PUBLIC_WEB_ORIGIN } from "../utils/serverConfig";
 import { getIsElectron } from "../utils/electron";
+import { getAppVersion } from "../utils/getAppVersion";
 import { USE_IOS_MODE } from "../utils/useIOSMode";
 import { Capacitor } from "@capacitor/core";
 import { EventName, EventService } from "./event.service";
@@ -643,7 +644,7 @@ export class UtilService {
       printToken?: string;
     },
   ) {
-    let query = `?version=${(window as any).version}&print=true`;
+    let query = `?version=${getAppVersion()}&print=true`;
 
     if (options.printToken) query += `&printToken=${options.printToken}`;
     if (options.groupSimilar) query += "&groupSimilar=true";
@@ -668,7 +669,7 @@ export class UtilService {
       printToken?: string;
     },
   ) {
-    let query = `?version=${(window as any).version}&print=true`;
+    let query = `?version=${getAppVersion()}&print=true`;
 
     if (options.printToken) query += `&printToken=${options.printToken}`;
     query += `&viewType=${options.viewType}`;

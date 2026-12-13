@@ -1,10 +1,10 @@
 import { prisma } from "@recipesage/prisma";
 import { hashPrintToken } from "./hashPrintToken";
-import type { PrintTokenScope } from "./PrintTokenScope";
+import type { PrintableResource } from "./PrintableResource";
 
 export async function validatePrintToken(
   token: string,
-  scope: PrintTokenScope,
+  printableResource: PrintableResource,
 ) {
   const printToken = await prisma.printToken.findUnique({
     where: {
@@ -21,8 +21,8 @@ export async function validatePrintToken(
   if (
     !printToken ||
     printToken.expiresAt < new Date() ||
-    printToken.resourceType !== scope.resourceType ||
-    printToken.resourceId !== scope.resourceId
+    printToken.resourceType !== printableResource.resourceType ||
+    printToken.resourceId !== printableResource.resourceId
   ) {
     return undefined;
   }

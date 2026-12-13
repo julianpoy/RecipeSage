@@ -62,7 +62,7 @@ export const printRecipeHandler = defineHandler(
   {
     schema,
     authentication: AuthenticationEnforcement.Optional,
-    printTokenScope: (params) => ({
+    printableResource: (params) => ({
       resourceType: PrintTokenResourceType.RECIPE,
       resourceId: params.recipeId,
     }),

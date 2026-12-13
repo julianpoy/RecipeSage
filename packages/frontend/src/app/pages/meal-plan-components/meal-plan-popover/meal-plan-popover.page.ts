@@ -29,7 +29,7 @@ import { UpdateMealPlanModalPage } from "../update-meal-plan-modal/update-meal-p
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import {
   PrintTokenService,
-  type PrintTokenResource,
+  type PrintableResource,
 } from "../../../services/print-token.service";
 import type { MealPlanSummary } from "@recipesage/prisma";
 import {
@@ -121,9 +121,9 @@ export class MealPlanPopoverPage implements OnInit {
   @Input() calendarCenter?: Date;
   @Input() viewType?: string;
 
-  isLoadingPrintToken = false;
+  isLoadingPrintToken = true;
 
-  get printTokenResource(): PrintTokenResource {
+  get printableResource(): PrintableResource {
     return {
       resourceType: "MEAL_PLAN",
       resourceId: this.mealPlanId,
@@ -131,9 +131,10 @@ export class MealPlanPopoverPage implements OnInit {
   }
 
   async ngOnInit() {
-    await this.printTokenService.fetchPrintToken(this.printTokenResource, {
+    await this.printTokenService.fetchPrintToken(this.printableResource, {
       "*": () => {},
     });
+    this.isLoadingPrintToken = false;
   }
 
   savePreferences() {
@@ -162,12 +163,12 @@ export class MealPlanPopoverPage implements OnInit {
 
   async print() {
     let printToken = this.printTokenService.getValidPrintToken(
-      this.printTokenResource,
+      this.printableResource,
     );
     if (!printToken) {
       this.isLoadingPrintToken = true;
       printToken = await this.printTokenService.fetchPrintToken(
-        this.printTokenResource,
+        this.printableResource,
       );
       this.isLoadingPrintToken = false;
       if (!printToken) return;

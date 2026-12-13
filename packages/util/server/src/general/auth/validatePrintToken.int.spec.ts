@@ -20,23 +20,23 @@ describe("validatePrintToken", () => {
     cleanupIds.length = 0;
   });
 
-  const recipeScope = () => ({
+  const getRecipePrintableResource = () => ({
     resourceType: PrintTokenResourceType.RECIPE,
     resourceId: faker.string.uuid(),
   });
 
   it("returns the user for a token used on the resource it was created for", async () => {
-    const scope = recipeScope();
-    const { token } = await generatePrintToken(user.id, scope);
+    const printableResource = getRecipePrintableResource();
+    const { token } = await generatePrintToken(user.id, printableResource);
 
-    const result = await validatePrintToken(token, scope);
+    const result = await validatePrintToken(token, printableResource);
 
     expect(result).toEqual({ userId: user.id });
   });
 
   it("stores only a hash of the token", async () => {
-    const scope = recipeScope();
-    const { token } = await generatePrintToken(user.id, scope);
+    const printableResource = getRecipePrintableResource();
+    const { token } = await generatePrintToken(user.id, printableResource);
 
     const stored = await prisma.printToken.findMany({
       where: { userId: user.id },
@@ -48,11 +48,11 @@ describe("validatePrintToken", () => {
   });
 
   it("returns undefined for a different resource id", async () => {
-    const scope = recipeScope();
-    const { token } = await generatePrintToken(user.id, scope);
+    const printableResource = getRecipePrintableResource();
+    const { token } = await generatePrintToken(user.id, printableResource);
 
     const result = await validatePrintToken(token, {
-      ...scope,
+      ...printableResource,
       resourceId: faker.string.uuid(),
     });
 
@@ -60,11 +60,11 @@ describe("validatePrintToken", () => {
   });
 
   it("returns undefined for a different resource type", async () => {
-    const scope = recipeScope();
-    const { token } = await generatePrintToken(user.id, scope);
+    const printableResource = getRecipePrintableResource();
+    const { token } = await generatePrintToken(user.id, printableResource);
 
     const result = await validatePrintToken(token, {
-      ...scope,
+      ...printableResource,
       resourceType: PrintTokenResourceType.MEAL_PLAN,
     });
 
@@ -72,14 +72,14 @@ describe("validatePrintToken", () => {
   });
 
   it("returns undefined for an expired token", async () => {
-    const scope = recipeScope();
-    const { token } = await generatePrintToken(user.id, scope);
+    const printableResource = getRecipePrintableResource();
+    const { token } = await generatePrintToken(user.id, printableResource);
     await prisma.printToken.updateMany({
       where: { userId: user.id },
       data: { expiresAt: new Date(Date.now() - 1000) },
     });
 
-    const result = await validatePrintToken(token, scope);
+    const result = await validatePrintToken(token, printableResource);
 
     expect(result).toBeUndefined();
   });
@@ -87,7 +87,7 @@ describe("validatePrintToken", () => {
   it("returns undefined for an unknown token", async () => {
     const result = await validatePrintToken(
       faker.string.alphanumeric(43),
-      recipeScope(),
+      getRecipePrintableResource(),
     );
 
     expect(result).toBeUndefined();

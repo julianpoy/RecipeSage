@@ -12,7 +12,7 @@ import {
   extendSession,
   validatePrintToken,
   RateLimitTier,
-  type PrintTokenScope,
+  type PrintableResource,
 } from "@recipesage/util/server/general";
 import { Session } from "@recipesage/prisma";
 import { rateLimitHandler } from "./rateLimitHandler";
@@ -79,7 +79,7 @@ export const defineHandler = <
     beforeHandlers?: Handler[];
     afterHandlers?: Handler[];
     openapi?: OpenApiRouteMeta;
-    printTokenScope?: (params: GParams) => PrintTokenScope;
+    printableResource?: (params: GParams) => PrintableResource;
   },
   handler: (
     req: Request<GParams, GResponse, GBody, GQuery>,
@@ -124,12 +124,12 @@ export const defineHandler = <
           const sessionTokenFromQuery =
             typeof req.query.token === "string" ? req.query.token : undefined;
           const printToken =
-            opts.printTokenScope && typeof req.query.printToken === "string"
+            opts.printableResource && typeof req.query.printToken === "string"
               ? req.query.printToken
               : undefined;
-          const printTokenScope =
-            printToken && opts.printTokenScope && params
-              ? opts.printTokenScope(params)
+          const printableResource =
+            printToken && opts.printableResource && params
+              ? opts.printableResource(params)
               : undefined;
 
           if (
@@ -149,8 +149,8 @@ export const defineHandler = <
                 ? authorization.split(" ").at(1)
                 : sessionTokenFromQuery,
             );
-          } else if (printToken && printTokenScope) {
-            session = await validatePrintToken(printToken, printTokenScope);
+          } else if (printToken && printableResource) {
+            session = await validatePrintToken(printToken, printableResource);
           }
 
           if (
