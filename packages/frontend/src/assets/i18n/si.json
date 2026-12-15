@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "අපට මෙම වට්ටෝරුව load කළ නොහැකි විය. කරුණාකර ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
     "pages.connectedApps.tokens.loadFailed": "අපට මෙම වට්ටෝරුව load කළ නොහැකි විය. කරුණාකර ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
     "pages.connectedApps.tokens.expiresOn": "කල් ඉකුත් වූ {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "මෙම අයිතමය delete කරන්න"
+    "pages.connectedApps.tokens.deleteConfirm.header": "මෙම අයිතමය delete කරන්න",
+    "pages.recipeDetails.loading": "වට්ටෝරුව loading...",
+    "pages.assistant.loading": "ඔබගේ පණිවිඩ loading...",
+    "pages.editRecipe.loading": "වට්ටෝරුව loading...",
+    "pages.jobs.loading": "ඔබගේ ලේබල loading...",
+    "pages.connectedApps.loading": "loading...",
+    "pages.discover.loading": "වට්ටෝරු loading...",
+    "pages.discoverRecipe.loading": "වට්ටෝරුව loading...",
+    "pages.publishDiscoverRecipe.loading": "වට්ටෝරුව loading...",
+    "pages.shareProfileModal.loading": "පැතිකඩ loading...",
+    "components.selectLabel.loading": "ඔබගේ ලේබල loading..."
 }

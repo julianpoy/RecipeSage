@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Δεν ήταν δυνατή η φόρτωση αυτής της συνταγής. Παρακαλούμε ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
     "pages.connectedApps.tokens.loadFailed": "Δεν ήταν δυνατή η φόρτωση αυτής της συνταγής. Παρακαλούμε ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
     "pages.connectedApps.tokens.expiresOn": "Έληξε {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Διαγράψτε αυτό το στοιχείο"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Διαγράψτε αυτό το στοιχείο",
+    "pages.recipeDetails.loading": "Φόρτωση συνταγών...",
+    "pages.assistant.loading": "Φόρτωση των μηνυμάτων σας...",
+    "pages.editRecipe.loading": "Φόρτωση συνταγών...",
+    "pages.jobs.loading": "Φόρτωση των ετικετών σας...",
+    "pages.connectedApps.loading": "Φόρτωση...",
+    "pages.discover.loading": "Φόρτωση συνταγών...",
+    "pages.discoverRecipe.loading": "Φόρτωση συνταγών...",
+    "pages.publishDiscoverRecipe.loading": "Φόρτωση συνταγών...",
+    "pages.shareProfileModal.loading": "Φόρτωση προφίλ...",
+    "components.selectLabel.loading": "Φόρτωση των ετικετών σας..."
 }

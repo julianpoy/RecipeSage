@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "이 레시피를 불러올 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요.",
     "pages.connectedApps.tokens.loadFailed": "이 레시피를 불러올 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요.",
     "pages.connectedApps.tokens.expiresOn": "{{date}}에 만료됨",
-    "pages.connectedApps.tokens.deleteConfirm.header": "이 항목 삭제"
+    "pages.connectedApps.tokens.deleteConfirm.header": "이 항목 삭제",
+    "pages.recipeDetails.loading": "레시피를 불러오는 중...",
+    "pages.assistant.loading": "메시지를 불러오는 중...",
+    "pages.editRecipe.loading": "레시피를 불러오는 중...",
+    "pages.jobs.loading": "레이블을 불러오는 중...",
+    "pages.connectedApps.loading": "불러오는 중...",
+    "pages.discover.loading": "레시피를 불러오는 중...",
+    "pages.discoverRecipe.loading": "레시피를 불러오는 중...",
+    "pages.publishDiscoverRecipe.loading": "레시피를 불러오는 중...",
+    "pages.shareProfileModal.loading": "프로필을 불러오는 중...",
+    "components.selectLabel.loading": "레이블을 불러오는 중..."
 }

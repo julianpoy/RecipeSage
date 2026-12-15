@@ -2678,5 +2678,15 @@
     "services.timer.stop": "Stop",
     "services.timer.alarmsDisabledHeader": "Alarmerne er slået fra",
     "services.timer.alarmsDisabledMessage": "RecipeSage kan ikke starte en timer uden alarmer, da appen ikke kan afgive en lyd, når timeren er udløbet. Tillad alarmer for RecipeSage i din telefons indstillinger, og prøv derefter igen.",
-    "services.timer.silentModeHeader": "Deaktiver lydløs tilstand"
+    "services.timer.silentModeHeader": "Deaktiver lydløs tilstand",
+    "pages.recipeDetails.loading": "Indlæser opskrifter...",
+    "pages.assistant.loading": "Indlæser dine beskeder...",
+    "pages.editRecipe.loading": "Indlæser opskrifter...",
+    "pages.jobs.loading": "Indlæser dine etiketter...",
+    "pages.connectedApps.loading": "Indlæser...",
+    "pages.discover.loading": "Indlæser opskrifter...",
+    "pages.discoverRecipe.loading": "Indlæser opskrifter...",
+    "pages.publishDiscoverRecipe.loading": "Indlæser opskrifter...",
+    "pages.shareProfileModal.loading": "Indlæser profil...",
+    "components.selectLabel.loading": "Indlæser dine etiketter..."
 }

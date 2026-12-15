@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "無法載入此食譜。請檢查您的網路連線後再試一次。",
     "pages.connectedApps.tokens.loadFailed": "無法載入此食譜。請檢查您的網路連線後再試一次。",
     "pages.connectedApps.tokens.expiresOn": "已於 {{date}} 到期",
-    "pages.connectedApps.tokens.deleteConfirm.header": "刪除此項目"
+    "pages.connectedApps.tokens.deleteConfirm.header": "刪除此項目",
+    "pages.recipeDetails.loading": "正在載入食譜...",
+    "pages.assistant.loading": "正在載入您的訊息...",
+    "pages.editRecipe.loading": "正在載入食譜...",
+    "pages.jobs.loading": "正在載入您的標籤...",
+    "pages.connectedApps.loading": "載入中...",
+    "pages.discover.loading": "正在載入食譜...",
+    "pages.discoverRecipe.loading": "正在載入食譜...",
+    "pages.publishDiscoverRecipe.loading": "正在載入食譜...",
+    "pages.shareProfileModal.loading": "正在載入個人檔案...",
+    "components.selectLabel.loading": "正在載入您的標籤..."
 }

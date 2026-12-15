@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "We konden dit recept niet laden. Controleer uw verbinding en probeer het opnieuw.",
     "pages.connectedApps.tokens.loadFailed": "We konden dit recept niet laden. Controleer uw verbinding en probeer het opnieuw.",
     "pages.connectedApps.tokens.expiresOn": "Verlopen {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Item verwijderen"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Item verwijderen",
+    "pages.recipeDetails.loading": "Recepten laden...",
+    "pages.assistant.loading": "Uw berichten worden geladen...",
+    "pages.editRecipe.loading": "Recepten laden...",
+    "pages.jobs.loading": "Uw labels worden geladen...",
+    "pages.connectedApps.loading": "Laden...",
+    "pages.discover.loading": "Recepten laden...",
+    "pages.discoverRecipe.loading": "Recepten laden...",
+    "pages.publishDiscoverRecipe.loading": "Recepten laden...",
+    "pages.shareProfileModal.loading": "Profiel wordt geladen...",
+    "components.selectLabel.loading": "Uw labels worden geladen..."
 }

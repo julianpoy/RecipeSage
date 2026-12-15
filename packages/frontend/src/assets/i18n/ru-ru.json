@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Не удалось загрузить этот рецепт. Проверьте подключение к интернету и попробуйте ещё раз.",
     "pages.connectedApps.tokens.loadFailed": "Не удалось загрузить этот рецепт. Проверьте подключение к интернету и попробуйте ещё раз.",
     "pages.connectedApps.tokens.expiresOn": "Истекает {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Удалить этот элемент"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Удалить этот элемент",
+    "pages.recipeDetails.loading": "Загрузка рецепта...",
+    "pages.assistant.loading": "Загрузка ваших сообщений...",
+    "pages.editRecipe.loading": "Загрузка рецепта...",
+    "pages.jobs.loading": "Загрузка ваших меток...",
+    "pages.connectedApps.loading": "Загрузка...",
+    "pages.discover.loading": "Загрузка рецептов...",
+    "pages.discoverRecipe.loading": "Загрузка рецепта...",
+    "pages.publishDiscoverRecipe.loading": "Загрузка рецепта...",
+    "pages.shareProfileModal.loading": "Загрузка профиля...",
+    "components.selectLabel.loading": "Загрузка ваших меток..."
 }

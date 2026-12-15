@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "לא הצלחנו לטעון את המתכון הזה. נא לבדוק את החיבור ולנסות שוב.",
     "pages.connectedApps.tokens.loadFailed": "לא הצלחנו לטעון את המתכון הזה. נא לבדוק את החיבור ולנסות שוב.",
     "pages.connectedApps.tokens.expiresOn": "פג תוקף {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "מחיקה של פריט זה"
+    "pages.connectedApps.tokens.deleteConfirm.header": "מחיקה של פריט זה",
+    "pages.recipeDetails.loading": "טוען מתכון...",
+    "pages.assistant.loading": "ההודעות שלך נטענות...",
+    "pages.editRecipe.loading": "טוען מתכון...",
+    "pages.jobs.loading": "התוויות שלך נטענות...",
+    "pages.connectedApps.loading": "בטעינה...",
+    "pages.discover.loading": "טוען מתכונים...",
+    "pages.discoverRecipe.loading": "טוען מתכון...",
+    "pages.publishDiscoverRecipe.loading": "טוען מתכון...",
+    "pages.shareProfileModal.loading": "הפרופיל נטען...",
+    "components.selectLabel.loading": "התוויות שלך נטענות..."
 }

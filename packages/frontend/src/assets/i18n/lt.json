@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Nepavyko įkelti šio recepto. Patikrinkite interneto ryšį ir bandykite dar kartą.",
     "pages.connectedApps.tokens.loadFailed": "Nepavyko įkelti šio recepto. Patikrinkite interneto ryšį ir bandykite dar kartą.",
     "pages.connectedApps.tokens.expiresOn": "Baigė galioti {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Ištrinti šį elementą"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Ištrinti šį elementą",
+    "pages.recipeDetails.loading": "Įkeliamas receptas...",
+    "pages.assistant.loading": "Įkeliami jūsų pranešimai...",
+    "pages.editRecipe.loading": "Įkeliamas receptas...",
+    "pages.jobs.loading": "Įkeliamos jūsų etiketės...",
+    "pages.connectedApps.loading": "Įkeliama...",
+    "pages.discover.loading": "Įkeliami receptai...",
+    "pages.discoverRecipe.loading": "Įkeliamas receptas...",
+    "pages.publishDiscoverRecipe.loading": "Įkeliamas receptas...",
+    "pages.shareProfileModal.loading": "Įkeliamas profilis...",
+    "components.selectLabel.loading": "Įkeliamos jūsų etiketės..."
 }

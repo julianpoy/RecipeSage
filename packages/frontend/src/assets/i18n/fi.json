@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Reseptiä ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.",
     "pages.connectedApps.tokens.loadFailed": "Reseptiä ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.",
     "pages.connectedApps.tokens.expiresOn": "Vanheni {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Poista kohde"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Poista kohde",
+    "pages.recipeDetails.loading": "Reseptiä ladataan...",
+    "pages.assistant.loading": "Ladataan viestejäsi...",
+    "pages.editRecipe.loading": "Reseptiä ladataan...",
+    "pages.jobs.loading": "Ladataan tunnisteitasi...",
+    "pages.connectedApps.loading": "Ladataan...",
+    "pages.discover.loading": "Reseptiä ladataan...",
+    "pages.discoverRecipe.loading": "Reseptiä ladataan...",
+    "pages.publishDiscoverRecipe.loading": "Reseptiä ladataan...",
+    "pages.shareProfileModal.loading": "Ladataan profiilia...",
+    "components.selectLabel.loading": "Ladataan tunnisteitasi..."
 }
