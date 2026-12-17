@@ -9,7 +9,7 @@
   "private": true,
   "packageManager": "pnpm@10.33.1",
   "engines": {
-    "node": "26.13.x"
+    "node": "26.15.x"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
