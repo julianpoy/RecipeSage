@@ -13,6 +13,7 @@ import { openInBrowser } from "./openInBrowser";
 const S3_BASE = "https://static.recipesage.com/desktop";
 const MANIFEST_URL = `${S3_BASE}/prod-versions.json`;
 const DOWNLOAD_PAGE = "https://recipesage.com/download";
+const VERSION_PATTERN = /\d+\.\d+\.\d+.*$/;
 const UPDATE_CHECK_INTERVAL = 4 * 60 * 60 * 1000;
 
 interface VersionManifest {
@@ -20,7 +21,7 @@ interface VersionManifest {
 }
 
 interface DownloadedUpdate {
-  releaseName: string;
+  version: string | null;
 }
 
 let isAutoUpdateSupported = false;
@@ -119,7 +120,10 @@ function downloadUpdate(): Promise<DownloadedUpdate | null> {
       _event: Event,
       _releaseNotes: string,
       releaseName: string,
-    ) => finish({ releaseName });
+    ) => {
+      const version = VERSION_PATTERN.exec(releaseName)?.[0] ?? null;
+      finish({ version });
+    };
     const onNotDownloaded = () => finish(null);
 
     autoUpdater.on("update-downloaded", onDownloaded);
@@ -141,12 +145,12 @@ async function offerUpdate(
   if (!downloadedUpdate || shouldSkipUpdateOffer) return;
   shouldSkipUpdateOffer = true;
 
-  const { releaseName } = downloadedUpdate;
+  const { version } = downloadedUpdate;
   const { response } = await showMessage(getWindow, {
     type: "info",
     title: "Update Available",
-    message: releaseName
-      ? `A new version of RecipeSage (${releaseName}) has been downloaded. Restart to apply the update.`
+    message: version
+      ? `A new version of RecipeSage (${version}) has been downloaded. Restart to apply the update.`
       : "A new version of RecipeSage has been downloaded. Restart to apply the update.",
     buttons: ["Restart Now", "Later"],
     defaultId: 0,
