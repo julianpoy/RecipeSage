@@ -1,6 +1,6 @@
 import { app } from "electron";
 import { spawnSync } from "child_process";
-import { existsSync } from "fs";
+import { existsSync, rmSync } from "fs";
 import path from "path";
 
 const SHORTCUT_FILE_NAME = "RecipeSage.lnk";
@@ -43,6 +43,19 @@ function updateExistingShortcuts(executableName: string): void {
   ]);
 }
 
+function removeNotificationShortcut(): void {
+  const notificationShortcutPath = path.join(
+    getStartMenuProgramsPath(),
+    SHORTCUT_FILE_NAME,
+  );
+
+  try {
+    rmSync(notificationShortcutPath, { force: true });
+  } catch (e) {
+    console.error("Failed to remove the notification shortcut", e);
+  }
+}
+
 export function handleSquirrelEvent(protocolScheme: string): boolean {
   if (process.platform !== "win32") return false;
 
@@ -58,6 +71,7 @@ export function handleSquirrelEvent(protocolScheme: string): boolean {
       break;
     case "--squirrel-uninstall":
       app.removeAsDefaultProtocolClient(protocolScheme);
+      removeNotificationShortcut();
       runUpdateExe([`--removeShortcut=${executableName}`]);
       break;
     case "--squirrel-obsolete":
