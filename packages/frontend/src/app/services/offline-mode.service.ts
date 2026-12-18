@@ -13,7 +13,7 @@ import { EventName, EventService } from "./event.service";
 import { appIdbStorageManager } from "../utils/appIdbStorageManager";
 
 const OFFLINE_MODE_DOCS_URL =
-  "https://docs.recipesage.com/docs/tutorials/settings/settings#enable-offline-mode";
+  "https://docs.recipesage.com/docs/tutorials/settings/#enable-offline-mode";
 
 @Injectable({
   providedIn: "root",
