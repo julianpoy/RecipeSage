@@ -43,7 +43,7 @@ function updateExistingShortcuts(executableName: string): void {
   ]);
 }
 
-export function handleSquirrelEvent(): boolean {
+export function handleSquirrelEvent(protocolScheme: string): boolean {
   if (process.platform !== "win32") return false;
 
   const executableName = path.basename(process.execPath);
@@ -53,9 +53,11 @@ export function handleSquirrelEvent(): boolean {
       runUpdateExe([`--createShortcut=${executableName}`]);
       break;
     case "--squirrel-updated":
+      app.setAsDefaultProtocolClient(protocolScheme);
       updateExistingShortcuts(executableName);
       break;
     case "--squirrel-uninstall":
+      app.removeAsDefaultProtocolClient(protocolScheme);
       runUpdateExe([`--removeShortcut=${executableName}`]);
       break;
     case "--squirrel-obsolete":

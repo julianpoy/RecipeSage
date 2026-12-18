@@ -311,7 +311,7 @@ function startApp(): void {
   });
 }
 
-if (!handleSquirrelEvent()) {
+if (!handleSquirrelEvent(PROTOCOL_SCHEME)) {
   if (app.requestSingleInstanceLock()) {
     startApp();
   } else {
