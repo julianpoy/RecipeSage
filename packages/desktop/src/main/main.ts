@@ -25,6 +25,7 @@ const RENDERER_HOST = "desktop";
 const PROTOCOL_SCHEME = "recipesage";
 const BASE_HREF = "/app/";
 const SIGN_IN_ROUTE = "/auth/login";
+const SIGN_IN_URL_PATTERN = /\/auth\/redirect-(google|apple)\?/;
 const IMAGE_CACHE_PATH_PATTERN =
   /^image-cache\/[0-9a-f]{64}(\.(jpe?g|png|webp|gif|avif))?$/;
 
@@ -53,6 +54,7 @@ function registerAsProtocolClient(): void {
 }
 
 const shownNotifications = new Map<string, Notification>();
+let signInWindow: BrowserWindow | null = null;
 
 function getRendererDir(): string {
   if (app.isPackaged) {
@@ -89,7 +91,10 @@ function handleProtocolUrl(url: string): void {
     const code = parsed.searchParams.get("code");
     if (!code) return;
 
-    const targetWindow = getTargetWindow() ?? createWindow(SIGN_IN_ROUTE);
+    const targetWindow =
+      BrowserWindow.getAllWindows().find((window) => window === signInWindow) ??
+      getTargetWindow() ??
+      createWindow(SIGN_IN_ROUTE);
     sendWhenLoaded(targetWindow, "auth-code", code);
     targetWindow.focus();
   } catch {
@@ -132,6 +137,9 @@ function setupWindowOpenHandler(webContents: WebContents): void {
       url.startsWith("https://") ||
       url.startsWith("mailto:")
     ) {
+      if (SIGN_IN_URL_PATTERN.test(url)) {
+        signInWindow = BrowserWindow.fromWebContents(webContents);
+      }
       shell.openExternal(url);
     }
     return { action: "deny" };
