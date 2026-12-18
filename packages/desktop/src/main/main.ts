@@ -121,9 +121,18 @@ function getWindowOptions(): BrowserWindowConstructorOptions {
   };
 }
 
-function setupWindowOpenHandler(webContents: WebContents): void {
+function isAppUrl(url: string): boolean {
+  const appUrl = new URL(
+    isDev && WEBUI_URL ? WEBUI_URL : `${RENDERER_SCHEME}://${RENDERER_HOST}/`,
+  );
+  const { protocol, host } = new URL(url);
+
+  return protocol === appUrl.protocol && host === appUrl.host;
+}
+
+function setupNavigationHandlers(webContents: WebContents): void {
   webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(`${RENDERER_SCHEME}://${RENDERER_HOST}/`)) {
+    if (isAppUrl(url)) {
       return {
         action: "allow",
         overrideBrowserWindowOptions: getWindowOptions(),
@@ -141,14 +150,23 @@ function setupWindowOpenHandler(webContents: WebContents): void {
   });
 
   webContents.on("did-create-window", (childWindow) => {
-    setupWindowOpenHandler(childWindow.webContents);
+    setupNavigationHandlers(childWindow.webContents);
+  });
+
+  webContents.on("will-navigate", (event) => {
+    if (isAppUrl(event.url)) return;
+
+    if (event.url.startsWith("http://") || event.url.startsWith("https://")) {
+      event.preventDefault();
+      shell.openExternal(event.url);
+    }
   });
 }
 
 function createWindow(appPath = "/"): BrowserWindow {
   const window = new BrowserWindow(getWindowOptions());
 
-  setupWindowOpenHandler(window.webContents);
+  setupNavigationHandlers(window.webContents);
 
   const relativePath = appPath.replace(/^\//, "");
   if (isDev && WEBUI_URL) {

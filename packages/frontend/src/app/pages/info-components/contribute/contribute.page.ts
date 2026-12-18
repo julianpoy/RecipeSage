@@ -20,6 +20,7 @@ import {
   RouteMap,
   AuthType,
 } from "../../../services/util.service";
+import { getIsElectron } from "../../../utils/electron";
 import { serverConfig } from "../../../utils/serverConfig";
 import { CapabilitiesService } from "../../../services/capabilities.service";
 import { IapService } from "../../../services/iap.service";
@@ -134,6 +135,9 @@ export class ContributePage {
       .toPromise();
     window.alert(message);
     window.location.href = `https://recipesage.com/app${RouteMap.ContributePage.getPath()}`;
+    if (getIsElectron()) {
+      this.navCtrl.navigateRoot(RouteMap.HomePage.getPath("main"));
+    }
   }
 
   ionViewWillEnter() {
