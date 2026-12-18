@@ -11,17 +11,14 @@ import type { BrowserWindowConstructorOptions, WebContents } from "electron";
 import path from "path";
 import fs from "fs/promises";
 import { pathToFileURL } from "url";
-import squirrelStartup from "electron-squirrel-startup";
+import { handleSquirrelEvent } from "./handleSquirrelEvent";
 import { startUpdateChecker } from "./updateChecker";
 import type { DesktopNotification } from "./DesktopNotification";
-
-if (squirrelStartup) app.quit();
 
 declare const process: NodeJS.Process & { resourcesPath: string };
 
 const isDev = process.env.NODE_ENV === "development";
 const WEBUI_URL = process.env.WEBUI_URL;
-if (isDev && !WEBUI_URL) throw new Error("WEBUI_URL must be provided");
 
 const RENDERER_SCHEME = "recipesage-app";
 const RENDERER_HOST = "desktop";
@@ -149,11 +146,9 @@ function getTargetWindow(): BrowserWindow | null {
   );
 }
 
-const gotTheLock = app.requestSingleInstanceLock();
+function startApp(): void {
+  if (isDev && !WEBUI_URL) throw new Error("WEBUI_URL must be provided");
 
-if (!gotTheLock) {
-  app.quit();
-} else {
   registerAsProtocolClient();
 
   app.on("second-instance", (_event, argv) => {
@@ -316,4 +311,12 @@ if (!gotTheLock) {
   });
 
   app.setAppUserModelId("com.recipesage.desktop");
+}
+
+if (!handleSquirrelEvent()) {
+  if (app.requestSingleInstanceLock()) {
+    startApp();
+  } else {
+    app.quit();
+  }
 }
