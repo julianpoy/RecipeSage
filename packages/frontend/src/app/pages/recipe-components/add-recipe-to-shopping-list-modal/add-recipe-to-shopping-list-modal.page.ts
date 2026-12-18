@@ -108,6 +108,9 @@ export class AddRecipeToShoppingListModalPage {
       this.shoppingLists = [...lists].sort((a, b) =>
         a.title.localeCompare(b.title),
       );
+      this.destinationShoppingList = this.shoppingLists.find(
+        (el) => el.id === this.destinationShoppingList?.id,
+      );
       if (!this.destinationShoppingList) this.selectLastUsedShoppingList();
     });
   }
