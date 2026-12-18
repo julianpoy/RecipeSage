@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in RecipeSage is broken
+labels: ["bug"]
+assignees: ["julianpoy"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please write this yourself rather than using AI to file. A few rough sentences are fine. You can write in any language.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make this bug happen?
+      description: List each thing you tapped or clicked, then tell me what went wrong.
+      placeholder: |
+        1. I opened a recipe
+        2. I tapped ...
+        3. The app ...
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or a screen recording
+      description: Add them to this box.
+  - type: textarea
+    id: debug-dump
+    attributes:
+      label: Debug dump
+      description: |
+        Right after the bug happens, and before you close the app, go to Side Menu -> Settings -> Download Debug Dump for Support. Add the file to this box. It is encrypted, so only I can read it. [More about the debug dump](https://docs.recipesage.com/docs/tutorials/settings/#download-debug-dump-for-support)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: What device are you using?
+      description: Include the device, its OS version, and whether you use the app or a browser (which one?).
+      placeholder: iPhone 15, iOS 26.1, downloaded from app store
+    validations:
+      required: true
+  - type: checkboxes
+    id: human
+    attributes:
+      label: Human
+      options:
+        - label: I am a human
+          required: true

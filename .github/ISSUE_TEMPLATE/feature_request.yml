@@ -1,0 +1,27 @@
+name: Feature request
+description: Something you'd like RecipeSage to do
+labels: ["feature"]
+assignees: ["julianpoy"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please write this yourself rather than using AI to file. A few rough sentences are fine. You can write in any language.
+  - type: textarea
+    id: request
+    attributes:
+      label: What do you want to do that you can't do now?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Screenshots or examples
+      description: Add them to this box.
+  - type: checkboxes
+    id: human
+    attributes:
+      label: Human
+      options:
+        - label: I am a human
+          required: true
