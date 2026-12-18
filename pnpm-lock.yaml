@@ -156,8 +156,8 @@ importers:
         specifier: 2.0.2
         version: 2.0.2(@capacitor/core@8.6.3)(@ionic/core@9.0.15)
       '@rdlabo/ionic-theme-md3':
-        specifier: ^9.3.0
-        version: 9.3.0(@ionic/core@9.0.15)
+        specifier: ^9.3.1
+        version: 9.3.1(@ionic/core@9.0.15)
       '@recipesage/unitz-ts':
         specifier: ^1.0.2
         version: 1.0.2
@@ -5640,8 +5640,8 @@ packages:
       '@capacitor/core':
         optional: true
 
-  '@rdlabo/ionic-theme-md3@9.3.0':
-    resolution: {integrity: sha512-NMWYXkoqW+QccIy61CfzWL/Xvoou34yE8LLrNAlGJ6lDnKT4W9kEc7ptKEUa9VNICx2a2G69Qb5YblDND8utqQ==}
+  '@rdlabo/ionic-theme-md3@9.3.1':
+    resolution: {integrity: sha512-yR8lNBm7CHFAwL6YYrVUr+zqMD3bllEmWq9XsaQdqGKOHDuc2wJ+L/dLuqD1KbuKfa0AjTNz4tyKMnhJUNwDXA==}
     peerDependencies:
       '@ionic/core': '>=8.8.0 <10'
 
@@ -19712,7 +19712,7 @@ snapshots:
     optionalDependencies:
       '@capacitor/core': 8.6.3
 
-  '@rdlabo/ionic-theme-md3@9.3.0(@ionic/core@9.0.15)':
+  '@rdlabo/ionic-theme-md3@9.3.1(@ionic/core@9.0.15)':
     dependencies:
       '@ionic/core': 9.0.15
       '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.0.15)
