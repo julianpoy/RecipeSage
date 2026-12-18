@@ -3,10 +3,12 @@ import {
   autoUpdater,
   dialog,
   net,
-  shell,
   type BrowserWindow,
+  type Event,
   type MessageBoxOptions,
+  type MessageBoxReturnValue,
 } from "electron";
+import { openInBrowser } from "./openInBrowser";
 
 const S3_BASE = "https://static.recipesage.com/desktop";
 const MANIFEST_URL = `${S3_BASE}/prod-versions.json`;
@@ -16,6 +18,14 @@ const UPDATE_CHECK_INTERVAL = 4 * 60 * 60 * 1000;
 interface VersionManifest {
   minimumVersion: string;
 }
+
+interface DownloadedUpdate {
+  releaseName: string;
+}
+
+let isAutoUpdateSupported = false;
+let shouldSkipUpdateOffer = false;
+let updateDownload: Promise<DownloadedUpdate | null> | null = null;
 
 function compareSemver(a: string, b: string): number {
   const aParts = a.split("-")[0].split(".").map(Number);
@@ -42,37 +52,35 @@ async function fetchVersionManifest(): Promise<VersionManifest | null> {
   }
 }
 
-async function checkMinimumVersion(
+function showMessage(
   getWindow: () => BrowserWindow | null,
-): Promise<boolean> {
-  const manifest = await fetchVersionManifest();
-  if (!manifest) return true;
+  options: MessageBoxOptions,
+): Promise<MessageBoxReturnValue> {
+  const window = getWindow();
+  return window
+    ? dialog.showMessageBox(window, options)
+    : dialog.showMessageBox(options);
+}
 
-  const currentVersion = app.getVersion();
-  if (compareSemver(currentVersion, manifest.minimumVersion) >= 0) return true;
-
-  const options: MessageBoxOptions = {
+async function showManualUpdateMessage(
+  getWindow: () => BrowserWindow | null,
+): Promise<void> {
+  const { response } = await showMessage(getWindow, {
     type: "warning",
     title: "Update Required",
-    message: `This version of RecipeSage (${currentVersion}) is no longer supported. Please download the latest version.`,
+    message: `This version of RecipeSage (${app.getVersion()}) is no longer supported. Please download the latest version.`,
     buttons: ["Download Update", "Quit"],
     defaultId: 0,
-  };
-
-  const window = getWindow();
-  const { response } = window
-    ? await dialog.showMessageBox(window, options)
-    : await dialog.showMessageBox(options);
+  });
 
   if (response === 0) {
-    await shell.openExternal(DOWNLOAD_PAGE);
+    await openInBrowser(DOWNLOAD_PAGE);
   }
 
   app.quit();
-  return false;
 }
 
-function setupAutoUpdater(getWindow: () => BrowserWindow | null): void {
+function setupAutoUpdater(): void {
   if (process.platform === "darwin") {
     autoUpdater.setFeedURL({
       url: `${S3_BASE}/prod/darwin/${process.arch}/RELEASES.json`,
@@ -87,43 +95,82 @@ function setupAutoUpdater(getWindow: () => BrowserWindow | null): void {
   }
 
   autoUpdater.on("error", () => undefined);
+  isAutoUpdateSupported = true;
+}
 
-  autoUpdater.on(
-    "update-downloaded",
-    async (_event, _releaseNotes, releaseName) => {
-      const options: MessageBoxOptions = {
-        type: "info",
-        title: "Update Available",
-        message: releaseName
-          ? `A new version of RecipeSage (${releaseName}) has been downloaded. Restart to apply the update.`
-          : "A new version of RecipeSage has been downloaded. Restart to apply the update.",
-        buttons: ["Restart Now", "Later"],
-        defaultId: 0,
-        cancelId: 1,
-      };
+function downloadUpdate(): Promise<DownloadedUpdate | null> {
+  if (!isAutoUpdateSupported) return Promise.resolve(null);
 
-      const window = getWindow();
-      const { response } = window
-        ? await dialog.showMessageBox(window, options)
-        : await dialog.showMessageBox(options);
+  updateDownload ??= new Promise<DownloadedUpdate | null>((resolve) => {
+    const finish = (downloadedUpdate: DownloadedUpdate | null) => {
+      autoUpdater.off("update-downloaded", onDownloaded);
+      autoUpdater.off("update-not-available", onNotDownloaded);
+      autoUpdater.off("error", onNotDownloaded);
+      resolve(downloadedUpdate);
+    };
+    const onDownloaded = (
+      _event: Event,
+      _releaseNotes: string,
+      releaseName: string,
+    ) => finish({ releaseName });
+    const onNotDownloaded = () => finish(null);
 
-      if (response === 0) {
-        autoUpdater.quitAndInstall();
-      }
-    },
-  );
+    autoUpdater.on("update-downloaded", onDownloaded);
+    autoUpdater.on("update-not-available", onNotDownloaded);
+    autoUpdater.on("error", onNotDownloaded);
+    autoUpdater.checkForUpdates();
+  }).then((downloadedUpdate) => {
+    if (!downloadedUpdate) updateDownload = null;
+    return downloadedUpdate;
+  });
 
-  autoUpdater.checkForUpdates();
-  setInterval(() => autoUpdater.checkForUpdates(), UPDATE_CHECK_INTERVAL);
+  return updateDownload;
+}
+
+async function offerUpdate(
+  getWindow: () => BrowserWindow | null,
+): Promise<void> {
+  const downloadedUpdate = await downloadUpdate();
+  if (!downloadedUpdate || shouldSkipUpdateOffer) return;
+  shouldSkipUpdateOffer = true;
+
+  const { releaseName } = downloadedUpdate;
+  const { response } = await showMessage(getWindow, {
+    type: "info",
+    title: "Update Available",
+    message: releaseName
+      ? `A new version of RecipeSage (${releaseName}) has been downloaded. Restart to apply the update.`
+      : "A new version of RecipeSage has been downloaded. Restart to apply the update.",
+    buttons: ["Restart Now", "Later"],
+    defaultId: 0,
+    cancelId: 1,
+  });
+
+  if (response === 0) {
+    autoUpdater.quitAndInstall();
+  }
+}
+
+async function checkForUpdates(
+  getWindow: () => BrowserWindow | null,
+): Promise<void> {
+  const manifest = await fetchVersionManifest();
+  if (
+    manifest &&
+    compareSemver(app.getVersion(), manifest.minimumVersion) < 0
+  ) {
+    shouldSkipUpdateOffer = true;
+    await showManualUpdateMessage(getWindow);
+    return;
+  }
+
+  offerUpdate(getWindow);
+  setTimeout(() => checkForUpdates(getWindow), UPDATE_CHECK_INTERVAL);
 }
 
 export function startUpdateChecker(
   getWindow: () => BrowserWindow | null,
 ): void {
-  checkMinimumVersion(getWindow).then((ok) => {
-    if (!ok) return;
-    setupAutoUpdater(getWindow);
-  });
-
-  setInterval(() => checkMinimumVersion(getWindow), UPDATE_CHECK_INTERVAL);
+  setupAutoUpdater();
+  checkForUpdates(getWindow);
 }
