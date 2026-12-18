@@ -13,12 +13,14 @@ const S3_BASE = "https://static.recipesage.com/desktop";
 const DOWNLOAD_PAGE = "https://recipesage.com/download";
 const VERSION_PATTERN = /\d+\.\d+\.\d+.*$/;
 const UPDATE_CHECK_INTERVAL = 4 * 60 * 60 * 1000;
+const FIRST_RUN_UPDATE_CHECK_DELAY = 10 * 1000;
 
 interface DownloadedUpdate {
   version: string | null;
 }
 
 let isAutoUpdateSupported = false;
+let firstRunDelay: Promise<void> = Promise.resolve();
 let isUpdateOffered = false;
 let isUpdateRequired = false;
 let updateDownload: Promise<DownloadedUpdate | null> | null = null;
@@ -75,10 +77,10 @@ function setupAutoUpdater(): void {
   autoUpdater.off("error", onSetupError);
 }
 
-function downloadUpdate(): Promise<DownloadedUpdate | null> {
-  if (!isAutoUpdateSupported) return Promise.resolve(null);
+async function findAndDownloadUpdate(): Promise<DownloadedUpdate | null> {
+  await firstRunDelay;
 
-  updateDownload ??= new Promise<DownloadedUpdate | null>((resolve) => {
+  return new Promise((resolve) => {
     const finish = (downloadedUpdate: DownloadedUpdate | null) => {
       autoUpdater.off("update-downloaded", onDownloaded);
       autoUpdater.off("update-not-available", onNotDownloaded);
@@ -99,7 +101,13 @@ function downloadUpdate(): Promise<DownloadedUpdate | null> {
     autoUpdater.on("update-not-available", onNotDownloaded);
     autoUpdater.on("error", onNotDownloaded);
     autoUpdater.checkForUpdates();
-  }).then((downloadedUpdate) => {
+  });
+}
+
+function downloadUpdate(): Promise<DownloadedUpdate | null> {
+  if (!isAutoUpdateSupported) return Promise.resolve(null);
+
+  updateDownload ??= findAndDownloadUpdate().then((downloadedUpdate) => {
     if (!downloadedUpdate) updateDownload = null;
     return downloadedUpdate;
   });
@@ -149,5 +157,12 @@ export function startUpdateChecker(
   getWindow: () => BrowserWindow | null,
 ): void {
   setupAutoUpdater();
+
+  if (process.argv.includes("--squirrel-firstrun")) {
+    firstRunDelay = new Promise((resolve) =>
+      setTimeout(resolve, FIRST_RUN_UPDATE_CHECK_DELAY),
+    );
+  }
+
   checkForUpdates(getWindow);
 }
