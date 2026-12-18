@@ -216,6 +216,7 @@ export class AppComponent {
 
     this.translate.onLangChange.subscribe((params) => {
       (window as any).currentRSLanguage = params.lang;
+      getElectronAPI()?.setLanguage(params.lang);
       this.updateLocalDbUpgradeMessages();
     });
     const languagePref =
@@ -223,6 +224,7 @@ export class AppComponent {
     const language = languagePref || this.utilService.getAppBrowserLang();
     this.translate.setFallbackLang(SupportedLanguages.EN_US);
     this.translate.use(language);
+    getElectronAPI()?.setLanguage(language);
     this.utilService.setHtmlBrowserLang(language);
 
     const fontSize =

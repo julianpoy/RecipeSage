@@ -50,6 +50,8 @@ const notificationClickChannel = createMessageChannel("notification-click");
 
 contextBridge.exposeInMainWorld("electronAPI", {
   isDesktop: true,
+  setLanguage: (language: string) =>
+    ipcRenderer.invoke("set-language", language),
   onAuthCode: authCodeChannel.subscribe,
   onUnhandledAuthCode: authCodeChannel.subscribeToUnhandled,
   fetchVersionManifest: () => ipcRenderer.invoke("fetch-version-manifest"),

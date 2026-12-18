@@ -12,7 +12,9 @@ import path from "path";
 import fs from "fs/promises";
 import { pathToFileURL } from "url";
 import { fetchVersionManifest } from "./fetchVersionManifest";
+import { getRendererDir } from "./getRendererDir";
 import { handleSquirrelEvent } from "./handleSquirrelEvent";
+import { setTranslationLanguage } from "./translate";
 import { showUpdateRequiredMessage, startUpdateChecker } from "./updateChecker";
 import type { DesktopNotification } from "./DesktopNotification";
 
@@ -56,13 +58,6 @@ function registerAsProtocolClient(): void {
 
 const shownNotifications = new Map<string, Notification>();
 let signInWindow: BrowserWindow | null = null;
-
-function getRendererDir(): string {
-  if (app.isPackaged) {
-    return path.join(process.resourcesPath, "renderer");
-  }
-  return path.join(app.getAppPath(), "renderer");
-}
 
 function resolveImageCachePath(cachePath: string): string | null {
   if (!IMAGE_CACHE_PATH_PATTERN.test(cachePath)) return null;
@@ -266,6 +261,10 @@ function startApp(): void {
     ipcMain.handle("show-update-required-message", () => {
       showUpdateRequiredMessage(getTargetWindow);
     });
+
+    ipcMain.handle("set-language", (_event, language: string) =>
+      setTranslationLanguage(language),
+    );
 
     ipcMain.handle(
       "image-cache-write",

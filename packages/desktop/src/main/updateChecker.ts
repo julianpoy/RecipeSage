@@ -8,6 +8,7 @@ import {
   type MessageBoxReturnValue,
 } from "electron";
 import { openInBrowser } from "./openInBrowser";
+import { translate } from "./translate";
 
 const S3_BASE = "https://static.recipesage.com/desktop";
 const DOWNLOAD_PAGE = "https://recipesage.com/download";
@@ -40,9 +41,14 @@ async function showManualUpdateMessage(
 ): Promise<void> {
   const { response } = await showMessage(getWindow, {
     type: "warning",
-    title: "Update Required",
-    message: `This version of RecipeSage (${app.getVersion()}) is very old and no longer supported. Unexpected behavior may occur until you update. Please download the latest version.`,
-    buttons: ["Download Update", "Continue"],
+    title: translate("desktop.update.required.title"),
+    message: translate("desktop.update.required.manualMessage", {
+      version: app.getVersion(),
+    }),
+    buttons: [
+      translate("desktop.update.openDownloadPage"),
+      translate("desktop.update.continue"),
+    ],
     defaultId: 0,
     cancelId: 1,
   });
@@ -128,9 +134,14 @@ export async function showUpdateRequiredMessage(
 
   const { response } = await showMessage(getWindow, {
     type: "warning",
-    title: "Update Required",
-    message: `This version of RecipeSage (${app.getVersion()}) is very old and no longer supported. Unexpected behavior may occur until you update. If you select Update, RecipeSage will download the new version and then restart.`,
-    buttons: ["Update", "Continue"],
+    title: translate("desktop.update.required.title"),
+    message: translate("desktop.update.required.automaticMessage", {
+      version: app.getVersion(),
+    }),
+    buttons: [
+      translate("desktop.update.installUpdate"),
+      translate("desktop.update.continue"),
+    ],
     defaultId: 0,
     cancelId: 1,
   });
@@ -157,11 +168,16 @@ async function offerUpdate(
   const { version } = downloadedUpdate;
   const { response } = await showMessage(getWindow, {
     type: "info",
-    title: "Update Available",
+    title: translate("desktop.update.available.title"),
     message: version
-      ? `A new version of RecipeSage (${version}) has been downloaded. Restart to apply the update.`
-      : "A new version of RecipeSage has been downloaded. Restart to apply the update.",
-    buttons: ["Restart Now", "Later"],
+      ? translate("desktop.update.available.messageWithVersion", {
+          version,
+        })
+      : translate("desktop.update.available.message"),
+    buttons: [
+      translate("desktop.update.restart"),
+      translate("desktop.update.later"),
+    ],
     defaultId: 0,
     cancelId: 1,
   });

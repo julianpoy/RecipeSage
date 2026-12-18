@@ -7,6 +7,7 @@ export interface DesktopNotification {
 
 export interface ElectronAPI {
   isDesktop: true;
+  setLanguage: (language: string) => Promise<void>;
   onAuthCode: (callback: (code: string) => boolean) => () => void;
   onUnhandledAuthCode: (callback: () => void) => () => void;
   fetchVersionManifest: () => Promise<unknown>;
