@@ -2,7 +2,7 @@ import {
   app,
   autoUpdater,
   dialog,
-  type BrowserWindow,
+  BrowserWindow,
   type Event,
   type MessageBoxOptions,
   type MessageBoxReturnValue,
@@ -34,6 +34,38 @@ function showMessage(
   return window
     ? dialog.showMessageBox(window, options)
     : dialog.showMessageBox(options);
+}
+
+function closeWindow(window: BrowserWindow): Promise<boolean> {
+  return new Promise((resolve) => {
+    const onClosed = () => resolve(true);
+    const onPreventUnload = (event: Event) => {
+      if (event.defaultPrevented) return;
+      window.off("closed", onClosed);
+      window.webContents.off("will-prevent-unload", onPreventUnload);
+      resolve(false);
+    };
+
+    window.once("closed", onClosed);
+    window.webContents.on("will-prevent-unload", onPreventUnload);
+    window.close();
+  });
+}
+
+async function closeAllWindows(): Promise<boolean> {
+  const preventQuit = (event: Event) => event.preventDefault();
+  app.on("before-quit", preventQuit);
+
+  try {
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (window.isDestroyed()) continue;
+      if (!(await closeWindow(window))) return false;
+    }
+    await new Promise((resolve) => setImmediate(resolve));
+    return true;
+  } finally {
+    app.off("before-quit", preventQuit);
+  }
 }
 
 async function showManualUpdateMessage(
@@ -123,6 +155,7 @@ function downloadUpdate(): Promise<DownloadedUpdate | null> {
 
 export async function showUpdateRequiredMessage(
   getWindow: () => BrowserWindow | null,
+  createWindow: () => BrowserWindow,
 ): Promise<void> {
   if (isUpdateRequired) return;
   isUpdateRequired = true;
@@ -154,7 +187,12 @@ export async function showUpdateRequiredMessage(
     return;
   }
 
-  autoUpdater.once("error", () => showManualUpdateMessage(getWindow));
+  if (!(await closeAllWindows())) return;
+
+  autoUpdater.once("error", () => {
+    createWindow();
+    showManualUpdateMessage(getWindow);
+  });
   autoUpdater.quitAndInstall();
 }
 
@@ -182,7 +220,7 @@ async function offerUpdate(
     cancelId: 1,
   });
 
-  if (response === 0) {
+  if (response === 0 && (await closeAllWindows())) {
     autoUpdater.quitAndInstall();
   }
 }

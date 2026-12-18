@@ -2751,6 +2751,9 @@
   "printViews.recipe.openInRecipeSage": "Click to Open in RecipeSage",
   "printViews.recipe.ingredientsAtScale": "Ingredients at {{scale}}x scale",
 
+  "desktop.unsavedChanges.title": "Unsaved Changes",
+  "desktop.unsavedChanges.leave": "Leave",
+  "desktop.unsavedChanges.stay": "Stay",
   "desktop.update.required.title": "Update Required",
   "desktop.update.required.automaticMessage": "This version of RecipeSage ({{version}}) is very old and no longer supported. Unexpected behavior may occur until you update. If you select Update, RecipeSage will download the new version and then restart.",
   "desktop.update.required.manualMessage": "This version of RecipeSage ({{version}}) is very old and no longer supported. Unexpected behavior may occur until you update. Please download the latest version.",

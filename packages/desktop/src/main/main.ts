@@ -1,6 +1,7 @@
 import {
   app,
   BrowserWindow,
+  dialog,
   ipcMain,
   net,
   Notification,
@@ -14,7 +15,7 @@ import { pathToFileURL } from "url";
 import { fetchVersionManifest } from "./fetchVersionManifest";
 import { getRendererDir } from "./getRendererDir";
 import { handleSquirrelEvent } from "./handleSquirrelEvent";
-import { setTranslationLanguage } from "./translate";
+import { setTranslationLanguage, translate } from "./translate";
 import { showUpdateRequiredMessage, startUpdateChecker } from "./updateChecker";
 import type { DesktopNotification } from "./DesktopNotification";
 
@@ -152,6 +153,25 @@ function setupWindowOpenHandler(webContents: WebContents): void {
 
   webContents.on("did-create-window", (childWindow) => {
     setupWindowOpenHandler(childWindow.webContents);
+    setupUnsavedChangesPrompt(childWindow);
+  });
+}
+
+function setupUnsavedChangesPrompt(window: BrowserWindow): void {
+  window.webContents.on("will-prevent-unload", (event) => {
+    const response = dialog.showMessageBoxSync(window, {
+      type: "question",
+      title: translate("desktop.unsavedChanges.title"),
+      message: translate("services.unsavedChanges.message"),
+      buttons: [
+        translate("desktop.unsavedChanges.leave"),
+        translate("desktop.unsavedChanges.stay"),
+      ],
+      defaultId: 1,
+      cancelId: 1,
+    });
+
+    if (response === 0) event.preventDefault();
   });
 }
 
@@ -159,6 +179,7 @@ function createWindow(route = "/"): BrowserWindow {
   const window = new BrowserWindow(getWindowOptions());
 
   setupWindowOpenHandler(window.webContents);
+  setupUnsavedChangesPrompt(window);
 
   const relativeRoute = route.replace(/^\//, "");
   if (isDev && WEBUI_URL) {
@@ -260,7 +281,7 @@ function startApp(): void {
     ipcMain.handle("fetch-version-manifest", () => fetchVersionManifest());
 
     ipcMain.handle("show-update-required-message", () => {
-      showUpdateRequiredMessage(getTargetWindow);
+      showUpdateRequiredMessage(getTargetWindow, createWindow);
     });
 
     ipcMain.handle("set-language", (_event, language: string) =>
