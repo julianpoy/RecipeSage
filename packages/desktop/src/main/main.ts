@@ -15,8 +15,9 @@ import { fetchVersionManifest } from "./fetchVersionManifest";
 import { getRendererDir } from "./getRendererDir";
 import { handleSquirrelEvent } from "./handleSquirrelEvent";
 import { openInBrowser } from "./openInBrowser";
+import { showUpdateRequiredMessage } from "./showUpdateRequiredMessage";
+import { startUpdateChecker } from "./startUpdateChecker";
 import { setTranslationLanguage, translate } from "./translate";
-import { showUpdateRequiredMessage, startUpdateChecker } from "./updateChecker";
 import type { DesktopNotification } from "./DesktopNotification";
 
 declare const process: NodeJS.Process & { resourcesPath: string };
@@ -59,6 +60,7 @@ function registerAsProtocolClient(): void {
 
 const shownNotifications = new Map<string, Notification>();
 let signInWindow: BrowserWindow | null = null;
+let stopUpdateChecker: (() => void) | null = null;
 
 function resolveImageCachePath(cachePath: string): string | null {
   if (!IMAGE_CACHE_PATH_PATTERN.test(cachePath)) return null;
@@ -303,6 +305,7 @@ function startApp(): void {
     ipcMain.handle("fetch-version-manifest", () => fetchVersionManifest());
 
     ipcMain.handle("show-update-required-message", () => {
+      stopUpdateChecker?.();
       showUpdateRequiredMessage(getTargetWindow, createWindow);
     });
 
@@ -381,7 +384,7 @@ function startApp(): void {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
 
     if (app.isPackaged) {
-      startUpdateChecker(getTargetWindow);
+      stopUpdateChecker = startUpdateChecker(getTargetWindow);
     }
 
     app.on("activate", () => {
