@@ -1,11 +1,14 @@
 <ion-header>
   <ion-toolbar>
-    @if (recipes.length > 1) {
+    @if (manualItems.length > 0) {
+      <ion-title>
+        {{ "pages.addRecipeToShoppingListModal.title.items" | translate }}
+      </ion-title>
+    } @else if (recipes.length > 1) {
       <ion-title>
         {{ "pages.addRecipeToShoppingListModal.title.plural" | translate }}
       </ion-title>
-    }
-    @if (recipes.length <= 1) {
+    } @else {
       <ion-title>
         {{ "pages.addRecipeToShoppingListModal.title.singular" | translate }}
       </ion-title>
@@ -20,6 +23,30 @@
 </ion-header>
 
 <ion-content class="ion-padding grouped-content">
+  <alert-modal
+    [(isOpen)]="isEditManualItemModalOpen"
+    header="{{
+      'pages.addRecipeToShoppingListModal.editManualItem.header' | translate
+    }}"
+    message="{{
+      'pages.addRecipeToShoppingListModal.editManualItem.message' | translate
+    }}"
+    [focusInputOnOpen]="true"
+    (confirmed)="submitEditManualItem()"
+  >
+    <ng-template>
+      <text-input
+        [(ngModel)]="editManualItemInput"
+        [maxlength]="titleLengthLimit"
+        placeholder="{{
+          'pages.addRecipeToShoppingListModal.editManualItem.placeholder'
+            | translate
+        }}"
+        autocapitalize="on"
+      ></text-input>
+    </ng-template>
+  </alert-modal>
+
   <p>
     {{ "pages.addRecipeToShoppingListModal.selectDestination" | translate }}
   </p>
@@ -72,11 +99,9 @@
     </div>
   }
 
-  <br />
-
   @for (recipe of recipes; track $index) {
     <div>
-      @if (recipes.length > 1) {
+      @if (recipes.length > 1 || manualItems.length > 0) {
         <div>
           <b>{{ recipe.title }}</b>
         </div>
@@ -88,8 +113,59 @@
         (selectedIngredientsChange)="selectedIngredientsChange($index, $event)"
       ></select-ingredients>
       <br />
-      <br />
     </div>
+  }
+
+  @if (manualItems.length > 0) {
+    @if (recipes.length > 0) {
+      <div>
+        <b>{{ "pages.addRecipeToShoppingListModal.otherItems" | translate }}</b>
+      </div>
+    }
+    <p>
+      {{ "pages.addRecipeToShoppingListModal.selectItems" | translate }}
+    </p>
+    <ion-list inset="true">
+      <ion-item-group>
+        <ion-item>
+          <ion-checkbox
+            labelPlacement="end"
+            justify="start"
+            [checked]="deselectedManualItemIds.size === 0"
+            (ionChange)="toggleAllManualItems($event.detail.checked)"
+          >
+            {{ "components.selectIngredients.toggleAll" | translate }}
+          </ion-checkbox>
+        </ion-item>
+        @for (manualItem of manualItems; track manualItem.id) {
+          <ion-item>
+            <ion-checkbox
+              labelPlacement="end"
+              justify="start"
+              [checked]="!deselectedManualItemIds.has(manualItem.id)"
+              (ionChange)="
+                toggleManualItem(manualItem.id, $event.detail.checked)
+              "
+            >
+              <div class="ion-text-wrap" dir="auto">
+                {{ getManualItemTitle(manualItem) }}
+              </div>
+            </ion-checkbox>
+            <ion-button
+              slot="end"
+              fill="clear"
+              [attr.aria-label]="
+                'pages.addRecipeToShoppingListModal.editManualItem'
+                  | translate: { title: getManualItemTitle(manualItem) }
+              "
+              (click)="showEditManualItemInput(manualItem)"
+            >
+              <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-button>
+          </ion-item>
+        }
+      </ion-item-group>
+    </ion-list>
   }
 </ion-content>
 

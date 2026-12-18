@@ -19,10 +19,16 @@ import { UtilService } from "../../../services/util.service";
 import { NewShoppingListModalPage } from "../../shopping-list-components/new-shopping-list-modal/new-shopping-list-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { SelectIngredientsComponent } from "../../../components/select-ingredients/select-ingredients.component";
+import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
+import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import type { UnitSystem } from "../../../modals/scale-recipe/scale-recipe.component";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
-import type { RecipeSummary, ShoppingListSummary } from "@recipesage/prisma";
+import type {
+  MealPlanItemSummary,
+  RecipeSummary,
+  ShoppingListSummary,
+} from "@recipesage/prisma";
 import {
   SHOPPING_LIST_ITEMS_TITLE_LENGTH_LIMIT,
   ParsedIngredient,
@@ -36,6 +42,7 @@ import {
   IonIcon,
   IonContent,
   IonItem,
+  IonCheckbox,
   IonSelect,
   IonSelectOption,
   IonLabel,
@@ -44,7 +51,7 @@ import {
   IonList,
   IonItemGroup,
 } from "@ionic/angular";
-import { closeOutline, listOutline } from "ionicons/icons";
+import { closeOutline, createOutline, listOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
 @Component({
@@ -56,6 +63,8 @@ import { addIcons } from "ionicons";
   imports: [
     ...SHARED_UI_IMPORTS,
     SelectIngredientsComponent,
+    AlertModalComponent,
+    TextInputComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -64,6 +73,7 @@ import { addIcons } from "ionicons";
     IonIcon,
     IonContent,
     IonItem,
+    IonCheckbox,
     IonSelect,
     IonSelectOption,
     IonLabel,
@@ -87,10 +97,16 @@ export class AddRecipeToShoppingListModalPage {
     required: true,
   })
   recipes!: Pick<RecipeSummary, "id" | "title" | "ingredients">[];
+  @Input() manualItems: Pick<MealPlanItemSummary, "id" | "title">[] = [];
   @Input() scale: string = "1";
   @Input() unitSystem: UnitSystem = "original";
   selectedIngredientsByRecipeIndex = new Map<number, ParsedIngredient[]>();
-  selectedIngredients: ParsedIngredient[] = [];
+  deselectedManualItemIds = new Set<string>();
+  editedTitleByManualItemId = new Map<string, string>();
+  isEditManualItemModalOpen = false;
+  editManualItemId = "";
+  editManualItemInput = "";
+  titleLengthLimit = SHOPPING_LIST_ITEMS_TITLE_LENGTH_LIMIT;
 
   private shoppingListsQuery =
     this.serverActionsService.shoppingLists.getShoppingLists();
@@ -101,7 +117,7 @@ export class AddRecipeToShoppingListModalPage {
   saving = createBusyState();
 
   constructor() {
-    addIcons({ closeOutline, listOutline });
+    addIcons({ closeOutline, createOutline, listOutline });
     effect(() => {
       const lists = this.shoppingListsQuery.value();
       if (!lists) return;
@@ -144,16 +160,74 @@ export class AddRecipeToShoppingListModalPage {
     selectedIngredients: ParsedIngredient[],
   ) {
     this.selectedIngredientsByRecipeIndex.set(recipeIndex, selectedIngredients);
+  }
 
-    this.selectedIngredients = [
-      ...this.selectedIngredientsByRecipeIndex.values(),
-    ].flat();
+  toggleManualItem(manualItemId: string, selected: boolean) {
+    if (selected) {
+      this.deselectedManualItemIds.delete(manualItemId);
+    } else {
+      this.deselectedManualItemIds.add(manualItemId);
+    }
+  }
+
+  toggleAllManualItems(selected: boolean) {
+    this.deselectedManualItemIds = new Set(
+      selected ? [] : this.manualItems.map((manualItem) => manualItem.id),
+    );
+  }
+
+  getManualItemTitle(manualItem: Pick<MealPlanItemSummary, "id" | "title">) {
+    return (
+      this.editedTitleByManualItemId.get(manualItem.id) ?? manualItem.title
+    );
+  }
+
+  showEditManualItemInput(
+    manualItem: Pick<MealPlanItemSummary, "id" | "title">,
+  ) {
+    this.editManualItemId = manualItem.id;
+    this.editManualItemInput = this.getManualItemTitle(manualItem);
+    this.isEditManualItemModalOpen = true;
+  }
+
+  submitEditManualItem() {
+    const editedTitle = this.editManualItemInput.trim();
+    if (!editedTitle) return;
+
+    this.isEditManualItemModalOpen = false;
+    this.editedTitleByManualItemId.set(this.editManualItemId, editedTitle);
+  }
+
+  getSelectedItems() {
+    const ingredientItems = this.recipes.flatMap((recipe, recipeIndex) =>
+      (this.selectedIngredientsByRecipeIndex.get(recipeIndex) ?? []).map(
+        (ingredient) => ({
+          title: ingredient.plaintextContent,
+          recipeId: recipe.id,
+        }),
+      ),
+    );
+    const manualItems = this.manualItems
+      .filter((manualItem) => !this.deselectedManualItemIds.has(manualItem.id))
+      .map((manualItem) => ({
+        title: this.getManualItemTitle(manualItem),
+        recipeId: null,
+      }));
+
+    return [...ingredientItems, ...manualItems]
+      .map((item) => ({
+        ...item,
+        title: item.title
+          .trim()
+          .slice(0, SHOPPING_LIST_ITEMS_TITLE_LENGTH_LIMIT),
+      }))
+      .filter((item) => item.title.length > 0);
   }
 
   isFormValid() {
     if (!this.destinationShoppingList) return false;
 
-    return this.selectedIngredients && this.selectedIngredients.length > 0;
+    return this.getSelectedItems().length > 0;
   }
 
   async save() {
@@ -163,18 +237,7 @@ export class AddRecipeToShoppingListModalPage {
 
     const shoppingListId = this.destinationShoppingList.id;
 
-    const items = this.recipes
-      .flatMap((recipe, recipeIndex) =>
-        (this.selectedIngredientsByRecipeIndex.get(recipeIndex) ?? []).map(
-          (ingredient) => ({
-            title: ingredient.plaintextContent
-              .trim()
-              .slice(0, SHOPPING_LIST_ITEMS_TITLE_LENGTH_LIMIT),
-            recipeId: recipe.id,
-          }),
-        ),
-      )
-      .filter((item) => item.title.length > 0);
+    const items = this.getSelectedItems();
 
     if (items.length === 0) {
       this.modalCtrl.dismiss();
