@@ -1,5 +1,5 @@
 import express from "express";
-import client from "prom-client";
+import client from "@prometheus-io/client";
 
 const router = express.Router();
 

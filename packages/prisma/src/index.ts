@@ -1,7 +1,7 @@
 import { PrismaClient, Prisma } from "./prisma/generated/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import cursorStream from "prisma-cursorstream";
-import client from "prom-client";
+import client from "@prometheus-io/client";
 
 const prismaQuery = new client.Histogram({
   name: "prisma_query",
