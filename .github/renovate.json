@@ -12,7 +12,12 @@
   ],
   "prConcurrentLimit": 5,
   "minimumReleaseAge": "5 days",
+  "minimumReleaseAgePackageManagerSync": true,
   "automergeStrategy": "merge-commit",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "addLabels": ["agent-review-browser"]
+  },
   "major": {
     "minimumReleaseAge": "10 days"
   },
