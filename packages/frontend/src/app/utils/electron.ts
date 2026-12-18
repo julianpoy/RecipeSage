@@ -7,7 +7,7 @@ export interface DesktopNotification {
 
 export interface ElectronAPI {
   isDesktop: true;
-  onAuthCode: (callback: (code: string) => void) => () => void;
+  onAuthCode: (callback: (code: string) => boolean) => () => void;
   writeCachedImageFile: (cachePath: string, data: Uint8Array) => Promise<void>;
   deleteCachedImageFile: (cachePath: string) => Promise<void>;
   showNotification: (notification: DesktopNotification) => Promise<void>;

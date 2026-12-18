@@ -24,6 +24,7 @@ const RENDERER_SCHEME = "recipesage-app";
 const RENDERER_HOST = "desktop";
 const PROTOCOL_SCHEME = "recipesage";
 const BASE_HREF = "/app/";
+const SIGN_IN_PATH = "/auth/login";
 const IMAGE_CACHE_PATH_PATTERN =
   /^image-cache\/[0-9a-f]{64}(\.(jpe?g|png|webp|gif|avif))?$/;
 
@@ -65,6 +66,20 @@ function resolveImageCachePath(cachePath: string): string | null {
   return path.join(app.getPath("userData"), cachePath);
 }
 
+function sendWhenLoaded(
+  window: BrowserWindow,
+  channel: string,
+  message: string,
+): void {
+  if (window.webContents.isLoadingMainFrame()) {
+    window.webContents.once("did-finish-load", () =>
+      window.webContents.send(channel, message),
+    );
+  } else {
+    window.webContents.send(channel, message);
+  }
+}
+
 function handleProtocolUrl(url: string): void {
   try {
     const parsed = new URL(url);
@@ -74,9 +89,9 @@ function handleProtocolUrl(url: string): void {
     const code = parsed.searchParams.get("code");
     if (!code) return;
 
-    const targetWindow = getTargetWindow();
-    targetWindow?.webContents.send("auth-code", code);
-    targetWindow?.focus();
+    const targetWindow = getTargetWindow() ?? createWindow(SIGN_IN_PATH);
+    sendWhenLoaded(targetWindow, "auth-code", code);
+    targetWindow.focus();
   } catch {
     // Ignore malformed URLs
   }
@@ -127,17 +142,22 @@ function setupWindowOpenHandler(webContents: WebContents): void {
   });
 }
 
-function createWindow(): void {
+function createWindow(appPath = "/"): BrowserWindow {
   const window = new BrowserWindow(getWindowOptions());
 
   setupWindowOpenHandler(window.webContents);
 
+  const relativePath = appPath.replace(/^\//, "");
   if (isDev && WEBUI_URL) {
-    window.loadURL(WEBUI_URL);
+    window.loadURL(new URL(relativePath, WEBUI_URL).toString());
     window.webContents.openDevTools();
   } else {
-    window.loadURL(`${RENDERER_SCHEME}://${RENDERER_HOST}${BASE_HREF}`);
+    window.loadURL(
+      `${RENDERER_SCHEME}://${RENDERER_HOST}${BASE_HREF}${relativePath}`,
+    );
   }
+
+  return window;
 }
 
 function getTargetWindow(): BrowserWindow | null {
@@ -150,6 +170,10 @@ function startApp(): void {
   if (isDev && !WEBUI_URL) throw new Error("WEBUI_URL must be provided");
 
   registerAsProtocolClient();
+
+  let startupProtocolUrl = process.argv.find((arg) =>
+    arg.startsWith(`${PROTOCOL_SCHEME}://`),
+  );
 
   app.on("second-instance", (_event, argv) => {
     const protocolUrl = argv.find((arg) =>
@@ -167,7 +191,11 @@ function startApp(): void {
 
   app.on("open-url", (event, url) => {
     event.preventDefault();
-    handleProtocolUrl(url);
+    if (app.isReady()) {
+      handleProtocolUrl(url);
+    } else {
+      startupProtocolUrl = url;
+    }
   });
 
   app.whenReady().then(() => {
@@ -284,17 +312,11 @@ function startApp(): void {
       }
     });
 
-    createWindow();
+    if (startupProtocolUrl) handleProtocolUrl(startupProtocolUrl);
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
 
     if (app.isPackaged) {
       startUpdateChecker(getTargetWindow);
-    }
-
-    const protocolArg = process.argv.find((arg) =>
-      arg.startsWith(`${PROTOCOL_SCHEME}://`),
-    );
-    if (protocolArg) {
-      handleProtocolUrl(protocolArg);
     }
 
     app.on("activate", () => {
