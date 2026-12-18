@@ -11,8 +11,9 @@ import type { BrowserWindowConstructorOptions, WebContents } from "electron";
 import path from "path";
 import fs from "fs/promises";
 import { pathToFileURL } from "url";
+import { fetchVersionManifest } from "./fetchVersionManifest";
 import { handleSquirrelEvent } from "./handleSquirrelEvent";
-import { startUpdateChecker } from "./updateChecker";
+import { showUpdateRequiredMessage, startUpdateChecker } from "./updateChecker";
 import type { DesktopNotification } from "./DesktopNotification";
 
 declare const process: NodeJS.Process & { resourcesPath: string };
@@ -259,6 +260,12 @@ function startApp(): void {
         nativeNotification.show();
       },
     );
+
+    ipcMain.handle("fetch-version-manifest", () => fetchVersionManifest());
+
+    ipcMain.handle("show-update-required-message", () => {
+      showUpdateRequiredMessage(getTargetWindow);
+    });
 
     ipcMain.handle(
       "image-cache-write",

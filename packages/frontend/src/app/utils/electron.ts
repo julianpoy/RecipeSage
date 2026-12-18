@@ -9,6 +9,8 @@ export interface ElectronAPI {
   isDesktop: true;
   onAuthCode: (callback: (code: string) => boolean) => () => void;
   onUnhandledAuthCode: (callback: () => void) => () => void;
+  fetchVersionManifest: () => Promise<unknown>;
+  showUpdateRequiredMessage: () => Promise<void>;
   writeCachedImageFile: (cachePath: string, data: Uint8Array) => Promise<void>;
   deleteCachedImageFile: (cachePath: string) => Promise<void>;
   showNotification: (notification: DesktopNotification) => Promise<void>;

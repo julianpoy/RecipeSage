@@ -2,7 +2,6 @@ import {
   app,
   autoUpdater,
   dialog,
-  net,
   type BrowserWindow,
   type Event,
   type MessageBoxOptions,
@@ -11,47 +10,18 @@ import {
 import { openInBrowser } from "./openInBrowser";
 
 const S3_BASE = "https://static.recipesage.com/desktop";
-const MANIFEST_URL = `${S3_BASE}/prod-versions.json`;
 const DOWNLOAD_PAGE = "https://recipesage.com/download";
 const VERSION_PATTERN = /\d+\.\d+\.\d+.*$/;
 const UPDATE_CHECK_INTERVAL = 4 * 60 * 60 * 1000;
-
-interface VersionManifest {
-  minimumVersion: string;
-}
 
 interface DownloadedUpdate {
   version: string | null;
 }
 
 let isAutoUpdateSupported = false;
-let shouldSkipUpdateOffer = false;
+let isUpdateOffered = false;
+let isUpdateRequired = false;
 let updateDownload: Promise<DownloadedUpdate | null> | null = null;
-
-function compareSemver(a: string, b: string): number {
-  const aParts = a.split("-")[0].split(".").map(Number);
-  const bParts = b.split("-")[0].split(".").map(Number);
-
-  for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
-    const diff = (aParts[i] ?? 0) - (bParts[i] ?? 0);
-    if (diff !== 0) return diff;
-  }
-
-  return 0;
-}
-
-async function fetchVersionManifest(): Promise<VersionManifest | null> {
-  try {
-    const response = await net.fetch(MANIFEST_URL);
-    if (!response.ok) return null;
-    const data = await response.json();
-    const minimumVersion = data?.minimumVersion;
-    if (typeof minimumVersion !== "string") return null;
-    return { minimumVersion };
-  } catch {
-    return null;
-  }
-}
 
 function showMessage(
   getWindow: () => BrowserWindow | null,
@@ -138,12 +108,21 @@ function downloadUpdate(): Promise<DownloadedUpdate | null> {
   return updateDownload;
 }
 
+export async function showUpdateRequiredMessage(
+  getWindow: () => BrowserWindow | null,
+): Promise<void> {
+  if (isUpdateRequired) return;
+  isUpdateRequired = true;
+
+  await showManualUpdateMessage(getWindow);
+}
+
 async function offerUpdate(
   getWindow: () => BrowserWindow | null,
 ): Promise<void> {
   const downloadedUpdate = await downloadUpdate();
-  if (!downloadedUpdate || shouldSkipUpdateOffer) return;
-  shouldSkipUpdateOffer = true;
+  if (!downloadedUpdate || isUpdateOffered || isUpdateRequired) return;
+  isUpdateOffered = true;
 
   const { version } = downloadedUpdate;
   const { response } = await showMessage(getWindow, {
@@ -162,19 +141,7 @@ async function offerUpdate(
   }
 }
 
-async function checkForUpdates(
-  getWindow: () => BrowserWindow | null,
-): Promise<void> {
-  const manifest = await fetchVersionManifest();
-  if (
-    manifest &&
-    compareSemver(app.getVersion(), manifest.minimumVersion) < 0
-  ) {
-    shouldSkipUpdateOffer = true;
-    await showManualUpdateMessage(getWindow);
-    return;
-  }
-
+function checkForUpdates(getWindow: () => BrowserWindow | null): void {
   offerUpdate(getWindow);
   setTimeout(() => checkForUpdates(getWindow), UPDATE_CHECK_INTERVAL);
 }
