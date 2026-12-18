@@ -17,7 +17,7 @@ import type { DesktopNotification } from "./DesktopNotification";
 
 declare const process: NodeJS.Process & { resourcesPath: string };
 
-const isDev = process.env.NODE_ENV === "development";
+const isDev = !app.isPackaged && process.env.NODE_ENV === "development";
 const WEBUI_URL = process.env.WEBUI_URL;
 
 const RENDERER_SCHEME = "recipesage-app";
