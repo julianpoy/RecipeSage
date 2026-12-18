@@ -81,6 +81,14 @@ async function showManualUpdateMessage(
 }
 
 function setupAutoUpdater(): void {
+  const onSetupError = () => {
+    isAutoUpdateSupported = false;
+  };
+
+  isAutoUpdateSupported = true;
+  autoUpdater.on("error", () => undefined);
+  autoUpdater.on("error", onSetupError);
+
   if (process.platform === "darwin") {
     autoUpdater.setFeedURL({
       url: `${S3_BASE}/prod/darwin/${process.arch}/RELEASES.json`,
@@ -91,11 +99,10 @@ function setupAutoUpdater(): void {
       url: `${S3_BASE}/prod/win32/x64`,
     });
   } else {
-    return;
+    isAutoUpdateSupported = false;
   }
 
-  autoUpdater.on("error", () => undefined);
-  isAutoUpdateSupported = true;
+  autoUpdater.off("error", onSetupError);
 }
 
 function downloadUpdate(): Promise<DownloadedUpdate | null> {
