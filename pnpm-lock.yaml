@@ -141,7 +141,7 @@ importers:
         specifier: ^3.1.0
         version: 3.1.0(ai@7.1.14(zod@4.6.7))(zod@4.6.7)
       '@opentelemetry/api':
-        specifier: ^1.9.1
+        specifier: ^1.10.0
         version: 1.10.0
       '@prisma/adapter-pg':
         specifier: ^7.10.1
