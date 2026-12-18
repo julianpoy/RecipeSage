@@ -99,26 +99,33 @@
 
   <ion-list inset="true">
     <ion-item-group>
-      @if (mealItem.recipe?.id) {
-        <ion-item
-          (click)="addToShoppingList()"
-          button
-          [disabled]="addingToShoppingList.busy()"
-        >
-          <ion-icon slot="start" name="cart-outline"></ion-icon>
-          <ion-label>
+      <ion-item
+        (click)="addToShoppingList()"
+        button
+        [disabled]="addingToShoppingList.busy()"
+      >
+        <ion-icon slot="start" name="cart-outline"></ion-icon>
+        <ion-label>
+          @if (mealItem.recipe) {
             <h2>
               {{
                 "pages.mealPlanItemDetailsModal.actions.addToShoppingList"
                   | translate
               }}
             </h2>
-          </ion-label>
-          @if (addingToShoppingList.busy()) {
-            <ion-spinner slot="end" name="crescent"></ion-spinner>
+          } @else {
+            <h2>
+              {{
+                "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList"
+                  | translate
+              }}
+            </h2>
           }
-        </ion-item>
-      }
+        </ion-label>
+        @if (addingToShoppingList.busy()) {
+          <ion-spinner slot="end" name="crescent"></ion-spinner>
+        }
+      </ion-item>
       @if (mealItem.recipe && mealItem.recipe.id) {
         <ion-item
           (click)="

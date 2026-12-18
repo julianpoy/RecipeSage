@@ -674,33 +674,13 @@ export class MealPlanPage {
     const selectedRecipes = selectedItems
       .map((item) => item.recipe)
       .filter((e) => e);
-
-    if (selectedRecipes.length === 0) {
-      const header = await this.translate
-        .get("pages.mealPlan.modal.noRecipes.header")
-        .toPromise();
-      const message = await this.translate
-        .get("pages.mealPlan.modal.noRecipes.message")
-        .toPromise();
-      const okay = await this.translate.get("generic.okay").toPromise();
-
-      const noRecipesAlert = await this.alertCtrl.create({
-        header,
-        message,
-        buttons: [
-          {
-            text: okay,
-          },
-        ],
-      });
-      await noRecipesAlert.present();
-      return;
-    }
+    const manualItems = selectedItems.filter((item) => !item.recipe);
 
     const modal = await this.modalCtrl.create({
       component: AddRecipeToShoppingListModalPage,
       componentProps: {
         recipes: selectedRecipes,
+        manualItems,
         scale: "1",
       },
     });
