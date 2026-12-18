@@ -236,7 +236,7 @@ function startApp(): void {
 
           const targetWindow = getTargetWindow();
           if (!targetWindow) {
-            createWindow();
+            createWindow(notification.route);
             return;
           }
 
