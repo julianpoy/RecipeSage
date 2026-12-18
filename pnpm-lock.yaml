@@ -577,7 +577,7 @@ importers:
         specifier: ^9.15.0
         version: 9.15.0
       '@types/pdfkit':
-        specifier: ^0.17.4
+        specifier: ^0.17.7
         version: 0.17.7
       '@types/pdfmake':
         specifier: ^0.3.3
