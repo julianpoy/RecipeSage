@@ -89,7 +89,7 @@ export class AddRecipeToShoppingListModalPage {
   recipes!: Pick<RecipeSummary, "id" | "title" | "ingredients">[];
   @Input() scale: string = "1";
   @Input() unitSystem: UnitSystem = "original";
-  selectedIngredientsByRecipe: { [key: string]: ParsedIngredient[] } = {};
+  selectedIngredientsByRecipeIndex = new Map<number, ParsedIngredient[]>();
   selectedIngredients: ParsedIngredient[] = [];
 
   private shoppingListsQuery =
@@ -137,14 +137,14 @@ export class AddRecipeToShoppingListModalPage {
   }
 
   selectedIngredientsChange(
-    recipeId: string,
+    recipeIndex: number,
     selectedIngredients: ParsedIngredient[],
   ) {
-    this.selectedIngredientsByRecipe[recipeId] = selectedIngredients;
+    this.selectedIngredientsByRecipeIndex.set(recipeIndex, selectedIngredients);
 
-    this.selectedIngredients = Object.values(
-      this.selectedIngredientsByRecipe,
-    ).flat();
+    this.selectedIngredients = [
+      ...this.selectedIngredientsByRecipeIndex.values(),
+    ].flat();
   }
 
   isFormValid() {
@@ -160,16 +160,17 @@ export class AddRecipeToShoppingListModalPage {
 
     const shoppingListId = this.destinationShoppingList.id;
 
-    const items = Object.entries(this.selectedIngredientsByRecipe)
-      .map(([recipeId, ingredients]) =>
-        (ingredients as ParsedIngredient[]).map((ingredient) => ({
-          title: ingredient.plaintextContent
-            .trim()
-            .slice(0, SHOPPING_LIST_ITEMS_TITLE_LENGTH_LIMIT),
-          recipeId,
-        })),
+    const items = this.recipes
+      .flatMap((recipe, recipeIndex) =>
+        (this.selectedIngredientsByRecipeIndex.get(recipeIndex) ?? []).map(
+          (ingredient) => ({
+            title: ingredient.plaintextContent
+              .trim()
+              .slice(0, SHOPPING_LIST_ITEMS_TITLE_LENGTH_LIMIT),
+            recipeId: recipe.id,
+          }),
+        ),
       )
-      .flat()
       .filter((item) => item.title.length > 0);
 
     if (items.length === 0) {

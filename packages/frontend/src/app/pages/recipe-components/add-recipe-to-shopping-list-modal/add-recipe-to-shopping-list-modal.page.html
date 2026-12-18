@@ -74,7 +74,7 @@
 
   <br />
 
-  @for (recipe of recipes; track recipe) {
+  @for (recipe of recipes; track $index) {
     <div>
       @if (recipes.length > 1) {
         <div>
@@ -85,9 +85,7 @@
         [ingredients]="recipe.ingredients"
         [initialScale]="scale"
         [initialUnitSystem]="unitSystem"
-        (selectedIngredientsChange)="
-          selectedIngredientsChange(recipe.id, $event)
-        "
+        (selectedIngredientsChange)="selectedIngredientsChange($index, $event)"
       ></select-ingredients>
       <br />
       <br />
