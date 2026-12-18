@@ -6,7 +6,6 @@ import {
   net,
   Notification,
   protocol,
-  shell,
 } from "electron";
 import type { BrowserWindowConstructorOptions, WebContents } from "electron";
 import path from "path";
@@ -15,6 +14,7 @@ import { pathToFileURL } from "url";
 import { fetchVersionManifest } from "./fetchVersionManifest";
 import { getRendererDir } from "./getRendererDir";
 import { handleSquirrelEvent } from "./handleSquirrelEvent";
+import { openInBrowser } from "./openInBrowser";
 import { setTranslationLanguage, translate } from "./translate";
 import { showUpdateRequiredMessage, startUpdateChecker } from "./updateChecker";
 import type { DesktopNotification } from "./DesktopNotification";
@@ -128,9 +128,22 @@ function getWindowOptions(): BrowserWindowConstructorOptions {
   };
 }
 
-function setupWindowOpenHandler(webContents: WebContents): void {
+function isAppUrl(url: string): boolean {
+  const appUrl = new URL(
+    isDev && WEBUI_URL ? WEBUI_URL : `${RENDERER_SCHEME}://${RENDERER_HOST}/`,
+  );
+  const { protocol, host, pathname } = new URL(url);
+
+  return (
+    protocol === appUrl.protocol &&
+    host === appUrl.host &&
+    pathname.startsWith(BASE_HREF)
+  );
+}
+
+function setupNavigationHandlers(webContents: WebContents): void {
   webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(`${RENDERER_SCHEME}://${RENDERER_HOST}/`)) {
+    if (isAppUrl(url)) {
       return {
         action: "allow",
         outlivesOpener: true,
@@ -146,14 +159,23 @@ function setupWindowOpenHandler(webContents: WebContents): void {
       if (SIGN_IN_URL_PATTERN.test(url)) {
         signInWindow = BrowserWindow.fromWebContents(webContents);
       }
-      shell.openExternal(url);
+      openInBrowser(url);
     }
     return { action: "deny" };
   });
 
   webContents.on("did-create-window", (childWindow) => {
-    setupWindowOpenHandler(childWindow.webContents);
+    setupNavigationHandlers(childWindow.webContents);
     setupUnsavedChangesPrompt(childWindow);
+  });
+
+  webContents.on("will-navigate", (event) => {
+    if (isAppUrl(event.url)) return;
+
+    if (event.url.startsWith("http://") || event.url.startsWith("https://")) {
+      event.preventDefault();
+      openInBrowser(event.url);
+    }
   });
 }
 
@@ -178,7 +200,7 @@ function setupUnsavedChangesPrompt(window: BrowserWindow): void {
 function createWindow(route = "/"): BrowserWindow {
   const window = new BrowserWindow(getWindowOptions());
 
-  setupWindowOpenHandler(window.webContents);
+  setupNavigationHandlers(window.webContents);
   setupUnsavedChangesPrompt(window);
 
   const relativeRoute = route.replace(/^\//, "");

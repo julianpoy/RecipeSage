@@ -20,13 +20,17 @@ export class WebsocketService {
     this.connect();
 
     // Before tab close, cleanup WS handler and connection
-    window.addEventListener("beforeunload", () => {
+    window.addEventListener("pagehide", () => {
       try {
         if (this.connection) {
           this.connection.onclose = () => {};
           this.connection.close();
         }
       } catch (e) {}
+    });
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) this.triggerReconnect();
     });
   }
 
