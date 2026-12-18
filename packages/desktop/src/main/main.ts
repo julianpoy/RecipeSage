@@ -345,7 +345,8 @@ function startApp(): void {
         await fs.access(resolved);
         return net.fetch(pathToFileURL(resolved).toString());
       } catch {
-        if (!path.extname(resolved)) {
+        const isPageRequest = req.headers.get("accept")?.includes("text/html");
+        if (isPageRequest || !path.extname(resolved)) {
           return net.fetch(
             pathToFileURL(path.join(rendererDir, "index.html")).toString(),
           );
