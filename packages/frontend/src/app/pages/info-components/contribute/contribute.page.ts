@@ -135,7 +135,7 @@ export class ContributePage {
       .toPromise();
     window.alert(message);
     window.location.href = `https://recipesage.com/app${RouteMap.ContributePage.getPath()}`;
-    if (getIsElectron()) {
+    if (getIsElectron() || this.isNative) {
       this.navCtrl.navigateRoot(this.aboutHref);
     }
   }
