@@ -15,6 +15,7 @@ const MANIFEST_URL = `${S3_BASE}/prod-versions.json`;
 const DOWNLOAD_PAGE = "https://recipesage.com/download";
 const UPDATE_CHECK_INTERVAL = 4 * 60 * 60 * 1000;
 const FIRST_RUN_UPDATE_CHECK_DELAY = 10 * 1000;
+const REQUIRED_UPDATE_DOWNLOAD_TIMEOUT = 10 * 60 * 1000;
 
 interface VersionManifest {
   minimumVersion: string;
@@ -139,6 +140,36 @@ function downloadUpdate(): Promise<DownloadedUpdate | null> {
   return updateDownload;
 }
 
+async function requireUpdate(
+  getWindow: () => BrowserWindow | null,
+): Promise<void> {
+  const downloadedUpdate = await Promise.race([
+    downloadUpdate(),
+    new Promise<null>((resolve) =>
+      setTimeout(() => resolve(null), REQUIRED_UPDATE_DOWNLOAD_TIMEOUT),
+    ),
+  ]);
+  if (!downloadedUpdate) {
+    await requireManualUpdate(getWindow);
+    return;
+  }
+
+  const { response } = await showMessage(getWindow, {
+    type: "warning",
+    title: "Update Required",
+    message: `This version of RecipeSage (${app.getVersion()}) is no longer supported. A new version has been downloaded. Restart to apply the update.`,
+    buttons: ["Restart Now", "Quit"],
+    defaultId: 0,
+    cancelId: 1,
+  });
+
+  if (response === 0) {
+    autoUpdater.quitAndInstall();
+  } else {
+    app.quit();
+  }
+}
+
 async function offerUpdate(
   getWindow: () => BrowserWindow | null,
 ): Promise<void> {
@@ -168,7 +199,7 @@ async function checkForUpdates(
 ): Promise<void> {
   if (!(await isVersionSupported())) {
     isUpdateOffered = true;
-    await requireManualUpdate(getWindow);
+    await requireUpdate(getWindow);
     return;
   }
 
