@@ -240,13 +240,14 @@ function startApp(): void {
 
           const targetWindow = getTargetWindow();
           if (!targetWindow) {
-            createWindow();
+            createWindow(notification.route);
             return;
           }
 
           showWindow(targetWindow);
           if (notification.route) {
-            targetWindow.webContents.send(
+            sendWhenLoaded(
+              targetWindow,
               "notification-click",
               notification.route,
             );

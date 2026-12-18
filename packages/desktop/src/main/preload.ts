@@ -46,6 +46,7 @@ function createMessageChannel(channelName: string) {
 }
 
 const authCodeChannel = createMessageChannel("auth-code");
+const notificationClickChannel = createMessageChannel("notification-click");
 
 contextBridge.exposeInMainWorld("electronAPI", {
   isDesktop: true,
@@ -57,12 +58,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("image-cache-delete", cachePath),
   showNotification: (notification: DesktopNotification) =>
     ipcRenderer.invoke("show-notification", notification),
-  onNotificationClick: (callback: (route: string) => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, route: string) =>
+  onNotificationClick: (callback: (route: string) => void) =>
+    notificationClickChannel.subscribe((route) => {
       callback(route);
-    ipcRenderer.on("notification-click", listener);
-    return () => {
-      ipcRenderer.removeListener("notification-click", listener);
-    };
-  },
+      return true;
+    }),
 });
