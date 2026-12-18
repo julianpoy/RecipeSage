@@ -41,7 +41,7 @@ async function showManualUpdateMessage(
   const { response } = await showMessage(getWindow, {
     type: "warning",
     title: "Update Required",
-    message: `This version of RecipeSage (${app.getVersion()}) is no longer supported. Please download the latest version.`,
+    message: `This version of RecipeSage (${app.getVersion()}) is very old and no longer supported. Unexpected behavior may occur until you update. Please download the latest version.`,
     buttons: ["Download Update", "Continue"],
     defaultId: 0,
     cancelId: 1,
@@ -121,7 +121,30 @@ export async function showUpdateRequiredMessage(
   if (isUpdateRequired) return;
   isUpdateRequired = true;
 
-  await showManualUpdateMessage(getWindow);
+  if (!isAutoUpdateSupported) {
+    await showManualUpdateMessage(getWindow);
+    return;
+  }
+
+  const { response } = await showMessage(getWindow, {
+    type: "warning",
+    title: "Update Required",
+    message: `This version of RecipeSage (${app.getVersion()}) is very old and no longer supported. Unexpected behavior may occur until you update. If you select Update, RecipeSage will download the new version and then restart.`,
+    buttons: ["Update", "Continue"],
+    defaultId: 0,
+    cancelId: 1,
+  });
+
+  if (response !== 0) return;
+
+  const downloadedUpdate = await downloadUpdate();
+  if (!downloadedUpdate) {
+    await showManualUpdateMessage(getWindow);
+    return;
+  }
+
+  autoUpdater.once("error", () => showManualUpdateMessage(getWindow));
+  autoUpdater.quitAndInstall();
 }
 
 async function offerUpdate(
