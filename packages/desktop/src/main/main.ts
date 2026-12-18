@@ -132,6 +132,7 @@ function setupWindowOpenHandler(webContents: WebContents): void {
     if (url.startsWith(`${RENDERER_SCHEME}://${RENDERER_HOST}/`)) {
       return {
         action: "allow",
+        outlivesOpener: true,
         overrideBrowserWindowOptions: getWindowOptions(),
       };
     }
