@@ -232,7 +232,9 @@ function startApp(): void {
         };
 
         shownNotifications.set(notification.tag, nativeNotification);
-        nativeNotification.on("close", forgetNotification);
+        nativeNotification.on("close", ({ reason }) => {
+          if (reason !== "timedOut") forgetNotification();
+        });
         nativeNotification.on("failed", forgetNotification);
 
         nativeNotification.on("click", () => {
