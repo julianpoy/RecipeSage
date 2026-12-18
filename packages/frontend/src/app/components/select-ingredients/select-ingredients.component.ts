@@ -232,11 +232,13 @@ export class SelectIngredientsComponent {
   }
 
   resetAll() {
-    for (const idx in Object.keys(this.ingredientBinders)) {
-      if (this.ingredientBinders.hasOwnProperty(idx)) {
-        this.ingredientBinders[idx] = this.allSelected;
-        this.toggleIngredient(parseInt(idx, 10));
-      }
+    for (let i = 0; i < this.scaledIngredients.length; i++) {
+      this.ingredientBinders[i] = this.allSelected;
     }
+    this.selectedIngredients = this.allSelected
+      ? [...this.scaledIngredients]
+      : [];
+
+    this.selectedIngredientsChange.emit(this.selectedIngredients);
   }
 }
