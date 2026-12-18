@@ -14,6 +14,7 @@ const S3_BASE = "https://static.recipesage.com/desktop";
 const MANIFEST_URL = `${S3_BASE}/prod-versions.json`;
 const DOWNLOAD_PAGE = "https://recipesage.com/download";
 const UPDATE_CHECK_INTERVAL = 4 * 60 * 60 * 1000;
+const FIRST_RUN_UPDATE_CHECK_DELAY = 10 * 1000;
 
 interface VersionManifest {
   minimumVersion: string;
@@ -179,5 +180,10 @@ export function startUpdateChecker(
   getWindow: () => BrowserWindow | null,
 ): void {
   setupAutoUpdater();
-  checkForUpdates(getWindow);
+
+  const isFirstRun = process.argv.includes("--squirrel-firstrun");
+  setTimeout(
+    () => checkForUpdates(getWindow),
+    isFirstRun ? FIRST_RUN_UPDATE_CHECK_DELAY : 0,
+  );
 }
