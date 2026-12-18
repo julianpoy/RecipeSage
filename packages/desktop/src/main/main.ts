@@ -309,8 +309,6 @@ function startApp(): void {
       app.quit();
     }
   });
-
-  app.setAppUserModelId("com.recipesage.desktop");
 }
 
 if (!handleSquirrelEvent()) {
