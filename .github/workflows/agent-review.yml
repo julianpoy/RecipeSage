@@ -49,8 +49,8 @@ jobs:
       matrix:
         review_type: ${{ fromJSON(github.event.label.name == 'agent-review-code' && '["code-review"]' || github.event.label.name == 'agent-review-browser' && '["browser-test"]' || '["code-review", "browser-test"]') }}
     env:
-      MODEL: openrouter/deepseek/deepseek-v4.1-flash-1017
-      OPENCODE_VERSION: 2.2.5
+      MODEL: openrouter/deepseek/deepseek-v4.1-flash-1214
+      OPENCODE_VERSION: 2.6.3
       PLAYWRIGHT_MCP_VERSION: 0.0.84
       PR_NUMBER: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
