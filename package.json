@@ -34,9 +34,9 @@
     ]
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.115",
-    "@ai-sdk/google": "^4.0.133",
-    "@ai-sdk/openai": "^4.0.130",
+    "@ai-sdk/anthropic": "^4.0.120",
+    "@ai-sdk/google": "^4.0.139",
+    "@ai-sdk/openai": "^4.0.134",
     "@angular/common": "22.3.3",
     "@angular/core": "22.3.3",
     "@angular/forms": "22.3.3",
@@ -92,7 +92,7 @@
     "@trpc/client": "^11.36.6",
     "@trpc/server": "^11.36.6",
     "accept-language": "^3.0.20",
-    "ai": "^7.1.1",
+    "ai": "^7.1.5",
     "apple-signin-auth": "^2.1.0",
     "axios": "^1.20.0",
     "body-parser": "~2.4.0",
