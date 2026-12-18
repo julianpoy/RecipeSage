@@ -1,4 +1,4 @@
-import client from "prom-client";
+import client from "@prometheus-io/client";
 
 client.register.setDefaultLabels({
   environment: process.env.ENVIRONMENT || "development",

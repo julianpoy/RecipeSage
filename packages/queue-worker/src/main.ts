@@ -1,6 +1,6 @@
 import "./sentry-init.js";
 import express from "express";
-import client from "prom-client";
+import client from "@prometheus-io/client";
 import { promisify } from "util";
 
 import {
