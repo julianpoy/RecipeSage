@@ -53,6 +53,7 @@ function registerAsProtocolClient(): void {
 }
 
 const shownNotifications = new Map<string, Notification>();
+let lastFocusedWindow: BrowserWindow | null = null;
 
 function getRendererDir(): string {
   if (app.isPackaged) {
@@ -89,9 +90,11 @@ function handleProtocolUrl(url: string): void {
     const code = parsed.searchParams.get("code");
     if (!code) return;
 
-    const targetWindow = getTargetWindow() ?? createWindow(SIGN_IN_PATH);
-    sendWhenLoaded(targetWindow, "auth-code", code);
-    targetWindow.focus();
+    if (!getTargetWindow()) createWindow(SIGN_IN_PATH);
+    BrowserWindow.getAllWindows().forEach((window) =>
+      sendWhenLoaded(window, "auth-code", code),
+    );
+    getTargetWindow()?.focus();
   } catch {
     // Ignore malformed URLs
   }
@@ -161,8 +164,9 @@ function createWindow(appPath = "/"): BrowserWindow {
 }
 
 function getTargetWindow(): BrowserWindow | null {
+  const windows = BrowserWindow.getAllWindows();
   return (
-    BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null
+    windows.find((window) => window === lastFocusedWindow) ?? windows[0] ?? null
   );
 }
 
@@ -174,6 +178,10 @@ function startApp(): void {
   let startupProtocolUrl = process.argv.find((arg) =>
     arg.startsWith(`${PROTOCOL_SCHEME}://`),
   );
+
+  app.on("browser-window-focus", (_event, window) => {
+    lastFocusedWindow = window;
+  });
 
   app.on("second-instance", (_event, argv) => {
     const protocolUrl = argv.find((arg) =>
