@@ -5,33 +5,52 @@ const UNHANDLED_MESSAGE_LIFETIME = 60 * 1000;
 
 function createMessageChannel(channelName: string) {
   const callbacks = new Set<(message: string) => boolean>();
+  const unhandledCallbacks = new Set<() => void>();
   let unhandledMessage: { message: string; receivedAt: number } | null = null;
+
+  const getUnhandledMessage = () => {
+    if (!unhandledMessage) return null;
+    const { message, receivedAt } = unhandledMessage;
+    return Date.now() - receivedAt < UNHANDLED_MESSAGE_LIFETIME
+      ? message
+      : null;
+  };
 
   ipcRenderer.on(channelName, (_event, message: string) => {
     const isHandled = [...callbacks].some((callback) => callback(message));
     unhandledMessage = isHandled ? null : { message, receivedAt: Date.now() };
+    if (!isHandled) unhandledCallbacks.forEach((callback) => callback());
   });
 
-  return (callback: (message: string) => boolean) => {
-    callbacks.add(callback);
+  return {
+    subscribe: (callback: (message: string) => boolean) => {
+      callbacks.add(callback);
 
-    if (
-      unhandledMessage &&
-      Date.now() - unhandledMessage.receivedAt < UNHANDLED_MESSAGE_LIFETIME &&
-      callback(unhandledMessage.message)
-    ) {
-      unhandledMessage = null;
-    }
+      const message = getUnhandledMessage();
+      if (message !== null && callback(message)) unhandledMessage = null;
 
-    return () => {
-      callbacks.delete(callback);
-    };
+      return () => {
+        callbacks.delete(callback);
+      };
+    },
+    subscribeToUnhandled: (callback: () => void) => {
+      unhandledCallbacks.add(callback);
+
+      if (getUnhandledMessage() !== null) callback();
+
+      return () => {
+        unhandledCallbacks.delete(callback);
+      };
+    },
   };
 }
 
+const authCodeChannel = createMessageChannel("auth-code");
+
 contextBridge.exposeInMainWorld("electronAPI", {
   isDesktop: true,
-  onAuthCode: createMessageChannel("auth-code"),
+  onAuthCode: authCodeChannel.subscribe,
+  onUnhandledAuthCode: authCodeChannel.subscribeToUnhandled,
   writeCachedImageFile: (cachePath: string, data: Uint8Array) =>
     ipcRenderer.invoke("image-cache-write", cachePath, data),
   deleteCachedImageFile: (cachePath: string) =>

@@ -26,7 +26,7 @@ import {
   IS_SELFHOST,
 } from "../environments/environment";
 
-import { UtilService, RouteMap } from "./services/util.service";
+import { AuthType, UtilService, RouteMap } from "./services/util.service";
 import { NavListService, type NavPage } from "./services/nav-list.service";
 import { NativeTabBarService } from "./services/native-tab-bar.service";
 import { IS_NATIVE_IOS } from "./utils/isNativeIOS";
@@ -53,6 +53,7 @@ import { SyncService } from "./services/sync.service";
 import { appIdbStorageManager } from "./utils/appIdbStorageManager";
 import { getRoutePattern } from "./utils/getRoutePattern";
 import { getElectronAPI } from "./utils/electron";
+import { SSO_PENDING_PROVIDER_KEY } from "./utils/ssoRedirect";
 import { showLocalNotification } from "./utils/showLocalNotification";
 import { getAppVersion } from "./utils/getAppVersion";
 import { SHARED_UI_IMPORTS } from "./providers/shared-ui.provider";
@@ -252,6 +253,7 @@ export class AppComponent {
     }
 
     this.initDesktopNotifications();
+    this.initDesktopSignIn();
 
     this.updateNavList();
     this.updateIsLoggedIn();
@@ -335,6 +337,16 @@ export class AppComponent {
     electronAPI.onNotificationClick((route) => {
       this.ngZone.run(() => {
         void this.router.navigateByUrl(route);
+      });
+    });
+  }
+
+  private initDesktopSignIn() {
+    getElectronAPI()?.onUnhandledAuthCode(() => {
+      if (!localStorage.getItem(SSO_PENDING_PROVIDER_KEY)) return;
+
+      this.ngZone.run(() => {
+        this.navCtrl.navigateRoot(RouteMap.AuthPage.getPath(AuthType.Login));
       });
     });
   }
