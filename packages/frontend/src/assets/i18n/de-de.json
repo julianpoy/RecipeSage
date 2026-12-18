@@ -2680,5 +2680,18 @@
     "components.startTimer.title": "Einen Timer starten",
     "components.timersToolbar.stopHeader": "Diesen Timer stoppen?",
     "pages.printRecipeModal.template.fullPageIngrColsNoImg": "Ganze Seite, Zutaten-Spalten, kein Bild",
-    "pages.printRecipeModal.template.fullPageIngrCols": "Ganze Seite, Zutaten-Spalten"
+    "pages.printRecipeModal.template.fullPageIngrCols": "Ganze Seite, Zutaten-Spalten",
+    "pages.recipeDetails.loading": "Rezept wird geladen …",
+    "pages.assistant.loading": "Nachrichten werden geladen …",
+    "pages.editRecipe.loading": "Rezept wird geladen …",
+    "pages.jobs.loading": "Deine Prozesse werden geladen …",
+    "pages.connectedApps.loading": "Wird geladen …",
+    "pages.discover.loading": "Rezepte werden geladen …",
+    "pages.discoverRecipe.loading": "Rezept wird geladen …",
+    "pages.publishDiscoverRecipe.loading": "Rezept wird geladen …",
+    "pages.shareProfileModal.loading": "Profil wird geladen …",
+    "components.selectLabel.loading": "Labels werden geladen …",
+    "pages.printRecipeModal.loading": "Drucklayouts werden geladen …",
+    "pages.account.loading": "Dein Konto wird geladen …",
+    "pages.messageThread.loading": "Unterhaltung wird geladen …"
 }

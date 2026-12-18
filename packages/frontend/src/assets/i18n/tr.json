@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Bu tarifi yükleyemedik. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
     "pages.connectedApps.tokens.loadFailed": "Bu tarifi yükleyemedik. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
     "pages.connectedApps.tokens.expiresOn": "Süresi {{date}} tarihinde doldu",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Bu öğeyi silin"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Bu öğeyi silin",
+    "pages.recipeDetails.loading": "Tarif yükleniyor...",
+    "pages.assistant.loading": "Mesajlarınız yükleniyor...",
+    "pages.editRecipe.loading": "Tarif yükleniyor...",
+    "pages.jobs.loading": "Etiketleriniz yükleniyor...",
+    "pages.connectedApps.loading": "Yükleniyor...",
+    "pages.discover.loading": "Tarifler yükleniyor...",
+    "pages.discoverRecipe.loading": "Tarif yükleniyor...",
+    "pages.publishDiscoverRecipe.loading": "Tarif yükleniyor...",
+    "pages.shareProfileModal.loading": "Profil yükleniyor...",
+    "components.selectLabel.loading": "Etiketleriniz yükleniyor..."
 }

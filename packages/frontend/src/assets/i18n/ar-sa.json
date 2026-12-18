@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "تعذر تحميل هذه الوصفة. يُرجى التحقق من اتصالك والمحاولة مرة أخرى.",
     "pages.connectedApps.tokens.loadFailed": "تعذر تحميل هذه الوصفة. يُرجى التحقق من اتصالك والمحاولة مرة أخرى.",
     "pages.connectedApps.tokens.expiresOn": "انتهت الصلاحية في {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "حذف هذا العنصر"
+    "pages.connectedApps.tokens.deleteConfirm.header": "حذف هذا العنصر",
+    "pages.recipeDetails.loading": "جارٍ تحميل الوصفة...",
+    "pages.assistant.loading": "جارٍ تحميل رسائلك...",
+    "pages.editRecipe.loading": "جارٍ تحميل الوصفة...",
+    "pages.jobs.loading": "جارٍ تحميل تسمياتك...",
+    "pages.connectedApps.loading": "جارٍ التحميل...",
+    "pages.discover.loading": "جارٍ تحميل الوصفات...",
+    "pages.discoverRecipe.loading": "جارٍ تحميل الوصفة...",
+    "pages.publishDiscoverRecipe.loading": "جارٍ تحميل الوصفة...",
+    "pages.shareProfileModal.loading": "جارٍ تحميل الملف الشخصي...",
+    "components.selectLabel.loading": "جارٍ تحميل تسمياتك..."
 }

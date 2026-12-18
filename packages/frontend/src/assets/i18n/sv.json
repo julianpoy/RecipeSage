@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Det gick inte att läsa in det här receptet. Kontrollera din anslutning och försök igen.",
     "pages.connectedApps.tokens.loadFailed": "Det gick inte att läsa in det här receptet. Kontrollera din anslutning och försök igen.",
     "pages.connectedApps.tokens.expiresOn": "Upphörde {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Ta bort detta objekt"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Ta bort detta objekt",
+    "pages.recipeDetails.loading": "Läser in recept...",
+    "pages.assistant.loading": "Läser in dina meddelanden...",
+    "pages.editRecipe.loading": "Läser in recept...",
+    "pages.jobs.loading": "Läser in dina etiketter...",
+    "pages.connectedApps.loading": "Läser in...",
+    "pages.discover.loading": "Läser in recept...",
+    "pages.discoverRecipe.loading": "Läser in recept...",
+    "pages.publishDiscoverRecipe.loading": "Läser in recept...",
+    "pages.shareProfileModal.loading": "Läser in profil...",
+    "components.selectLabel.loading": "Läser in dina etiketter..."
 }

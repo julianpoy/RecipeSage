@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Não foi possível carregar esta receita. Verifique sua conexão e tente novamente.",
     "pages.connectedApps.tokens.loadFailed": "Não foi possível carregar esta receita. Verifique sua conexão e tente novamente.",
     "pages.connectedApps.tokens.expiresOn": "Expirado em {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Excluir este item"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Excluir este item",
+    "pages.recipeDetails.loading": "Carregando receitas...",
+    "pages.assistant.loading": "Carregando suas mensagens...",
+    "pages.editRecipe.loading": "Carregando receitas...",
+    "pages.jobs.loading": "Carregando seus rótulos...",
+    "pages.connectedApps.loading": "Carregando...",
+    "pages.discover.loading": "Carregando receitas...",
+    "pages.discoverRecipe.loading": "Carregando receitas...",
+    "pages.publishDiscoverRecipe.loading": "Carregando receitas...",
+    "pages.shareProfileModal.loading": "Carregando perfil...",
+    "components.selectLabel.loading": "Carregando seus rótulos..."
 }

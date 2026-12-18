@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Nu am putut încărca această rețetă. Verificați conexiunea și încercați din nou.",
     "pages.connectedApps.tokens.loadFailed": "Nu am putut încărca această rețetă. Verificați conexiunea și încercați din nou.",
     "pages.connectedApps.tokens.expiresOn": "Expirat la {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Șterge acest articol"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Șterge acest articol",
+    "pages.recipeDetails.loading": "Se încarcă rețeta...",
+    "pages.assistant.loading": "Se încarcă mesajele dumneavoastră...",
+    "pages.editRecipe.loading": "Se încarcă rețeta...",
+    "pages.jobs.loading": "Se încarcă etichetele dumneavoastră...",
+    "pages.connectedApps.loading": "Se încarcă...",
+    "pages.discover.loading": "Se încarcă rețetele...",
+    "pages.discoverRecipe.loading": "Se încarcă rețeta...",
+    "pages.publishDiscoverRecipe.loading": "Se încarcă rețeta...",
+    "pages.shareProfileModal.loading": "Se încarcă profilul...",
+    "components.selectLabel.loading": "Se încarcă etichetele dumneavoastră..."
 }

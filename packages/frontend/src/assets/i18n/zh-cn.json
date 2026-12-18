@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "无法加载此食谱。请检查您的网络连接后重试。",
     "pages.connectedApps.tokens.loadFailed": "无法加载此食谱。请检查您的网络连接后重试。",
     "pages.connectedApps.tokens.expiresOn": "已过期 {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "删除这个项目"
+    "pages.connectedApps.tokens.deleteConfirm.header": "删除这个项目",
+    "pages.recipeDetails.loading": "正在加载食谱...",
+    "pages.assistant.loading": "正在加载您的消息……",
+    "pages.editRecipe.loading": "正在加载食谱...",
+    "pages.jobs.loading": "正在加载您的标签...",
+    "pages.connectedApps.loading": "正在加载……",
+    "pages.discover.loading": "正在加载食谱...",
+    "pages.discoverRecipe.loading": "正在加载食谱...",
+    "pages.publishDiscoverRecipe.loading": "正在加载食谱...",
+    "pages.shareProfileModal.loading": "正在加载个人资料……",
+    "components.selectLabel.loading": "正在加载您的标签..."
 }

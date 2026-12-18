@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Tento recept se nepodařilo načíst. Zkontrolujte prosím připojení a zkuste to znovu.",
     "pages.connectedApps.tokens.loadFailed": "Tento recept se nepodařilo načíst. Zkontrolujte prosím připojení a zkuste to znovu.",
     "pages.connectedApps.tokens.expiresOn": "Platnost vypršela {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Odstranit tuto položku"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Odstranit tuto položku",
+    "pages.recipeDetails.loading": "Načítání receptů...",
+    "pages.assistant.loading": "Načítají se vaše zprávy...",
+    "pages.editRecipe.loading": "Načítání receptů...",
+    "pages.jobs.loading": "Načítají se vaše štítky...",
+    "pages.connectedApps.loading": "Načítání...",
+    "pages.discover.loading": "Načítání receptů...",
+    "pages.discoverRecipe.loading": "Načítání receptů...",
+    "pages.publishDiscoverRecipe.loading": "Načítání receptů...",
+    "pages.shareProfileModal.loading": "Načítá se profil...",
+    "components.selectLabel.loading": "Načítají se vaše štítky..."
 }

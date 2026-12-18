@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Nem sikerült betölteni ezt a receptet. Ellenőrizze a kapcsolatát, majd próbálja újra.",
     "pages.connectedApps.tokens.loadFailed": "Nem sikerült betölteni ezt a receptet. Ellenőrizze a kapcsolatát, majd próbálja újra.",
     "pages.connectedApps.tokens.expiresOn": "Lejárt: {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Törölje ezt az elemet"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Törölje ezt az elemet",
+    "pages.recipeDetails.loading": "Receptek betöltése...",
+    "pages.assistant.loading": "Üzenetek betöltése...",
+    "pages.editRecipe.loading": "Receptek betöltése...",
+    "pages.jobs.loading": "Címkék betöltése...",
+    "pages.connectedApps.loading": "Betöltés...",
+    "pages.discover.loading": "Receptek betöltése...",
+    "pages.discoverRecipe.loading": "Receptek betöltése...",
+    "pages.publishDiscoverRecipe.loading": "Receptek betöltése...",
+    "pages.shareProfileModal.loading": "Profil betöltése...",
+    "components.selectLabel.loading": "Címkék betöltése..."
 }

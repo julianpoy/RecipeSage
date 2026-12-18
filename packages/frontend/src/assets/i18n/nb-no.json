@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Vi kunne ikke laste inn denne oppskriften. Kontroller tilkoblingen din og prøv igjen.",
     "pages.connectedApps.tokens.loadFailed": "Vi kunne ikke laste inn denne oppskriften. Kontroller tilkoblingen din og prøv igjen.",
     "pages.connectedApps.tokens.expiresOn": "Utløp {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Slett dette elementet"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Slett dette elementet",
+    "pages.recipeDetails.loading": "Laster inn oppskrifter...",
+    "pages.assistant.loading": "Laster inn meldingene dine...",
+    "pages.editRecipe.loading": "Laster inn oppskrifter...",
+    "pages.jobs.loading": "Laster inn etikettene dine ...",
+    "pages.connectedApps.loading": "Laster inn...",
+    "pages.discover.loading": "Laster inn oppskrifter...",
+    "pages.discoverRecipe.loading": "Laster inn oppskrifter...",
+    "pages.publishDiscoverRecipe.loading": "Laster inn oppskrifter...",
+    "pages.shareProfileModal.loading": "Laster inn profil...",
+    "components.selectLabel.loading": "Laster inn etikettene dine ..."
 }

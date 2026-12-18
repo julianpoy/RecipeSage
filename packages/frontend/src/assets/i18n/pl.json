@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Nie udało się wczytać tego przepisu. Sprawdź połączenie i spróbuj ponownie.",
     "pages.connectedApps.tokens.loadFailed": "Nie udało się wczytać tego przepisu. Sprawdź połączenie i spróbuj ponownie.",
     "pages.connectedApps.tokens.expiresOn": "Wygasło {{date}}",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Usuń tę pozycję"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Usuń tę pozycję",
+    "pages.recipeDetails.loading": "Wczytywanie przepisów...",
+    "pages.assistant.loading": "Ładowanie Twoich wiadomości...",
+    "pages.editRecipe.loading": "Wczytywanie przepisów...",
+    "pages.jobs.loading": "Ładowanie Twoich etykiet...",
+    "pages.connectedApps.loading": "Ładowanie...",
+    "pages.discover.loading": "Wczytywanie przepisów...",
+    "pages.discoverRecipe.loading": "Wczytywanie przepisów...",
+    "pages.publishDiscoverRecipe.loading": "Wczytywanie przepisów...",
+    "pages.shareProfileModal.loading": "Ładowanie profilu...",
+    "components.selectLabel.loading": "Ładowanie Twoich etykiet..."
 }

@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "हम इस व्यंजन को लोड नहीं कर सके। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
     "pages.connectedApps.tokens.loadFailed": "हम इस व्यंजन को लोड नहीं कर सके। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
     "pages.connectedApps.tokens.expiresOn": "{{date}} को समाप्त",
-    "pages.connectedApps.tokens.deleteConfirm.header": "इस आइटम को हटाएँ"
+    "pages.connectedApps.tokens.deleteConfirm.header": "इस आइटम को हटाएँ",
+    "pages.recipeDetails.loading": "व्यंजन-विधियाँ लोड हो रही हैं..।",
+    "pages.assistant.loading": "आपके संदेश लोड किए जा रहे हैं..।",
+    "pages.editRecipe.loading": "व्यंजन-विधियाँ लोड हो रही हैं..।",
+    "pages.jobs.loading": "आपके लेबल लोड हो रहे हैं..।",
+    "pages.connectedApps.loading": "लोड हो रहा है..।",
+    "pages.discover.loading": "व्यंजन-विधियाँ लोड हो रही हैं..।",
+    "pages.discoverRecipe.loading": "व्यंजन-विधियाँ लोड हो रही हैं..।",
+    "pages.publishDiscoverRecipe.loading": "व्यंजन-विधियाँ लोड हो रही हैं..।",
+    "pages.shareProfileModal.loading": "प्रोफ़ाइल लोड हो रही है..।",
+    "components.selectLabel.loading": "आपके लेबल लोड हो रहे हैं..।"
 }

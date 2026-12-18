@@ -2587,5 +2587,15 @@
     "pages.connectedApps.connections.loadFailed": "Ezin izan dugu errezeta hau kargatu. Egiaztatu konexioa eta saiatu berriro.",
     "pages.connectedApps.tokens.loadFailed": "Ezin izan dugu errezeta hau kargatu. Egiaztatu konexioa eta saiatu berriro.",
     "pages.connectedApps.tokens.expiresOn": "{{date}} iraungita",
-    "pages.connectedApps.tokens.deleteConfirm.header": "Ezabatu elementu hau"
+    "pages.connectedApps.tokens.deleteConfirm.header": "Ezabatu elementu hau",
+    "pages.recipeDetails.loading": "Errezetak kargatzen...",
+    "pages.assistant.loading": "Zure mezuak kargatzen...",
+    "pages.editRecipe.loading": "Errezetak kargatzen...",
+    "pages.jobs.loading": "Zure etiketak kargatzen...",
+    "pages.connectedApps.loading": "Kargatzen...",
+    "pages.discover.loading": "Errezetak kargatzen...",
+    "pages.discoverRecipe.loading": "Errezetak kargatzen...",
+    "pages.publishDiscoverRecipe.loading": "Errezetak kargatzen...",
+    "pages.shareProfileModal.loading": "Profila kargatzen...",
+    "components.selectLabel.loading": "Zure etiketak kargatzen..."
 }

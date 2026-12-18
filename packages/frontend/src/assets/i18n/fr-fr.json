@@ -2680,5 +2680,18 @@
     "pages.connectedApps.connections.remove": "Supprimer",
     "pages.connectedApps.connections.removeConfirm.header": "Supprimer cette application ?",
     "pages.printRecipeModal.template.fullPageIngrCols": "Pleine page, colonnes d'ingrédients",
-    "pages.printRecipeModal.template.fullPageIngrColsNoImg": "Pleine page, colonnes d'ingrédients, sans image"
+    "pages.printRecipeModal.template.fullPageIngrColsNoImg": "Pleine page, colonnes d'ingrédients, sans image",
+    "pages.recipeDetails.loading": "Chargement de la recette…",
+    "pages.assistant.loading": "Chargement de vos messages...",
+    "pages.editRecipe.loading": "Chargement de la recette…",
+    "pages.jobs.loading": "Chargement de vos étiquettes...",
+    "pages.connectedApps.loading": "Chargement...",
+    "pages.discover.loading": "Chargement des recettes...",
+    "pages.discoverRecipe.loading": "Chargement de la recette…",
+    "pages.publishDiscoverRecipe.loading": "Chargement de la recette…",
+    "pages.shareProfileModal.loading": "Chargement du profil...",
+    "components.selectLabel.loading": "Chargement de vos étiquettes...",
+    "pages.printRecipeModal.loading": "Chargement des mises en page d'impression...",
+    "pages.messageThread.loading": "Chargement de la conversation...",
+    "pages.account.loading": "Chargement de votre compte..."
 }
