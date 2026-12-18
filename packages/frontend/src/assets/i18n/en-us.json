@@ -2702,6 +2702,7 @@
 
   "services.versionCheck.outOfDate.header": "App is out of date",
   "services.versionCheck.outOfDate.message": "The cached app version is very old. The app will restart to update.",
+  "services.versionCheck.outOfDate.appStoreMessage": "This version of RecipeSage is very old and no longer supported. Unexpected behavior may occur until you update. Please update RecipeSage from the app store.",
   "services.timer.channelName": "Timers",
   "services.timer.notificationBody": "Your timer is done.",
   "services.timer.notificationBodyRecipe": "Your timer for {{recipeTitle}} is done.",
