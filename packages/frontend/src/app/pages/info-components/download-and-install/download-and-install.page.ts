@@ -43,6 +43,7 @@ import {
 import { IS_DESKTOP } from "../../../../environments/environment";
 import { CopyWithWebshareComponent } from "../../../components/copy-with-webshare/copy-with-webshare.component";
 import { RouteMap, UtilService } from "../../../services/util.service";
+import { DOWNLOAD_PAGE_URL } from "../../../utils/serverConfig";
 
 @Component({
   standalone: true,
@@ -75,7 +76,7 @@ export class DownloadAndInstallPage {
   defaultBackHref: string = RouteMap.MorePage.getPath();
 
   isNativeOrDesktopApp = Capacitor.isNativePlatform() || IS_DESKTOP;
-  downloadPageUrl = "https://recipesage.com/download";
+  downloadPageUrl = DOWNLOAD_PAGE_URL;
   mobileAppStoreUrls = MOBILE_APP_STORE_URLS;
   platforms = DESKTOP_PLATFORMS;
   downloads = DESKTOP_DOWNLOADS;

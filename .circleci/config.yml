@@ -474,6 +474,8 @@ jobs:
             cp packages/desktop/out/make/rpm/x64/*.rpm desktop-artifacts/RecipeSage-linux-x86_64.rpm
             cp packages/desktop/out/make/zip/linux/x64/*.zip desktop-artifacts/RecipeSage-linux-x64.zip
             cp packages/desktop/out/make/AppImage/x64/*.AppImage desktop-artifacts/RecipeSage-linux-x86_64.AppImage
+            mkdir -p desktop-artifacts/linux
+            echo "{\"version\":\"${CIRCLE_TAG#v}\"}" > desktop-artifacts/linux/latest-version.json
       - aws-cli/setup
       - run:
           name: push-to-s3

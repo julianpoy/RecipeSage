@@ -19,26 +19,38 @@ export class VersionCheckService {
   private alertCtrl = inject(AlertController);
   private translate = inject(TranslateService);
 
+  private tooOldCheck?: Promise<boolean>;
+
   async checkVersion() {
-    if (IS_SELFHOST || serverConfig.preset === "custom") return;
+    if (!(await this.isVersionTooOld())) return;
+
+    const electronAPI = getElectronAPI();
+    if (electronAPI) {
+      await electronAPI.showUpdateRequiredMessage();
+    } else if (Capacitor.isNativePlatform()) {
+      await this.showUpdateFromAppStoreAlert();
+    } else {
+      await this.showOutOfDateAlert();
+    }
+  }
+
+  isVersionTooOld(): Promise<boolean> {
+    this.tooOldCheck ??= this.compareWithMinimumVersion();
+    return this.tooOldCheck;
+  }
+
+  private async compareWithMinimumVersion(): Promise<boolean> {
+    if (IS_SELFHOST || serverConfig.preset === "custom") return false;
 
     const version = getAppVersion();
-    if (!version || UNRELEASED_VERSIONS.includes(version)) return;
+    if (!version || UNRELEASED_VERSIONS.includes(version)) return false;
 
     try {
       const minimumVersion = await fetchMinimumVersion();
-      if (!minimumVersion || !isOlderVersion(version, minimumVersion)) return;
-
-      const electronAPI = getElectronAPI();
-      if (electronAPI) {
-        await electronAPI.showUpdateRequiredMessage();
-      } else if (Capacitor.isNativePlatform()) {
-        await this.showUpdateFromAppStoreAlert();
-      } else {
-        await this.showOutOfDateAlert();
-      }
+      return !!minimumVersion && isOlderVersion(version, minimumVersion);
     } catch (e) {
       console.log("Unable to check for update.", e);
+      return false;
     }
   }
 

@@ -55,6 +55,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
   onAuthCode: authCodeChannel.subscribe,
   onUnhandledAuthCode: authCodeChannel.subscribeToUnhandled,
   fetchVersionManifest: () => ipcRenderer.invoke("fetch-version-manifest"),
+  fetchLatestLinuxVersion: () =>
+    ipcRenderer.invoke("fetch-latest-linux-version"),
   showUpdateRequiredMessage: () =>
     ipcRenderer.invoke("show-update-required-message"),
   writeCachedImageFile: (cachePath: string, data: Uint8Array) =>

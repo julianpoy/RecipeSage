@@ -59,6 +59,7 @@ import { getAppVersion } from "./utils/getAppVersion";
 import { SHARED_UI_IMPORTS } from "./providers/shared-ui.provider";
 import { CookingToolbarComponent } from "./components/cooking-toolbar/cooking-toolbar.component";
 import { TimersToolbarComponent } from "./components/timers-toolbar/timers-toolbar.component";
+import { LinuxUpdateAlertComponent } from "./components/linux-update-alert/linux-update-alert.component";
 import { VersionCheckService } from "./services/versioncheck.service";
 import { NativePrintTutorialService } from "./services/native-print-tutorial.service";
 import { DeepLinkService } from "./services/deep-link.service";
@@ -111,6 +112,7 @@ import { addIcons } from "ionicons";
     ...SHARED_UI_IMPORTS,
     CookingToolbarComponent,
     TimersToolbarComponent,
+    LinuxUpdateAlertComponent,
     IonApp,
     IonSplitPane,
     IonMenu,

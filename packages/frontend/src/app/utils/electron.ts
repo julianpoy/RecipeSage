@@ -11,6 +11,7 @@ export interface ElectronAPI {
   onAuthCode: (callback: (code: string) => boolean) => () => void;
   onUnhandledAuthCode: (callback: () => void) => () => void;
   fetchVersionManifest: () => Promise<unknown>;
+  fetchLatestLinuxVersion: () => Promise<string | null>;
   showUpdateRequiredMessage: () => Promise<void>;
   writeCachedImageFile: (cachePath: string, data: Uint8Array) => Promise<void>;
   deleteCachedImageFile: (cachePath: string) => Promise<void>;

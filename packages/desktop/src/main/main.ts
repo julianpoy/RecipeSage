@@ -11,6 +11,7 @@ import type { BrowserWindowConstructorOptions, WebContents } from "electron";
 import path from "path";
 import fs from "fs/promises";
 import { pathToFileURL } from "url";
+import { fetchLatestLinuxVersion } from "./fetchLatestLinuxVersion";
 import { fetchVersionManifest } from "./fetchVersionManifest";
 import { getRendererDir } from "./getRendererDir";
 import { handleSquirrelEvent } from "./handleSquirrelEvent";
@@ -303,6 +304,10 @@ function startApp(): void {
     );
 
     ipcMain.handle("fetch-version-manifest", () => fetchVersionManifest());
+
+    ipcMain.handle("fetch-latest-linux-version", () =>
+      fetchLatestLinuxVersion(),
+    );
 
     ipcMain.handle("show-update-required-message", () => {
       stopUpdateChecker?.();

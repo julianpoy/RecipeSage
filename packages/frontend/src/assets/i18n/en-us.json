@@ -2659,6 +2659,9 @@
   "components.fontSize.option.PX24": "24px (Larger)",
   "components.fontSize.reset": "Reset",
 
+  "components.linuxUpdateAlert.header": "New version available",
+  "components.linuxUpdateAlert.message": "RecipeSage {{version}} is available. You can download it here:",
+
   "components.signInWithApple.button": "Continue with Apple",
   "components.signInWithApple.interrupted": "Apple sign in was interrupted. Please try again.",
   "components.signInWithApple.failed": "Apple sign in failed. Please try again.",

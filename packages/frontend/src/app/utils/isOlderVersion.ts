@@ -2,7 +2,11 @@ const VERSION_PATTERN = /^v?(\d+)\.(\d+)\.(\d+)(-.*)?$/;
 
 function parseVersion(version: string): number[] | null {
   const match = VERSION_PATTERN.exec(version);
-  return match ? match.slice(1, 4).map(Number) : null;
+  if (!match) return null;
+
+  const [, major, minor, patch, preReleaseSuffix] = match;
+  const finalReleaseRank = preReleaseSuffix ? 0 : 1;
+  return [Number(major), Number(minor), Number(patch), finalReleaseRank];
 }
 
 export function isOlderVersion(
