@@ -9,6 +9,7 @@ import {
   type OnDestroy,
   inject,
   ChangeDetectionStrategy,
+  NgZone,
 } from "@angular/core";
 import { ServerActionsService } from "../../services/server-actions.service";
 import {
@@ -44,6 +45,7 @@ export class SignInWithGoogleComponent implements AfterViewInit, OnDestroy {
   private serverActionsService = inject(ServerActionsService);
   private toastCtrl = inject(ToastController);
   private translate = inject(TranslateService);
+  private ngZone = inject(NgZone);
 
   // Can be use to hide the button and only use for prompting
   @Input() showButton = true;
@@ -71,7 +73,7 @@ export class SignInWithGoogleComponent implements AfterViewInit, OnDestroy {
         if (localStorage.getItem(SSO_PENDING_PROVIDER_KEY) !== "google") {
           return false;
         }
-        this.afterDesktopSignInComplete(code);
+        this.ngZone.run(() => this.afterDesktopSignInComplete(code));
         return true;
       });
       return;
