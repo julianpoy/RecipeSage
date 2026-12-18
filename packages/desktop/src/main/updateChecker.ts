@@ -40,15 +40,14 @@ async function showManualUpdateMessage(
     type: "warning",
     title: "Update Required",
     message: `This version of RecipeSage (${app.getVersion()}) is no longer supported. Please download the latest version.`,
-    buttons: ["Download Update", "Quit"],
+    buttons: ["Download Update", "Continue"],
     defaultId: 0,
+    cancelId: 1,
   });
 
   if (response === 0) {
     await openInBrowser(DOWNLOAD_PAGE);
   }
-
-  app.quit();
 }
 
 function setupAutoUpdater(): void {
