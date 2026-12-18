@@ -621,9 +621,6 @@ importers:
       electron:
         specifier: ^45.6.1
         version: 45.6.1
-      electron-squirrel-startup:
-        specifier: ^1.0.1
-        version: 1.0.1
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -8803,10 +8800,6 @@ packages:
     engines: {node: '>= 22.12.0'}
     os: [darwin, linux]
     hasBin: true
-
-  electron-squirrel-startup@1.0.1:
-    resolution: {integrity: sha512-sTfFIHGku+7PsHLJ7v0dRcZNkALrV+YEozINTW8X1nM//e5O3L+rfYuvSW00lmGHnYmUjARZulD8F2V8ISI9RA==}
-    deprecated: This package is archived and deprecated, it will not get any updates.
 
   electron-to-chromium@1.5.501:
     resolution: {integrity: sha512-UVcdnFm1UW3UZBBL/Nsi7mLqdxGqUbzW0rO0WsdEqwJr4vnFWrs93MBig2neS0TnQ5MUCwg3y91FhM/+oZE4hg==}
@@ -22862,12 +22855,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
     optional: true
-
-  electron-squirrel-startup@1.0.1:
-    dependencies:
-      debug: 2.6.9
-    transitivePeerDependencies:
-      - supports-color
 
   electron-to-chromium@1.5.501: {}
 
