@@ -83,7 +83,7 @@
     "@prisma/client": "^7.10.1",
     "@prisma/instrumentation": "^7.10.1",
     "@rdlabo/ionic-theme-ios27": "2.0.2",
-    "@rdlabo/ionic-theme-md3": "^9.3.0",
+    "@rdlabo/ionic-theme-md3": "^9.3.1",
     "@recipesage/unitz-ts": "^1.0.2",
     "@sentry/angular": "^11.23.0",
     "@sentry/browser": "^11.23.0",
