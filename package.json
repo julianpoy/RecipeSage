@@ -194,7 +194,7 @@
     "@electron-forge/shared-types": "^8.0.1",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
-    "@faker-js/faker": "^10.5.0",
+    "@faker-js/faker": "^10.6.0",
     "@ionic/angular-toolkit": "13.0.0",
     "@nx/devkit": "24.0.0",
     "@nx/esbuild": "24.0.0",
