@@ -82,23 +82,31 @@ function sendWhenLoaded(
   }
 }
 
-function handleProtocolUrl(url: string): void {
+function showWindow(window: BrowserWindow): void {
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+}
+
+function handleProtocolUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== `${PROTOCOL_SCHEME}:`) return;
-    if (parsed.hostname !== "auth") return;
+    if (parsed.protocol !== `${PROTOCOL_SCHEME}:`) return false;
+    if (parsed.hostname !== "auth") return false;
 
     const code = parsed.searchParams.get("code");
-    if (!code) return;
+    if (!code) return false;
 
     const targetWindow =
       BrowserWindow.getAllWindows().find((window) => window === signInWindow) ??
       getTargetWindow() ??
       createWindow(SIGN_IN_ROUTE);
     sendWhenLoaded(targetWindow, "auth-code", code);
-    targetWindow.focus();
+    showWindow(targetWindow);
+    return true;
   } catch {
     // Ignore malformed URLs
+    return false;
   }
 }
 
@@ -187,14 +195,10 @@ function startApp(): void {
     const protocolUrl = argv.find((arg) =>
       arg.startsWith(`${PROTOCOL_SCHEME}://`),
     );
-    if (protocolUrl) {
-      handleProtocolUrl(protocolUrl);
-    }
+    if (protocolUrl && handleProtocolUrl(protocolUrl)) return;
+
     const targetWindow = getTargetWindow();
-    if (targetWindow) {
-      if (targetWindow.isMinimized()) targetWindow.restore();
-      targetWindow.focus();
-    }
+    if (targetWindow) showWindow(targetWindow);
   });
 
   app.on("open-url", (event, url) => {
@@ -240,8 +244,7 @@ function startApp(): void {
             return;
           }
 
-          targetWindow.show();
-          targetWindow.focus();
+          showWindow(targetWindow);
           if (notification.route) {
             targetWindow.webContents.send(
               "notification-click",
