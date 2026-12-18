@@ -13,6 +13,9 @@ const { APPLE_API_KEY_PATH, APPLE_API_KEY_ID, APPLE_API_ISSUER } = process.env;
 const DESCRIPTION =
   "Manage your recipes, meal plans, and shopping lists with RecipeSage";
 
+const PROTOCOL_SCHEME = "recipesage";
+const PROTOCOL_MIME_TYPE = `x-scheme-handler/${PROTOCOL_SCHEME}`;
+
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
@@ -20,6 +23,7 @@ const config: ForgeConfig = {
     icon: "./icons/recipesage",
     executableName: "recipesage-desktop",
     appBundleId: "com.recipesage.desktop",
+    protocols: [{ name: "RecipeSage", schemes: [PROTOCOL_SCHEME] }],
     extraResource: ["./renderer", "./icons"],
     osxSign: {
       ...(process.env.CI ? { keychain: "build.keychain" } : {}),
@@ -58,6 +62,7 @@ const config: ForgeConfig = {
       options: {
         icon: "./icons/recipesage.png",
         description: DESCRIPTION,
+        mimeType: [PROTOCOL_MIME_TYPE],
       },
     }),
     new MakerDeb({
@@ -66,6 +71,7 @@ const config: ForgeConfig = {
         homepage: "https://recipesage.com",
         icon: "./icons/recipesage.png",
         description: DESCRIPTION,
+        mimeType: [PROTOCOL_MIME_TYPE],
       },
     }),
     new MakerAppImage({
@@ -76,6 +82,7 @@ const config: ForgeConfig = {
         genericName: "Recipe Manager",
         icon: "./icons/recipesage.png",
         categories: ["Utility"],
+        mimeType: [PROTOCOL_MIME_TYPE],
       },
     }),
   ],
