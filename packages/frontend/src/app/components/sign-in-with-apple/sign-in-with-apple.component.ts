@@ -68,9 +68,13 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
     if (IS_SELFHOST) return;
 
     if (this.isElectron) {
-      this.removeAuthCodeListener = getElectronAPI()?.onAuthCode((code) =>
-        this.afterRedirectSignInComplete(code),
-      );
+      this.removeAuthCodeListener = getElectronAPI()?.onAuthCode((code) => {
+        if (localStorage.getItem(SSO_PENDING_PROVIDER_KEY) !== "apple") {
+          return false;
+        }
+        this.afterRedirectSignInComplete(code);
+        return true;
+      });
       return;
     }
 
