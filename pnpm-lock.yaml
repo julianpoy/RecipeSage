@@ -270,7 +270,7 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       json-stream-stringify:
-        specifier: ^3.1.6
+        specifier: ^3.1.7
         version: 3.1.7
       linkify-html:
         specifier: ^4.3.2
