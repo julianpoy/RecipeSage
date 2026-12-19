@@ -11,22 +11,20 @@ import type { BrowserWindowConstructorOptions, WebContents } from "electron";
 import path from "path";
 import fs from "fs/promises";
 import { pathToFileURL } from "url";
-import squirrelStartup from "electron-squirrel-startup";
+import { handleSquirrelEvent } from "./handleSquirrelEvent";
 import { startUpdateChecker } from "./updateChecker";
 import type { DesktopNotification } from "./DesktopNotification";
 
-if (squirrelStartup) app.quit();
-
 declare const process: NodeJS.Process & { resourcesPath: string };
 
-const isDev = process.env.NODE_ENV === "development";
+const isDev = !app.isPackaged && process.env.NODE_ENV === "development";
 const WEBUI_URL = process.env.WEBUI_URL;
-if (isDev && !WEBUI_URL) throw new Error("WEBUI_URL must be provided");
 
 const RENDERER_SCHEME = "recipesage-app";
 const RENDERER_HOST = "desktop";
 const PROTOCOL_SCHEME = "recipesage";
 const BASE_HREF = "/app/";
+const SIGN_IN_PATH = "/auth/login";
 const IMAGE_CACHE_PATH_PATTERN =
   /^image-cache\/[0-9a-f]{64}(\.(jpe?g|png|webp|gif|avif))?$/;
 
@@ -55,6 +53,7 @@ function registerAsProtocolClient(): void {
 }
 
 const shownNotifications = new Map<string, Notification>();
+let lastFocusedWindow: BrowserWindow | null = null;
 
 function getRendererDir(): string {
   if (app.isPackaged) {
@@ -68,6 +67,20 @@ function resolveImageCachePath(cachePath: string): string | null {
   return path.join(app.getPath("userData"), cachePath);
 }
 
+function sendWhenLoaded(
+  window: BrowserWindow,
+  channel: string,
+  message: string,
+): void {
+  if (window.webContents.isLoadingMainFrame()) {
+    window.webContents.once("did-finish-load", () =>
+      window.webContents.send(channel, message),
+    );
+  } else {
+    window.webContents.send(channel, message);
+  }
+}
+
 function handleProtocolUrl(url: string): void {
   try {
     const parsed = new URL(url);
@@ -77,9 +90,11 @@ function handleProtocolUrl(url: string): void {
     const code = parsed.searchParams.get("code");
     if (!code) return;
 
-    const targetWindow = getTargetWindow();
-    targetWindow?.webContents.send("auth-code", code);
-    targetWindow?.focus();
+    if (!getTargetWindow()) createWindow(SIGN_IN_PATH);
+    BrowserWindow.getAllWindows().forEach((window) =>
+      sendWhenLoaded(window, "auth-code", code),
+    );
+    getTargetWindow()?.focus();
   } catch {
     // Ignore malformed URLs
   }
@@ -106,9 +121,18 @@ function getWindowOptions(): BrowserWindowConstructorOptions {
   };
 }
 
-function setupWindowOpenHandler(webContents: WebContents): void {
+function isAppUrl(url: string): boolean {
+  const appUrl = new URL(
+    isDev && WEBUI_URL ? WEBUI_URL : `${RENDERER_SCHEME}://${RENDERER_HOST}/`,
+  );
+  const { protocol, host } = new URL(url);
+
+  return protocol === appUrl.protocol && host === appUrl.host;
+}
+
+function setupNavigationHandlers(webContents: WebContents): void {
   webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(`${RENDERER_SCHEME}://${RENDERER_HOST}/`)) {
+    if (isAppUrl(url)) {
       return {
         action: "allow",
         overrideBrowserWindowOptions: getWindowOptions(),
@@ -126,35 +150,56 @@ function setupWindowOpenHandler(webContents: WebContents): void {
   });
 
   webContents.on("did-create-window", (childWindow) => {
-    setupWindowOpenHandler(childWindow.webContents);
+    setupNavigationHandlers(childWindow.webContents);
+  });
+
+  webContents.on("will-navigate", (event) => {
+    if (isAppUrl(event.url)) return;
+
+    if (event.url.startsWith("http://") || event.url.startsWith("https://")) {
+      event.preventDefault();
+      shell.openExternal(event.url);
+    }
   });
 }
 
-function createWindow(): void {
+function createWindow(appPath = "/"): BrowserWindow {
   const window = new BrowserWindow(getWindowOptions());
 
-  setupWindowOpenHandler(window.webContents);
+  setupNavigationHandlers(window.webContents);
 
+  const relativePath = appPath.replace(/^\//, "");
   if (isDev && WEBUI_URL) {
-    window.loadURL(WEBUI_URL);
+    window.loadURL(new URL(relativePath, WEBUI_URL).toString());
     window.webContents.openDevTools();
   } else {
-    window.loadURL(`${RENDERER_SCHEME}://${RENDERER_HOST}${BASE_HREF}`);
+    window.loadURL(
+      `${RENDERER_SCHEME}://${RENDERER_HOST}${BASE_HREF}${relativePath}`,
+    );
   }
+
+  return window;
 }
 
 function getTargetWindow(): BrowserWindow | null {
+  const windows = BrowserWindow.getAllWindows();
   return (
-    BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null
+    windows.find((window) => window === lastFocusedWindow) ?? windows[0] ?? null
   );
 }
 
-const gotTheLock = app.requestSingleInstanceLock();
+function startApp(): void {
+  if (isDev && !WEBUI_URL) throw new Error("WEBUI_URL must be provided");
 
-if (!gotTheLock) {
-  app.quit();
-} else {
   registerAsProtocolClient();
+
+  let startupProtocolUrl = process.argv.find((arg) =>
+    arg.startsWith(`${PROTOCOL_SCHEME}://`),
+  );
+
+  app.on("browser-window-focus", (_event, window) => {
+    lastFocusedWindow = window;
+  });
 
   app.on("second-instance", (_event, argv) => {
     const protocolUrl = argv.find((arg) =>
@@ -172,7 +217,11 @@ if (!gotTheLock) {
 
   app.on("open-url", (event, url) => {
     event.preventDefault();
-    handleProtocolUrl(url);
+    if (app.isReady()) {
+      handleProtocolUrl(url);
+    } else {
+      startupProtocolUrl = url;
+    }
   });
 
   app.whenReady().then(() => {
@@ -205,7 +254,7 @@ if (!gotTheLock) {
 
           const targetWindow = getTargetWindow();
           if (!targetWindow) {
-            createWindow();
+            createWindow(notification.route);
             return;
           }
 
@@ -280,7 +329,8 @@ if (!gotTheLock) {
         await fs.access(resolved);
         return net.fetch(pathToFileURL(resolved).toString());
       } catch {
-        if (!path.extname(resolved)) {
+        const isPageRequest = req.headers.get("accept")?.includes("text/html");
+        if (isPageRequest || !path.extname(resolved)) {
           return net.fetch(
             pathToFileURL(path.join(rendererDir, "index.html")).toString(),
           );
@@ -289,17 +339,11 @@ if (!gotTheLock) {
       }
     });
 
-    createWindow();
+    if (startupProtocolUrl) handleProtocolUrl(startupProtocolUrl);
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
 
     if (app.isPackaged) {
       startUpdateChecker(getTargetWindow);
-    }
-
-    const protocolArg = process.argv.find((arg) =>
-      arg.startsWith(`${PROTOCOL_SCHEME}://`),
-    );
-    if (protocolArg) {
-      handleProtocolUrl(protocolArg);
     }
 
     app.on("activate", () => {
@@ -314,6 +358,12 @@ if (!gotTheLock) {
       app.quit();
     }
   });
+}
 
-  app.setAppUserModelId("com.recipesage.desktop");
+if (!handleSquirrelEvent(PROTOCOL_SCHEME)) {
+  if (app.requestSingleInstanceLock()) {
+    startApp();
+  } else {
+    app.quit();
+  }
 }

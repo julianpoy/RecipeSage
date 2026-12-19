@@ -7,6 +7,7 @@ import {
   type OnDestroy,
   inject,
   ChangeDetectionStrategy,
+  NgZone,
 } from "@angular/core";
 import { ServerActionsService } from "../../services/server-actions.service";
 import {
@@ -45,6 +46,7 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
   private serverActionsService = inject(ServerActionsService);
   private toastCtrl = inject(ToastController);
   private translate = inject(TranslateService);
+  private ngZone = inject(NgZone);
 
   @Input() allowRegistration = false;
 
@@ -68,9 +70,13 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
     if (IS_SELFHOST) return;
 
     if (this.isElectron) {
-      this.removeAuthCodeListener = getElectronAPI()?.onAuthCode((code) =>
-        this.afterRedirectSignInComplete(code),
-      );
+      this.removeAuthCodeListener = getElectronAPI()?.onAuthCode((code) => {
+        if (localStorage.getItem(SSO_PENDING_PROVIDER_KEY) !== "apple") {
+          return false;
+        }
+        this.ngZone.run(() => this.afterRedirectSignInComplete(code));
+        return true;
+      });
       return;
     }
 
