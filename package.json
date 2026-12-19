@@ -133,7 +133,7 @@
     "oidc-provider": "^9.16.1",
     "p-debounce": "^6.0.0",
     "p-limit": "^7.3.3",
-    "p-throttle": "^8.1.0",
+    "p-throttle": "^8.1.1",
     "pdfmake": "^0.3.16",
     "pg": "8.21.0",
     "prisma": "^7.10.1",
