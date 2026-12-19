@@ -306,7 +306,7 @@ importers:
         specifier: ^7.3.3
         version: 7.3.3
       p-throttle:
-        specifier: ^8.1.0
+        specifier: ^8.1.1
         version: 8.1.1
       pdfmake:
         specifier: ^0.3.16
