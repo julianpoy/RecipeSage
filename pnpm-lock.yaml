@@ -354,7 +354,7 @@ importers:
         specifier: ^3.3.0
         version: 3.3.3(@trpc/server@11.36.6(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7)
       ts-dedent:
-        specifier: ^2.2.0
+        specifier: ^2.3.0
         version: 2.3.0
       tsconfig-paths:
         specifier: ^4.2.0
