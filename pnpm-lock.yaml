@@ -213,7 +213,7 @@ importers:
         specifier: ^1.4.7
         version: 1.4.7
       core-js:
-        specifier: ^3.48.0
+        specifier: ^3.51.0
         version: 3.51.0
       cors:
         specifier: ^2.8.6
