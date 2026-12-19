@@ -106,6 +106,7 @@ export class MealPlansActionsService extends ActionsBase {
     return this.executeQueryAsSignal(
       () => this.trpc.mealPlans.getMealPlans.query(),
       async () => {
+        if (!(await this.hasCompletedSync())) return undefined;
         const localDb = await getLocalDb();
         return localDb.getAll(ObjectStoreName.MealPlans);
       },

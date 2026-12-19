@@ -108,13 +108,13 @@
     }
 
     @if (me()?.enableProfile) {
-      @if (friendships?.friends?.length) {
+      @if (friendships()?.friends?.length) {
         <ion-list inset="true">
           <ion-list-header>
             <ion-label> {{ "pages.people.friends" | translate }} </ion-label>
           </ion-list-header>
           <ion-item-group>
-            @for (friendship of friendships?.friends; track friendship) {
+            @for (friendship of friendships()?.friends; track friendship) {
               <ion-item button (click)="openProfile(friendship.handle)">
                 <ion-avatar slot="start">
                   @if (!friendship.profileImages?.length) {
@@ -148,14 +148,14 @@
           </ion-item-group>
         </ion-list>
       }
-      @if (friendships?.incomingRequests?.length) {
+      @if (friendships()?.incomingRequests?.length) {
         <ion-list inset="true">
           <ion-list-header>
             <ion-label> {{ "pages.people.invites" | translate }} </ion-label>
           </ion-list-header>
           <ion-item-group>
             @for (
-              friendship of friendships?.incomingRequests;
+              friendship of friendships()?.incomingRequests;
               track friendship
             ) {
               <ion-item button (click)="openProfile(friendship.handle)">
@@ -201,7 +201,7 @@
           </ion-item-group>
         </ion-list>
       }
-      @if (friendships?.outgoingRequests?.length) {
+      @if (friendships()?.outgoingRequests?.length) {
         <ion-list inset="true">
           <ion-list-header>
             <ion-label>
@@ -210,7 +210,7 @@
           </ion-list-header>
           <ion-item-group>
             @for (
-              friendship of friendships?.outgoingRequests;
+              friendship of friendships()?.outgoingRequests;
               track friendship
             ) {
               <ion-item button (click)="openProfile(friendship.handle)">
@@ -247,9 +247,10 @@
         </ion-list>
       }
       @if (
-        !friendships?.incomingRequests?.length &&
-        !friendships?.outgoingRequests?.length &&
-        !friendships?.friends?.length
+        friendships() &&
+        !friendships()?.incomingRequests?.length &&
+        !friendships()?.outgoingRequests?.length &&
+        !friendships()?.friends?.length
       ) {
         <null-state>
           <ion-icon

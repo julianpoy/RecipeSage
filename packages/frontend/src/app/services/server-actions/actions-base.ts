@@ -9,6 +9,7 @@ import { ErrorHandlers } from "../http-error-handler.service";
 import { SyncService } from "../sync.service";
 import { SearchService } from "../search.service";
 import { offlineModeState } from "../offlineModeState";
+import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 
 const SLOW_READ_PROMPT_MS = 5_000;
 
@@ -17,12 +18,18 @@ export type RouterOutputs = inferRouterOutputs<AppRouter>;
 
 export type RefreshableSignal<T> = {
   value: Signal<T | undefined>;
+  loading: Signal<boolean>;
   refresh: () => Promise<void>;
 };
 
 export type ExecuteQueryOptions = {
   timeoutMs?: number;
   promptOnSlowRead?: boolean;
+};
+
+export type ExecuteQueryAsSignalOptions = {
+  timeoutMs?: number;
+  lazy?: boolean;
 };
 
 export abstract class ActionsBase {
@@ -53,6 +60,10 @@ export abstract class ActionsBase {
     }
     offlineModeState.showBlockedError();
     return undefined;
+  }
+
+  protected async hasCompletedSync(): Promise<boolean> {
+    return !!(await appIdbStorageManager.getLastSync());
   }
 
   protected shouldAttemptFallback(error: unknown): boolean {
@@ -206,41 +217,42 @@ export abstract class ActionsBase {
     invoke: () => Promise<T>,
     fallback: () => Promise<T | undefined>,
     errorHandlers?: ErrorHandlers,
+    options?: ExecuteQueryAsSignalOptions,
   ): RefreshableSignal<T> {
+    const { timeoutMs = 10000, lazy = false } = options || {};
     const result = signal<T | undefined>(undefined);
+    const loading = signal(!lazy);
     let generation = 0;
 
     const run = (): Promise<void> => {
       const myGeneration = ++generation;
       const isCurrent = () => myGeneration === generation;
+      loading.set(true);
+
+      const applyLocal = async () => {
+        const cached = await this.runOfflineFallback(fallback);
+        if (isCurrent() && cached !== undefined) result.set(cached);
+      };
+
+      if (offlineModeState.enabled) {
+        return applyLocal().finally(() => {
+          if (isCurrent()) loading.set(false);
+        });
+      }
 
       const networkPromise = invoke();
 
-      const slowHandle = setTimeout(() => {
-        offlineModeState.notifySlowRead();
-      }, SLOW_READ_PROMPT_MS);
-
-      const cachePromise = fallback().catch((fe) => {
-        console.warn("Local fallback failed", fe);
-        return undefined;
-      });
-
-      void cachePromise.then((cached) => {
-        if (!isCurrent()) return;
-        if (cached !== undefined && result() === undefined) {
+      const cachePromise = this.runOfflineFallback(fallback).then((cached) => {
+        if (isCurrent() && cached !== undefined && result() === undefined) {
           result.set(cached);
         }
       });
 
-      return networkPromise.then(
+      const networkSettled = networkPromise.then(
         (fresh) => {
-          clearTimeout(slowHandle);
-          if (!isCurrent()) return;
-          result.set(fresh);
+          if (isCurrent()) result.set(fresh);
         },
         async (e) => {
-          clearTimeout(slowHandle);
-          if (!isCurrent()) return;
           await cachePromise;
           if (!isCurrent()) return;
           if (result() === undefined || !this.shouldAttemptFallback(e)) {
@@ -250,10 +262,52 @@ export abstract class ActionsBase {
           }
         },
       );
+
+      const slowHandle = setTimeout(() => {
+        if (isCurrent() && result() === undefined) {
+          offlineModeState.notifySlowRead();
+        }
+      }, SLOW_READ_PROMPT_MS);
+
+      let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+      const timedOut = new Promise<void>((resolve) => {
+        timeoutHandle = setTimeout(resolve, timeoutMs);
+      })
+        .then(() => cachePromise)
+        .then(() => (result() === undefined ? networkSettled : undefined));
+
+      const offlineWaiter = offlineModeState.whenEnabled();
+      const switchedOffline = offlineWaiter.promise.then(applyLocal);
+
+      return Promise.race([networkSettled, timedOut, switchedOffline]).finally(
+        () => {
+          clearTimeout(slowHandle);
+          clearTimeout(timeoutHandle);
+          offlineWaiter.dispose();
+          if (isCurrent()) loading.set(false);
+        },
+      );
     };
 
-    void run();
+    let initialRun: Promise<void> | undefined = lazy
+      ? undefined
+      : run().finally(() => {
+          initialRun = undefined;
+        });
 
-    return { value: result.asReadonly(), refresh: run };
+    const refresh = (): Promise<void> => {
+      if (initialRun) {
+        const pending = initialRun;
+        initialRun = undefined;
+        return pending;
+      }
+      return run();
+    };
+
+    return {
+      value: result.asReadonly(),
+      loading: loading.asReadonly(),
+      refresh,
+    };
   }
 }

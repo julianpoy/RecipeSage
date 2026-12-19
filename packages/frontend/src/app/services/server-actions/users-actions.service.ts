@@ -3,6 +3,7 @@ import { Injectable } from "@angular/core";
 import { ErrorHandlers } from "../http-error-handler.service";
 import {
   ActionsBase,
+  ExecuteQueryAsSignalOptions,
   RefreshableSignal,
   RouterInputs,
   RouterOutputs,
@@ -27,6 +28,16 @@ export class UsersActionsService extends ActionsBase {
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["getMyFriends"] | undefined> {
     return this.executeQuery(
+      () => this.trpc.users.getMyFriends.query(),
+      async () => getKvStoreEntry(KVStoreKeys.MyFriends),
+      errorHandlers,
+    );
+  }
+
+  getMyFriendsAsSignal(
+    errorHandlers?: ErrorHandlers,
+  ): RefreshableSignal<RouterOutputs["users"]["getMyFriends"]> {
+    return this.executeQueryAsSignal(
       () => this.trpc.users.getMyFriends.query(),
       async () => getKvStoreEntry(KVStoreKeys.MyFriends),
       errorHandlers,
@@ -166,8 +177,11 @@ export class UsersActionsService extends ActionsBase {
     input: RouterInputs["users"]["updateUser"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["updateUser"] | undefined> {
-    return this.passThrough(
+    return this.executeMutation(
       () => this.trpc.users.updateUser.mutate(input),
+      () => {
+        this.syncService.syncMyUserProfile();
+      },
       errorHandlers,
     );
   }
@@ -218,13 +232,15 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  getMyCapabilities(
+  getMyCapabilitiesAsSignal(
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["users"]["getMyCapabilities"] | undefined> {
-    return this.executeQuery(
+    options?: ExecuteQueryAsSignalOptions,
+  ): RefreshableSignal<RouterOutputs["users"]["getMyCapabilities"]> {
+    return this.executeQueryAsSignal(
       () => this.trpc.users.getMyCapabilities.query(),
       async () => getKvStoreEntry(KVStoreKeys.MyCapabilities),
       errorHandlers,
+      options,
     );
   }
 
@@ -282,8 +298,11 @@ export class UsersActionsService extends ActionsBase {
     input: RouterInputs["users"]["updateMyProfile"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["updateMyProfile"] | undefined> {
-    return this.passThrough(
+    return this.executeMutation(
       () => this.trpc.users.updateMyProfile.mutate(input),
+      () => {
+        this.syncService.syncMyUserProfile();
+      },
       errorHandlers,
     );
   }

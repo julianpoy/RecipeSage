@@ -1,7 +1,12 @@
 import { Injectable } from "@angular/core";
 
 import { ErrorHandlers } from "../http-error-handler.service";
-import { ActionsBase, RouterInputs, RouterOutputs } from "./actions-base";
+import {
+  ActionsBase,
+  RefreshableSignal,
+  RouterInputs,
+  RouterOutputs,
+} from "./actions-base";
 import { getLocalDb, ObjectStoreName } from "../../utils/localDb";
 import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 
@@ -15,6 +20,26 @@ export class LabelGroupsActionsService extends ActionsBase {
     return this.executeQuery(
       () => this.trpc.labelGroups.getLabelGroups.query(),
       async () => {
+        const localDb = await getLocalDb();
+        const session = await appIdbStorageManager.getSession();
+        if (!session) return undefined;
+
+        const labelGroups = await localDb.getAll(ObjectStoreName.LabelGroups);
+        return labelGroups.filter(
+          (labelGroup) => labelGroup.userId === session.userId,
+        );
+      },
+      errorHandlers,
+    );
+  }
+
+  getLabelGroupsAsSignal(
+    errorHandlers?: ErrorHandlers,
+  ): RefreshableSignal<RouterOutputs["labelGroups"]["getLabelGroups"]> {
+    return this.executeQueryAsSignal(
+      () => this.trpc.labelGroups.getLabelGroups.query(),
+      async () => {
+        if (!(await this.hasCompletedSync())) return undefined;
         const localDb = await getLocalDb();
         const session = await appIdbStorageManager.getSession();
         if (!session) return undefined;

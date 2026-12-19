@@ -2,10 +2,13 @@ import { Injectable, inject } from "@angular/core";
 import { AbortedSyncError, SyncManager } from "../utils/SyncManager";
 import { getLocalDb } from "../utils/localDb";
 import { showLocalNotification } from "../utils/showLocalNotification";
+import { appIdbStorageManager } from "../utils/appIdbStorageManager";
 import { SearchService } from "./search.service";
 import { EventName, EventService } from "./event.service";
 import { TRPCClientError } from "@trpc/client";
 import * as Sentry from "@sentry/browser";
+
+const RESUME_SYNC_INTERVAL_MS = 5 * 60 * 1000;
 
 @Injectable({
   providedIn: "root",
@@ -44,6 +47,20 @@ export class SyncService {
         }
       }
     });
+
+    this.events.subscribe(
+      EventName.ApplicationMultitaskingResumed,
+      async () => {
+        const lastSync = await appIdbStorageManager.getLastSync();
+        if (
+          lastSync &&
+          Date.now() - lastSync.datetime.getTime() < RESUME_SYNC_INTERVAL_MS
+        ) {
+          return;
+        }
+        this.syncAll();
+      },
+    );
 
     this.events.subscribe(EventName.Auth, async () => {
       const manager = await this.managerP;
@@ -130,6 +147,20 @@ export class SyncService {
 
     const manager = await this.managerP;
     await manager.triggerSyncLabelGroups().catch((e) => {
+      this.handleSyncManagerError(e);
+    });
+  }
+
+  async syncMyUserProfile(): Promise<void> {
+    if (!navigator.onLine) {
+      this.whenOnlineQueue.set("syncMyUserProfile", () =>
+        this.syncMyUserProfile(),
+      );
+      return;
+    }
+
+    const manager = await this.managerP;
+    await manager.triggerSyncMyUserProfile().catch((e) => {
       this.handleSyncManagerError(e);
     });
   }

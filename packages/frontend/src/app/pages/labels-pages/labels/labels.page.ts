@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  effect,
+} from "@angular/core";
 import { Router } from "@angular/router";
 import {
   AlertController,
@@ -103,6 +108,13 @@ export class LabelsPage {
     if (this.router.currentNavigation()?.extras.state?.showBack) {
       this.showBack = true;
     }
+
+    effect(() => {
+      const labels = this.labelsQuery.value();
+      const labelGroups = this.labelGroupsQuery.value();
+      if (!labels || !labelGroups) return;
+      this.processLabels(labels, labelGroups);
+    });
   }
 
   private navCtrl = inject(NavController);
@@ -123,6 +135,9 @@ export class LabelsPage {
   preferences = this.preferencesService.preferences;
   preferenceKeys = ManageLabelsPreferenceKey;
 
+  private labelsQuery = this.serverActionsService.labels.getLabelsAsSignal();
+  private labelGroupsQuery =
+    this.serverActionsService.labelGroups.getLabelGroupsAsSignal();
   labels: LabelSummary[] = [];
   labelGroups: LabelGroupSummary[] = [];
 
@@ -141,21 +156,25 @@ export class LabelsPage {
   }
 
   async load() {
-    this.labels = [];
-    this.labelGroups = [];
-    this.applyFilter();
-    this.loading = true;
+    if (!this.labelsQuery.value() || !this.labelGroupsQuery.value()) {
+      this.loading = true;
+    }
 
-    const [labelsResponse, labelGroupsResponse] = await Promise.all([
-      this.serverActionsService.labels.getLabels(),
-      this.serverActionsService.labelGroups.getLabelGroups(),
+    await Promise.all([
+      this.labelsQuery.refresh(),
+      this.labelGroupsQuery.refresh(),
     ]);
 
     this.loading = false;
-    if (!labelsResponse || !labelGroupsResponse) return;
+  }
 
-    this.labels = labelsResponse.sort((a, b) => a.title.localeCompare(b.title));
-    this.labelGroups = labelGroupsResponse.sort((a, b) =>
+  private processLabels(
+    labels: LabelSummary[],
+    labelGroups: LabelGroupSummary[],
+  ) {
+    this.loading = false;
+    this.labels = [...labels].sort((a, b) => a.title.localeCompare(b.title));
+    this.labelGroups = [...labelGroups].sort((a, b) =>
       a.title.localeCompare(b.title),
     );
 

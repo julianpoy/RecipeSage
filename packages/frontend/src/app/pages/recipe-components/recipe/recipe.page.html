@@ -949,6 +949,17 @@
         <br />
       }
     </div>
+  } @else if (notFound) {
+    <null-state>
+      <ion-icon
+        name="alert-circle-outline"
+        class="big-icon"
+        virtualSlot="header"
+      ></ion-icon>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.recipeDetails.notFound" | translate }}</p>
+      </ion-label>
+    </null-state>
   } @else if (loading) {
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>

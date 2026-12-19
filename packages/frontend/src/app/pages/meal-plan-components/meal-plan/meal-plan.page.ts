@@ -151,6 +151,7 @@ export class MealPlanPage {
     );
   mealPlan = this.mealPlanQuery.value;
   mealPlanItems = this.mealPlanItemsQuery.value;
+  mealPlanItemsLoading = this.mealPlanItemsQuery.loading;
 
   private readonly initialHistoryLookbackDays = 60;
   historyItems = signal<MealPlanItemSummary[]>([]);
@@ -232,7 +233,7 @@ export class MealPlanPage {
       ) {
         this.processItemsForListView();
       }
-      void this.translate
+      this.translate
         .get("generic.labeledPageTitle", { title: mealPlan.title })
         .toPromise()
         .then((title) => this.titleService.setTitle(title));
@@ -287,9 +288,9 @@ export class MealPlanPage {
       const target = this.historyStart?.isBefore(floor)
         ? this.historyStart
         : floor;
-      void this.loadHistory(target);
+      this.loadHistory(target);
     } else {
-      void this.loadHistory();
+      this.loadHistory();
     }
   }
 
@@ -334,7 +335,7 @@ export class MealPlanPage {
     const start = monthStart.startOf("month");
     const current = this.historyStart;
     if (current && !start.isBefore(current)) return;
-    void this.loadHistory(start);
+    this.loadHistory(start);
   }
 
   onCalendarVisibleRange([start]: [dayjs.Dayjs, dayjs.Dayjs]) {

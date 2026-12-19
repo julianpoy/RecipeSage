@@ -81,7 +81,7 @@
           }
         </ion-item-group>
       }
-      @if (mealPlans() === undefined) {
+      @if (mealPlans() === undefined && mealPlansLoading()) {
         <null-state loading>
           <ion-spinner virtualSlot="header"></ion-spinner>
           <ion-label virtualSlot="body">
