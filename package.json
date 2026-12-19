@@ -153,7 +153,7 @@
     "tsconfig-paths": "^4.2.0",
     "tslib": "^2.9.1",
     "tsx": "^4.23.16",
-    "uuid": "^14.0.2",
+    "uuid": "^14.0.3",
     "workbox-core": "^7.4.1",
     "workbox-expiration": "^7.4.1",
     "workbox-precaching": "^7.4.1",
