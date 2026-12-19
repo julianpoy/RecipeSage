@@ -118,7 +118,7 @@
     "htmlmetaparser": "^2.1.3",
     "htmlparser2": "^12.0.0",
     "ical-generator": "^11.1.4",
-    "idb": "^8.0.3",
+    "idb": "^8.0.4",
     "ionicons": "8.0.13",
     "ioredis": "^6.0.0",
     "json-stream-stringify": "^3.1.6",
