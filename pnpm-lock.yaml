@@ -366,7 +366,7 @@ importers:
         specifier: ^4.23.16
         version: 4.23.16
       uuid:
-        specifier: ^14.0.2
+        specifier: ^14.0.3
         version: 14.0.3
       workbox-core:
         specifier: ^7.4.1
