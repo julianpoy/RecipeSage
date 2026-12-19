@@ -297,8 +297,8 @@ importers:
         specifier: ^3.3.2
         version: 3.3.2
       oidc-provider:
-        specifier: ^9.16.0
-        version: 9.16.0
+        specifier: ^9.16.1
+        version: 9.16.2
       p-debounce:
         specifier: ^6.0.0
         version: 6.0.0
@@ -574,8 +574,8 @@ importers:
         specifier: ^2.6.13
         version: 2.6.13
       '@types/oidc-provider':
-        specifier: ^9.15.0
-        version: 9.15.0
+        specifier: ^9.16.1
+        version: 9.16.1
       '@types/pdfkit':
         specifier: ^0.17.7
         version: 0.17.7
@@ -6987,8 +6987,8 @@ packages:
   '@types/normalize-package-data@2.4.4':
     resolution: {integrity: sha512-37i+OaWTh9qeK4LSHPsyRC7NahnGotNuZvjLSgcPzblpHB3rrCJxAOgI5gCdKm7coonsaX1Of0ILiTcnZjbfxA==}
 
-  '@types/oidc-provider@9.15.0':
-    resolution: {integrity: sha512-1PlE+aFi09ppHNkMLb99aNEEZa7vc0/dStBzodUUn3IJuyWdfqNIKrsLFHfMQCKaW+3/0dqgzfAasnSIVeoVlw==}
+  '@types/oidc-provider@9.16.1':
+    resolution: {integrity: sha512-MgtYh2L3vlMUxgYSGSYBEz5P9/zJtJg2JTdC4gD+hNhzXtgDGgqT2BjJTQD2pj1Lexwss+ItBNu8+HKOEDffgQ==}
 
   '@types/parse-json@4.0.2':
     resolution: {integrity: sha512-dISoDXWWQwUquiKsyZ4Ng+HX2KsPL7LyHKHQwgGFEA3IaKac4Obd+h2a/a6waisAoepJlBcx9paWqjA8/HVjCw==}
@@ -11085,8 +11085,8 @@ packages:
   ohash@2.0.12:
     resolution: {integrity: sha512-65S/5gk9YSsaRjcyf7Nfa6h/d3E8/1gslpXfI4W7Dxn/oap8IKRuNT5VXkLQ1YFKIEg4apRY4Pj6aiwFzrDdmw==}
 
-  oidc-provider@9.16.0:
-    resolution: {integrity: sha512-sOQVamZ1ueAPcBmgzWPcF5vyWuCzqxK5OnAg/PxUZZJy6B6lk3J26ks0+9LcwDLA0K9n6iaYGVMO7hKGEEtoDQ==}
+  oidc-provider@9.16.2:
+    resolution: {integrity: sha512-u7xTx6ZcnuuGm3DfqVtVSggqk7NZ2ZDf8M5Yi+vp91Dwik9CjtJ1Ow0QmIpD4nA3MI+H7CGVr3Ez0do8AA2Oaw==}
 
   on-finished@2.4.2:
     resolution: {integrity: sha512-ATWUv387i+nLD49EiDoOft5scf32Vsdz3ktrQJG9bi7jRFmaXTssvyvj1EmeKVVgvesbqUtvQQvaS2TpTukAZQ==}
@@ -20761,7 +20761,7 @@ snapshots:
 
   '@types/normalize-package-data@2.4.4': {}
 
-  '@types/oidc-provider@9.15.0':
+  '@types/oidc-provider@9.16.1':
     dependencies:
       '@types/keygrip': 1.0.6
       '@types/koa': 3.0.3
@@ -25464,7 +25464,7 @@ snapshots:
 
   ohash@2.0.12: {}
 
-  oidc-provider@9.16.0:
+  oidc-provider@9.16.2:
     dependencies:
       debug: 4.4.3
       jose: 6.2.19
