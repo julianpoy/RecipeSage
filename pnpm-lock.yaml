@@ -261,7 +261,7 @@ importers:
         specifier: ^11.1.4
         version: 11.1.4(@types/node@26.6.12)(dayjs@1.11.23)(luxon@3.7.2)
       idb:
-        specifier: ^8.0.3
+        specifier: ^8.0.4
         version: 8.0.4
       ionicons:
         specifier: 8.0.13
