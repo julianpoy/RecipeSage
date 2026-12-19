@@ -121,7 +121,7 @@
     "idb": "^8.0.4",
     "ionicons": "8.0.13",
     "ioredis": "^6.0.0",
-    "json-stream-stringify": "^3.1.6",
+    "json-stream-stringify": "^3.1.7",
     "linkify-html": "^4.3.2",
     "linkify-string": "^4.3.2",
     "linkifyjs": "^4.3.3",
