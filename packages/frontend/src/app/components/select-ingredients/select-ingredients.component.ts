@@ -66,7 +66,6 @@ export class SelectIngredientsComponent {
   private translate = inject(TranslateService);
   private utilService = inject(UtilService);
 
-  allSelected = true;
   ingredientBinders: { [index: number]: boolean } = {};
   scaledIngredients: ParsedIngredient[] = [];
   scale: string = "1";
@@ -103,6 +102,12 @@ export class SelectIngredientsComponent {
   selectedIngredients: ParsedIngredient[] = [];
 
   @Output() selectedIngredientsChange = new EventEmitter();
+
+  get allSelected(): boolean {
+    return this.scaledIngredients.every(
+      (_ingredient, index) => this.ingredientBinders[index],
+    );
+  }
 
   get scaleDisplay(): string {
     return applyDecimalNotation(this.scale, this.decimalNotationMode);
@@ -231,13 +236,11 @@ export class SelectIngredientsComponent {
     this.selectedIngredientsChange.emit(this.selectedIngredients);
   }
 
-  resetAll() {
+  toggleAll(selected: boolean) {
     for (let i = 0; i < this.scaledIngredients.length; i++) {
-      this.ingredientBinders[i] = this.allSelected;
+      this.ingredientBinders[i] = selected;
     }
-    this.selectedIngredients = this.allSelected
-      ? [...this.scaledIngredients]
-      : [];
+    this.selectedIngredients = selected ? [...this.scaledIngredients] : [];
 
     this.selectedIngredientsChange.emit(this.selectedIngredients);
   }

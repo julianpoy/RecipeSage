@@ -33,9 +33,8 @@
             <ion-checkbox
               labelPlacement="end"
               justify="start"
-              [(ngModel)]="allSelected"
-              (ngModelChange)="resetAll()"
-              checked="true"
+              [checked]="allSelected"
+              (ionChange)="toggleAll($event.detail.checked)"
             >
               {{ "components.selectIngredients.toggleAll" | translate }}
             </ion-checkbox>
