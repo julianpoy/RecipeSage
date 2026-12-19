@@ -321,7 +321,7 @@ importers:
         specifier: ^0.4.2
         version: 0.4.2(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.12)(@types/react@19.3.0)(magicast@0.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(typescript@6.0.3))
       pug:
-        specifier: ^3.0.3
+        specifier: ^3.0.4
         version: 3.0.4
       rate-limiter-flexible:
         specifier: ^11.2.0
