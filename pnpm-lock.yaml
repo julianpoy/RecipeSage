@@ -222,7 +222,7 @@ importers:
         specifier: ^7.0.3
         version: 7.0.3
       dayjs:
-        specifier: ^1.11.21
+        specifier: ^1.11.23
         version: 1.11.23
       debug:
         specifier: ~4.4.3
