@@ -255,7 +255,17 @@ export class MealPlanItemDetailsModalPage {
 
   async addToShoppingList() {
     const recipeId = this.mealItem.recipe?.id;
-    if (!recipeId) return;
+    if (!recipeId) {
+      const addManualItemToShoppingListModal = await this.modalCtrl.create({
+        component: AddRecipeToShoppingListModalPage,
+        componentProps: {
+          recipes: [],
+          manualItems: [this.mealItem],
+        },
+      });
+      addManualItemToShoppingListModal.present();
+      return;
+    }
 
     // Fetch complete recipe (this page is provided with only topical recipe details)
     const response = await this.addingToShoppingList.run(() =>

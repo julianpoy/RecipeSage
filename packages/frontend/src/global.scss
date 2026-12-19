@@ -166,7 +166,7 @@ ion-list.list-inset:is(.ios, .md)
   ion-item.item
   ion-button[slot="end"]
   ion-icon[slot="icon-only"] {
-  transform: none;
+  transform: none !important;
 }
 
 ion-list.md:not(.list-inset) > ion-list-header.md {
