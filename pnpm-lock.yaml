@@ -303,7 +303,7 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       p-limit:
-        specifier: ^7.2.0
+        specifier: ^7.3.3
         version: 7.3.3
       p-throttle:
         specifier: ^8.1.0
