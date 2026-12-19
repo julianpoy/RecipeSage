@@ -11,15 +11,12 @@
     "custom.regex"
   ],
   "prConcurrentLimit": 5,
-  "minimumReleaseAge": "5 days",
   "minimumReleaseAgePackageManagerSync": true,
   "automergeStrategy": "merge-commit",
   "lockFileMaintenance": {
     "enabled": true,
+    "minimumReleaseAge": "5 days",
     "addLabels": ["agent-review-browser"]
-  },
-  "major": {
-    "minimumReleaseAge": "10 days"
   },
   "customManagers": [
     {
@@ -45,6 +42,14 @@
     }
   ],
   "packageRules": [
+    {
+      "matchPackageNames": ["*"],
+      "minimumReleaseAge": "5 days"
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "10 days"
+    },
     {
       "matchManagers": ["npm"],
       "matchDepTypes": ["dependencies", "devDependencies"],
