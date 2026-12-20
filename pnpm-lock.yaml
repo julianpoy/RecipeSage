@@ -51,8 +51,8 @@ importers:
         specifier: 8.0.1
         version: 8.0.1(@capacitor/core@8.7.1)
       '@capacitor-firebase/messaging':
-        specifier: 8.5.2
-        version: 8.5.2(@capacitor/core@8.7.1)(firebase@12.19.0)
+        specifier: 8.7.0
+        version: 8.7.0(@capacitor/core@8.7.1)(firebase@12.19.0)
       '@capacitor/android':
         specifier: 8.7.1
         version: 8.7.1(@capacitor/core@8.7.1)
@@ -2807,8 +2807,8 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capacitor-firebase/messaging@8.5.2':
-    resolution: {integrity: sha512-6EFxNeU/9teXdlQMmlHdjVqAMq+rr2po8oxLflvGuA6Xy+LPKbKccvamShXnTLjGO30beD6YmERNv5k9SxeGvg==}
+  '@capacitor-firebase/messaging@8.7.0':
+    resolution: {integrity: sha512-KOlfB8y1qNSrR/7qytpKy2scb+SUwJhrSD/rIGytUEFn7YfCBVWdDLMYGsaS9elg1Y5noAu7QX9d1FIWjo1bwg==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
       firebase: ^12.6.0
@@ -16677,7 +16677,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.7.1
 
-  '@capacitor-firebase/messaging@8.5.2(@capacitor/core@8.7.1)(firebase@12.19.0)':
+  '@capacitor-firebase/messaging@8.7.0(@capacitor/core@8.7.1)(firebase@12.19.0)':
     dependencies:
       '@capacitor/core': 8.7.1
     optionalDependencies:
