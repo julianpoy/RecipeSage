@@ -177,11 +177,11 @@ importers:
         specifier: ^11.23.0
         version: 11.23.0(rollup@4.65.0)(webpack@5.113.0)
       '@trpc/client':
-        specifier: ^11.36.6
-        version: 11.36.6(@trpc/server@11.36.6(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(typescript@6.0.3)
+        specifier: ^11.36.15
+        version: 11.37.2(@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(typescript@6.0.3)
       '@trpc/server':
-        specifier: ^11.36.6
-        version: 11.36.6(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)
+        specifier: ^11.36.15
+        version: 11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)
       accept-language:
         specifier: ^3.0.20
         version: 3.0.20
@@ -352,7 +352,7 @@ importers:
         version: 1.0.16
       trpc-to-openapi:
         specifier: ^3.3.0
-        version: 3.3.3(@trpc/server@11.36.6(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7)
+        version: 3.3.3(@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7)
       ts-dedent:
         specifier: ^2.3.0
         version: 2.3.0
@@ -6742,14 +6742,14 @@ packages:
     resolution: {integrity: sha512-/67zpWDBLV+oYAEL682s1ktXL0HgqX76f6gaVGkGnVZlBbm1zd0v4Bz8MFF2GGhoX9rvfq3KSQHubFHwa6w6/Q==}
     engines: {node: '>=12'}
 
-  '@trpc/client@11.36.6':
-    resolution: {integrity: sha512-FRv8GOXAlQfY5F4IX9mhOaz+/d5oeNzLoJJQ53pnhDtlkZmaRC5iJSJbl0qhlV3zsbGZ70Xx8TP2FceCvedppQ==}
+  '@trpc/client@11.37.2':
+    resolution: {integrity: sha512-OjypqhC9UFWAKAkZ0uLHNlnNti7bsClL0rJJb6YAz6igwLY1hWFhCxA81Cf/YIpLjy7L1MlpuwtW164UDxhrnA==}
     peerDependencies:
-      '@trpc/server': 11.36.6
+      '@trpc/server': 11.37.2
       typescript: '>=5.7.2'
 
-  '@trpc/server@11.36.6':
-    resolution: {integrity: sha512-q5aqG53SfWVTBggDQbtEds96BAA4ZAaoQGEPHaAhRlxDVjopdydn3F4zzB2lh7ZkWtBBI55y2hpjedjoT396aA==}
+  '@trpc/server@11.37.2':
+    resolution: {integrity: sha512-JiDQhI5lFWBf2x0uBEVFrKCLaaBGMSCBgM92SCOWH11SHcfw57Uh8GUpV9veYQ7r7y17lrIxOachtxE3kPZt5A==}
     peerDependencies:
       '@types/aws-lambda': '*'
       '@types/express': '*'
@@ -20469,12 +20469,12 @@ snapshots:
       magic-string: 0.30.21
       string.prototype.matchall: 4.1.0
 
-  '@trpc/client@11.36.6(@trpc/server@11.36.6(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(typescript@6.0.3)':
+  '@trpc/client@11.37.2(@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@trpc/server': 11.36.6(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)
+      '@trpc/server': 11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)
       typescript: 6.0.3
 
-  '@trpc/server@11.36.6(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)':
+  '@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)':
     dependencies:
       typescript: 6.0.3
     optionalDependencies:
@@ -27402,9 +27402,9 @@ snapshots:
 
   trough@2.2.0: {}
 
-  trpc-to-openapi@3.3.3(@trpc/server@11.36.6(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7):
+  trpc-to-openapi@3.3.3(@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7):
     dependencies:
-      '@trpc/server': 11.36.6(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)
+      '@trpc/server': 11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)
       co-body: 6.2.0
       h3: 1.15.11
       openapi3-ts: 4.6.2
