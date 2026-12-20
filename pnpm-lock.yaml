@@ -273,13 +273,13 @@ importers:
         specifier: ^3.1.7
         version: 3.1.7
       linkify-html:
-        specifier: ^4.3.2
+        specifier: ^4.4.0
         version: 4.4.0(linkifyjs@4.4.0)
       linkify-string:
-        specifier: ^4.3.2
+        specifier: ^4.4.0
         version: 4.4.0(linkifyjs@4.4.0)
       linkifyjs:
-        specifier: ^4.3.3
+        specifier: ^4.4.0
         version: 4.4.0
       minisearch:
         specifier: ^7.2.0
