@@ -396,7 +396,7 @@ importers:
         specifier: ^7.0.5
         version: 7.0.5
       zod:
-        specifier: ^4.4.3
+        specifier: ^4.6.7
         version: 4.6.7
       zod-openapi:
         specifier: 5.4.6

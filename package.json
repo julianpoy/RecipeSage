@@ -163,7 +163,7 @@
     "yaml": "^2.9.0",
     "yauzl-promise": "^4.0.0",
     "zip-stream": "^7.0.5",
-    "zod": "^4.4.3",
+    "zod": "^4.6.7",
     "zod-openapi": "5.4.6",
     "zone.js": "0.16.4"
   },
