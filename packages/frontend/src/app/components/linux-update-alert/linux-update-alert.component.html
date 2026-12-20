@@ -1,0 +1,18 @@
+<alert-modal
+  [(isOpen)]="isOpen"
+  [header]="'components.linuxUpdateAlert.header' | translate"
+  [message]="
+    'components.linuxUpdateAlert.message'
+      | translate: { version: latestVersion }
+  "
+  [showCancelButton]="false"
+  (confirmed)="isOpen = false"
+>
+  <ng-template>
+    <p>
+      <a [href]="downloadPageUrl" target="_blank" rel="noreferrer noopener">{{
+        downloadPageUrl
+      }}</a>
+    </p>
+  </ng-template>
+</alert-modal>

@@ -18,6 +18,7 @@ export interface ServerConfig {
 }
 
 export const PUBLIC_WEB_ORIGIN = "https://recipesage.com";
+export const DOWNLOAD_PAGE_URL = `${PUBLIC_WEB_ORIGIN}/download`;
 
 export const PROD_API_BASE_URL = "https://api.recipesage.com/";
 export const PROD_GRIP_WS_BASE = "wss://grip.recipesage.com/ws";

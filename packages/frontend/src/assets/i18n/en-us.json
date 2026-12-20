@@ -2665,6 +2665,9 @@
   "components.fontSize.option.PX24": "24px (Larger)",
   "components.fontSize.reset": "Reset",
 
+  "components.linuxUpdateAlert.header": "New version available",
+  "components.linuxUpdateAlert.message": "RecipeSage {{version}} is available. You can download it here:",
+
   "components.signInWithApple.button": "Continue with Apple",
   "components.signInWithApple.interrupted": "Apple sign in was interrupted. Please try again.",
   "components.signInWithApple.failed": "Apple sign in failed. Please try again.",
@@ -2708,6 +2711,7 @@
 
   "services.versionCheck.outOfDate.header": "App is out of date",
   "services.versionCheck.outOfDate.message": "The cached app version is very old. The app will restart to update.",
+  "services.versionCheck.outOfDate.appStoreMessage": "This version of RecipeSage is very old and no longer supported. Unexpected behavior may occur until you update. Please update RecipeSage from the app store.",
   "services.timer.channelName": "Timers",
   "services.timer.notificationBody": "Your timer is done.",
   "services.timer.notificationBodyRecipe": "Your timer for {{recipeTitle}} is done.",
@@ -2755,6 +2759,21 @@
 
   "printViews.recipe.openInRecipeSage": "Click to Open in RecipeSage",
   "printViews.recipe.ingredientsAtScale": "Ingredients at {{scale}}x scale",
+
+  "desktop.unsavedChanges.title": "Unsaved Changes",
+  "desktop.unsavedChanges.leave": "Leave",
+  "desktop.unsavedChanges.stay": "Stay",
+  "desktop.update.required.title": "Update Required",
+  "desktop.update.required.automaticMessage": "This version of RecipeSage ({{version}}) is very old and no longer supported. Unexpected behavior may occur until you update. If you select Update, RecipeSage will download the new version and then restart.",
+  "desktop.update.required.manualMessage": "This version of RecipeSage ({{version}}) is very old and no longer supported. Unexpected behavior may occur until you update. Please download the latest version.",
+  "desktop.update.available.title": "Update Available",
+  "desktop.update.available.message": "A new version of RecipeSage has been downloaded. Restart to apply the update.",
+  "desktop.update.available.messageWithVersion": "A new version of RecipeSage ({{version}}) has been downloaded. Restart to apply the update.",
+  "desktop.update.installUpdate": "Update",
+  "desktop.update.openDownloadPage": "Download Update",
+  "desktop.update.restart": "Restart Now",
+  "desktop.update.later": "Later",
+  "desktop.update.continue": "Continue",
 
   "webextension.action.welcomeHeading": "Welcome!",
   "webextension.action.welcomeSubtitle": "You are logged out.",

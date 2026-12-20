@@ -26,7 +26,7 @@ import {
   IS_SELFHOST,
 } from "../environments/environment";
 
-import { UtilService, RouteMap } from "./services/util.service";
+import { AuthType, UtilService, RouteMap } from "./services/util.service";
 import { NavListService, type NavPage } from "./services/nav-list.service";
 import { NativeTabBarService } from "./services/native-tab-bar.service";
 import { IS_NATIVE_IOS } from "./utils/isNativeIOS";
@@ -53,11 +53,13 @@ import { SyncService } from "./services/sync.service";
 import { appIdbStorageManager } from "./utils/appIdbStorageManager";
 import { getRoutePattern } from "./utils/getRoutePattern";
 import { getElectronAPI } from "./utils/electron";
+import { SSO_PENDING_PROVIDER_KEY } from "./utils/ssoRedirect";
 import { showLocalNotification } from "./utils/showLocalNotification";
 import { getAppVersion } from "./utils/getAppVersion";
 import { SHARED_UI_IMPORTS } from "./providers/shared-ui.provider";
 import { CookingToolbarComponent } from "./components/cooking-toolbar/cooking-toolbar.component";
 import { TimersToolbarComponent } from "./components/timers-toolbar/timers-toolbar.component";
+import { LinuxUpdateAlertComponent } from "./components/linux-update-alert/linux-update-alert.component";
 import { VersionCheckService } from "./services/versioncheck.service";
 import { NativePrintTutorialService } from "./services/native-print-tutorial.service";
 import { DeepLinkService } from "./services/deep-link.service";
@@ -110,6 +112,7 @@ import { addIcons } from "ionicons";
     ...SHARED_UI_IMPORTS,
     CookingToolbarComponent,
     TimersToolbarComponent,
+    LinuxUpdateAlertComponent,
     IonApp,
     IonSplitPane,
     IonMenu,
@@ -215,6 +218,7 @@ export class AppComponent {
 
     this.translate.onLangChange.subscribe((params) => {
       (window as any).currentRSLanguage = params.lang;
+      getElectronAPI()?.setLanguage(params.lang);
       this.updateLocalDbUpgradeMessages();
     });
     const languagePref =
@@ -222,6 +226,7 @@ export class AppComponent {
     const language = languagePref || this.utilService.getAppBrowserLang();
     this.translate.setFallbackLang(SupportedLanguages.EN_US);
     this.translate.use(language);
+    getElectronAPI()?.setLanguage(language);
     this.utilService.setHtmlBrowserLang(language);
 
     const fontSize =
@@ -252,6 +257,7 @@ export class AppComponent {
     }
 
     this.initDesktopNotifications();
+    this.initDesktopSignIn();
 
     this.updateNavList();
     this.updateIsLoggedIn();
@@ -335,6 +341,16 @@ export class AppComponent {
     electronAPI.onNotificationClick((route) => {
       this.ngZone.run(() => {
         void this.router.navigateByUrl(route);
+      });
+    });
+  }
+
+  private initDesktopSignIn() {
+    getElectronAPI()?.onUnhandledAuthCode(() => {
+      if (!localStorage.getItem(SSO_PENDING_PROVIDER_KEY)) return;
+
+      this.ngZone.run(() => {
+        this.navCtrl.navigateRoot(RouteMap.AuthPage.getPath(AuthType.Login));
       });
     });
   }

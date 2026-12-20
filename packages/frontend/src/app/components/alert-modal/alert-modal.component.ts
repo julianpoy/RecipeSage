@@ -29,6 +29,7 @@ export class AlertModalComponent {
   })
   header!: string;
   @Input() message?: string;
+  @Input() showCancelButton = true;
   @Input() cancelLabel?: string;
   @Input() confirmLabel?: string;
   @Input() focusInputOnOpen = false;
