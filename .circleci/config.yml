@@ -535,7 +535,7 @@ jobs:
   android_build:
     resource_class: large
     docker:
-      - image: cimg/android:2026.08.1-node
+      - image: cimg/android:2026.11.4-node
     steps:
       - checkout
       - node/install:
