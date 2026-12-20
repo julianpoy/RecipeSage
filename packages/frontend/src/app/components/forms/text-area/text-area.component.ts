@@ -5,6 +5,7 @@ import {
   Input,
   ViewChild,
   forwardRef,
+  inject,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
@@ -26,6 +27,8 @@ let nextId = 0;
   ],
 })
 export class TextAreaComponent implements ControlValueAccessor, AfterViewInit {
+  private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
   @Input() label?: string;
   @Input() ariaLabel?: string;
   @Input() placeholder?: string;
@@ -92,7 +95,10 @@ export class TextAreaComponent implements ControlValueAccessor, AfterViewInit {
   private resize() {
     if (!this.autoGrow || !this.controlRef) return;
     const el = this.controlRef.nativeElement;
+    const host = this.elementRef.nativeElement;
+    host.style.minHeight = `${host.offsetHeight}px`;
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
+    host.style.minHeight = "";
   }
 }
