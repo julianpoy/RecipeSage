@@ -5,6 +5,19 @@ export interface DesktopNotification {
   route?: string;
 }
 
+export interface ScheduledTimerAlarm {
+  id: number;
+  endsAt: number;
+  title: string;
+  body: string;
+  sound: string;
+}
+
+export interface RingingTimerAlarm {
+  id: number;
+  sound: string;
+}
+
 export interface ElectronAPI {
   isDesktop: true;
   setLanguage: (language: string) => Promise<void>;
@@ -16,6 +29,13 @@ export interface ElectronAPI {
   writeCachedImageFile: (cachePath: string, data: Uint8Array) => Promise<void>;
   deleteCachedImageFile: (cachePath: string) => Promise<void>;
   showNotification: (notification: DesktopNotification) => Promise<void>;
+  scheduleTimerAlarm: (alarm: ScheduledTimerAlarm) => Promise<void>;
+  cancelTimerAlarm: (id: number) => Promise<void>;
+  getRingingTimerAlarms: () => Promise<RingingTimerAlarm[]>;
+  onTimerAlarmRing: (
+    callback: (alarm: RingingTimerAlarm) => void,
+  ) => () => void;
+  onTimerAlarmStop: (callback: (id: number) => void) => () => void;
   onNotificationClick: (callback: (route: string) => void) => () => void;
 }
 

@@ -31,6 +31,7 @@ import {
   RecipeDetailsLayoutOptions,
   StartPageOptions,
   SupportedLanguages,
+  TimerPreferenceKey,
 } from "@recipesage/util/shared";
 import { OfflineModeService } from "../../../services/offline-mode.service";
 import {
@@ -43,13 +44,16 @@ import {
 } from "../../../services/quick-tutorial.service";
 import { SwCommunicationService } from "../../../services/sw-communication.service";
 import { FontSizeModalComponent } from "../../../components/font-size-modal/font-size-modal.component";
+import { TimerSoundModalComponent } from "../../../components/timer-sound-modal/timer-sound-modal.component";
 import { LogoutService } from "../../../services/logout.service";
 import { EventName, EventService } from "../../../services/event.service";
 import { RecipeCompletionTrackerService } from "../../../services/recipe-completion-tracker.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { TimerService } from "../../../services/timer.service";
 import { DebugStoreService } from "../../../services/debugStore.service";
 import { DEBUG_DUMP_PUBLIC_KEY } from "../../../utils/localDb/DEBUG_DUMP_PUBLIC_KEY";
 import { downloadBlobpartsAsFile } from "../../../utils/downloadBlobpartsAsFile";
+import { getTimerSound } from "../../../utils/getTimerSound";
 import { IS_NATIVE_IOS } from "../../../utils/isNativeIOS";
 import {
   IonHeader,
@@ -65,6 +69,7 @@ import {
   IonItem,
   IonIcon,
   IonLabel,
+  IonNote,
   IonToggle,
   IonSelect,
   IonSelectOption,
@@ -91,6 +96,7 @@ import {
   syncOutline,
   tabletLandscapeOutline,
   textOutline,
+  timerOutline,
   trashBinOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -116,6 +122,7 @@ import { addIcons } from "ionicons";
     IonItem,
     IonIcon,
     IonLabel,
+    IonNote,
     IonToggle,
     IonSelect,
     IonSelectOption,
@@ -139,6 +146,7 @@ export class SettingsPage implements OnDestroy {
   );
   private debugStoreService = inject(DebugStoreService);
   private offlineModeService = inject(OfflineModeService);
+  timerService = inject(TimerService);
 
   preferences = this.preferencesService.preferences;
   preferenceKeys = GlobalPreferenceKey;
@@ -147,6 +155,8 @@ export class SettingsPage implements OnDestroy {
   recipeLayoutOptions = RecipeDetailsLayoutOptions;
   myRecipesPreferenceKeys = MyRecipesPreferenceKey;
   includeFriendsOptions = MyRecipesIncludeFriendsOptions;
+  timerPreferenceKeys = TimerPreferenceKey;
+  getTimerSound = getTimerSound;
 
   offlineModeEnabled = this.offlineModeService.enabled;
 
@@ -197,6 +207,7 @@ export class SettingsPage implements OnDestroy {
       syncOutline,
       tabletLandscapeOutline,
       textOutline,
+      timerOutline,
       trashBinOutline,
     });
     try {
@@ -504,6 +515,23 @@ export class SettingsPage implements OnDestroy {
     this.preferencesService.save();
 
     this.utilService.setAppTheme(this.preferences[GlobalPreferenceKey.Theme]);
+  }
+
+  async showTimerSoundModal() {
+    const timerSoundModal = await this.modalCtrl.create({
+      component: TimerSoundModalComponent,
+      componentProps: {
+        timerSound: this.preferences[TimerPreferenceKey.Sound],
+      },
+    });
+
+    await timerSoundModal.present();
+
+    const { data } = await timerSoundModal.onDidDismiss();
+    if (!data) return;
+
+    this.preferences[TimerPreferenceKey.Sound] = data.timerSound;
+    this.preferencesService.save();
   }
 
   startPageChanged() {

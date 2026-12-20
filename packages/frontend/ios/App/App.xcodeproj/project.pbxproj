@@ -20,7 +20,13 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		A7E1000000000000000000A2 /* TimerAlarmPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E1000000000000000000A1 /* TimerAlarmPlugin.swift */; };
 		A7E1000000000000000000B2 /* AppBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E1000000000000000000B1 /* AppBridgeViewController.swift */; };
-		A7E1000000000000000000C2 /* timer_alarm.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7E1000000000000000000C1 /* timer_alarm.wav */; };
+		A7E100000000000000000202 /* timer_alarm_marimba.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7E100000000000000000201 /* timer_alarm_marimba.wav */; };
+		A7E100000000000000000212 /* timer_alarm_osmium.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7E100000000000000000211 /* timer_alarm_osmium.wav */; };
+		A7E100000000000000000222 /* timer_alarm_oxygen.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7E100000000000000000221 /* timer_alarm_oxygen.wav */; };
+		A7E100000000000000000232 /* timer_alarm_carbon.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7E100000000000000000231 /* timer_alarm_carbon.wav */; };
+		A7E100000000000000000242 /* timer_alarm_nudge.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7E100000000000000000241 /* timer_alarm_nudge.wav */; };
+		A7E100000000000000000252 /* timer_alarm_rise.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7E100000000000000000251 /* timer_alarm_rise.wav */; };
+		A7E100000000000000000262 /* timer_alarm_drip.wav in Resources */ = {isa = PBXBuildFile; fileRef = A7E100000000000000000261 /* timer_alarm_drip.wav */; };
 		A7E1000000000000000000D2 /* AlarmKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7E1000000000000000000D1 /* AlarmKit.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		AABB00000000000000000002 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = AABB00000000000000000001 /* GoogleService-Info.plist */; };
 		AABB00000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AABB00000000000000000003 /* PrivacyInfo.xcprivacy */; };
@@ -66,7 +72,13 @@
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		A7E1000000000000000000A1 /* TimerAlarmPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerAlarmPlugin.swift; sourceTree = "<group>"; };
 		A7E1000000000000000000B1 /* AppBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBridgeViewController.swift; sourceTree = "<group>"; };
-		A7E1000000000000000000C1 /* timer_alarm.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = timer_alarm.wav; sourceTree = "<group>"; };
+		A7E100000000000000000201 /* timer_alarm_marimba.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = timer_alarm_marimba.wav; sourceTree = "<group>"; };
+		A7E100000000000000000211 /* timer_alarm_osmium.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = timer_alarm_osmium.wav; sourceTree = "<group>"; };
+		A7E100000000000000000221 /* timer_alarm_oxygen.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = timer_alarm_oxygen.wav; sourceTree = "<group>"; };
+		A7E100000000000000000231 /* timer_alarm_carbon.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = timer_alarm_carbon.wav; sourceTree = "<group>"; };
+		A7E100000000000000000241 /* timer_alarm_nudge.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = timer_alarm_nudge.wav; sourceTree = "<group>"; };
+		A7E100000000000000000251 /* timer_alarm_rise.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = timer_alarm_rise.wav; sourceTree = "<group>"; };
+		A7E100000000000000000261 /* timer_alarm_drip.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = timer_alarm_drip.wav; sourceTree = "<group>"; };
 		A7E1000000000000000000D1 /* AlarmKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AlarmKit.framework; path = System/Library/Frameworks/AlarmKit.framework; sourceTree = SDKROOT; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		AABB00000000000000000001 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
@@ -140,7 +152,13 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				A7E1000000000000000000B1 /* AppBridgeViewController.swift */,
 				A7E1000000000000000000A1 /* TimerAlarmPlugin.swift */,
-				A7E1000000000000000000C1 /* timer_alarm.wav */,
+				A7E100000000000000000201 /* timer_alarm_marimba.wav */,
+				A7E100000000000000000211 /* timer_alarm_osmium.wav */,
+				A7E100000000000000000221 /* timer_alarm_oxygen.wav */,
+				A7E100000000000000000231 /* timer_alarm_carbon.wav */,
+				A7E100000000000000000241 /* timer_alarm_nudge.wav */,
+				A7E100000000000000000251 /* timer_alarm_rise.wav */,
+				A7E100000000000000000261 /* timer_alarm_drip.wav */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -259,7 +277,13 @@
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				AABB00000000000000000002 /* GoogleService-Info.plist in Resources */,
 				AABB00000000000000000004 /* PrivacyInfo.xcprivacy in Resources */,
-				A7E1000000000000000000C2 /* timer_alarm.wav in Resources */,
+				A7E100000000000000000202 /* timer_alarm_marimba.wav in Resources */,
+				A7E100000000000000000212 /* timer_alarm_osmium.wav in Resources */,
+				A7E100000000000000000222 /* timer_alarm_oxygen.wav in Resources */,
+				A7E100000000000000000232 /* timer_alarm_carbon.wav in Resources */,
+				A7E100000000000000000242 /* timer_alarm_nudge.wav in Resources */,
+				A7E100000000000000000252 /* timer_alarm_rise.wav in Resources */,
+				A7E100000000000000000262 /* timer_alarm_drip.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

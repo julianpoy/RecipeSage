@@ -1,4 +1,5 @@
 import { app, BrowserWindow, type Event } from "electron";
+import { timerAlarms } from "./timerAlarms";
 
 function closeWindow(window: BrowserWindow): Promise<boolean> {
   return new Promise((resolve) => {
@@ -17,6 +18,10 @@ function closeWindow(window: BrowserWindow): Promise<boolean> {
 }
 
 export async function closeAllWindows(): Promise<boolean> {
+  if (!timerAlarms.confirmStop(BrowserWindow.getFocusedWindow() ?? undefined)) {
+    return false;
+  }
+
   const preventQuit = (event: Event) => event.preventDefault();
   app.on("before-quit", preventQuit);
 

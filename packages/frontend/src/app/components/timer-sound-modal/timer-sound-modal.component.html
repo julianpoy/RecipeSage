@@ -1,0 +1,53 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      {{ "components.timerSound.title" | translate }}
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grouped-content">
+  <ion-list inset="true">
+    <ion-radio-group [(ngModel)]="timerSound">
+      @for (option of timerSoundOptions; track option) {
+        <ion-item>
+          <ion-radio labelPlacement="end" justify="start" [value]="option">
+            {{ timerSounds[option].labelKey | translate }}
+          </ion-radio>
+          @if (playingSound === option) {
+            <ion-button
+              (click)="stopPreview()"
+              slot="end"
+              fill="clear"
+              [attr.aria-label]="'components.timerSound.stop' | translate"
+            >
+              <ion-icon name="stop" slot="icon-only"></ion-icon>
+            </ion-button>
+          } @else {
+            <ion-button
+              (click)="playPreview(option)"
+              slot="end"
+              fill="clear"
+              [attr.aria-label]="'components.timerSound.play' | translate"
+            >
+              <ion-icon name="play" slot="icon-only"></ion-icon>
+            </ion-button>
+          }
+        </ion-item>
+      }
+    </ion-radio-group>
+  </ion-list>
+</ion-content>
+
+<ion-footer>
+  <ion-button (click)="save()" fill="clear" class="ion-float-end">
+    <ion-label>
+      {{ "generic.okay" | translate }}
+    </ion-label>
+  </ion-button>
+  <ion-button (click)="cancel()" fill="clear" class="ion-float-end">
+    <ion-label>
+      {{ "generic.cancel" | translate }}
+    </ion-label>
+  </ion-button>
+</ion-footer>

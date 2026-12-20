@@ -37,18 +37,21 @@
 
 .item {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   flex-shrink: 0;
-  max-width: 220px;
-  padding-inline-start: 12px;
+  justify-content: center;
+  width: 110px;
+  min-height: 40px;
+  padding: 0 12px;
 
+  border: 0;
   border-radius: 20px;
   background: var(--ion-color-light);
   color: var(--ion-color-light-contrast);
-
-  ion-button {
-    color: inherit;
-  }
+  font: inherit;
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
 }
 
 .item.finished {
@@ -56,21 +59,42 @@
   color: var(--ion-color-danger-contrast);
 }
 
-.details {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.2;
-}
-
 .label {
+  --scroll-end: min(0px, 100cqi - 100%);
+
+  container-type: inline-size;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 0.75rem;
+
+  &:dir(rtl) {
+    --scroll-end: max(0px, 100% - 100cqi);
+  }
+}
+
+.label-text {
+  display: inline-block;
+  animation: scroll-label 8s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes scroll-label {
+  0%,
+  20% {
+    transform: none;
+  }
+
+  80%,
+  100% {
+    transform: translateX(var(--scroll-end));
+  }
 }
 
 .remaining {
+  font-size: 1rem;
   font-weight: bold;
   font-variant-numeric: tabular-nums;
 }

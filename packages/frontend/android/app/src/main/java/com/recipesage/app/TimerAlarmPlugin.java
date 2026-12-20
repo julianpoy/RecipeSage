@@ -21,8 +21,17 @@ public class TimerAlarmPlugin extends Plugin {
         String body = call.getString("body");
         String stopLabel = call.getString("stopLabel");
         String channelName = call.getString("channelName");
-        if (id == null || endsAt == null || title == null || body == null || stopLabel == null || channelName == null) {
-            call.reject("id, endsAt, title, body, stopLabel and channelName are required");
+        String sound = call.getString("sound");
+        if (
+            id == null ||
+            endsAt == null ||
+            title == null ||
+            body == null ||
+            stopLabel == null ||
+            channelName == null ||
+            sound == null
+        ) {
+            call.reject("id, endsAt, title, body, stopLabel, channelName and sound are required");
             return;
         }
 
@@ -33,14 +42,15 @@ public class TimerAlarmPlugin extends Plugin {
             return;
         }
 
-        TimerAlarmReceiver.createChannel(context, channelName);
+        TimerAlarmReceiver.createChannel(context, sound, channelName);
 
         Intent ringIntent = new Intent(context, TimerAlarmReceiver.class)
             .setAction(TimerAlarmReceiver.ACTION_RING)
             .putExtra(TimerAlarmReceiver.EXTRA_ID, id.intValue())
             .putExtra(TimerAlarmReceiver.EXTRA_TITLE, title)
             .putExtra(TimerAlarmReceiver.EXTRA_BODY, body)
-            .putExtra(TimerAlarmReceiver.EXTRA_STOP_LABEL, stopLabel);
+            .putExtra(TimerAlarmReceiver.EXTRA_STOP_LABEL, stopLabel)
+            .putExtra(TimerAlarmReceiver.EXTRA_SOUND, sound);
         PendingIntent ringPendingIntent = PendingIntent.getBroadcast(
             context,
             id,

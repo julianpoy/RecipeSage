@@ -50,8 +50,9 @@ public class TimerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
               let endsAt = call.getDouble("endsAt"),
               let title = call.getString("title"),
               let stopLabel = call.getString("stopLabel"),
+              let sound = call.getString("sound"),
               let alarmId = alarmId(for: id) else {
-            call.reject("id, endsAt, title and stopLabel are required")
+            call.reject("id, endsAt, title, stopLabel and sound are required")
             return
         }
 
@@ -59,8 +60,7 @@ public class TimerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
             do {
                 let alarmManager = AlarmManager.shared
                 if try alarmManager.alarms.contains(where: { $0.id == alarmId }) {
-                    call.resolve()
-                    return
+                    try? alarmManager.cancel(id: alarmId)
                 }
 
                 let attributes = AlarmAttributes<TimerAlarmMetadata>(
@@ -71,7 +71,7 @@ public class TimerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
                 let configuration = AlarmManager.AlarmConfiguration<TimerAlarmMetadata>.alarm(
                     schedule: .fixed(Date(timeIntervalSince1970: endsAt / 1000)),
                     attributes: attributes,
-                    sound: .named("timer_alarm.wav")
+                    sound: .named("\(sound).wav")
                 )
                 _ = try await alarmManager.schedule(id: alarmId, configuration: configuration)
                 call.resolve()

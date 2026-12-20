@@ -7,6 +7,7 @@ export interface TimerAlarmScheduleOptions {
   body: string;
   stopLabel: string;
   channelName: string;
+  sound: string;
 }
 
 export interface TimerAlarmPlugin {
@@ -16,4 +17,7 @@ export interface TimerAlarmPlugin {
   cancel(options: { id: number }): Promise<void>;
 }
 
-export const TimerAlarm = registerPlugin<TimerAlarmPlugin>("TimerAlarm");
+export const TimerAlarm = registerPlugin<TimerAlarmPlugin>("TimerAlarm", {
+  web: () =>
+    import("./DesktopTimerAlarm").then((m) => new m.DesktopTimerAlarm()),
+});
