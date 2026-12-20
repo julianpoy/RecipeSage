@@ -496,7 +496,7 @@
       </ion-list>
     </div>
   </ion-content>
-} @else if (loading || !me()) {
+} @else if (loading) {
   <ion-content [fullscreen]="true">
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
@@ -504,5 +504,9 @@
         <p>{{ "pages.account.loading" | translate }}</p>
       </ion-label>
     </null-state>
+  </ion-content>
+} @else {
+  <ion-content [fullscreen]="true">
+    <load-error (retry)="load()"></load-error>
   </ion-content>
 }

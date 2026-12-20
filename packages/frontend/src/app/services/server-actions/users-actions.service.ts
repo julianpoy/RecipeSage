@@ -24,6 +24,12 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
+  getMe(
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["users"]["getMe"] | undefined> {
+    return this.passThrough(() => this.trpc.users.getMe.query(), errorHandlers);
+  }
+
   getMyFriends(
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["getMyFriends"] | undefined> {
@@ -47,9 +53,8 @@ export class UsersActionsService extends ActionsBase {
   getMyStats(
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["getMyStats"] | undefined> {
-    return this.executeQuery(
+    return this.passThrough(
       () => this.trpc.users.getMyStats.query(),
-      async () => getKvStoreEntry(KVStoreKeys.MyStats),
       errorHandlers,
     );
   }

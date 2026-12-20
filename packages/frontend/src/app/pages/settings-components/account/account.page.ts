@@ -1,9 +1,7 @@
 import {
   Component,
-  EffectRef,
-  Signal,
-  effect,
   inject,
+  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import { AlertController, NavController } from "@ionic/angular";
@@ -18,7 +16,6 @@ import {
 import { CapabilitiesService } from "../../../services/capabilities.service";
 import { getQueryParam } from "../../../utils/queryParams";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import { RefreshableSignal } from "../../../services/server-actions/actions-base";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "@recipesage/trpc";
 
@@ -27,6 +24,7 @@ import { appIdbStorageManager } from "../../../utils/appIdbStorageManager";
 import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import {
   IonHeader,
   IonToolbar,
@@ -54,6 +52,7 @@ import {
   imports: [
     ...SHARED_UI_IMPORTS,
     NullStateComponent,
+    LoadErrorComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -82,8 +81,8 @@ export class AccountPage {
   defaultBackHref: string = RouteMap.SettingsPage.getPath();
   contributePath: string = RouteMap.ContributePage.getPath();
 
-  private meQuery: RefreshableSignal<RouterOutputs["users"]["getMe"]>;
-  me: Signal<RouterOutputs["users"]["getMe"] | undefined>;
+  me = signal<RouterOutputs["users"]["getMe"] | undefined>(undefined);
+  private resetToken = getQueryParam("token");
 
   myStats: RouterOutputs["users"]["getMyStats"] | null = null;
 
@@ -114,52 +113,44 @@ export class AccountPage {
   > = {};
 
   constructor() {
-    const resetToken = getQueryParam("token");
-    if (resetToken) localStorage.setItem("token", resetToken);
+    if (this.resetToken) localStorage.setItem("token", this.resetToken);
 
-    this.meQuery = this.serverActionsService.users.getMeAsSignal();
-    this.me = this.meQuery.value;
+    this.load();
+  }
 
-    let meRef: EffectRef;
-    meRef = effect(() => {
-      const me = this.me();
-      if (!me) return;
-      meRef.destroy();
+  async load() {
+    this.loading = true;
 
-      void (async () => {
-        if (resetToken) {
-          const lastUserId = await appIdbStorageManager.getLastSessionUserId();
-          if (lastUserId !== me.id) {
-            await appIdbStorageManager.deleteAllData();
-          }
-          await appIdbStorageManager.setSession({
-            userId: me.id,
-            email: me.email,
-            token: resetToken,
-          });
-        }
-
-        this.name = me.name;
-        this.email = me.email;
-      })();
-
-      this.buildCapabilitySubscriptions();
-    });
-
-    Promise.all([
+    const [me, myStats, myCreditUsage] = await Promise.all([
+      this.serverActionsService.users.getMe(),
       this.serverActionsService.users.getMyStats(),
       this.serverActionsService.users.getMyCreditUsage(),
       this.capabilitiesService.updateCapabilities(),
-    ])
-      .then(([myStats, myCreditUsage]) => {
-        if (myStats) this.myStats = myStats;
-        if (myCreditUsage) this.myCreditUsage = myCreditUsage;
+    ]);
 
-        this.buildCapabilitySubscriptions();
-      })
-      .finally(() => {
-        this.loading = false;
-      });
+    if (me) {
+      if (this.resetToken) {
+        const lastUserId = await appIdbStorageManager.getLastSessionUserId();
+        if (lastUserId !== me.id) {
+          await appIdbStorageManager.deleteAllData();
+        }
+        await appIdbStorageManager.setSession({
+          userId: me.id,
+          email: me.email,
+          token: this.resetToken,
+        });
+        this.resetToken = undefined;
+      }
+
+      this.name = me.name;
+      this.email = me.email;
+      this.me.set(me);
+    }
+    if (myStats) this.myStats = myStats;
+    if (myCreditUsage) this.myCreditUsage = myCreditUsage;
+
+    this.buildCapabilitySubscriptions();
+    this.loading = false;
   }
 
   buildCapabilitySubscriptions() {
