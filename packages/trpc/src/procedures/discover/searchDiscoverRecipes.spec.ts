@@ -226,6 +226,7 @@ describe("searchDiscoverRecipes", () => {
         ratingCount: 1,
         ratingScore: 3.08,
         saveCount: 2,
+        saves: { create: [{ userId: user.id }, { userId: user2.id }] },
       });
       const middle = await createActive(user.id, {
         language,
@@ -242,14 +243,7 @@ describe("searchDiscoverRecipes", () => {
         ratingCount: 1,
         ratingScore: 3.42,
         saveCount: 1,
-      });
-
-      await prisma.discoverRecipeSave.createMany({
-        data: [
-          { discoverRecipeId: oldest.id, userId: user.id },
-          { discoverRecipeId: oldest.id, userId: user2.id },
-          { discoverRecipeId: newest.id, userId: user.id },
-        ],
+        saves: { create: [{ userId: user.id }] },
       });
 
       const byNewest = await anonymousTrpc.discover.searchDiscoverRecipes({
