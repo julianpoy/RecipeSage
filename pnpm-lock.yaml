@@ -387,7 +387,7 @@ importers:
         specifier: ^1.6.11
         version: 1.6.11
       yaml:
-        specifier: ^2.9.0
+        specifier: ^2.9.1
         version: 2.9.1
       yauzl-promise:
         specifier: ^4.0.0
