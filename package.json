@@ -236,7 +236,7 @@
     "@vitest/eslint-plugin": "^1.6.28",
     "@vitest/ui": "5.1.2",
     "angular-eslint": "22.8.0",
-    "astro": "^7.5.1",
+    "astro": "^7.5.2",
     "astro-eslint-parser": "^3.2.0",
     "copy-webpack-plugin": "^14.0.0",
     "electron": "^45.6.1",
