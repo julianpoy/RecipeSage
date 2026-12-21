@@ -14,6 +14,7 @@ import {
   AuthType,
 } from "../../../services/util.service";
 import { CapabilitiesService } from "../../../services/capabilities.service";
+import { getQueryParam } from "../../../utils/queryParams";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "@recipesage/trpc";
@@ -81,6 +82,7 @@ export class AccountPage {
   contributePath: string = RouteMap.ContributePage.getPath();
 
   me = signal<RouterOutputs["users"]["getMe"] | undefined>(undefined);
+  private resetToken = getQueryParam("token");
 
   myStats: RouterOutputs["users"]["getMyStats"] | null = null;
 
@@ -111,6 +113,8 @@ export class AccountPage {
   > = {};
 
   constructor() {
+    if (this.resetToken) localStorage.setItem("token", this.resetToken);
+
     this.load();
   }
 
@@ -125,6 +129,19 @@ export class AccountPage {
     ]);
 
     if (me) {
+      if (this.resetToken) {
+        const lastUserId = await appIdbStorageManager.getLastSessionUserId();
+        if (lastUserId !== me.id) {
+          await appIdbStorageManager.deleteAllData();
+        }
+        await appIdbStorageManager.setSession({
+          userId: me.id,
+          email: me.email,
+          token: this.resetToken,
+        });
+        this.resetToken = undefined;
+      }
+
       this.name = me.name;
       this.email = me.email;
       this.me.set(me);

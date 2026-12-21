@@ -1,6 +1,9 @@
 import { prisma } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
-import { hashPasswordResetToken } from "@recipesage/util/server/general";
+import {
+  config,
+  hashPasswordResetToken,
+} from "@recipesage/util/server/general";
 import { anonymousTrpc } from "../../testutils";
 
 const { sendPasswordResetEmailMock } = vi.hoisted(() => ({
@@ -21,6 +24,7 @@ describe("forgotPassword", () => {
 
   beforeEach(() => {
     sendPasswordResetEmailMock.mockClear();
+    config.passwordReset.useLegacyLinks = false;
   });
 
   afterEach(async () => {
@@ -123,6 +127,41 @@ describe("forgotPassword", () => {
         where: { userId: user.id },
       });
       expect(resetTokens.length).toEqual(1);
+    });
+  });
+
+  describe("legacy links", () => {
+    test("sends a session link to the account page and creates no reset token", async () => {
+      config.passwordReset.useLegacyLinks = true;
+
+      const email = faker.internet.email().toLowerCase();
+      const user = await prisma.user.create({
+        data: {
+          name: faker.person.fullName(),
+          email,
+        },
+      });
+      createdEmails.push(email);
+
+      const response = await anonymousTrpc.users.forgotPassword({ email });
+      expect(response).toEqual("Email sent");
+
+      const resetTokens = await prisma.passwordResetToken.findMany({
+        where: { userId: user.id },
+      });
+      expect(resetTokens.length).toEqual(0);
+
+      const sessions = await prisma.session.findMany({
+        where: { userId: user.id },
+      });
+      expect(sessions.length).toEqual(1);
+
+      expect(sendPasswordResetEmailMock).toHaveBeenCalledTimes(1);
+      const resetLink = new URL(
+        sendPasswordResetEmailMock.mock.calls[0][0].resetLink,
+      );
+      expect(resetLink.pathname).toEqual("/app/settings/account");
+      expect(resetLink.searchParams.get("token")).toEqual(sessions[0].token);
     });
   });
 

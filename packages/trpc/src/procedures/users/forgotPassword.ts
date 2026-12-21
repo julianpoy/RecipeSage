@@ -3,7 +3,10 @@ import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
+  SessionType,
+  config,
   generatePasswordResetToken,
+  generateSession,
   getAppUrl,
   sendPasswordResetEmail,
 } from "@recipesage/util/server/general";
@@ -38,9 +41,14 @@ export const forgotPassword = publicProcedure
       });
     }
 
-    const token = await generatePasswordResetToken(user.id);
-
-    const resetLink = getAppUrl(`/reset-password?token=${token}`);
+    let resetLink: string;
+    if (config.passwordReset.useLegacyLinks) {
+      const session = await generateSession(user.id, SessionType.User);
+      resetLink = getAppUrl(`/settings/account?token=${session.token}`);
+    } else {
+      const token = await generatePasswordResetToken(user.id);
+      resetLink = getAppUrl(`/reset-password?token=${token}`);
+    }
 
     await sendPasswordResetEmail({
       toAddresses: [user.email],
