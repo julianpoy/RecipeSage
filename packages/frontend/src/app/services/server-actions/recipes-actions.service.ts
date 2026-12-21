@@ -483,7 +483,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.createRecipe.mutate(input),
       (result) => {
-        void this.syncService.syncRecipe(result.id);
+        this.syncService.syncRecipe(result.id);
         this.events.publish(EventName.RecipeCreated);
       },
       errorHandlers,
@@ -496,7 +496,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.createExampleRecipes.mutate(),
       () => {
-        void this.syncService.syncRecipes();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.RecipeCreated);
       },
       errorHandlers,
@@ -510,7 +510,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.updateRecipe.mutate(input),
       (result) => {
-        void this.syncService.syncRecipe(result.id);
+        this.syncService.syncRecipe(result.id);
         this.events.publish(EventName.RecipeUpdated);
       },
       errorHandlers,
@@ -524,7 +524,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.deleteRecipe.mutate(input),
       () => {
-        void this.syncService.syncRecipes();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.RecipeDeleted);
       },
       errorHandlers,
@@ -538,7 +538,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.deleteRecipesByIds.mutate(input),
       () => {
-        void this.syncService.syncRecipes();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.RecipeDeleted);
       },
       errorHandlers,
@@ -552,7 +552,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.deleteRecipesByLabelIds.mutate(input),
       () => {
-        void this.syncService.syncRecipes();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.RecipeDeleted);
       },
       errorHandlers,
@@ -565,7 +565,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.deleteAllRecipes.mutate(),
       () => {
-        void this.syncService.syncRecipes();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.RecipeDeleted);
       },
       errorHandlers,

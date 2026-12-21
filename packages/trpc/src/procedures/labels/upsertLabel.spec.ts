@@ -1,6 +1,13 @@
 import { prisma } from "@recipesage/prisma";
 import { recipeFactory } from "@recipesage/util/server/general";
-import { test } from "../../testutils";
+import {
+  test,
+  createLegacyRecipe,
+  createLabelWithCleanTitle,
+  createLabelGroupForUser,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 describe("upsertLabel", () => {
   test("attaches the label to the caller's own recipes", async ({
@@ -90,5 +97,45 @@ describe("upsertLabel", () => {
         addToRecipeIds: null,
       }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  test("updates syncUpdatedAt only for the recipes a label is added to", async ({
+    trpc,
+    user,
+  }) => {
+    const label = await createLabelWithCleanTitle(user.id);
+    await createLegacyRecipe(user.id, [label.id]);
+    const recipe = await createLegacyRecipe(user.id);
+
+    await trpc.labels.upsertLabel({
+      title: label.title,
+      addToRecipeIds: [recipe.id],
+    });
+
+    expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+      recipe.id,
+    ]);
+    await expectLegacyUpdatedAt(recipe.id);
+  });
+
+  test("updates syncUpdatedAt when upserting a label moves it to another group", async ({
+    trpc,
+    user,
+  }) => {
+    const labelGroup = await createLabelGroupForUser(user.id);
+    const label = await createLabelWithCleanTitle(user.id);
+    const recipe = await createLegacyRecipe(user.id, [label.id]);
+    await createLegacyRecipe(user.id);
+
+    await trpc.labels.upsertLabel({
+      title: label.title,
+      labelGroupId: labelGroup.id,
+      addToRecipeIds: null,
+    });
+
+    expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+      recipe.id,
+    ]);
+    await expectLegacyUpdatedAt(recipe.id);
   });
 });

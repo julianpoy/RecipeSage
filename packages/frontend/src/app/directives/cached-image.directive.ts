@@ -37,12 +37,12 @@ export class CachedImageDirective implements OnChanges {
     el.src = url;
     el.onerror = () => {
       el.onerror = null;
-      void this.imageCacheService.resolveCached(url).then((cached) => {
+      this.imageCacheService.resolveCached(url).then((cached) => {
         if (token !== this.requestToken || !cached) return;
         el.src = cached;
       });
     };
 
-    void this.imageCacheService.prime(url);
+    this.imageCacheService.prime(url);
   }
 }

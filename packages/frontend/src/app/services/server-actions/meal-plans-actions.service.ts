@@ -166,7 +166,7 @@ export class MealPlansActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.mealPlans.createMealPlan.mutate(input),
       () => {
-        void this.syncService.syncMealPlans();
+        this.syncService.syncMealPlans();
       },
       errorHandlers,
     );
@@ -179,7 +179,7 @@ export class MealPlansActionsService extends ActionsBase {
     return this.executeMutationWithFallback(
       () => this.trpc.mealPlans.createMealPlanItems.mutate(input),
       () => {
-        void this.syncService.syncMealPlans();
+        this.syncService.syncMealPlans();
       },
       async () => {
         createMealPlanItemsInput.parse(input);
@@ -261,7 +261,7 @@ export class MealPlansActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.mealPlans.deleteMealPlan.mutate(input),
       () => {
-        void this.syncService.syncMealPlans();
+        this.syncService.syncMealPlans();
       },
       errorHandlers,
     );
@@ -274,9 +274,9 @@ export class MealPlansActionsService extends ActionsBase {
     return this.executeMutationWithFallback(
       () => this.trpc.mealPlans.deleteMealPlanItems.mutate(input),
       () => {
-        void (async () => {
+        (async () => {
           await this.clearPendingMealPlanItems(input.ids);
-          void this.syncService.syncMealPlans();
+          this.syncService.syncMealPlans();
         })();
       },
       async () => {
@@ -326,7 +326,7 @@ export class MealPlansActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.mealPlans.detachMealPlan.mutate(input),
       () => {
-        void this.syncService.syncMealPlans();
+        this.syncService.syncMealPlans();
       },
       errorHandlers,
     );
@@ -339,7 +339,7 @@ export class MealPlansActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.mealPlans.updateMealPlan.mutate(input),
       () => {
-        void this.syncService.syncMealPlans();
+        this.syncService.syncMealPlans();
       },
       errorHandlers,
     );
@@ -352,7 +352,7 @@ export class MealPlansActionsService extends ActionsBase {
     return this.executeMutationWithFallback(
       () => this.trpc.mealPlans.updateMealPlanItems.mutate(input),
       () => {
-        void this.syncService.syncMealPlans();
+        this.syncService.syncMealPlans();
       },
       async () => {
         updateMealPlanItemsInput.parse(input);

@@ -373,7 +373,8 @@ model Recipe {
   instructions                String                   @default("")
   folder                      String                   @db.VarChar(255)
   createdAt                   DateTime                 @default(now()) @db.Timestamptz(6)
-  updatedAt                   DateTime                 @updatedAt @db.Timestamptz(6)
+  updatedAt                   DateTime                 @default(now()) @db.Timestamptz(6)
+  syncUpdatedAt               DateTime                 @default(now()) @updatedAt @db.Timestamptz(6)
   indexedAt                   DateTime?                @db.Timestamptz(6)
   lastMadeAt                  DateTime?                @db.Date
   rating                      Int?

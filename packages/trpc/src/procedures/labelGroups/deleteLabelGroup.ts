@@ -6,6 +6,7 @@ import {
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 
 export const deleteLabelGroup = authenticatedProcedure
   .meta({
@@ -39,12 +40,32 @@ export const deleteLabelGroup = authenticatedProcedure
       });
     }
 
-    await prisma.labelGroup.delete({
-      where: {
-        userId: ctx.session.userId,
-        id: input.id,
+    await prisma.$transaction(
+      async (tx) => {
+        await markRecipesForResync(
+          {
+            recipeLabels: {
+              some: {
+                label: {
+                  labelGroupId: input.id,
+                },
+              },
+            },
+          },
+          tx,
+        );
+
+        await tx.labelGroup.delete({
+          where: {
+            userId: ctx.session.userId,
+            id: input.id,
+          },
+        });
       },
-    });
+      {
+        timeout: 30000,
+      },
+    );
 
     return labelGroup;
   });

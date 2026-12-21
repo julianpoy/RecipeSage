@@ -2,6 +2,7 @@ import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 
 export const mergeLabels = authenticatedProcedure
   .meta({
@@ -28,80 +29,96 @@ export const mergeLabels = authenticatedProcedure
       });
     }
 
-    await prisma.$transaction(async (tx) => {
-      const sourceLabel = await tx.label.findUnique({
-        where: {
-          id: input.sourceId,
-          userId: ctx.session.userId,
-        },
-        select: {
-          id: true,
-          recipeLabels: {
-            select: {
-              recipeId: true,
+    await prisma.$transaction(
+      async (tx) => {
+        const sourceLabel = await tx.label.findUnique({
+          where: {
+            id: input.sourceId,
+            userId: ctx.session.userId,
+          },
+          select: {
+            id: true,
+            recipeLabels: {
+              select: {
+                recipeId: true,
+              },
             },
           },
-        },
-      });
-
-      if (!sourceLabel) {
-        throw new TRPCError({
-          message: "Source label not found",
-          code: "NOT_FOUND",
         });
-      }
 
-      const targetLabel = await tx.label.findUnique({
-        where: {
-          id: input.targetId,
-          userId: ctx.session.userId,
-        },
-        select: {
-          id: true,
-          recipeLabels: {
-            select: {
-              recipeId: true,
+        if (!sourceLabel) {
+          throw new TRPCError({
+            message: "Source label not found",
+            code: "NOT_FOUND",
+          });
+        }
+
+        const targetLabel = await tx.label.findUnique({
+          where: {
+            id: input.targetId,
+            userId: ctx.session.userId,
+          },
+          select: {
+            id: true,
+            recipeLabels: {
+              select: {
+                recipeId: true,
+              },
             },
           },
-        },
-      });
-
-      if (!targetLabel) {
-        throw new TRPCError({
-          message: "Target label not found",
-          code: "NOT_FOUND",
         });
-      }
 
-      const sourceLabelRecipeIds = sourceLabel.recipeLabels.map(
-        (recipeLabel) => recipeLabel.recipeId,
-      );
-      const targetLabelRecipeIds = targetLabel.recipeLabels.map(
-        (recipeLabel) => recipeLabel.recipeId,
-      );
+        if (!targetLabel) {
+          throw new TRPCError({
+            message: "Target label not found",
+            code: "NOT_FOUND",
+          });
+        }
 
-      const recipeIdsToUpdate = sourceLabelRecipeIds.filter(
-        (recipeId) => !targetLabelRecipeIds.includes(recipeId),
-      );
+        const sourceLabelRecipeIds = sourceLabel.recipeLabels.map(
+          (recipeLabel) => recipeLabel.recipeId,
+        );
+        const targetLabelRecipeIds = targetLabel.recipeLabels.map(
+          (recipeLabel) => recipeLabel.recipeId,
+        );
 
-      await tx.recipeLabel.updateMany({
-        data: {
-          labelId: input.targetId,
-        },
-        where: {
-          labelId: input.sourceId,
-          recipeId: {
-            in: recipeIdsToUpdate,
+        const recipeIdsToUpdate = sourceLabelRecipeIds.filter(
+          (recipeId) => !targetLabelRecipeIds.includes(recipeId),
+        );
+
+        await markRecipesForResync(
+          {
+            recipeLabels: {
+              some: {
+                labelId: input.sourceId,
+              },
+            },
           },
-        },
-      });
+          tx,
+        );
 
-      await tx.label.deleteMany({
-        where: {
-          id: input.sourceId,
-        },
-      });
-    });
+        await tx.recipeLabel.updateMany({
+          data: {
+            labelId: input.targetId,
+          },
+          where: {
+            labelId: input.sourceId,
+            recipeId: {
+              in: recipeIdsToUpdate,
+            },
+          },
+        });
+
+        await tx.label.deleteMany({
+          where: {
+            id: input.sourceId,
+          },
+        });
+      },
+      {
+        timeout: 30000,
+      },
+    );
 
     return "ok";
   });

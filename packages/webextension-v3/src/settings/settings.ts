@@ -184,19 +184,19 @@ const populateLanguageSelect = async () => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  void (async () => {
+  (async () => {
     await initI18n();
     applyI18nToDom();
     await populateLanguageSelect();
 
     const logoutButton = document.getElementById("logoutButton");
-    if (logoutButton) logoutButton.onclick = () => void logout();
+    if (logoutButton) logoutButton.onclick = () => logout();
 
     const saveButton = document.getElementById("saveServerButton");
-    if (saveButton) saveButton.onclick = () => void saveServer();
+    if (saveButton) saveButton.onclick = () => saveServer();
 
     const resetButton = document.getElementById("resetServerButton");
-    if (resetButton) resetButton.onclick = () => void resetServer();
+    if (resetButton) resetButton.onclick = () => resetServer();
 
     await populateServerInputs();
     await refreshAccount();

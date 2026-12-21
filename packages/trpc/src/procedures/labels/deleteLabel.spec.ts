@@ -1,7 +1,15 @@
 import { prisma } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
 import { recipeFactory } from "@recipesage/util/server/general";
-import { test, createLabelledRecipeWithImage } from "../../testutils";
+import {
+  test,
+  createLabelledRecipeWithImage,
+  createLegacyRecipe,
+  createLabelWithCleanTitle,
+  linkRecipesBothWays,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 const { addBulkMock } = vi.hoisted(() => ({
   addBulkMock: vi.fn(),
@@ -92,6 +100,43 @@ describe("deleteLabel", () => {
           data: { imageIds: [image.id], imageOwnerUserId: user.id },
         }),
       ]);
+    });
+
+    test("updates syncUpdatedAt when a label is deleted", async ({
+      trpc,
+      user,
+    }) => {
+      const label = await createLabelWithCleanTitle(user.id);
+      const recipe = await createLegacyRecipe(user.id, [label.id]);
+      await createLegacyRecipe(user.id);
+
+      await trpc.labels.deleteLabel({ id: label.id });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        recipe.id,
+      ]);
+      await expectLegacyUpdatedAt(recipe.id);
+    });
+
+    test("updates syncUpdatedAt of recipes linked to the attached recipes it deletes", async ({
+      trpc,
+      user,
+    }) => {
+      const label = await createLabelWithCleanTitle(user.id);
+      const recipe = await createLegacyRecipe(user.id, [label.id]);
+      const linkedRecipe = await createLegacyRecipe(user.id);
+      await createLegacyRecipe(user.id);
+      await linkRecipesBothWays(recipe.id, linkedRecipe.id);
+
+      await trpc.labels.deleteLabel({
+        id: label.id,
+        includeAttachedRecipes: true,
+      });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        linkedRecipe.id,
+      ]);
+      await expectLegacyUpdatedAt(linkedRecipe.id);
     });
   });
 

@@ -100,8 +100,8 @@ export class NativeTabBarService {
   init() {
     if (!IS_NATIVE_IOS) return;
 
-    void NativeNavigation.configure({ contentInsetMode: "css" });
-    void NativeNavigation.addListener("tabSelect", ({ id }) => {
+    NativeNavigation.configure({ contentInsetMode: "css" });
+    NativeNavigation.addListener("tabSelect", ({ id }) => {
       this.ngZone.run(() => this.selectTab(id));
     });
 
@@ -157,7 +157,7 @@ export class NativeTabBarService {
     if (!tab) return;
 
     this.selectedId = tab.id;
-    void this.navCtrl.navigateRoot(tab.url);
+    this.navCtrl.navigateRoot(tab.url);
   }
 
   private async initFoldable() {
@@ -256,6 +256,6 @@ export class NativeTabBarService {
     if (serializedOptions === this.lastTabbarOptions) return;
     this.lastTabbarOptions = serializedOptions;
 
-    void NativeNavigation.setTabbar(options);
+    NativeNavigation.setTabbar(options);
   }
 }

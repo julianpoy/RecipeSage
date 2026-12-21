@@ -2,7 +2,8 @@ import { prisma } from "@recipesage/prisma";
 import type { Session, User } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
 import { labelFactory, recipeFactory } from "@recipesage/util/server/general";
-import { test as baseTest } from "vitest";
+import { cleanLabelTitle } from "@recipesage/util/shared";
+import { test as baseTest, expect } from "vitest";
 import { appRouter } from "./index";
 import { createCallerFactory } from "./trpc";
 
@@ -138,4 +139,79 @@ export async function createLabelledRecipeWithImage(userId: string) {
   });
 
   return { label, image, recipe };
+}
+
+export const legacyRecipeDate = new Date("2026-01-01T00:00:00.000Z");
+
+export async function createLegacyRecipe(
+  userId: string,
+  labelIds: string[] = [],
+  fromUserId?: string,
+) {
+  return prisma.recipe.create({
+    data: {
+      ...recipeFactory(userId),
+      fromUserId,
+      updatedAt: legacyRecipeDate,
+      syncUpdatedAt: legacyRecipeDate,
+      recipeLabels: {
+        createMany: {
+          data: labelIds.map((labelId) => ({ labelId })),
+        },
+      },
+    },
+  });
+}
+
+export async function createLabelWithCleanTitle(
+  userId: string,
+  labelGroupId?: string,
+) {
+  const label = labelFactory(userId);
+  return prisma.label.create({
+    data: {
+      ...label,
+      title: cleanLabelTitle(label.title),
+      labelGroupId,
+    },
+  });
+}
+
+export async function createLabelGroupForUser(userId: string) {
+  return prisma.labelGroup.create({
+    data: {
+      userId,
+      title: faker.string.alphanumeric(10),
+      warnWhenNotPresent: false,
+    },
+  });
+}
+
+export async function linkRecipesBothWays(
+  recipeId: string,
+  linkedRecipeId: string,
+) {
+  return prisma.recipeLink.createMany({
+    data: [
+      { recipeId, linkedRecipeId },
+      { recipeId: linkedRecipeId, linkedRecipeId: recipeId },
+    ],
+  });
+}
+
+export async function getRecipeIdsWithChangedSyncUpdatedAt(
+  trpc: ReturnType<typeof createCaller>,
+) {
+  const manifest = await trpc.recipes.getSyncRecipesManifestV1();
+  return manifest
+    .filter(([, syncUpdatedAt]) => syncUpdatedAt !== legacyRecipeDate.getTime())
+    .map(([recipeId]) => recipeId)
+    .sort();
+}
+
+export async function expectLegacyUpdatedAt(recipeId: string) {
+  const recipe = await prisma.recipe.findUniqueOrThrow({
+    where: { id: recipeId },
+  });
+  expect(recipe.updatedAt).toEqual(legacyRecipeDate);
 }

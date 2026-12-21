@@ -60,8 +60,9 @@ export class LabelGroupsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.labelGroups.createLabelGroup.mutate(input),
       () => {
-        void this.syncService.syncLabels();
-        void this.syncService.syncLabelGroups();
+        this.syncService.syncLabels();
+        this.syncService.syncLabelGroups();
+        this.syncService.syncRecipes();
       },
       errorHandlers,
     );
@@ -74,8 +75,9 @@ export class LabelGroupsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.labelGroups.updateLabelGroup.mutate(input),
       () => {
-        void this.syncService.syncLabels();
-        void this.syncService.syncLabelGroups();
+        this.syncService.syncLabels();
+        this.syncService.syncLabelGroups();
+        this.syncService.syncRecipes();
       },
       errorHandlers,
     );
@@ -88,8 +90,9 @@ export class LabelGroupsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.labelGroups.deleteLabelGroup.mutate(input),
       () => {
-        void this.syncService.syncLabels();
-        void this.syncService.syncLabelGroups();
+        this.syncService.syncLabels();
+        this.syncService.syncLabelGroups();
+        this.syncService.syncRecipes();
       },
       errorHandlers,
     );

@@ -30,14 +30,14 @@ export class ImageCacheService {
     try {
       const entry = await getCachedImage(remoteUrl);
       if (entry) {
-        void touchCachedImage(remoteUrl);
+        touchCachedImage(remoteUrl);
         return;
       }
     } catch {
       return;
     }
 
-    void this.cache(remoteUrl);
+    this.cache(remoteUrl);
   }
 
   async resolveCached(remoteUrl: string): Promise<string | null> {
@@ -47,7 +47,7 @@ export class ImageCacheService {
     try {
       const entry = await getCachedImage(remoteUrl);
       if (!entry) return null;
-      void touchCachedImage(remoteUrl);
+      touchCachedImage(remoteUrl);
       if (this.electronAPI) return `${self.location.origin}/${entry.path}`;
 
       const { uri } = await Filesystem.getUri({

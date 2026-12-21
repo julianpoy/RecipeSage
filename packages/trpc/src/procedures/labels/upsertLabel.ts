@@ -9,6 +9,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { assertRecipesOwned } from "@recipesage/util/server/trpc";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 
 export const upsertLabel = authenticatedProcedure
   .meta({
@@ -66,49 +67,82 @@ export const upsertLabel = authenticatedProcedure
       }
     }
 
-    return await prisma.$transaction(async (tx) => {
-      let id = "";
-      if (existingLabel) {
-        await tx.label.update({
+    return await prisma.$transaction(
+      async (tx) => {
+        let id = "";
+        if (existingLabel) {
+          await tx.label.update({
+            where: {
+              id: existingLabel.id,
+            },
+            data: {
+              title,
+              labelGroupId: input.labelGroupId,
+            },
+          });
+          id = existingLabel.id;
+
+          if (
+            input.labelGroupId !== undefined &&
+            input.labelGroupId !== existingLabel.labelGroupId
+          ) {
+            await markRecipesForResync(
+              {
+                recipeLabels: {
+                  some: {
+                    labelId: id,
+                  },
+                },
+              },
+              tx,
+            );
+          }
+        } else {
+          const _label = await tx.label.create({
+            data: {
+              title,
+              userId: ctx.session.userId,
+              labelGroupId: input.labelGroupId,
+            },
+          });
+          id = _label.id;
+        }
+
+        if (input.addToRecipeIds?.length) {
+          const recipeIds = new Set(input.addToRecipeIds);
+          await assertRecipesOwned(
+            Array.from(recipeIds),
+            ctx.session.userId,
+            tx,
+          );
+          await tx.recipeLabel.createMany({
+            data: Array.from(recipeIds).map((recipeId) => ({
+              recipeId,
+              labelId: id,
+            })),
+            skipDuplicates: true,
+          });
+          await markRecipesForResync(
+            {
+              id: {
+                in: Array.from(recipeIds),
+              },
+            },
+            tx,
+          );
+        }
+
+        const label = await tx.label.findUniqueOrThrow({
           where: {
-            id: existingLabel.id,
+            id,
           },
-          data: {
-            title,
-            labelGroupId: input.labelGroupId,
-          },
+          ...labelSummary,
         });
-        id = existingLabel.id;
-      } else {
-        const _label = await tx.label.create({
-          data: {
-            title,
-            userId: ctx.session.userId,
-            labelGroupId: input.labelGroupId,
-          },
-        });
-        id = _label.id;
-      }
 
-      if (input.addToRecipeIds?.length) {
-        const recipeIds = new Set(input.addToRecipeIds);
-        await assertRecipesOwned(Array.from(recipeIds), ctx.session.userId, tx);
-        await tx.recipeLabel.createMany({
-          data: Array.from(recipeIds).map((recipeId) => ({
-            recipeId,
-            labelId: id,
-          })),
-          skipDuplicates: true,
-        });
-      }
-
-      const label = await tx.label.findUniqueOrThrow({
-        where: {
-          id,
-        },
-        ...labelSummary,
-      });
-
-      return label;
-    });
+        return label;
+      },
+      {
+        timeout: 30000,
+      },
+    );
   });

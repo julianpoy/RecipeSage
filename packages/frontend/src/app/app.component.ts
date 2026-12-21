@@ -340,7 +340,7 @@ export class AppComponent {
 
     electronAPI.onNotificationClick((route) => {
       this.ngZone.run(() => {
-        void this.router.navigateByUrl(route);
+        this.router.navigateByUrl(route);
       });
     });
   }
@@ -503,19 +503,19 @@ export class AppComponent {
   initNativeShell() {
     if (!Capacitor.isNativePlatform()) return;
 
-    void SplashScreen.hide();
+    SplashScreen.hide();
 
     this.platform.backButton.subscribeWithPriority(-1, () => {
       if (this.routerOutlet?.canGoBack()) return;
 
       const now = Date.now();
       if (now - this.lastBackPressAt < 2000) {
-        void App.exitApp();
+        App.exitApp();
         return;
       }
 
       this.lastBackPressAt = now;
-      void this.presentExitToast();
+      this.presentExitToast();
     });
   }
 

@@ -3,6 +3,7 @@
 const dateFields = new Set([
   "createdAt",
   "updatedAt",
+  "syncUpdatedAt",
   "scheduled",
   "indexedAt",
   "expires",

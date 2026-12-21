@@ -24,14 +24,14 @@ export class ShareReceiverService {
     if (!Capacitor.isNativePlatform()) return;
 
     window.addEventListener("sendIntentReceived", () => {
-      void this.checkForShare();
+      this.checkForShare();
     });
 
     this.events.subscribe(EventName.Auth, () => {
-      void this.routePending();
+      this.routePending();
     });
 
-    void this.checkForShare();
+    this.checkForShare();
   }
 
   private async checkForShare() {
@@ -134,9 +134,7 @@ export class ShareReceiverService {
 
     if (!this.utilService.isLoggedIn()) {
       this.ngZone.run(() => {
-        void this.router.navigateByUrl(
-          RouteMap.AuthPage.getPath(AuthType.Register),
-        );
+        this.router.navigateByUrl(RouteMap.AuthPage.getPath(AuthType.Register));
       });
       return;
     }
@@ -146,7 +144,7 @@ export class ShareReceiverService {
       if (currentPath === RouteMap.EditRecipePage.getPath("new")) {
         this.events.publish(EventName.ShareReceived);
       } else {
-        void this.router.navigateByUrl(RouteMap.EditRecipePage.getPath("new"));
+        this.router.navigateByUrl(RouteMap.EditRecipePage.getPath("new"));
       }
     });
   }

@@ -293,7 +293,7 @@ const bindOptionCheckbox = (
   const stored = prefs[prefKey];
   el.checked = typeof stored === "boolean" ? stored : true;
   el.onchange = () => {
-    void setPreferences({ [prefKey]: el.checked });
+    setPreferences({ [prefKey]: el.checked });
   };
 };
 
@@ -313,15 +313,15 @@ const wireUp = async () => {
   });
 
   const submitLogin = document.getElementById("login-submit");
-  if (submitLogin) submitLogin.onclick = () => void login();
+  if (submitLogin) submitLogin.onclick = () => login();
 
   const tutorialSubmit = document.getElementById("tutorial-submit");
   if (tutorialSubmit) tutorialSubmit.onclick = () => window.close();
 
   const autoBtn = document.getElementById("auto-import");
-  if (autoBtn) autoBtn.onclick = () => void autoClip();
+  if (autoBtn) autoBtn.onclick = () => autoClip();
   const interactiveBtn = document.getElementById("interactive-import");
-  if (interactiveBtn) interactiveBtn.onclick = () => void interactiveClip();
+  if (interactiveBtn) interactiveBtn.onclick = () => interactiveClip();
 
   const prefs = await getPreferences();
   bindOptionCheckbox("auto-include-nutrition", "autoClipNutrition", prefs);
@@ -334,7 +334,7 @@ const wireUp = async () => {
   }
   showOnly("start");
 
-  void (async () => {
+  (async () => {
     const { apiBase } = await getEffectiveBases();
     const result = await validateSession(apiBase, token);
     if (result !== "invalid") return;
@@ -346,4 +346,4 @@ const wireUp = async () => {
   })();
 };
 
-document.addEventListener("DOMContentLoaded", () => void wireUp());
+document.addEventListener("DOMContentLoaded", () => wireUp());

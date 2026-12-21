@@ -15,7 +15,7 @@ export const showLocalNotification = (
 ): void => {
   const electronAPI = getElectronAPI();
   if (electronAPI) {
-    void electronAPI.showNotification({
+    electronAPI.showNotification({
       title: notification.title,
       body: notification.body,
       tag: notification.tag,
@@ -24,7 +24,7 @@ export const showLocalNotification = (
     return;
   }
 
-  void showWebNotification(notification);
+  showWebNotification(notification);
 };
 
 const showWebNotification = async (

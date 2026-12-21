@@ -46,7 +46,7 @@ export class MessagingService {
     this.updateFCMSupported();
 
     if (this.isNative) {
-      void this.initNative();
+      this.initNative();
       return;
     }
 
@@ -88,7 +88,7 @@ export class MessagingService {
     });
 
     await FirebaseMessaging.addListener("tokenReceived", (event) => {
-      void this.onNativeTokenReceived(event.token);
+      this.onNativeTokenReceived(event.token);
     });
 
     await FirebaseMessaging.addListener(
@@ -104,12 +104,12 @@ export class MessagingService {
       const { receive } = await FirebaseMessaging.checkPermissions();
       this.nativePermissionGranted = receive === "granted";
       if (this.nativePermissionGranted) {
-        void this.updateToken();
+        this.updateToken();
       }
     });
 
     if (this.nativePermissionGranted) {
-      void this.updateToken();
+      this.updateToken();
     }
   }
 
@@ -121,7 +121,7 @@ export class MessagingService {
     const otherUserId = data.otherUserId;
     if (typeof otherUserId !== "string" || !otherUserId) return;
 
-    void this.ngZone.run(() =>
+    this.ngZone.run(() =>
       this.router.navigateByUrl(
         RouteMap.MessageThreadPage.getPath(encodeURIComponent(otherUserId)),
       ),

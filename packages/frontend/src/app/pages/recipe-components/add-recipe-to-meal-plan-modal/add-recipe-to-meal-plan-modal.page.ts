@@ -211,7 +211,7 @@ export class AddRecipeToMealPlanModalPage {
             this.selectedMealPlan = newMealPlan;
             this.loadMealPlan(newMealPlan.id);
           } else {
-            void this.toastCtrl
+            this.toastCtrl
               .create({
                 message,
                 duration: 6000,

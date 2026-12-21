@@ -1,6 +1,13 @@
 import { prisma } from "@recipesage/prisma";
 import { recipeFactory } from "@recipesage/util/server/general";
-import { test, anonymousTrpc, uniqueHandle } from "../../testutils";
+import {
+  test,
+  anonymousTrpc,
+  uniqueHandle,
+  createLegacyRecipe,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 const createOwnImage = (userId: string) =>
   prisma.image.create({
@@ -189,6 +196,23 @@ describe("updateMyProfile", () => {
       expect(profileImages.map((profileImage) => profileImage.imageId)).toEqual(
         [ownFresh.id, ownOld.id],
       );
+    });
+
+    test("updates syncUpdatedAt of sent recipes when the sender changes their name in their profile", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const sentRecipe = await createLegacyRecipe(user2.id, [], user.id);
+      await createLegacyRecipe(user2.id);
+
+      await trpc.users.updateMyProfile({ name: "renamed" });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([
+        sentRecipe.id,
+      ]);
+      await expectLegacyUpdatedAt(sentRecipe.id);
     });
   });
 

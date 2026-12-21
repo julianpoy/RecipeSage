@@ -1,6 +1,13 @@
 import { prisma } from "@recipesage/prisma";
 import { recipeFactory } from "@recipesage/util/server/general";
-import { test, createRecipeWithImage } from "../../testutils";
+import {
+  test,
+  createRecipeWithImage,
+  createLegacyRecipe,
+  linkRecipesBothWays,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 const { addBulkMock } = vi.hoisted(() => ({
   addBulkMock: vi.fn(),
@@ -52,6 +59,23 @@ describe("deleteRecipe", () => {
           data: { imageIds: [image.id], imageOwnerUserId: user.id },
         }),
       ]);
+    });
+
+    test("updates syncUpdatedAt of linked recipes when a recipe is deleted", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const linkedRecipe = await createLegacyRecipe(user.id);
+      await createLegacyRecipe(user.id);
+      await linkRecipesBothWays(recipe.id, linkedRecipe.id);
+
+      await trpc.recipes.deleteRecipe({ id: recipe.id });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        linkedRecipe.id,
+      ]);
+      await expectLegacyUpdatedAt(linkedRecipe.id);
     });
   });
 

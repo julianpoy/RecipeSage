@@ -1,6 +1,12 @@
 import { prisma } from "@recipesage/prisma";
 import { recipeFactory } from "@recipesage/util/server/general";
-import { test } from "../../testutils";
+import {
+  test,
+  createLegacyRecipe,
+  linkRecipesBothWays,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 const createImage = (userId: string, key: string) =>
   prisma.image.create({
@@ -79,6 +85,20 @@ describe("deleteRecipesByIds", () => {
         where: { id: recipe.id },
       });
       expect(remaining?.id).toEqual(recipe.id);
+    });
+
+    test("updates syncUpdatedAt of linked recipes", async ({ trpc, user }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const linkedRecipe = await createLegacyRecipe(user.id);
+      await createLegacyRecipe(user.id);
+      await linkRecipesBothWays(recipe.id, linkedRecipe.id);
+
+      await trpc.recipes.deleteRecipesByIds({ ids: [recipe.id] });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        linkedRecipe.id,
+      ]);
+      await expectLegacyUpdatedAt(linkedRecipe.id);
     });
   });
 

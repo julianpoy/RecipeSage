@@ -126,8 +126,8 @@ export class LabelsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.labels.createLabel.mutate(input),
       () => {
-        void this.syncService.syncLabels();
-        void this.syncService.syncLabelGroups();
+        this.syncService.syncLabels();
+        this.syncService.syncLabelGroups();
         this.events.publish(EventName.LabelCreated);
       },
       errorHandlers,
@@ -141,9 +141,9 @@ export class LabelsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.labels.updateLabel.mutate(input),
       () => {
-        void this.syncService.syncLabels();
-        void this.syncService.syncLabelGroups();
-        void this.syncService.syncRecipes();
+        this.syncService.syncLabels();
+        this.syncService.syncLabelGroups();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.LabelUpdated);
       },
       errorHandlers,
@@ -157,9 +157,9 @@ export class LabelsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.labels.upsertLabel.mutate(input),
       () => {
-        void this.syncService.syncLabels();
-        void this.syncService.syncLabelGroups();
-        void this.syncService.syncRecipes();
+        this.syncService.syncLabels();
+        this.syncService.syncLabelGroups();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.LabelUpdated);
       },
       errorHandlers,
@@ -173,9 +173,9 @@ export class LabelsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.labels.deleteLabel.mutate(input),
       () => {
-        void this.syncService.syncLabels();
-        void this.syncService.syncLabelGroups();
-        void this.syncService.syncRecipes();
+        this.syncService.syncLabels();
+        this.syncService.syncLabelGroups();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.LabelDeleted);
       },
       errorHandlers,
@@ -189,9 +189,9 @@ export class LabelsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.labels.deleteLabels.mutate(input),
       () => {
-        void this.syncService.syncLabels();
-        void this.syncService.syncLabelGroups();
-        void this.syncService.syncRecipes();
+        this.syncService.syncLabels();
+        this.syncService.syncLabelGroups();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.LabelDeleted);
       },
       errorHandlers,
@@ -205,9 +205,9 @@ export class LabelsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.labels.mergeLabels.mutate(input),
       () => {
-        void this.syncService.syncLabels();
-        void this.syncService.syncLabelGroups();
-        void this.syncService.syncRecipes();
+        this.syncService.syncLabels();
+        this.syncService.syncLabelGroups();
+        this.syncService.syncRecipes();
         this.events.publish(EventName.LabelDeleted);
       },
       errorHandlers,

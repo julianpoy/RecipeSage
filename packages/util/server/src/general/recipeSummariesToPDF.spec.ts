@@ -31,6 +31,7 @@ describe("recipeToPDFMakeSchema", () => {
     notes: "",
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
     updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+    syncUpdatedAt: new Date("2026-01-01T00:00:00.000Z"),
     lastMadeAt: null,
     rating: null,
     nutritionServingSize: null,

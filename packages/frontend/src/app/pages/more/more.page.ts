@@ -54,7 +54,7 @@ export class MorePage {
   aboutDetailsHref = RouteMap.AboutDetailsPage.getPath();
 
   ionViewWillEnter() {
-    void this.updateNavList();
+    this.updateNavList();
   }
 
   async updateNavList() {

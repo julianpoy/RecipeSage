@@ -60,7 +60,7 @@ if (w[EXTENSION_CONTAINER_ID]) {
   w[EXTENSION_CONTAINER_ID] = true;
   console.log("Loading RecipeSage Browser Extension");
 
-  void bootstrap().catch((e) => {
+  bootstrap().catch((e) => {
     console.error("RecipeSage extension bootstrap failed", e);
   });
 }
@@ -510,7 +510,7 @@ function initEditor(
 
     const save = document.createElement("button");
     save.innerText = t("webextension.inject.save");
-    save.onclick = () => void submit();
+    save.onclick = () => submit();
     save.onmousedown = (e) => e.stopPropagation();
     save.className = "save";
     container.appendChild(save);
@@ -812,7 +812,7 @@ function initEditor(
   w.recipeSageBrowserExtensionRootTrigger = show;
   show();
 
-  void nutritionPromise.then((nutrition) => {
+  nutritionPromise.then((nutrition) => {
     if (nutrition) applyNutrition(nutrition);
   });
 }

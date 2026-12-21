@@ -1,5 +1,11 @@
 import { prisma } from "@recipesage/prisma";
-import { test } from "../../testutils";
+import {
+  test,
+  createLegacyRecipe,
+  createLabelWithCleanTitle,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 describe("createLabelGroup", () => {
   describe("success", () => {
@@ -60,6 +66,26 @@ describe("createLabelGroup", () => {
       expect(labelGroup?.labels.map((l) => l.id).sort()).toEqual(
         [meatLabel.id, fishLabel.id].sort(),
       );
+    });
+
+    test("updates syncUpdatedAt when a label group is created with labels", async ({
+      trpc,
+      user,
+    }) => {
+      const label = await createLabelWithCleanTitle(user.id);
+      const recipe = await createLegacyRecipe(user.id, [label.id]);
+      await createLegacyRecipe(user.id);
+
+      await trpc.labelGroups.createLabelGroup({
+        title: "meals",
+        labelIds: [label.id],
+        warnWhenNotPresent: false,
+      });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        recipe.id,
+      ]);
+      await expectLegacyUpdatedAt(recipe.id);
     });
   });
 

@@ -1,5 +1,11 @@
 import { prisma } from "@recipesage/prisma";
-import { test } from "../../testutils";
+import {
+  test,
+  createLegacyRecipe,
+  createLabelWithCleanTitle,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 describe("updateLabel", () => {
   describe("success", () => {
@@ -117,6 +123,22 @@ describe("updateLabel", () => {
         where: { id: label.id },
       });
       expect(updatedLabel?.title).toEqual("meat");
+    });
+
+    test("updates syncUpdatedAt but not updatedAt when a label is updated", async ({
+      trpc,
+      user,
+    }) => {
+      const label = await createLabelWithCleanTitle(user.id);
+      const recipe = await createLegacyRecipe(user.id, [label.id]);
+      await createLegacyRecipe(user.id);
+
+      await trpc.labels.updateLabel({ id: label.id, title: "renamed" });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        recipe.id,
+      ]);
+      await expectLegacyUpdatedAt(recipe.id);
     });
   });
 

@@ -284,7 +284,7 @@ export class AddRecipeToShoppingListModalPage {
           if (lists.length === 1) {
             this.destinationShoppingList = newList;
           } else {
-            void this.toastCtrl
+            this.toastCtrl
               .create({
                 message,
                 duration: 6000,

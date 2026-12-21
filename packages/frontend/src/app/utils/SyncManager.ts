@@ -2,13 +2,7 @@ import { IDBPDatabase } from "idb";
 import pThrottle from "p-throttle";
 import type { SearchManager } from "./SearchManager";
 import { trpcClient as trpc } from "./trpcClient";
-import {
-  getKvStoreEntry,
-  getLocalDb,
-  KVStoreKeys,
-  ObjectStoreName,
-  RSLocalDB,
-} from "./localDb";
+import { getLocalDb, KVStoreKeys, ObjectStoreName, RSLocalDB } from "./localDb";
 import { appIdbStorageManager } from "./appIdbStorageManager";
 import {
   DELETE_MEAL_PLAN_ITEMS_PAGINATION_LIMIT,
@@ -174,6 +168,10 @@ export class SyncManager {
     abortSignal: AbortSignal,
     recipeId: string,
   ): Promise<void> {
+    const previousRecipe = await this.localDb.get(
+      ObjectStoreName.Recipes,
+      recipeId,
+    );
     const recipe = await throttle(() =>
       trpc.recipes.getRecipe.query({
         id: recipeId,
@@ -181,16 +179,18 @@ export class SyncManager {
     )();
 
     this.syncCheckAbort(abortSignal);
-    await Promise.all([
-      this.localDb.put(ObjectStoreName.Recipes, recipe),
-      this.searchManager.indexRecipe(recipe),
-    ]);
+    await this.localDb.put(ObjectStoreName.Recipes, recipe);
+    await this.searchManager.indexRecipe(recipe);
+
+    const linkedRecipeIds = new Set(
+      [...(previousRecipe?.recipeLinks ?? []), ...recipe.recipeLinks].map(
+        (recipeLink) => recipeLink.linkedRecipe.id,
+      ),
+    );
+    await this.downloadRecipes(abortSignal, [...linkedRecipeIds]);
   }
 
   private async syncRecipes(abortSignal: AbortSignal): Promise<void> {
-    const lastSync = await getKvStoreEntry(KVStoreKeys.LastSync);
-    const lastSyncTime = lastSync?.datetime.getTime();
-
     this.syncCheckAbort(abortSignal);
 
     const serverRecipeManifest = await throttle(() =>
@@ -207,8 +207,8 @@ export class SyncManager {
 
     const recipeIdsToSync = new Set<string>();
 
-    for (const [recipeId, updatedAt] of serverRecipeManifest) {
-      if (!lastSyncTime || updatedAt >= lastSyncTime) {
+    for (const [recipeId, syncUpdatedAt] of serverRecipeManifest) {
+      if (this.searchManager.getSyncUpdatedAt(recipeId) !== syncUpdatedAt) {
         recipeIdsToSync.add(recipeId);
       }
     }
@@ -257,11 +257,18 @@ export class SyncManager {
       }
     }
 
-    const remainingRecipeIdsToSync = [...recipeIdsToSync];
-    while (remainingRecipeIdsToSync.length) {
+    await this.downloadRecipes(abortSignal, [...recipeIdsToSync]);
+  }
+
+  private async downloadRecipes(
+    abortSignal: AbortSignal,
+    recipeIds: string[],
+  ): Promise<void> {
+    const remainingRecipeIds = [...recipeIds];
+    while (remainingRecipeIds.length) {
       this.syncCheckAbort(abortSignal);
 
-      const ids = remainingRecipeIdsToSync.splice(0, SYNC_BATCH_SIZE);
+      const ids = remainingRecipeIds.splice(0, SYNC_BATCH_SIZE);
 
       const recipes = await throttle(() =>
         trpc.recipes.getRecipesByIds.query({

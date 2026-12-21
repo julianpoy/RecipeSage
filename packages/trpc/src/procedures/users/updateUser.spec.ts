@@ -1,7 +1,13 @@
 import { prisma } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
 import { validatePasswordHash } from "@recipesage/util/server/general";
-import { test, anonymousTrpc } from "../../testutils";
+import {
+  test,
+  anonymousTrpc,
+  createLegacyRecipe,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 describe("updateUser", () => {
   describe("success", () => {
@@ -102,6 +108,23 @@ describe("updateUser", () => {
           where: { model_id: { model: "Grant", id: grantId } },
         }),
       ).not.toBeNull();
+    });
+
+    test("updates syncUpdatedAt of sent recipes when the sender changes their name in their account", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const sentRecipe = await createLegacyRecipe(user2.id, [], user.id);
+      await createLegacyRecipe(user2.id);
+
+      await trpc.users.updateUser({ name: "renamed" });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([
+        sentRecipe.id,
+      ]);
+      await expectLegacyUpdatedAt(sentRecipe.id);
     });
   });
 

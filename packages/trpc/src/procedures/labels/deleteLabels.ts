@@ -2,7 +2,10 @@ import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { deleteRecipesAndEnqueueImageDeletion } from "@recipesage/util/server/db";
+import {
+  deleteRecipesAndEnqueueImageDeletion,
+  markRecipesForResync,
+} from "@recipesage/util/server/db";
 
 export const deleteLabels = authenticatedProcedure
   .meta({
@@ -61,6 +64,19 @@ export const deleteLabels = authenticatedProcedure
               },
             })
           : [];
+
+        await markRecipesForResync(
+          {
+            recipeLabels: {
+              some: {
+                labelId: {
+                  in: input.ids,
+                },
+              },
+            },
+          },
+          tx,
+        );
 
         await tx.label.deleteMany({
           where: {
