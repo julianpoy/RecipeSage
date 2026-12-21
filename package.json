@@ -66,7 +66,7 @@
     "@capgo/capacitor-native-navigation": "^8.16.7",
     "@capgo/native-purchases": "^8.11.2",
     "@erkamyaman/capacitor-foldable": "^8.6.1",
-    "@fanoutio/grip": "^4.4.0",
+    "@fanoutio/grip": "^4.5.0",
     "@fanoutio/serve-grip": "^4.3.0",
     "@google-cloud/vision": "^6.3.0",
     "@googleapis/androidpublisher": "^42.5.0",
