@@ -75,10 +75,10 @@ export class SearchByIngredientsPage {
   preferences = this.preferencesService.preferences;
   preferenceKeys = MyRecipesPreferenceKey;
 
-  private myProfileQuery = this.serverActionsService.users.getMe({
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
     401: () => {},
   });
-  myProfile = this.myProfileQuery.value;
+  myProfile = this.meQuery.value;
 
   defaultBackHref: string = RouteMap.ToolsPage.getPath();
 

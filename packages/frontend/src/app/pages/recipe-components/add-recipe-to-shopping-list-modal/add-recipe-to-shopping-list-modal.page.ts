@@ -109,7 +109,7 @@ export class AddRecipeToShoppingListModalPage {
   titleLengthLimit = SHOPPING_LIST_ITEMS_TITLE_LENGTH_LIMIT;
 
   private shoppingListsQuery =
-    this.serverActionsService.shoppingLists.getShoppingLists();
+    this.serverActionsService.shoppingLists.getShoppingListsAsSignal();
   shoppingLists?: ShoppingListSummary[];
 
   destinationShoppingList?: ShoppingListSummary;

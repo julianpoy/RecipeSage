@@ -33,6 +33,7 @@ import type { MealPlanItemDraft } from "../new-meal-plan-item-modal/new-meal-pla
 
 import { MealCalendarComponent } from "../../../components/meal-calendar/meal-calendar.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import { NewMealPlanItemModalPage } from "../new-meal-plan-item-modal/new-meal-plan-item-modal.page";
 import { MealPlanPopoverPage } from "../meal-plan-popover/meal-plan-popover.page";
 import { MealPlanItemDetailsModalPage } from "../meal-plan-item-details-modal/meal-plan-item-details-modal.page";
@@ -80,6 +81,7 @@ import { addIcons } from "ionicons";
     ...SHARED_UI_IMPORTS,
     MealCalendarComponent,
     NullStateComponent,
+    LoadErrorComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -122,7 +124,7 @@ export class MealPlanPage {
   dayMoveInProgress = false;
   selectedDaysInProgress?: string[];
 
-  private meQuery = this.serverActionsService.users.getMe();
+  private meQuery = this.serverActionsService.users.getMeAsSignal();
   me = this.meQuery.value;
   mealPlanId: string = (() => {
     const id = this.route.snapshot.paramMap.get("mealPlanId");
@@ -132,16 +134,17 @@ export class MealPlanPage {
     }
     return id;
   })();
-  private mealPlanQuery = this.serverActionsService.mealPlans.getMealPlan(
-    {
-      id: this.mealPlanId,
-    },
-    {
-      404: () => this.handlePlanNoLongerAvailable(),
-    },
-  );
+  private mealPlanQuery =
+    this.serverActionsService.mealPlans.getMealPlanAsSignal(
+      {
+        id: this.mealPlanId,
+      },
+      {
+        404: () => this.handlePlanNoLongerAvailable(),
+      },
+    );
   private mealPlanItemsQuery =
-    this.serverActionsService.mealPlans.getMealPlanItems(
+    this.serverActionsService.mealPlans.getMealPlanItemsAsSignal(
       {
         mealPlanId: this.mealPlanId,
       },
@@ -151,6 +154,7 @@ export class MealPlanPage {
     );
   mealPlan = this.mealPlanQuery.value;
   mealPlanItems = this.mealPlanItemsQuery.value;
+  mealPlanItemsStatus = this.mealPlanItemsQuery.status;
 
   private readonly initialHistoryLookbackDays = 60;
   historyItems = signal<MealPlanItemSummary[]>([]);
@@ -232,7 +236,7 @@ export class MealPlanPage {
       ) {
         this.processItemsForListView();
       }
-      void this.translate
+      this.translate
         .get("generic.labeledPageTitle", { title: mealPlan.title })
         .toPromise()
         .then((title) => this.titleService.setTitle(title));
@@ -287,9 +291,9 @@ export class MealPlanPage {
       const target = this.historyStart?.isBefore(floor)
         ? this.historyStart
         : floor;
-      void this.loadHistory(target);
+      this.loadHistory(target);
     } else {
-      void this.loadHistory();
+      this.loadHistory();
     }
   }
 
@@ -334,7 +338,7 @@ export class MealPlanPage {
     const start = monthStart.startOf("month");
     const current = this.historyStart;
     if (current && !start.isBefore(current)) return;
-    void this.loadHistory(start);
+    this.loadHistory(start);
   }
 
   onCalendarVisibleRange([start]: [dayjs.Dayjs, dayjs.Dayjs]) {

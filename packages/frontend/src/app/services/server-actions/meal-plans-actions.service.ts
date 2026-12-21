@@ -73,7 +73,7 @@ export class MealPlansActionsService extends ActionsBase {
     await tx.done;
   }
 
-  getMealPlan(
+  getMealPlanAsSignal(
     input: RouterInputs["mealPlans"]["getMealPlan"],
     errorHandlers?: ErrorHandlers,
   ): RefreshableSignal<RouterOutputs["mealPlans"]["getMealPlan"]> {
@@ -100,12 +100,13 @@ export class MealPlansActionsService extends ActionsBase {
     );
   }
 
-  getMealPlans(
+  getMealPlansAsSignal(
     errorHandlers?: ErrorHandlers,
   ): RefreshableSignal<RouterOutputs["mealPlans"]["getMealPlans"]> {
     return this.executeQueryAsSignal(
       () => this.trpc.mealPlans.getMealPlans.query(),
       async () => {
+        if (!(await this.hasCompletedSync())) return undefined;
         const localDb = await getLocalDb();
         return localDb.getAll(ObjectStoreName.MealPlans);
       },
@@ -113,7 +114,7 @@ export class MealPlansActionsService extends ActionsBase {
     );
   }
 
-  getMealPlanItems(
+  getMealPlanItemsAsSignal(
     input: RouterInputs["mealPlans"]["getMealPlanItems"],
     errorHandlers?: ErrorHandlers,
   ): RefreshableSignal<RouterOutputs["mealPlans"]["getMealPlanItems"]> {

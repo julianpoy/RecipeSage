@@ -78,7 +78,8 @@ export class AddRecipeToMealPlanModalPage {
 
   @Input() recipe: any;
 
-  private mealPlansQuery = this.serverActionsService.mealPlans.getMealPlans();
+  private mealPlansQuery =
+    this.serverActionsService.mealPlans.getMealPlansAsSignal();
   private mealPlanItemsQuerySig = signal<
     RefreshableSignal<MealPlanItemSummary[]> | undefined
   >(undefined);
@@ -147,7 +148,7 @@ export class AddRecipeToMealPlanModalPage {
   loadMealPlan(id: string) {
     this.selectedMealPlanItems = undefined;
     this.mealPlanItemsQuerySig.set(
-      this.serverActionsService.mealPlans.getMealPlanItems({
+      this.serverActionsService.mealPlans.getMealPlanItemsAsSignal({
         mealPlanId: id,
       }),
     );

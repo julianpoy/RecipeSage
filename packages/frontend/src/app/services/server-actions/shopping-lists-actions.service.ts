@@ -82,7 +82,7 @@ export class ShoppingListsActionsService extends ActionsBase {
     await tx.done;
   }
 
-  getShoppingList(
+  getShoppingListAsSignal(
     input: RouterInputs["shoppingLists"]["getShoppingList"],
     errorHandlers?: ErrorHandlers,
   ): RefreshableSignal<RouterOutputs["shoppingLists"]["getShoppingList"]> {
@@ -109,12 +109,13 @@ export class ShoppingListsActionsService extends ActionsBase {
     );
   }
 
-  getShoppingLists(
+  getShoppingListsAsSignal(
     errorHandlers?: ErrorHandlers,
   ): RefreshableSignal<RouterOutputs["shoppingLists"]["getShoppingLists"]> {
     return this.executeQueryAsSignal(
       () => this.trpc.shoppingLists.getShoppingLists.query(),
       async () => {
+        if (!(await this.hasCompletedSync())) return undefined;
         const localDb = await getLocalDb();
         return localDb.getAll(ObjectStoreName.ShoppingLists);
       },
@@ -122,7 +123,7 @@ export class ShoppingListsActionsService extends ActionsBase {
     );
   }
 
-  getShoppingListItems(
+  getShoppingListItemsAsSignal(
     input: RouterInputs["shoppingLists"]["getShoppingListItems"],
     errorHandlers?: ErrorHandlers,
   ): RefreshableSignal<RouterOutputs["shoppingLists"]["getShoppingListItems"]> {

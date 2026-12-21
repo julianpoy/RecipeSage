@@ -50,10 +50,10 @@ import { addIcons } from "ionicons";
 export class SelectRecipeComponent {
   private serverActionsService = inject(ServerActionsService);
 
-  private myProfileQuery = this.serverActionsService.users.getMe({
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
     401: () => {},
   });
-  myProfile = this.myProfileQuery.value;
+  myProfile = this.meQuery.value;
   friendsById?: {
     [key: string]: UserPublic;
   };

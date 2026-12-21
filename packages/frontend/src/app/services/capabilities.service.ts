@@ -1,4 +1,4 @@
-import { Injectable, inject } from "@angular/core";
+import { Injectable, effect, inject } from "@angular/core";
 import { ServerActionsService } from "./server-actions.service";
 import type { RouterOutputs } from "./server-actions/actions-base";
 import { EventName, EventService } from "./event.service";
@@ -28,8 +28,26 @@ export class CapabilitiesService {
     ...DEFAULT_CAPABILITIES,
   };
 
+  private capabilitiesQuery =
+    this.serverActionsService.users.getMyCapabilitiesAsSignal(
+      {
+        401: () => {},
+      },
+      {
+        lazy: true,
+      },
+    );
+
   constructor() {
+    effect(() => {
+      const capabilities = this.capabilitiesQuery.value();
+      if (!capabilities || !this.utilService.isLoggedIn()) return;
+      this.applyCapabilities(capabilities);
+    });
+
     this.events.subscribe(EventName.Auth, () => {
+      this.capabilitiesQuery.reset();
+      this.applyCapabilities({ ...DEFAULT_CAPABILITIES });
       this.updateCapabilities();
     });
 
@@ -53,12 +71,17 @@ export class CapabilitiesService {
       return;
     }
 
-    const response = await this.serverActionsService.users.getMyCapabilities({
-      401: () => {},
-    });
-    if (!response) return this.retry();
+    await this.capabilitiesQuery.refresh();
+    const capabilities = this.capabilitiesQuery.value();
+    if (!capabilities) return this.retry();
+    this.applyCapabilities(capabilities);
+  }
 
-    this.capabilities = response;
+  private applyCapabilities(
+    capabilities: RouterOutputs["users"]["getMyCapabilities"],
+  ) {
+    if (this.capabilities === capabilities) return;
+    this.capabilities = capabilities;
     this.events.publish(EventName.CapabilitiesUpdated);
   }
 }

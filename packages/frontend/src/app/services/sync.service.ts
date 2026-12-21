@@ -134,6 +134,20 @@ export class SyncService {
     });
   }
 
+  async syncMyUserProfile(): Promise<void> {
+    if (!navigator.onLine) {
+      this.whenOnlineQueue.set("syncMyUserProfile", () =>
+        this.syncMyUserProfile(),
+      );
+      return;
+    }
+
+    const manager = await this.managerP;
+    await manager.triggerSyncMyUserProfile().catch((e) => {
+      this.handleSyncManagerError(e);
+    });
+  }
+
   async syncMyFriends(): Promise<void> {
     if (!navigator.onLine) {
       this.whenOnlineQueue.set("syncMyFriends", () => this.syncMyFriends());

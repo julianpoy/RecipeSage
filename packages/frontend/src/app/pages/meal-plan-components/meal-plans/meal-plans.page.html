@@ -81,13 +81,16 @@
           }
         </ion-item-group>
       }
-      @if (mealPlans() === undefined) {
+      @if (mealPlans() === undefined && mealPlansStatus() === "loading") {
         <null-state loading>
           <ion-spinner virtualSlot="header"></ion-spinner>
           <ion-label virtualSlot="body">
             <p>{{ "pages.mealPlans.loading" | translate }}</p>
           </ion-label>
         </null-state>
+      }
+      @if (mealPlansStatus() === "error") {
+        <load-error (retry)="loadPlans()"></load-error>
       }
       @if (mealPlans()?.length === 0) {
         <null-state>

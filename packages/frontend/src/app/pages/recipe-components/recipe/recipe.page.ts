@@ -1,4 +1,10 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  OnDestroy,
+  effect,
+} from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import {
   NavController,
@@ -13,6 +19,7 @@ import dayjs from "dayjs";
 import { linkifyHtml } from "../../../utils/linkify";
 import { CookingToolbarService } from "../../../services/cooking-toolbar.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
+import { EventName, EventService } from "../../../services/event.service";
 import { WakeLockService } from "../../../services/wakelock.service";
 import { FullscreenService } from "../../../services/fullscreen.service";
 import { PreferencesService } from "../../../services/preferences.service";
@@ -58,6 +65,7 @@ import { createBusyState } from "../../../utils/createBusyState";
 import { RatingComponent } from "../../../components/rating/rating.component";
 import { IngredientsInstructionsLayoutComponent } from "../../../components/ingredients-instructions-layout/ingredients-instructions-layout.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import {
   IonHeader,
   IonToolbar,
@@ -78,6 +86,7 @@ import {
   IonSpinner,
 } from "@ionic/angular";
 import {
+  alertCircleOutline,
   bookOutline,
   calendarOutline,
   cloudDownloadOutline,
@@ -109,6 +118,7 @@ import { resolveStorageLocation } from "../../../utils/resolveStorageLocation";
     RatingComponent,
     IngredientsInstructionsLayoutComponent,
     NullStateComponent,
+    LoadErrorComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -128,7 +138,7 @@ import { resolveStorageLocation } from "../../../utils/resolveStorageLocation";
     IonSpinner,
   ],
 })
-export class RecipePage {
+export class RecipePage implements OnDestroy {
   private navCtrl = inject(NavController);
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
@@ -146,6 +156,7 @@ export class RecipePage {
   private translate = inject(TranslateService);
   private serverActionsService = inject(ServerActionsService);
   private titleService = inject(Title);
+  private events = inject(EventService);
   timerService = inject(TimerService);
 
   defaultBackHref: string = RouteMap.HomePage.getPath("main");
@@ -154,10 +165,29 @@ export class RecipePage {
     release: () => void;
   } = null;
 
-  private meQuery = this.serverActionsService.users.getMe({ 401: () => {} });
+  recipeId: string = (() => {
+    const recipeId = this.route.snapshot.paramMap.get("recipeId");
+    if (!recipeId) {
+      this.navCtrl.navigateBack(this.defaultBackHref);
+      throw new Error("No recipeId was provided");
+    }
+    return recipeId;
+  })();
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
+    401: () => {},
+  });
   me = this.meQuery.value;
+  private recipeQuery = this.serverActionsService.recipes.getRecipeAsSignal(
+    {
+      id: this.recipeId,
+    },
+    {
+      404: () => {},
+    },
+  );
+  recipeStatus = this.recipeQuery.status;
   recipe: RecipeSummary | null = null;
-  loading = true;
+  private isActive = false;
   deleting = createBusyState();
   cloning = createBusyState();
   movingToFolder = createBusyState();
@@ -168,7 +198,6 @@ export class RecipePage {
     title: string;
     recipeImages: Array<{ image: { location: string } }>;
   }> = [];
-  recipeId: string = "";
   ingredients?: ParsedIngredient[];
   instructions?: ParsedInstruction[];
   notes?: ParsedNote[];
@@ -212,6 +241,7 @@ export class RecipePage {
 
   constructor() {
     addIcons({
+      alertCircleOutline,
       bookOutline,
       calendarOutline,
       cloudDownloadOutline,
@@ -230,24 +260,31 @@ export class RecipePage {
       trashOutline,
     });
     this.updateIsLoggedIn();
-    this.applyRouteParams();
-    this.applyScale();
+    effect(() => {
+      const recipe = this.recipeQuery.value();
+      if (!recipe) {
+        this.recipe = null;
+        return;
+      }
+      this.processRecipe(recipe);
+    });
+    this.events.subscribe(EventName.RecipeUpdated, this.onRecipeUpdated);
   }
 
-  private applyRouteParams() {
-    const recipeId = this.route.snapshot.paramMap.get("recipeId");
-    if (!recipeId) {
-      this.navCtrl.navigateBack(this.defaultBackHref);
-      throw new Error("No recipeId was provided");
-    }
-    this.recipeId = recipeId;
+  ngOnDestroy() {
+    this.events.unsubscribe(EventName.RecipeUpdated, this.onRecipeUpdated);
   }
+
+  private onRecipeUpdated = () => {
+    if (this.isActive) {
+      this.recipeQuery.refresh();
+      return;
+    }
+    this.recipe = null;
+  };
 
   ionViewWillEnter() {
-    const snapshotRecipeId = this.route.snapshot.paramMap.get("recipeId");
-    if (snapshotRecipeId && snapshotRecipeId !== this.recipeId) {
-      this.applyRouteParams();
-    }
+    this.isActive = true;
 
     this.scale = this.recipeCompletionTrackerService.getRecipeScale(
       this.recipeId,
@@ -255,24 +292,15 @@ export class RecipePage {
     this.unitSystem = this.recipeCompletionTrackerService.getRecipeUnitSystem(
       this.recipeId,
     );
+    this.applyScale();
 
-    this.recipe = null;
-    this.recipeLinkUrl = "";
-    this.ingredients = undefined;
-    this.instructions = undefined;
-    this.notes = undefined;
-    this.similarRecipes = [];
-    this.linkedRecipes = [];
-
-    this.loading = true;
-    this.load().finally(() => {
-      this.loading = false;
-    });
+    this.load();
 
     this.setupWakeLock();
   }
 
   ionViewWillLeave() {
+    this.isActive = false;
     this.releaseWakeLock();
   }
 
@@ -281,46 +309,41 @@ export class RecipePage {
   }
 
   async load() {
-    return Promise.all([this._loadRecipe(), this._loadSimilarRecipes()]);
+    return Promise.all([
+      this.recipeQuery.refresh().then(() => {
+        const recipe = this.recipeQuery.value();
+        if (!this.recipe && recipe) {
+          this.processRecipe(recipe);
+        }
+      }),
+      this._loadSimilarRecipes(),
+    ]);
   }
 
-  async _loadRecipe() {
-    const response = await this.serverActionsService.recipes.getRecipe({
-      id: this.recipeId,
-    });
-    if (!response) return;
+  private processRecipe(recipe: RecipeSummary) {
+    this.recipe = recipe;
+    this.linkedRecipes =
+      "recipeLinks" in recipe
+        ? recipe.recipeLinks.map((link) => link.linkedRecipe)
+        : [];
 
-    this.recipe = response;
-    if (this.recipe && "recipeLinks" in this.recipe) {
-      const recipeWithLinks = this.recipe as typeof this.recipe & {
-        recipeLinks: Array<{
-          linkedRecipe: {
-            id: string;
-            title: string;
-            recipeImages: Array<{ image: { location: string } }>;
-          };
-        }>;
-      };
-      this.linkedRecipes = recipeWithLinks.recipeLinks.map(
-        (link) => link.linkedRecipe,
-      );
-    }
-    const title = await this.translate
+    this.translate
       .get("generic.labeledPageTitle", {
-        title: this.recipe.title,
+        title: recipe.title,
       })
-      .toPromise();
-    this.titleService.setTitle(title);
+      .toPromise()
+      .then((title) => this.titleService.setTitle(title));
 
-    const url = this.recipe.url?.trim() || "";
+    const url = recipe.url?.trim() || "";
     const isAlreadyNavigable =
       /^[a-z][a-z0-9+.-]*:\/\//i.test(url) ||
       /^(mailto|tel):/i.test(url) ||
       url.startsWith("//");
     this.recipeLinkUrl = !url || isAlreadyNavigable ? url : `http://${url}`;
 
+    this.labelGroupById = {};
     const groupIdsSet = new Set<string>();
-    for (const recipeLabel of this.recipe.recipeLabels) {
+    for (const recipeLabel of recipe.recipeLabels) {
       const labelGroup = recipeLabel.label.labelGroup;
       if (labelGroup) {
         groupIdsSet.add(labelGroup.id);

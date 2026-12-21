@@ -2,7 +2,12 @@ import { Injectable, inject } from "@angular/core";
 
 import { ErrorHandlers } from "../http-error-handler.service";
 import { EventName, EventService } from "../event.service";
-import { ActionsBase, RouterInputs, RouterOutputs } from "./actions-base";
+import {
+  ActionsBase,
+  RefreshableSignal,
+  RouterInputs,
+  RouterOutputs,
+} from "./actions-base";
 import {
   getLocalDb,
   KVStoreKeys,
@@ -23,6 +28,24 @@ export class LabelsActionsService extends ActionsBase {
     return this.executeQuery(
       () => this.trpc.labels.getLabels.query(),
       async () => {
+        const localDb = await getLocalDb();
+        const session = await appIdbStorageManager.getSession();
+        if (!session) return undefined;
+
+        const labels = await localDb.getAll(ObjectStoreName.Labels);
+        return labels.filter((label) => label.userId === session.userId);
+      },
+      errorHandlers,
+    );
+  }
+
+  getLabelsAsSignal(
+    errorHandlers?: ErrorHandlers,
+  ): RefreshableSignal<RouterOutputs["labels"]["getLabels"]> {
+    return this.executeQueryAsSignal(
+      () => this.trpc.labels.getLabels.query(),
+      async () => {
+        if (!(await this.hasCompletedSync())) return undefined;
         const localDb = await getLocalDb();
         const session = await appIdbStorageManager.getSession();
         if (!session) return undefined;

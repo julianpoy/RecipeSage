@@ -92,7 +92,9 @@ export class ContributePage {
   defaultBackHref: string = RouteMap.AboutPage.getPath();
   aboutHref: string = RouteMap.AboutPage.getPath();
 
-  private meQuery = this.serverActionsService.users.getMe({ 401: () => {} });
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
+    401: () => {},
+  });
   me = this.meQuery.value;
 
   frequency?: string;
