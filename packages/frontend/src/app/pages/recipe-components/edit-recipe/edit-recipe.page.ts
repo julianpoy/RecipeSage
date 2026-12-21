@@ -213,7 +213,7 @@ export class EditRecipePage {
   }
 
   private shareReceivedHandler = () => {
-    void this.handleIncomingShare();
+    this.handleIncomingShare();
   };
 
   private applyRouteParams() {
@@ -222,7 +222,7 @@ export class EditRecipePage {
     if (recipeId === "new") {
       this.recipeId = undefined;
       this.checkAutoClip();
-      void this.handleIncomingShare();
+      this.handleIncomingShare();
     } else {
       this.recipeId = recipeId;
     }

@@ -120,14 +120,14 @@ export class ContributePage {
     // pointed at a non-hosted backend (self-hosting), so redirect them to
     // recipesage.com to donate.
     if (IS_SELFHOST || serverConfig.preset === "custom") {
-      void this.redirectSelfhost();
+      this.redirectSelfhost();
       return;
     }
 
     this.capabilitiesService.updateCapabilities();
 
     if (this.isNative) {
-      void this.loadNativeOfferings();
+      this.loadNativeOfferings();
     }
   }
 

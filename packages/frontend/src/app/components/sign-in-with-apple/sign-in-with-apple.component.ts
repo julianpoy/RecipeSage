@@ -81,7 +81,7 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
     }
 
     if (this.isNative) {
-      void this.registerNativeAuthListener();
+      this.registerNativeAuthListener();
       return;
     }
 
@@ -115,7 +115,7 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.removeAuthCodeListener?.();
     this.removeAppleScriptLoadListener?.();
-    void this.nativeAuthListener?.remove();
+    this.nativeAuthListener?.remove();
   }
 
   private async registerNativeAuthListener() {
@@ -129,7 +129,7 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
       if (url.protocol !== "recipesage:") return;
 
       const code = url.searchParams.get("code");
-      void Browser.close();
+      Browser.close();
       if (code) this.ngZone.run(() => this.afterRedirectSignInComplete(code));
     });
   }
@@ -163,14 +163,14 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
 
   onAppleButtonClick() {
     if (this.isIos) {
-      void this.startNativeAppleSignIn();
+      this.startNativeAppleSignIn();
       return;
     }
     if (this.isNative || this.isElectron) {
-      void this.startExternalAppleSignIn();
+      this.startExternalAppleSignIn();
       return;
     }
-    void this.startWebAppleSignIn();
+    this.startWebAppleSignIn();
   }
 
   private extractName(user?: {
@@ -237,7 +237,7 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
     localStorage.setItem(SSO_PENDING_PROVIDER_KEY, "apple");
     const url = `${serverConfig.apiBase}auth/redirect-apple?allowRegistration=${this.allowRegistration}&codeChallenge=${encodeURIComponent(codeChallenge)}`;
     if (this.isNative) {
-      void Browser.open({ url });
+      Browser.open({ url });
       return;
     }
     window.open(url);

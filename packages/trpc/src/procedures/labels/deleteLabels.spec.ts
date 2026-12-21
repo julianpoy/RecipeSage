@@ -1,5 +1,12 @@
 import { prisma } from "@recipesage/prisma";
-import { test, createLabelledRecipeWithImage } from "../../testutils";
+import {
+  test,
+  createLabelledRecipeWithImage,
+  createLegacyRecipe,
+  createLabelWithCleanTitle,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 const { addBulkMock } = vi.hoisted(() => ({
   addBulkMock: vi.fn(),
@@ -57,6 +64,25 @@ describe("deleteLabels", () => {
           data: { imageIds: [image.id], imageOwnerUserId: user.id },
         }),
       ]);
+    });
+
+    test("updates syncUpdatedAt when multiple labels are deleted", async ({
+      trpc,
+      user,
+    }) => {
+      const label = await createLabelWithCleanTitle(user.id);
+      const otherLabel = await createLabelWithCleanTitle(user.id);
+      const recipe = await createLegacyRecipe(user.id, [label.id]);
+      const otherRecipe = await createLegacyRecipe(user.id, [otherLabel.id]);
+      await createLegacyRecipe(user.id);
+
+      await trpc.labels.deleteLabels({ ids: [label.id, otherLabel.id] });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual(
+        [recipe.id, otherRecipe.id].sort(),
+      );
+      await expectLegacyUpdatedAt(recipe.id);
+      await expectLegacyUpdatedAt(otherRecipe.id);
     });
   });
 

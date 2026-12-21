@@ -582,7 +582,7 @@ export class HomePage implements OnDestroy {
         this.folder === "main" &&
         this.totalRecipeCount
       ) {
-        void maybeRequestPersistentStorage();
+        maybeRequestPersistentStorage();
       }
     } finally {
       if (this.recipeLoadGeneration === generation) {

@@ -164,7 +164,7 @@ export class ShoppingListsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.shoppingLists.createShoppingList.mutate(input),
       () => {
-        void this.syncService.syncShoppingLists();
+        this.syncService.syncShoppingLists();
       },
       errorHandlers,
     );
@@ -179,7 +179,7 @@ export class ShoppingListsActionsService extends ActionsBase {
     return this.executeMutationWithFallback(
       () => this.trpc.shoppingLists.createShoppingListItems.mutate(input),
       () => {
-        void this.syncService.syncShoppingLists();
+        this.syncService.syncShoppingLists();
       },
       async () => {
         createShoppingListItemsInput.parse(input);
@@ -259,7 +259,7 @@ export class ShoppingListsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.shoppingLists.deleteShoppingList.mutate(input),
       () => {
-        void this.syncService.syncShoppingLists();
+        this.syncService.syncShoppingLists();
       },
       errorHandlers,
     );
@@ -274,9 +274,9 @@ export class ShoppingListsActionsService extends ActionsBase {
     return this.executeMutationWithFallback(
       () => this.trpc.shoppingLists.deleteShoppingListItems.mutate(input),
       () => {
-        void (async () => {
+        (async () => {
           await this.clearPendingShoppingListItems(input.ids);
-          void this.syncService.syncShoppingLists();
+          this.syncService.syncShoppingLists();
         })();
       },
       async () => {
@@ -326,7 +326,7 @@ export class ShoppingListsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.shoppingLists.detachShoppingList.mutate(input),
       () => {
-        void this.syncService.syncShoppingLists();
+        this.syncService.syncShoppingLists();
       },
       errorHandlers,
     );
@@ -339,7 +339,7 @@ export class ShoppingListsActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.shoppingLists.updateShoppingList.mutate(input),
       () => {
-        void this.syncService.syncShoppingLists();
+        this.syncService.syncShoppingLists();
       },
       errorHandlers,
     );
@@ -354,7 +354,7 @@ export class ShoppingListsActionsService extends ActionsBase {
     return this.executeMutationWithFallback(
       () => this.trpc.shoppingLists.updateShoppingListItems.mutate(input),
       () => {
-        void this.syncService.syncShoppingLists();
+        this.syncService.syncShoppingLists();
       },
       async () => {
         updateShoppingListItemsInput.parse(input);

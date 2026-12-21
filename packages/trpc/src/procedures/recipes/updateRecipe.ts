@@ -7,7 +7,10 @@ import {
   userHasCapability,
 } from "@recipesage/util/server/capabilities";
 import { Capabilities } from "@recipesage/util/shared";
-import { getFriendshipIds } from "@recipesage/util/server/db";
+import {
+  getFriendshipIds,
+  markRecipesForResync,
+} from "@recipesage/util/server/db";
 
 export const updateRecipe = authenticatedProcedure
   .meta({
@@ -198,129 +201,149 @@ export const updateRecipe = authenticatedProcedure
       }
     }
 
-    return prisma.$transaction(async (tx) => {
-      if (input.linkedRecipeIds !== undefined) {
-        const currentLinkedIds = input.linkedRecipeIds;
-        const linkedRecipeIdsToRemove = Array.from(
-          existingLinkedRecipeIds,
-        ).filter((id) => !currentLinkedIds.includes(id));
-        const linkedRecipeIdsToAdd = currentLinkedIds.filter(
-          (id) => !existingLinkedRecipeIds.has(id),
-        );
+    return prisma.$transaction(
+      async (tx) => {
+        if (input.linkedRecipeIds !== undefined) {
+          const currentLinkedIds = input.linkedRecipeIds;
+          const linkedRecipeIdsToRemove = Array.from(
+            existingLinkedRecipeIds,
+          ).filter((id) => !currentLinkedIds.includes(id));
+          const linkedRecipeIdsToAdd = currentLinkedIds.filter(
+            (id) => !existingLinkedRecipeIds.has(id),
+          );
 
-        await tx.recipeLink.deleteMany({
-          where: {
-            OR: [
+          await tx.recipeLink.deleteMany({
+            where: {
+              OR: [
+                {
+                  recipeId: input.id,
+                  linkedRecipeId: {
+                    in: linkedRecipeIdsToRemove,
+                  },
+                },
+                {
+                  recipeId: {
+                    in: linkedRecipeIdsToRemove,
+                  },
+                  linkedRecipeId: input.id,
+                },
+              ],
+            },
+          });
+
+          const bidirectionalLinks = linkedRecipeIdsToAdd.flatMap(
+            (linkedId) => [
               {
                 recipeId: input.id,
-                linkedRecipeId: {
-                  in: linkedRecipeIdsToRemove,
-                },
+                linkedRecipeId: linkedId,
               },
               {
-                recipeId: {
-                  in: linkedRecipeIdsToRemove,
-                },
+                recipeId: linkedId,
                 linkedRecipeId: input.id,
               },
             ],
-          },
-        });
+          );
 
-        const bidirectionalLinks = linkedRecipeIdsToAdd.flatMap((linkedId) => [
-          {
-            recipeId: input.id,
-            linkedRecipeId: linkedId,
-          },
-          {
-            recipeId: linkedId,
-            linkedRecipeId: input.id,
-          },
-        ]);
+          if (bidirectionalLinks.length > 0) {
+            await tx.recipeLink.createMany({
+              data: bidirectionalLinks,
+              skipDuplicates: true,
+            });
+          }
+        }
 
-        if (bidirectionalLinks.length > 0) {
-          await tx.recipeLink.createMany({
-            data: bidirectionalLinks,
-            skipDuplicates: true,
+        if (recipeLabels) {
+          await tx.recipeLabel.deleteMany({
+            where: {
+              recipeId: input.id,
+            },
           });
         }
-      }
 
-      if (recipeLabels) {
-        await tx.recipeLabel.deleteMany({
+        if (recipeImages) {
+          await tx.recipeImage.deleteMany({
+            where: {
+              recipeId: input.id,
+            },
+          });
+        }
+
+        const recipe = await tx.recipe.update({
           where: {
-            recipeId: input.id,
+            id: input.id,
+          },
+          data: {
+            title: input.title,
+            userId: ctx.session.userId,
+            updatedAt: new Date(),
+            description: input.description,
+            yield: input.yield,
+            activeTime: input.activeTime,
+            totalTime: input.totalTime,
+            source: input.source,
+            url: input.url,
+            notes: input.notes,
+            ingredients: input.ingredients,
+            instructions: input.instructions,
+            rating: input.rating,
+            nutritionServingSize: input.nutritionServingSize,
+            nutritionCalories: input.nutritionCalories,
+            nutritionTotalFat: input.nutritionTotalFat,
+            nutritionSaturatedFat: input.nutritionSaturatedFat,
+            nutritionTransFat: input.nutritionTransFat,
+            nutritionPolyunsaturatedFat: input.nutritionPolyunsaturatedFat,
+            nutritionMonounsaturatedFat: input.nutritionMonounsaturatedFat,
+            nutritionCholesterol: input.nutritionCholesterol,
+            nutritionSodium: input.nutritionSodium,
+            nutritionTotalCarbs: input.nutritionTotalCarbs,
+            nutritionDietaryFiber: input.nutritionDietaryFiber,
+            nutritionTotalSugars: input.nutritionTotalSugars,
+            nutritionAddedSugars: input.nutritionAddedSugars,
+            nutritionProtein: input.nutritionProtein,
+            nutritionVitaminD: input.nutritionVitaminD,
+            nutritionCalcium: input.nutritionCalcium,
+            nutritionIron: input.nutritionIron,
+            nutritionPotassium: input.nutritionPotassium,
+            nutritionOtherDetails: input.nutritionOtherDetails,
+            folder: input.folder,
+            lastMadeAt: input.lastMadeAt
+              ? new Date(input.lastMadeAt)
+              : input.lastMadeAt,
+            recipeLabels: recipeLabels
+              ? {
+                  createMany: {
+                    data: recipeLabels,
+                  },
+                }
+              : undefined,
+            recipeImages: recipeImages
+              ? {
+                  createMany: {
+                    data: recipeImages,
+                  },
+                }
+              : undefined,
           },
         });
-      }
 
-      if (recipeImages) {
-        await tx.recipeImage.deleteMany({
-          where: {
-            recipeId: input.id,
+        await markRecipesForResync(
+          {
+            id: {
+              in: [
+                ...existingLinkedRecipeIds,
+                ...(input.linkedRecipeIds ?? []),
+              ],
+            },
           },
-        });
-      }
+          tx,
+        );
 
-      const recipe = await tx.recipe.update({
-        where: {
-          id: input.id,
-        },
-        data: {
-          title: input.title,
-          userId: ctx.session.userId,
-          description: input.description,
-          yield: input.yield,
-          activeTime: input.activeTime,
-          totalTime: input.totalTime,
-          source: input.source,
-          url: input.url,
-          notes: input.notes,
-          ingredients: input.ingredients,
-          instructions: input.instructions,
-          rating: input.rating,
-          nutritionServingSize: input.nutritionServingSize,
-          nutritionCalories: input.nutritionCalories,
-          nutritionTotalFat: input.nutritionTotalFat,
-          nutritionSaturatedFat: input.nutritionSaturatedFat,
-          nutritionTransFat: input.nutritionTransFat,
-          nutritionPolyunsaturatedFat: input.nutritionPolyunsaturatedFat,
-          nutritionMonounsaturatedFat: input.nutritionMonounsaturatedFat,
-          nutritionCholesterol: input.nutritionCholesterol,
-          nutritionSodium: input.nutritionSodium,
-          nutritionTotalCarbs: input.nutritionTotalCarbs,
-          nutritionDietaryFiber: input.nutritionDietaryFiber,
-          nutritionTotalSugars: input.nutritionTotalSugars,
-          nutritionAddedSugars: input.nutritionAddedSugars,
-          nutritionProtein: input.nutritionProtein,
-          nutritionVitaminD: input.nutritionVitaminD,
-          nutritionCalcium: input.nutritionCalcium,
-          nutritionIron: input.nutritionIron,
-          nutritionPotassium: input.nutritionPotassium,
-          nutritionOtherDetails: input.nutritionOtherDetails,
-          folder: input.folder,
-          lastMadeAt: input.lastMadeAt
-            ? new Date(input.lastMadeAt)
-            : input.lastMadeAt,
-          recipeLabels: recipeLabels
-            ? {
-                createMany: {
-                  data: recipeLabels,
-                },
-              }
-            : undefined,
-          recipeImages: recipeImages
-            ? {
-                createMany: {
-                  data: recipeImages,
-                },
-              }
-            : undefined,
-        },
-      });
-
-      return {
-        id: recipe.id,
-      };
-    });
+        return {
+          id: recipe.id,
+        };
+      },
+      {
+        timeout: 30000,
+      },
+    );
   });

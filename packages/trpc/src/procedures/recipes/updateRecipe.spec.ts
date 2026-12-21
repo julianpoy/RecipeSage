@@ -1,6 +1,13 @@
 import { prisma } from "@recipesage/prisma";
 import { recipeFactory } from "@recipesage/util/server/general";
-import { test } from "../../testutils";
+import {
+  test,
+  legacyRecipeDate,
+  createLegacyRecipe,
+  linkRecipesBothWays,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 describe("updateRecipe", () => {
   describe("success", () => {
@@ -103,6 +110,7 @@ describe("updateRecipe", () => {
         ...recipe,
         lastMadeAt: updatedRecipe.lastMadeAt,
         updatedAt: updatedRecipe.updatedAt,
+        syncUpdatedAt: updatedRecipe.syncUpdatedAt,
       });
     });
 
@@ -250,6 +258,48 @@ describe("updateRecipe", () => {
         where: { id: recipe.id },
       });
       expect(updatedRecipe.lastMadeAt).toBeNull();
+    });
+
+    test("updates syncUpdatedAt of a recipe and its linked recipes when it is updated", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const linkedRecipe = await createLegacyRecipe(user.id);
+      await createLegacyRecipe(user.id);
+      await linkRecipesBothWays(recipe.id, linkedRecipe.id);
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, title: "renamed" });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual(
+        [recipe.id, linkedRecipe.id].sort(),
+      );
+      await expectLegacyUpdatedAt(linkedRecipe.id);
+      const updatedRecipe = await prisma.recipe.findUniqueOrThrow({
+        where: { id: recipe.id },
+      });
+      expect(updatedRecipe.updatedAt.getTime()).toBeGreaterThan(
+        legacyRecipeDate.getTime(),
+      );
+    });
+
+    test("updates syncUpdatedAt of recipes that are linked and unlinked", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const unlinkedRecipe = await createLegacyRecipe(user.id);
+      const linkedRecipe = await createLegacyRecipe(user.id);
+      await linkRecipesBothWays(recipe.id, unlinkedRecipe.id);
+
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        linkedRecipeIds: [linkedRecipe.id],
+      });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual(
+        [recipe.id, unlinkedRecipe.id, linkedRecipe.id].sort(),
+      );
     });
   });
 

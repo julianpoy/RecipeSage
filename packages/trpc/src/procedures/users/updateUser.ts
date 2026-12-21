@@ -6,6 +6,7 @@ import {
 } from "@recipesage/util/server/general";
 import { prisma } from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 
 export const updateUser = authenticatedProcedure
   .meta({
@@ -26,51 +27,64 @@ export const updateUser = authenticatedProcedure
   )
   .output(z.string())
   .mutation(async ({ input, ctx }): Promise<string> => {
-    await prisma.$transaction(async (tx) => {
-      if (input.name) {
-        await tx.user.update({
-          where: {
-            id: ctx.session.userId,
-          },
-          data: {
-            name: input.name,
-          },
-        });
-      }
-
-      if (input.email) {
-        const sanitizedEmail = sanitizeUserEmail(input.email);
-        const existingUser = await tx.user.findFirst({
-          where: {
-            id: {
-              not: ctx.session.userId,
+    await prisma.$transaction(
+      async (tx) => {
+        if (input.name) {
+          await tx.user.update({
+            where: {
+              id: ctx.session.userId,
             },
-            email: sanitizedEmail,
-          },
-          select: {
-            id: true,
-          },
-        });
-        if (existingUser) {
-          throw new TRPCError({
-            code: "CONFLICT",
-            message: "That email address is already in use by another account",
+            data: {
+              name: input.name,
+            },
+          });
+
+          await markRecipesForResync(
+            {
+              fromUserId: ctx.session.userId,
+            },
+            tx,
+          );
+        }
+
+        if (input.email) {
+          const sanitizedEmail = sanitizeUserEmail(input.email);
+          const existingUser = await tx.user.findFirst({
+            where: {
+              id: {
+                not: ctx.session.userId,
+              },
+              email: sanitizedEmail,
+            },
+            select: {
+              id: true,
+            },
+          });
+          if (existingUser) {
+            throw new TRPCError({
+              code: "CONFLICT",
+              message:
+                "That email address is already in use by another account",
+            });
+          }
+          await tx.user.update({
+            where: {
+              id: ctx.session.userId,
+            },
+            data: {
+              email: sanitizedEmail,
+            },
           });
         }
-        await tx.user.update({
-          where: {
-            id: ctx.session.userId,
-          },
-          data: {
-            email: sanitizedEmail,
-          },
-        });
-      }
 
-      if (input.password) {
-        await setUserPassword(ctx.session.userId, input.password, tx);
-      }
-    });
+        if (input.password) {
+          await setUserPassword(ctx.session.userId, input.password, tx);
+        }
+      },
+      {
+        timeout: 30000,
+      },
+    );
 
     return "Updated";
   });

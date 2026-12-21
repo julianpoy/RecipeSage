@@ -32,7 +32,7 @@ export class WakeLockService {
       },
     };
     this.wakeLockRequests.push(wakeLockRequest);
-    void this.requestWakeLock();
+    this.requestWakeLock();
     return wakeLockRequest;
   }
 

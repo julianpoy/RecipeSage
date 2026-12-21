@@ -3,7 +3,15 @@ import {
   recipeFactory,
   discoverRecipeFactory,
 } from "@recipesage/util/server/general";
-import { test, anonymousTrpc, createRecipeWithImage } from "../../testutils";
+import {
+  test,
+  anonymousTrpc,
+  createRecipeWithImage,
+  createLegacyRecipe,
+  linkRecipesBothWays,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 const { revokeAuthorizationTokenMock } = vi.hoisted(() => ({
   revokeAuthorizationTokenMock: vi.fn(),
@@ -184,6 +192,41 @@ describe("deleteUser", () => {
       await trpc.users.deleteUser();
 
       expect(addBulkMock).not.toHaveBeenCalled();
+    });
+
+    test("updates syncUpdatedAt of a friend's linked recipes when an account is deleted", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const friendRecipe = await createLegacyRecipe(user2.id);
+      await linkRecipesBothWays(recipe.id, friendRecipe.id);
+
+      await trpc.users.deleteUser();
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([
+        friendRecipe.id,
+      ]);
+      await expectLegacyUpdatedAt(friendRecipe.id);
+    });
+
+    test("updates syncUpdatedAt of sent recipes when the sender deletes their account", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const sentRecipe = await createLegacyRecipe(user2.id, [], user.id);
+      await createLegacyRecipe(user2.id);
+
+      await trpc.users.deleteUser();
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([
+        sentRecipe.id,
+      ]);
+      await expectLegacyUpdatedAt(sentRecipe.id);
     });
   });
 

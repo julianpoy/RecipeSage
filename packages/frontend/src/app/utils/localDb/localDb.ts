@@ -38,6 +38,7 @@ export enum KVStoreKeys {
   RecipeSearchIndex = "recipeSearchIndex",
   RecipeSearchIndexVersion = "recipeSearchIndexVersion",
   LastSync = "lastSync",
+  SyncUpdatedAtByRecipeId = "syncUpdatedAtByRecipeId",
   LastSessionUserId = "lastSessionUserId",
   MyUserProfile = "myUserProfile",
   MyFriends = "myFriends",
@@ -63,6 +64,10 @@ export interface KVLastSync {
   value: {
     datetime: Date;
   };
+}
+export interface KVSyncUpdatedAtByRecipeId {
+  key: KVStoreKeys.SyncUpdatedAtByRecipeId;
+  value: Record<string, number>;
 }
 export interface KVLastSessionUserId {
   key: KVStoreKeys.LastSessionUserId;
@@ -94,6 +99,7 @@ export type KVStoreValue = {
   [KVStoreKeys.RecipeSearchIndex]: KVRecipeSearchIndex;
   [KVStoreKeys.RecipeSearchIndexVersion]: KVRecipeSearchIndexVersion;
   [KVStoreKeys.LastSync]: KVLastSync;
+  [KVStoreKeys.SyncUpdatedAtByRecipeId]: KVSyncUpdatedAtByRecipeId;
   [KVStoreKeys.LastSessionUserId]: KVLastSessionUserId;
   [KVStoreKeys.MyUserProfile]: KVMyUserProfile;
   [KVStoreKeys.MyFriends]: KVMyFriends;

@@ -1,5 +1,12 @@
 import { prisma } from "@recipesage/prisma";
-import { test } from "../../testutils";
+import {
+  test,
+  createLegacyRecipe,
+  createLabelWithCleanTitle,
+  createLabelGroupForUser,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 describe("deleteLabelGroup", () => {
   describe("success", () => {
@@ -20,6 +27,23 @@ describe("deleteLabelGroup", () => {
         where: { id: labelGroup.id },
       });
       expect(deletedLabelGroup).toEqual(null);
+    });
+
+    test("updates syncUpdatedAt when a label group is deleted", async ({
+      trpc,
+      user,
+    }) => {
+      const labelGroup = await createLabelGroupForUser(user.id);
+      const label = await createLabelWithCleanTitle(user.id, labelGroup.id);
+      const recipe = await createLegacyRecipe(user.id, [label.id]);
+      await createLegacyRecipe(user.id);
+
+      await trpc.labelGroups.deleteLabelGroup({ id: labelGroup.id });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        recipe.id,
+      ]);
+      await expectLegacyUpdatedAt(recipe.id);
     });
   });
 

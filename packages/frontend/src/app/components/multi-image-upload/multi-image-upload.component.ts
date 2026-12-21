@@ -66,7 +66,7 @@ export class MultiImageUploadComponent {
 
   filePicker() {
     if (Capacitor.isNativePlatform()) {
-      void this.captureImage();
+      this.captureImage();
       return;
     }
     document.getElementById("filePicker")?.click();

@@ -58,7 +58,7 @@ export class OfflineModeService {
     const wasEnabled = offlineModeState.enabled;
     offlineModeState.disable();
     if (wasEnabled) {
-      void this.syncService.syncAll();
+      this.syncService.syncAll();
     }
   }
 

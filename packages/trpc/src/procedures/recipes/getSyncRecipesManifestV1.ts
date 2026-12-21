@@ -13,7 +13,7 @@ export const getSyncRecipesManifestV1 = authenticatedProcedure
       path: "/recipes/getSyncRecipesManifestV1",
       tags: ["recipes"],
       summary:
-        "List visible recipes as [id, updatedAt epoch ms] tuples for sync",
+        "List visible recipes as [id, syncUpdatedAt epoch ms] tuples for sync",
       protect: true,
     },
   })
@@ -35,9 +35,12 @@ export const getSyncRecipesManifestV1 = authenticatedProcedure
       where,
       select: {
         id: true,
-        updatedAt: true,
+        syncUpdatedAt: true,
       },
     });
 
-    return manifest.map((recipe) => [recipe.id, recipe.updatedAt.getTime()]);
+    return manifest.map((recipe) => [
+      recipe.id,
+      recipe.syncUpdatedAt.getTime(),
+    ]);
   });

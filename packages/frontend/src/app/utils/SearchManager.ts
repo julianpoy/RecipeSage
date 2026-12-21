@@ -53,6 +53,7 @@ export interface StoredSearchFields {
 export class SearchManager {
   private miniSearch: MiniSearch;
   private knownRecipeIds = new Set<string>();
+  private syncUpdatedAtByRecipeId: Record<string, number> = {};
   private miniSearchOptions = {
     fields: Object.keys(SEARCH_FIELD_BOOSTS),
     storeFields: ["recipeId", "recipeTitle"],
@@ -83,12 +84,16 @@ export class SearchManager {
   async populateFromLocalDb() {
     performance.mark("startIndexLoad");
 
-    const [indexRecord, indexVersion] = await Promise.all([
-      getKvStoreEntry(KVStoreKeys.RecipeSearchIndex),
-      getKvStoreEntry(KVStoreKeys.RecipeSearchIndexVersion),
-    ]);
+    const [indexRecord, indexVersion, syncUpdatedAtByRecipeId] =
+      await Promise.all([
+        getKvStoreEntry(KVStoreKeys.RecipeSearchIndex),
+        getKvStoreEntry(KVStoreKeys.RecipeSearchIndexVersion),
+        getKvStoreEntry(KVStoreKeys.SyncUpdatedAtByRecipeId),
+      ]);
 
     if (!indexRecord) return;
+
+    this.syncUpdatedAtByRecipeId = syncUpdatedAtByRecipeId ?? {};
 
     if (indexVersion !== SEARCH_INDEX_VERSION) {
       await this.rebuildFromLocalRecipes();
@@ -126,7 +131,9 @@ export class SearchManager {
     this.miniSearch.addAll(recipes.map((recipe) => this.toIndexDoc(recipe)));
     this.repopulateKnownIds();
 
-    await this.saveToLocalDB();
+    await this.saveToLocalDB().catch((e) =>
+      console.error("Failed to save MiniSearch index to local DB", e),
+    );
   }
 
   private toIndexDoc(recipe: RecipeSummary) {
@@ -173,6 +180,10 @@ export class SearchManager {
     return this.knownRecipeIds;
   }
 
+  getSyncUpdatedAt(recipeId: string): number | undefined {
+    return this.syncUpdatedAtByRecipeId[recipeId];
+  }
+
   async unindexRecipe(recipeId: string): Promise<void> {
     await this.initPromise;
 
@@ -180,6 +191,7 @@ export class SearchManager {
       this.miniSearch.discard(recipeId);
     }
     this.knownRecipeIds.delete(recipeId);
+    delete this.syncUpdatedAtByRecipeId[recipeId];
 
     this.scheduleSave();
   }
@@ -194,6 +206,7 @@ export class SearchManager {
       this.miniSearch.add(recipeIndexDoc);
     }
     this.knownRecipeIds.add(recipe.id);
+    this.syncUpdatedAtByRecipeId[recipe.id] = recipe.syncUpdatedAt.getTime();
 
     if (ENABLE_VERBOSE_INDEX_LOGGING)
       console.log(`Updated search index for ${recipe.id}`);
@@ -236,15 +249,21 @@ export class SearchManager {
     this.maxSaveTimeout = undefined;
 
     this.localDb = await getLocalDb();
+    const tx = this.localDb.transaction(ObjectStoreName.KV, "readwrite");
     await Promise.all([
-      this.localDb.put(ObjectStoreName.KV, {
+      tx.store.put({
         key: KVStoreKeys.RecipeSearchIndex,
         value: JSON.stringify(this.miniSearch),
       }),
-      this.localDb.put(ObjectStoreName.KV, {
+      tx.store.put({
         key: KVStoreKeys.RecipeSearchIndexVersion,
         value: SEARCH_INDEX_VERSION,
       }),
+      tx.store.put({
+        key: KVStoreKeys.SyncUpdatedAtByRecipeId,
+        value: this.syncUpdatedAtByRecipeId,
+      }),
+      tx.done,
     ]);
   }
 

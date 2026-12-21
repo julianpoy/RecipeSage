@@ -6,6 +6,7 @@ import {
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 
 export const createLabelGroup = authenticatedProcedure
   .meta({
@@ -40,34 +41,57 @@ export const createLabelGroup = authenticatedProcedure
       });
     }
 
-    const _labelGroup = await prisma.labelGroup.create({
-      data: {
-        title: input.title,
-        userId: ctx.session.userId,
-        warnWhenNotPresent: input.warnWhenNotPresent,
-      },
-    });
-
-    if (input.labelIds.length) {
-      await prisma.label.updateMany({
-        data: {
-          labelGroupId: _labelGroup.id,
-        },
-        where: {
-          id: {
-            in: input.labelIds,
+    return prisma.$transaction(
+      async (tx) => {
+        const _labelGroup = await tx.labelGroup.create({
+          data: {
+            title: input.title,
+            userId: ctx.session.userId,
+            warnWhenNotPresent: input.warnWhenNotPresent,
           },
-          userId: ctx.session.userId,
-        },
-      });
-    }
+        });
 
-    const labelGroup = await prisma.labelGroup.findUniqueOrThrow({
-      where: {
-        id: _labelGroup.id,
+        if (input.labelIds.length) {
+          await tx.label.updateMany({
+            data: {
+              labelGroupId: _labelGroup.id,
+            },
+            where: {
+              id: {
+                in: input.labelIds,
+              },
+              userId: ctx.session.userId,
+            },
+          });
+
+          await markRecipesForResync(
+            {
+              recipeLabels: {
+                some: {
+                  label: {
+                    id: {
+                      in: input.labelIds,
+                    },
+                    userId: ctx.session.userId,
+                  },
+                },
+              },
+            },
+            tx,
+          );
+        }
+
+        const labelGroup = await tx.labelGroup.findUniqueOrThrow({
+          where: {
+            id: _labelGroup.id,
+          },
+          ...labelGroupSummary,
+        });
+
+        return labelGroup;
       },
-      ...labelGroupSummary,
-    });
-
-    return labelGroup;
+      {
+        timeout: 30000,
+      },
+    );
   });

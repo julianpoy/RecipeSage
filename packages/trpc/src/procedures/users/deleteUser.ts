@@ -4,7 +4,10 @@ import {
   enqueueImageDeletion,
   revokeAppleAuthTokens,
 } from "@recipesage/util/server/general";
-import { hangingImageWhere } from "@recipesage/util/server/db";
+import {
+  hangingImageWhere,
+  markRecipesForResync,
+} from "@recipesage/util/server/db";
 import { z } from "zod";
 
 export const deleteUser = authenticatedProcedure
@@ -27,6 +30,26 @@ export const deleteUser = authenticatedProcedure
 
     await prisma.$transaction(
       async (tx) => {
+        await markRecipesForResync(
+          {
+            OR: [
+              {
+                recipeLinks: {
+                  some: {
+                    linkedRecipe: {
+                      userId: ctx.session.userId,
+                    },
+                  },
+                },
+              },
+              {
+                fromUserId: ctx.session.userId,
+              },
+            ],
+          },
+          tx,
+        );
+
         await tx.recipe.deleteMany({
           where: {
             userId: ctx.session.userId,

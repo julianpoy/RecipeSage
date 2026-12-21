@@ -3,6 +3,7 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { cleanLabelTitle } from "@recipesage/util/shared";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 
 export const updateLabel = authenticatedProcedure
   .meta({
@@ -74,16 +75,34 @@ export const updateLabel = authenticatedProcedure
       }
     }
 
-    await prisma.label.update({
-      where: {
-        userId: ctx.session.userId,
-        id: input.id,
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.label.update({
+          where: {
+            userId: ctx.session.userId,
+            id: input.id,
+          },
+          data: {
+            title,
+            labelGroupId: input.labelGroupId,
+          },
+        });
+
+        await markRecipesForResync(
+          {
+            recipeLabels: {
+              some: {
+                labelId: input.id,
+              },
+            },
+          },
+          tx,
+        );
       },
-      data: {
-        title,
-        labelGroupId: input.labelGroupId,
+      {
+        timeout: 30000,
       },
-    });
+    );
 
     return "Ok";
   });

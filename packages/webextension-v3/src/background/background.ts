@@ -190,7 +190,7 @@ const handleGetNutritionFromText = async (
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "startExtensionAuth") {
-    void (async () => {
+    (async () => {
       const result = await runSignInFlow();
       try {
         sendResponse(result);
@@ -201,7 +201,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   if (message?.type === "clipRecipe") {
-    void (async () => {
+    (async () => {
       const result = await handleClipRecipe(message);
       try {
         sendResponse(result);
@@ -212,7 +212,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   if (message?.type === "saveRecipe") {
-    void (async () => {
+    (async () => {
       const result = await handleSaveRecipe(message);
       try {
         sendResponse(result);
@@ -223,7 +223,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   if (message?.type === "findRecipesByUrl") {
-    void (async () => {
+    (async () => {
       const result = await handleFindRecipesByUrl(message);
       try {
         sendResponse(result);
@@ -234,7 +234,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   if (message?.type === "getNutritionFromText") {
-    void (async () => {
+    (async () => {
       const result = await handleGetNutritionFromText(message);
       try {
         sendResponse(result);

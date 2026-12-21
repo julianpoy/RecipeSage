@@ -1,6 +1,13 @@
 import { prisma } from "@recipesage/prisma";
 import { recipeFactory, labelFactory } from "@recipesage/util/server/general";
-import { test } from "../../testutils";
+import {
+  test,
+  createLegacyRecipe,
+  createLabelWithCleanTitle,
+  linkRecipesBothWays,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 const createImage = (userId: string, key: string) =>
   prisma.image.create({
@@ -76,6 +83,21 @@ describe("deleteRecipesByLabelIds", () => {
           data: { imageIds: [image.id], imageOwnerUserId: user.id },
         }),
       ]);
+    });
+
+    test("updates syncUpdatedAt of linked recipes", async ({ trpc, user }) => {
+      const label = await createLabelWithCleanTitle(user.id);
+      const recipe = await createLegacyRecipe(user.id, [label.id]);
+      const linkedRecipe = await createLegacyRecipe(user.id);
+      await createLegacyRecipe(user.id);
+      await linkRecipesBothWays(recipe.id, linkedRecipe.id);
+
+      await trpc.recipes.deleteRecipesByLabelIds({ labelIds: [label.id] });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        linkedRecipe.id,
+      ]);
+      await expectLegacyUpdatedAt(linkedRecipe.id);
     });
   });
 

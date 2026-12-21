@@ -1,5 +1,12 @@
 import { prisma } from "@recipesage/prisma";
-import { test } from "../../testutils";
+import {
+  test,
+  createLegacyRecipe,
+  createLabelWithCleanTitle,
+  createLabelGroupForUser,
+  getRecipeIdsWithChangedSyncUpdatedAt,
+  expectLegacyUpdatedAt,
+} from "../../testutils";
 
 describe("updateLabelGroup", () => {
   describe("success", () => {
@@ -38,6 +45,36 @@ describe("updateLabelGroup", () => {
         where: { id: label.id },
       });
       expect(updatedLabel?.labelGroupId).toEqual(labelGroup.id);
+    });
+
+    test("updates syncUpdatedAt for recipes of labels added to and removed from a label group", async ({
+      trpc,
+      user,
+    }) => {
+      const labelGroup = await createLabelGroupForUser(user.id);
+      const removedLabel = await createLabelWithCleanTitle(
+        user.id,
+        labelGroup.id,
+      );
+      const addedLabel = await createLabelWithCleanTitle(user.id);
+      const removedRecipe = await createLegacyRecipe(user.id, [
+        removedLabel.id,
+      ]);
+      const addedRecipe = await createLegacyRecipe(user.id, [addedLabel.id]);
+      await createLegacyRecipe(user.id);
+
+      await trpc.labelGroups.updateLabelGroup({
+        id: labelGroup.id,
+        title: "meals",
+        labelIds: [addedLabel.id],
+        warnWhenNotPresent: false,
+      });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual(
+        [removedRecipe.id, addedRecipe.id].sort(),
+      );
+      await expectLegacyUpdatedAt(removedRecipe.id);
+      await expectLegacyUpdatedAt(addedRecipe.id);
     });
   });
 

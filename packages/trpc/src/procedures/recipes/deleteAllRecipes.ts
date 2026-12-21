@@ -1,7 +1,10 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { enqueueImageDeletion } from "@recipesage/util/server/general";
-import { hangingImageWhere } from "@recipesage/util/server/db";
+import {
+  hangingImageWhere,
+  markRecipesForResync,
+} from "@recipesage/util/server/db";
 import { z } from "zod";
 
 export const deleteAllRecipes = authenticatedProcedure
@@ -18,6 +21,19 @@ export const deleteAllRecipes = authenticatedProcedure
   .mutation(async ({ ctx }) => {
     await prisma.$transaction(
       async (tx) => {
+        await markRecipesForResync(
+          {
+            recipeLinks: {
+              some: {
+                linkedRecipe: {
+                  userId: ctx.session.userId,
+                },
+              },
+            },
+          },
+          tx,
+        );
+
         await tx.recipe.deleteMany({
           where: {
             userId: ctx.session.userId,
