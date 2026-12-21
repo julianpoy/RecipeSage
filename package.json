@@ -95,7 +95,7 @@
     "accept-language": "^3.0.20",
     "ai": "^7.1.8",
     "apple-signin-auth": "^2.1.0",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "body-parser": "~2.4.0",
     "bullmq": "^6.5.2",
     "cheerio": "^1.2.0",
