@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { authenticatedProcedure } from "../../trpc";
 import {
-  generatePasswordHash,
   sanitizeUserEmail,
+  setUserPassword,
 } from "@recipesage/util/server/general";
 import { prisma } from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
@@ -68,30 +68,7 @@ export const updateUser = authenticatedProcedure
       }
 
       if (input.password) {
-        const hashedPasswordInfo = await generatePasswordHash(input.password);
-
-        await tx.user.update({
-          where: {
-            id: ctx.session.userId,
-          },
-          data: {
-            passwordHash: hashedPasswordInfo.hash,
-            passwordSalt: hashedPasswordInfo.salt,
-            passwordVersion: hashedPasswordInfo.version,
-          },
-        });
-
-        await tx.fCMToken.deleteMany({
-          where: {
-            userId: ctx.session.userId,
-          },
-        });
-
-        await tx.session.deleteMany({
-          where: {
-            userId: ctx.session.userId,
-          },
-        });
+        await setUserPassword(ctx.session.userId, input.password, tx);
       }
     });
 

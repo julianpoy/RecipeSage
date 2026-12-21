@@ -33,7 +33,8 @@ describe("sendPasswordResetEmail", () => {
         `Someone recently requested a password reset link for the RecipeSage account associated with this email address.<br /><br />` +
         `If you did not request a password reset, please disregard this email.<br /><br />` +
         `<a href="${resetLink}">Click here to reset your password</a><br />` +
-        `or paste this url into your browser: ${resetLink}<br />` +
+        `or paste this url into your browser: ${resetLink}<br /><br />` +
+        `This link will expire in 1 hour.<br />` +
         `<br /><br />Best,` +
         `<br />Julian Poyourow` +
         `<br />Developer of RecipeSage - <a href="https://recipesage.com">https://recipesage.com</a>` +
@@ -47,7 +48,8 @@ describe("sendPasswordResetEmail", () => {
       `Hello,\n\n` +
         `Someone recently requested a password reset link for the RecipeSage account associated with this email address.\n` +
         `If you did not request a password reset, please disregard this email.\n\n` +
-        `To reset your password, paste this url into your browser: ${resetLink}\n\n` +
+        `To reset your password, paste this url into your browser: ${resetLink}\n` +
+        `This link will expire in 1 hour.\n\n` +
         `Best,\nJulian Poyourow\nDeveloper of RecipeSage - https://recipesage.com\n\n` +
         `Social:\nhttps://discord.gg/yCfzBft\nhttps://www.facebook.com/recipesageofficial/\nhttps://www.instagram.com/recipesageofficial/`,
     );

@@ -34,9 +34,11 @@ import {
   OAUTH_MOUNT_PATH,
   setupPurgeStaleOAuthRecordsAndPersonalAccessTokensInterval,
   setupPurgeExpiredPrintTokensInterval,
+  setupPurgeExpiredPasswordResetTokensInterval,
 } from "@recipesage/util/server/general";
 setupPurgeStaleOAuthRecordsAndPersonalAccessTokensInterval();
 setupPurgeExpiredPrintTokensInterval();
+setupPurgeExpiredPasswordResetTokensInterval();
 
 // Routes
 import index from "./routes/index.js";

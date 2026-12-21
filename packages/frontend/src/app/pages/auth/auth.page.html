@@ -182,17 +182,9 @@
 
       <div>
         @if (showLogin) {
-          <ion-button
-            fill="clear"
-            expand="block"
-            [disabled]="sendingPasswordReset.busy()"
-            (click)="forgotPassword()"
-          >
-            @if (sendingPasswordReset.busy()) {
-              <ion-spinner slot="start" name="crescent"></ion-spinner>
-            }
-            {{ "pages.auth.button.forgotPassword" | translate }}
-          </ion-button>
+          <ion-button fill="clear" expand="block" (click)="forgotPassword()">{{
+            "pages.auth.button.forgotPassword" | translate
+          }}</ion-button>
         }
       </div>
 

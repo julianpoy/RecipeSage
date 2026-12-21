@@ -541,6 +541,8 @@ export class ProfilePage {
 
   async authAndAddFriend() {
     await this.auth();
+    if (!this.isLoggedIn()) return;
+
     await Promise.all([this.meQuery.refresh(), this.load()]);
 
     if (this.incomingFriendship || this.outgoingFriendship) {

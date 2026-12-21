@@ -128,6 +128,16 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
+  resetPassword(
+    input: RouterInputs["users"]["resetPassword"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["users"]["resetPassword"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.users.resetPassword.mutate(input),
+      errorHandlers,
+    );
+  }
+
   signInWithGoogle(
     input: RouterInputs["users"]["signInWithGoogle"],
     errorHandlers?: ErrorHandlers,

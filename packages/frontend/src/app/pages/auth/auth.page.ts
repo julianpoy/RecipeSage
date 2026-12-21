@@ -14,21 +14,17 @@ import { TranslateService } from "@ngx-translate/core";
 
 import { IS_SELFHOST } from "../../../environments/environment";
 
-import { EventName, EventService } from "../../services/event.service";
-import { MessagingService } from "../../services/messaging.service";
+import { AuthSessionService } from "../../services/auth-session.service";
 import { RouteMap, AuthType } from "../../services/util.service";
 import { ServerActionsService } from "../../services/server-actions.service";
 import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 import type { SessionDTO } from "@recipesage/prisma";
-import { SwCommunicationService } from "../../services/sw-communication.service";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { createBusyState } from "../../utils/createBusyState";
 import { SignInWithGoogleComponent } from "../../components/sign-in-with-google/sign-in-with-google.component";
 import { SignInWithAppleComponent } from "../../components/sign-in-with-apple/sign-in-with-apple.component";
 import { LogoIconComponent } from "../../components/logo-icon/logo-icon.component";
 import { TosClickwrapAgreementComponent } from "../../components/tos-clickwrap-agreement/tos-clickwrap-agreement.component";
-import { WebsocketService } from "../../services/websocket.service";
-import { LastRouteService } from "../../services/last-route.service";
 import { TextInputComponent } from "../../components/forms/text-input/text-input.component";
 import {
   IonHeader,
@@ -73,14 +69,10 @@ import { addIcons } from "ionicons";
   ],
 })
 export class AuthPage {
-  private events = inject(EventService);
   private translate = inject(TranslateService);
   private modalCtrl = inject(ModalController);
   private navCtrl = inject(NavController);
-  private messagingService = inject(MessagingService);
-  private swCommunicationService = inject(SwCommunicationService);
-  private websocketService = inject(WebsocketService);
-  private lastRouteService = inject(LastRouteService);
+  private authSessionService = inject(AuthSessionService);
   private alertCtrl = inject(AlertController);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -105,7 +97,6 @@ export class AuthPage {
 
   revealPassword = false;
   loggingIn = createBusyState();
-  sendingPasswordReset = createBusyState();
 
   constructor() {
     addIcons({ closeOutline, eyeOutline, eyeOffOutline });
@@ -238,30 +229,12 @@ export class AuthPage {
     );
     if (!response) return;
 
-    localStorage.setItem("token", response.token);
-    const lastUserId = await appIdbStorageManager.getLastSessionUserId();
-    if (lastUserId !== response.userId) {
-      await appIdbStorageManager.deleteAllData();
-      this.lastRouteService.clear();
-    }
-    await appIdbStorageManager.setSession(response);
-    this.swCommunicationService.triggerFullCacheSync();
-
-    this.websocketService.triggerReconnect();
-
-    if (
-      "Notification" in window &&
-      (Notification as any).permission === "granted"
-    ) {
-      this.messagingService.requestNotifications();
-    }
+    await this.authSessionService.startSession(response);
 
     await this.finishAuth(response.isNewUser);
   }
 
   private async finishAuth(isNewUser?: boolean) {
-    this.events.publish(EventName.Auth);
-
     if (isNewUser && !this.isSelfHost && !this.isInModal) {
       this.navCtrl.navigateRoot(RouteMap.WelcomeFlowPage.getPath());
       return;
@@ -283,54 +256,20 @@ export class AuthPage {
   }
 
   private async completeSsoSignIn(session: SessionDTO) {
-    localStorage.setItem("token", session.token);
-    const lastUserId = await appIdbStorageManager.getLastSessionUserId();
-    if (lastUserId !== session.userId) {
-      await appIdbStorageManager.deleteAllData();
-      this.lastRouteService.clear();
-    }
-    await appIdbStorageManager.setSession(session);
-    this.swCommunicationService.triggerFullCacheSync();
-
-    this.websocketService.triggerReconnect();
-
-    if (
-      "Notification" in window &&
-      (Notification as any).permission === "granted"
-    ) {
-      this.messagingService.requestNotifications();
-    }
+    await this.authSessionService.startSession(session);
 
     await this.finishAuth(session.isNewUser);
   }
 
   async forgotPassword() {
-    if (!this.email) {
-      await this.presentAlert("generic.error", "pages.auth.error.invalidEmail");
-      return;
-    }
+    await this.navCtrl.navigateForward(RouteMap.ForgotPasswordPage.getPath(), {
+      state: {
+        email: this.email,
+      },
+    });
 
-    const response = await this.sendingPasswordReset.run(() =>
-      this.serverActionsService.users.forgotPassword(
-        {
-          email: this.email,
-        },
-        {
-          404: () =>
-            this.presentAlert(
-              "generic.error",
-              "pages.auth.error.incorrectEmail",
-            ),
-        },
-      ),
-    );
-
-    if (!response) return;
-
-    await this.presentAlert(
-      "pages.auth.forgot.alert.header",
-      "pages.auth.forgot.alert.message",
-    );
+    const isInModal = await this.modalCtrl.getTop();
+    if (isInModal) await this.modalCtrl.dismiss();
   }
 
   showLegal(e: Event) {

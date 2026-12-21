@@ -6,6 +6,11 @@
   "emails.passwordReset.resetLinkText": "Click here to reset your password",
   "emails.passwordReset.copyUrlFallback": "or paste this url into your browser: {{resetLink}}",
   "emails.passwordReset.pasteUrlInstruction": "To reset your password, paste this url into your browser: {{resetLink}}",
+  "emails.passwordReset.expiryNotice": "This link will expire in 1 hour.",
+
+  "emails.passwordChanged.subject": "Your RecipeSage Password Was Reset",
+  "emails.passwordChanged.intro": "The password for the RecipeSage account associated with this email address was just reset.",
+  "emails.passwordChanged.warning": "If you did not do this, please reply to this email right away so that we can help you.",
 
   "emails.signature.closing": "Best,",
   "emails.signature.role": "Developer of RecipeSage",
@@ -149,6 +154,20 @@
   "pages.auth.error.emailTaken": "An account with that email address already exists.",
   "pages.auth.forgot.alert.header": "Password Reset Triggered",
   "pages.auth.forgot.alert.message": "If there is a RecipeSage account associated with that email address, you should receive a password reset link within the next few minutes.",
+
+  "pages.forgotPassword.tabTitle": "Forgot Password - RecipeSage",
+  "pages.forgotPassword.title": "Forgot Password",
+  "pages.forgotPassword.instructions": "Enter the email address for your account. We will send you a link to reset your password.",
+  "pages.forgotPassword.button.send": "Send Reset Link",
+
+  "pages.resetPassword.tabTitle": "Reset Password - RecipeSage",
+  "pages.resetPassword.title": "Reset Password",
+  "pages.resetPassword.instructions": "Enter a new password for your account.",
+  "pages.resetPassword.input.password": "New Password",
+  "pages.resetPassword.button.save": "Save New Password",
+  "pages.resetPassword.success.message": "Your password has been updated and you are now logged in. You will need to log back in on your other devices.",
+  "pages.resetPassword.invalidLink": "This password reset link is no longer valid. It may have expired or may have already been used.",
+  "pages.resetPassword.button.requestNewLink": "Request a New Link",
   "pages.extensionAuth.title": "Connect Browser Extension",
   "pages.extensionAuth.banner": "You're connecting the RecipeSage browser extension to this account.",
   "pages.extensionAuth.loading": "Checking your session...",
