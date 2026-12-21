@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "حدد المكونات التي ترغب في إضافتها:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "يغيّر هذا فقط ما يُضاف إلى قائمة التسوّق. تبقى وصفتك كما هي.",
     "components.startTimer.addMinutes": "أرح {{minutes}} دقيقة",
-    "components.loadError.message": "تعذر تحميل هذه الوصفة. يُرجى التحقق من اتصالك والمحاولة مرة أخرى."
+    "components.loadError.message": "تعذر تحميل هذه الوصفة. يُرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+    "emails.passwordChanged.subject": "إعادة تعيين كلمة مرور RecipeSage",
+    "pages.forgotPassword.title": "نسيت كلمة المرور",
+    "pages.resetPassword.input.password": "حفظ كلمة المرور",
+    "pages.resetPassword.button.save": "حفظ كلمة المرور"
 }

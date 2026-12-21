@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Επιλέξτε τα συστατικά που θέλετε να προσθέσετε:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Αυτό αλλάζει μόνο ό,τι προστίθεται στη λίστα αγορών σας. Η συνταγή σας παραμένει ίδια.",
     "components.startTimer.addMinutes": "Ανάπαυση {{minutes}} λεπ.",
-    "components.loadError.message": "Δεν ήταν δυνατή η φόρτωση αυτής της συνταγής. Παρακαλούμε ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά."
+    "components.loadError.message": "Δεν ήταν δυνατή η φόρτωση αυτής της συνταγής. Παρακαλούμε ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
+    "emails.passwordChanged.subject": "Επαναφορά κωδικού πρόσβασης RecipeSage",
+    "pages.forgotPassword.title": "Ξέχασα τον κωδικό μου",
+    "pages.resetPassword.input.password": "Αποθήκευση κωδικού πρόσβασης",
+    "pages.resetPassword.button.save": "Αποθήκευση κωδικού πρόσβασης"
 }

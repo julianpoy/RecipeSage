@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "選取您想新增的食材：",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "這只會變更新增至購物清單的內容。您的食譜將保持不變。",
     "components.startTimer.addMinutes": "靜置 {{minutes}} 分鐘",
-    "components.loadError.message": "無法載入此食譜。請檢查您的網路連線後再試一次。"
+    "components.loadError.message": "無法載入此食譜。請檢查您的網路連線後再試一次。",
+    "emails.passwordChanged.subject": "RecipeSage 密碼重設",
+    "pages.forgotPassword.title": "忘記密碼",
+    "pages.resetPassword.input.password": "儲存密碼",
+    "pages.resetPassword.button.save": "儲存密碼"
 }

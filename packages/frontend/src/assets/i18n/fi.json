@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Valitse ainesosat, jotka haluaisit lisätä:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Tämä muuttaa vain ostoslistallesi lisättäviä asioita. Reseptisi pysyy samana.",
     "components.startTimer.addMinutes": "Anna levätä {{minutes}} min",
-    "components.loadError.message": "Reseptiä ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen."
+    "components.loadError.message": "Reseptiä ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.",
+    "emails.passwordChanged.subject": "RecipeSage salasanan nollaaminen",
+    "pages.forgotPassword.title": "Unohdin salasanani",
+    "pages.resetPassword.input.password": "Tallenna salasana",
+    "pages.resetPassword.button.save": "Tallenna salasana"
 }

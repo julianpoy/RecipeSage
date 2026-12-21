@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Оберіть інгредієнти, які б Ви хотіли додати:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Це змінює лише те, що буде додано до вашого списку покупок. Ваш рецепт залишиться без змін.",
     "components.startTimer.addMinutes": "Витримка {{minutes}} хв",
-    "components.loadError.message": "Не вдалося завантажити цей рецепт. Перевірте підключення до Інтернету та спробуйте ще раз."
+    "components.loadError.message": "Не вдалося завантажити цей рецепт. Перевірте підключення до Інтернету та спробуйте ще раз.",
+    "emails.passwordChanged.subject": "Скидання пароля RecipeSage",
+    "pages.forgotPassword.title": "Забули пароль",
+    "pages.resetPassword.input.password": "Зберегти пароль",
+    "pages.resetPassword.button.save": "Зберегти пароль"
 }

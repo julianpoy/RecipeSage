@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "בחירת מרכיבים אותם יש להוסיף:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "פעולה זו משנה רק את מה שמתווסף לרשימת הקניות שלך. המתכון שלך נשאר ללא שינוי.",
     "components.startTimer.addMinutes": "מנוחה {{minutes}} דק׳",
-    "components.loadError.message": "לא הצלחנו לטעון את המתכון הזה. נא לבדוק את החיבור ולנסות שוב."
+    "components.loadError.message": "לא הצלחנו לטעון את המתכון הזה. נא לבדוק את החיבור ולנסות שוב.",
+    "emails.passwordChanged.subject": "איפוס סיסמה של RecipeSage",
+    "pages.forgotPassword.title": "שכחתי סיסמה",
+    "pages.resetPassword.input.password": "שמירת סיסמה",
+    "pages.resetPassword.button.save": "שמירת סיסמה"
 }

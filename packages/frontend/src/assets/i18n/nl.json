@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Selecteer de ingrediënten die je wilt toevoegen:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Dit verandert alleen wat aan uw boodschappenlijst wordt toegevoegd. Uw recept blijft hetzelfde.",
     "components.startTimer.addMinutes": "Laat {{minutes}} min rusten",
-    "components.loadError.message": "We konden dit recept niet laden. Controleer uw verbinding en probeer het opnieuw."
+    "components.loadError.message": "We konden dit recept niet laden. Controleer uw verbinding en probeer het opnieuw.",
+    "emails.passwordChanged.subject": "RecipeSage-wachtwoordherstel",
+    "pages.forgotPassword.title": "Wachtwoord Vergeten",
+    "pages.resetPassword.input.password": "Sla wachtwoord op",
+    "pages.resetPassword.button.save": "Sla wachtwoord op"
 }

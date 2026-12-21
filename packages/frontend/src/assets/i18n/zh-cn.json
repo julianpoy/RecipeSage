@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "选择需要添加的配料:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "这只会更改添加到购物清单中的内容。您的食谱保持不变。",
     "components.startTimer.addMinutes": "静置 {{minutes}} 分钟",
-    "components.loadError.message": "无法加载此食谱。请检查您的网络连接后重试。"
+    "components.loadError.message": "无法加载此食谱。请检查您的网络连接后重试。",
+    "emails.passwordChanged.subject": "RecipeSage 密码重置",
+    "pages.forgotPassword.title": "忘记密码",
+    "pages.resetPassword.input.password": "保存密码",
+    "pages.resetPassword.button.save": "保存密码"
 }

@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "추가할 재료를 선택하세요:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "이는 장보기 목록에 추가되는 항목만 변경합니다. 레시피는 그대로 유지됩니다.",
     "components.startTimer.addMinutes": "{{minutes}}분 휴지",
-    "components.loadError.message": "이 레시피를 불러올 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요."
+    "components.loadError.message": "이 레시피를 불러올 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요.",
+    "emails.passwordChanged.subject": "RecipeSage 비밀번호 재설정",
+    "pages.forgotPassword.title": "비밀번호 찾기",
+    "pages.resetPassword.input.password": "비밀번호 저장",
+    "pages.resetPassword.button.save": "비밀번호 저장"
 }

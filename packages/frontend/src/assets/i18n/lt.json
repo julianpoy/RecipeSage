@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Pasirinkite ingredientus, kuriuos norėtumėte pridėti:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Tai pakeičia tik tai, kas įtraukiama į jūsų pirkinių sąrašą. Jūsų receptas lieka nepakitęs.",
     "components.startTimer.addMinutes": "Pailsinti {{minutes}} min.",
-    "components.loadError.message": "Nepavyko įkelti šio recepto. Patikrinkite interneto ryšį ir bandykite dar kartą."
+    "components.loadError.message": "Nepavyko įkelti šio recepto. Patikrinkite interneto ryšį ir bandykite dar kartą.",
+    "emails.passwordChanged.subject": "RecipeSage slaptažodžio nustatymas iš naujo",
+    "pages.forgotPassword.title": "Pamiršote slaptažodį",
+    "pages.resetPassword.input.password": "Išsaugoti slaptažodį",
+    "pages.resetPassword.button.save": "Išsaugoti slaptažodį"
 }

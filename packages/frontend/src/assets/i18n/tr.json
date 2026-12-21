@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Eklemek istediğiniz malzemeleri seçin:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Bu işlem yalnızca alışveriş listenize eklenenleri değiştirir. Tarifiniz aynı kalır.",
     "components.startTimer.addMinutes": "{{minutes}} dk dinlendirin",
-    "components.loadError.message": "Bu tarifi yükleyemedik. Lütfen bağlantınızı kontrol edip tekrar deneyin."
+    "components.loadError.message": "Bu tarifi yükleyemedik. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+    "emails.passwordChanged.subject": "RecipeSage Parola Sıfırlama",
+    "pages.forgotPassword.title": "Parolamı unuttum",
+    "pages.resetPassword.input.password": "Parolayı Kaydet",
+    "pages.resetPassword.button.save": "Parolayı Kaydet"
 }

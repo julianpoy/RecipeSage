@@ -2699,5 +2699,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Seleziona gli ingredienti che vorresti aggiungere:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Questo modifica solo ciò che viene aggiunto alla lista della spesa. La ricetta rimane invariata.",
     "components.startTimer.addMinutes": "Riposo {{minutes}} min",
-    "components.loadError.message": "Non è stato possibile caricare questa ricetta. Controlla la connessione e riprova."
+    "components.loadError.message": "Non è stato possibile caricare questa ricetta. Controlla la connessione e riprova.",
+    "emails.passwordChanged.subject": "Reimpostazione della password di RecipeSage",
+    "pages.forgotPassword.title": "Password dimenticata",
+    "pages.resetPassword.input.password": "Salva Password",
+    "pages.resetPassword.button.save": "Salva Password"
 }

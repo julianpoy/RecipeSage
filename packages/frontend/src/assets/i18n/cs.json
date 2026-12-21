@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Vyberte suroviny, které chcete přidat:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Tím se změní pouze to, co se přidá do vašeho nákupního seznamu. Váš recept zůstane stejný.",
     "components.startTimer.addMinutes": "Nechte odpočívat {{minutes}} min",
-    "components.loadError.message": "Tento recept se nepodařilo načíst. Zkontrolujte prosím připojení a zkuste to znovu."
+    "components.loadError.message": "Tento recept se nepodařilo načíst. Zkontrolujte prosím připojení a zkuste to znovu.",
+    "emails.passwordChanged.subject": "Obnovení hesla RecipeSage",
+    "pages.forgotPassword.title": "Zapomenuté heslo",
+    "pages.resetPassword.input.password": "Uložit heslo",
+    "pages.resetPassword.button.save": "Uložit heslo"
 }
