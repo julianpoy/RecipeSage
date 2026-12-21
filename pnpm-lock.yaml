@@ -156,8 +156,8 @@ importers:
         specifier: ^0.16.1
         version: 0.16.1
       '@rdlabo/ionic-theme-ios27':
-        specifier: 2.0.2
-        version: 2.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1)
+        specifier: 2.3.0
+        version: 2.3.0(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))
       '@rdlabo/ionic-theme-md3':
         specifier: ^9.3.1
         version: 9.3.1(@ionic/core@9.1.1)
@@ -5630,22 +5630,12 @@ packages:
       '@types/react':
         optional: true
 
-  '@rdlabo/capacitor-native-ui@2.0.2':
-    resolution: {integrity: sha512-m67fdWXtyqZTw5+nADyR/Qz3CE8N060HmnXNE+jl4nr8+Bqy+hjQco+07z+gv/pn2+f+Q2mNk8OA3UHjMZP3Sw==}
+  '@rdlabo/ionic-theme-ios27@2.3.0':
+    resolution: {integrity: sha512-SvCwDGuNm+vTS1ti+70hgAoEmYDJzDY6TcMN9jugguBfKzmMb/MZosAlG3kY20QWxJu9FkySQNqoNxr+6tKk1A==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0 <9'
+      '@capacitor/core': ^9.0.0
       '@ionic/core': '>=8.8.1 <10'
-    peerDependenciesMeta:
-      '@capacitor/core':
-        optional: true
-      '@ionic/core':
-        optional: true
-
-  '@rdlabo/ionic-theme-ios27@2.0.2':
-    resolution: {integrity: sha512-qky9eHZ8WXwHB0SqfEK6V0cfow5BpBUjJpYa7BMsOvauBlMQ6d7tejwYJ76maMFXEms02OrHYtIlgiAkR1D3EQ==}
-    peerDependencies:
-      '@capacitor/core': '>=8.0.0 <9'
-      '@ionic/core': '>=8.8.1 <10'
+      '@webview-native-ui/capacitor-plugin': ^9.0.0
     peerDependenciesMeta:
       '@capacitor/core':
         optional: true
@@ -7307,6 +7297,28 @@ packages:
 
   '@webassemblyjs/wast-printer@1.14.1':
     resolution: {integrity: sha512-kPSSXE6De1XOR820C90RIo2ogvZG+c3KiHzqUoO/F34Y2shGzesfqv7o57xrxovZJH/MetF5UjroJ/R/3isoiw==}
+
+  '@webview-native-ui/capacitor-plugin@9.0.2':
+    resolution: {integrity: sha512-IIxmHfeqe+f7YbGSkZfjg8nRXTM7/U1jnWdlbzTaLR1XV6onCh6R0pKxqeeQyDxqaGvd1QdNRPCanjYxhMxoUg==}
+    peerDependencies:
+      '@capacitor/core': ^9.0.0
+      '@ionic/core': '>=8.8.1 <10'
+    peerDependenciesMeta:
+      '@capacitor/core':
+        optional: true
+      '@ionic/core':
+        optional: true
+
+  '@webview-native-ui/engine@1.2.3':
+    resolution: {integrity: sha512-r8QeGUlZgf+y9d0kl9PTy7vDOetQoXLXkI199jaef5E3YT8zSWSjacjCjqUQQ+sFufqt71WzlI7k5iMs8ULxuQ==}
+    peerDependencies:
+      '@capacitor/core': ^8.0.0 || ^9.0.0
+      '@ionic/core': '>=8.8.1 <10'
+    peerDependenciesMeta:
+      '@capacitor/core':
+        optional: true
+      '@ionic/core':
+        optional: true
 
   '@workflow/serde@4.1.0':
     resolution: {integrity: sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==}
@@ -9762,9 +9774,6 @@ packages:
 
   ionicons@8.0.13:
     resolution: {integrity: sha512-2QQVyG2P4wszne79jemMjWYLp0DBbDhr4/yFroPCxvPP1wtMxgdIV3l5n+XZ5E9mgoXU79w7yTWpm2XzJsISxQ==}
-
-  ionicons@8.1.0:
-    resolution: {integrity: sha512-XSM2gYWTXxSYTwjmKWAoy4yR7AbAFDjpc5ZIivAiGXskM0fe5CdMPfs6InQRUcrYtVb2WZ/0HQ1/jeh3JW78SA==}
 
   ionicons@8.1.1:
     resolution: {integrity: sha512-VJjbZjjyzFmI0MAtlUKRprLpD4MbGbwcijk2aduu/a3jhGhlSUC/tQ2wM3p0/SF44/oDFdl0bdZMya3rZxnoyg==}
@@ -19521,20 +19530,13 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@rdlabo/capacitor-native-ui@2.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1)':
-    dependencies:
-      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.1.1)
-    optionalDependencies:
-      '@capacitor/core': 8.7.1
-      '@ionic/core': 9.1.1
-
-  '@rdlabo/ionic-theme-ios27@2.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1)':
+  '@rdlabo/ionic-theme-ios27@2.3.0(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))':
     dependencies:
       '@ionic/core': 9.1.1
-      '@rdlabo/capacitor-native-ui': 2.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1)
       '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.1.1)
-      '@stencil/core': 4.45.2
-      ionicons: 8.1.0
+      '@stencil/core': 4.45.6
+      '@webview-native-ui/capacitor-plugin': 9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1)
+      ionicons: 8.1.1
     optionalDependencies:
       '@capacitor/core': 8.7.1
 
@@ -21122,6 +21124,21 @@ snapshots:
     dependencies:
       '@webassemblyjs/ast': 1.14.1
       '@xtuc/long': 4.2.2
+
+  '@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1)':
+    dependencies:
+      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.1.1)
+      '@webview-native-ui/engine': 1.2.3(@capacitor/core@8.7.1)(@ionic/core@9.1.1)
+    optionalDependencies:
+      '@capacitor/core': 8.7.1
+      '@ionic/core': 9.1.1
+
+  '@webview-native-ui/engine@1.2.3(@capacitor/core@8.7.1)(@ionic/core@9.1.1)':
+    dependencies:
+      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.1.1)
+    optionalDependencies:
+      '@capacitor/core': 8.7.1
+      '@ionic/core': 9.1.1
 
   '@workflow/serde@4.1.0': {}
 
@@ -23939,10 +23956,6 @@ snapshots:
   interpret@3.1.1: {}
 
   ionicons@8.0.13:
-    dependencies:
-      '@stencil/core': 4.45.2
-
-  ionicons@8.1.0:
     dependencies:
       '@stencil/core': 4.45.2
 
