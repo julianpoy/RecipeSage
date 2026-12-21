@@ -304,7 +304,6 @@
     "pages.mealPlanItemDetailsModal.clickToOpen": "点击打开食谱",
     "pages.manageLabelModal.mergeComplete.message": "源标签\"{{sourceTitle}}\"已删除- 您可以在名为\"{{targetTitle}}\"的标签内找到已经合并的食谱.",
     "pages.manageLabelModal.merge.message": "所有标签为\"{{title}}\"的食谱将会重新获得新的标签,原来的标签\"{{title}}\" 会被删除.",
-    "pages.mealPlan.modal.noRecipes.message": "当前选定日期内还没有任何食谱\n请注意只有类型为食谱的膳食计划项目才能被添加至购物清单\n您不能在购物清单里直接添加膳食计划项目.",
     "pages.addRecipeToMealPlanModal.noMealPlans": "您还没有膳食计划.",
     "pages.newMessageModal.input.target": "输入一个RecipeSage的email或者@handle",
     "pages.addRecipeToShoppingListModal.title.plural": "将食谱添加至购物清单",
@@ -370,7 +369,6 @@
     "pages.mealPlanItemDetailsModal.actions.edit": "编辑这个项目",
     "pages.mealPlanItemDetailsModal.actions.duplicate": "复制这个项目",
     "pages.mealPlanItemDetailsModal.actions.delete": "删除这个项目",
-    "pages.mealPlan.modal.noRecipes.header": "没有食谱",
     "pages.mealPlanBulkPinModal.instructions2": "注意:您只能置顶已经和已有食谱相关联的膳食项目.",
     "pages.mealPlanBulkPinModal.notLinkedToRecipe": "(未和任何食谱相关联)",
     "pages.mealPlanItemDetailsModal.actions.addToShoppingList": "把这个食谱添加至购物清单",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "正在加载食谱...",
     "pages.publishDiscoverRecipe.loading": "正在加载食谱...",
     "pages.shareProfileModal.loading": "正在加载个人资料……",
-    "components.selectLabel.loading": "正在加载您的标签..."
+    "components.selectLabel.loading": "正在加载您的标签...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "编辑项目",
+    "desktop.unsavedChanges.title": "未保存设置",
+    "desktop.update.installUpdate": "更新",
+    "desktop.update.continue": "继续",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "把这个食谱添加至购物清单",
+    "pages.addRecipeToShoppingListModal.title.items": "添加至购物清单",
+    "pages.addRecipeToShoppingListModal.selectItems": "选择需要添加的配料:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "这只会更改添加到购物清单中的内容。您的食谱保持不变。",
+    "components.startTimer.addMinutes": "静置 {{minutes}} 分钟",
+    "components.loadError.message": "无法加载此食谱。请检查您的网络连接后重试。"
 }

@@ -254,7 +254,6 @@
     "pages.importUrls.title": "استيراد الوصفات من قائمة بعناوين URL",
     "pages.shoppingList.category.grocery": "مواد البقالة",
     "pages.pricing.support.hosting": "المساهمات اختيارية بالكامل وتُستخدم لتغطية تكاليف الخوادم واستضافة الصور.",
-    "pages.mealPlan.modal.noRecipes.header": "لا توجد وصفات",
     "pages.profile.send": "إرسال طلب صداقة",
     "pages.mealPlanPopover.actions.ical": "الحصول على رابط ICal",
     "pages.welcome.description.features.search.description": "ابحث عن الوصفات، بما في ذلك أداة للبحث حسب المكوّن، أو صفِّها حسب مجموعة من التصنيفات التي تعيّنها",
@@ -453,7 +452,6 @@
     "pages.account.deleteAccount.header": "حذف الحساب وجميع البيانات",
     "errors.unexpected.selfhost": "حدث خطأ غير متوقع. يرجى التحقق من سجلات الخادم لديك، وكذلك الأسئلة الشائعة حول الاستضافة الذاتية.",
     "pages.manageLabelModal.notFound.message": "يجب إدخال عنوان تصنيف موجود للدمج فيه.",
-    "pages.mealPlan.modal.noRecipes.message": "لا تحتوي الأيام المحددة على أي وصفات.\nيرجى مراعاة أنه لا يمكن إضافة سوى عناصر الوجبات التي تكون وصفات إلى قائمة التسوق.\nلا يمكنك إضافة عناصر الوجبات المُدخلة يدويًا إلى قائمة التسوق من هنا.",
     "pages.editRecipe.input.nutritionDietaryFiber": "الألياف الغذائية (غ)",
     "pages.settings.preferencesSync.local": "الاحتفاظ بالإعدادات المحلية",
     "pages.manageLabelModal.renameConflict.message": "يوجد وسم بهذا العنوان بالفعل",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "جارٍ تحميل الوصفة...",
     "pages.publishDiscoverRecipe.loading": "جارٍ تحميل الوصفة...",
     "pages.shareProfileModal.loading": "جارٍ تحميل الملف الشخصي...",
-    "components.selectLabel.loading": "جارٍ تحميل تسمياتك..."
+    "components.selectLabel.loading": "جارٍ تحميل تسمياتك...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "تعديل العنصر",
+    "desktop.unsavedChanges.title": "تغييرات غير محفوظة",
+    "desktop.update.installUpdate": "تحديث",
+    "desktop.update.continue": "متابعة",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "إضافة هذه الوصفة إلى قائمة التسوق",
+    "pages.addRecipeToShoppingListModal.title.items": "إضافة إلى قائمة التسوق",
+    "pages.addRecipeToShoppingListModal.selectItems": "حدد المكونات التي ترغب في إضافتها:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "يغيّر هذا فقط ما يُضاف إلى قائمة التسوّق. تبقى وصفتك كما هي.",
+    "components.startTimer.addMinutes": "أرح {{minutes}} دقيقة",
+    "components.loadError.message": "تعذر تحميل هذه الوصفة. يُرجى التحقق من اتصالك والمحاولة مرة أخرى."
 }

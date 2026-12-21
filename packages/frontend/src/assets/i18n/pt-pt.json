@@ -366,8 +366,6 @@
     "pages.mealPlan.modal.move.message": "Isto moverá os itens de refeição dos dias selecionados para uma série de dias a partir do dia que selecionar. Por favor, clique no dia para o qual gostaria de mover.",
     "pages.mealPlan.modal.delete.header": "Eliminar Itens do Plano de Refeições",
     "pages.mealPlan.modal.delete.message": "Isto eliminará todos os itens em {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "Sem Receitas",
-    "pages.mealPlan.modal.noRecipes.message": "Os dias selecionados não contêm receitas.\nTenha em mente que apenas itens de refeição que são receitas podem ser adicionados à lista de compras.\nNão é possível adicionar itens de refeição inseridos manualmente à lista de compras a partir daqui.",
     "pages.mealPlan.modal.copyConfirm.header": "Copiar Todos os Itens Selecionados",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "Isto irá copiar os itens de refeição em {{selectedDayList}} para {{destDay}}",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Isto irá copiar os itens de refeição em {{selectedDayList}} para os dias em e após {{destDay}}",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "A carregar receita...",
     "pages.publishDiscoverRecipe.loading": "A carregar receita...",
     "pages.shareProfileModal.loading": "A carregar o perfil...",
-    "components.selectLabel.loading": "A carregar as suas etiquetas..."
+    "components.selectLabel.loading": "A carregar as suas etiquetas...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Editar item",
+    "desktop.unsavedChanges.title": "Alterações Não Guardadas",
+    "desktop.update.installUpdate": "Atualizar",
+    "desktop.update.continue": "Continuar",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Adicionar esta receita à lista de compras",
+    "pages.addRecipeToShoppingListModal.title.items": "Adicionar à Lista de Compras",
+    "pages.addRecipeToShoppingListModal.selectItems": "Selecione os ingredientes que deseja adicionar:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Isto apenas altera o que é adicionado à sua lista de compras. A sua receita mantém-se igual.",
+    "components.startTimer.addMinutes": "Repousar {{minutes}} min",
+    "components.loadError.message": "Não foi possível carregar esta receita. Verifique a sua ligação e tente novamente."
 }

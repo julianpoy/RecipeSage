@@ -465,7 +465,6 @@
     "pages.manageLabelModal.deleteWithRecipes": "Ezabatu, errezetak barne",
     "pages.manageLabelModal.rename.header": "Aldatu etiketaren izena: {{name}}",
     "pages.manageLabelModal.delete.header": "Ezabatu etiketa: {{name}}",
-    "pages.mealPlan.modal.noRecipes.message": "Hautatutako egunek ez dute errezetarik.\nKontuan izan errezetak diren otordu-elementuak bakarrik gehi daitezkeela erosketa-zerrendara.\nEzin dituzu eskuz sartutako otordu-elementuak hemendik erosketa-zerrendara gehitu.",
     "pages.mealPlanPopover.actions.copyDays": "Kopiatu hautatutako eguna(k)",
     "pages.mealPlans.noPlans": "Ez duzu otordu-planik.",
     "pages.newMealPlanItemModal.inputType.recipe": "Aukeratu errezeta",
@@ -499,7 +498,6 @@
     "pages.labels.label.nullState.1": "Oraindik ez duzu etiketarik.",
     "pages.mealPlan.modal.move.message": "Honek hautatutako egunetako otordu-elementuak mugituko ditu hautatzen duzun egunean hasten den egun-segida batera. Egin klik mugimendua hasteko erabili nahi duzun egunean.",
     "pages.mealPlan.modal.delete.message": "Honek {{daysList}} egunetako elementu guztiak ezabatuko ditu",
-    "pages.mealPlan.modal.noRecipes.header": "Errezetarik ez",
     "pages.mealPlanPopover.actions.moveDays": "Mugitu hautatutako eguna(k)",
     "pages.mealPlanPopover.actions.deleteDays": "Ezabatu hautatutako eguna(k)",
     "pages.mealPlanPopover.actions.update": "Kudeatu otordu-plana",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Errezetak kargatzen...",
     "pages.publishDiscoverRecipe.loading": "Errezetak kargatzen...",
     "pages.shareProfileModal.loading": "Profila kargatzen...",
-    "components.selectLabel.loading": "Zure etiketak kargatzen..."
+    "components.selectLabel.loading": "Zure etiketak kargatzen...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Editatu elementua",
+    "desktop.unsavedChanges.title": "Gorde gabeko aldaketak",
+    "desktop.update.installUpdate": "Eguneratu",
+    "desktop.update.continue": "Jarraitu",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Gehitu errezeta hau erosketa-zerrendara",
+    "pages.addRecipeToShoppingListModal.title.items": "Gehitu erosketa-zerrendara",
+    "pages.addRecipeToShoppingListModal.selectItems": "Hautatu gehitu nahi dituzun osagaiak:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Honek erosketa-zerrendara gehitzen dena baino ez du aldatzen. Zure errezetak berdin jarraitzen du.",
+    "components.startTimer.addMinutes": "Atsedena {{minutes}} min",
+    "components.loadError.message": "Ezin izan dugu errezeta hau kargatu. Egiaztatu konexioa eta saiatu berriro."
 }

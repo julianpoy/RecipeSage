@@ -837,8 +837,6 @@
     "pages.mealPlan.modal.move.message": "選択した日の食事項目を、選択した日から始まる一連の日に移動します。移動先の日をクリックしてください。",
     "pages.mealPlan.modal.delete.header": "食事プラン項目を削除",
     "pages.mealPlan.modal.delete.message": "{{daysList}} のすべての項目を削除します",
-    "pages.mealPlan.modal.noRecipes.header": "レシピがありません",
-    "pages.mealPlan.modal.noRecipes.message": "選択した日にはレシピが含まれていません。\n買い物リストに追加できるのは、レシピである食事項目のみであることにご注意ください。\nここから手動で入力した食事項目を買い物リストに追加することはできません。",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "{{selectedDayList}} の食事項目を {{destDay}} 当日以降の日にコピーします",
     "pages.mealPlanBulkPinModal.instructions1": "固定表示したい食事項目を選択してください。",
     "pages.mealPlanBulkPinModal.cancel": "キャンセル",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "レシピを読み込み中...",
     "pages.publishDiscoverRecipe.loading": "レシピを読み込み中...",
     "pages.shareProfileModal.loading": "プロフィールを読み込んでいます...",
-    "components.selectLabel.loading": "ラベルを読み込んでいます..."
+    "components.selectLabel.loading": "ラベルを読み込んでいます...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "項目を編集",
+    "desktop.unsavedChanges.title": "未保存の変更",
+    "desktop.update.installUpdate": "更新",
+    "desktop.update.continue": "続行",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "このレシピを買い物リストに追加",
+    "pages.addRecipeToShoppingListModal.title.items": "ショッピングリストに追加",
+    "pages.addRecipeToShoppingListModal.selectItems": "追加したい材料を選択してください。",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "これは買い物リストに追加される内容のみを変更します。レシピ自体は変更されません。",
+    "components.startTimer.addMinutes": "{{minutes}}分休ませる",
+    "components.loadError.message": "このレシピを読み込めませんでした。接続を確認して、もう一度お試しください。"
 }

@@ -441,8 +441,6 @@
     "pages.mealPlan.modal.move.message": "यह चयनित दिनों के भोजन आइटम को आपके द्वारा चुने गए दिन से शुरू होने वाले दिनों की श्रृंखला में स्थानांतरित करेगा। कृपया उस दिन पर क्लिक करें जिस पर आप स्थानांतरित करना चाहते हैं।",
     "pages.mealPlan.modal.delete.header": "भोजन योजना आइटम हटाएँ",
     "pages.mealPlan.modal.delete.message": "यह {{daysList}} पर सभी आइटम हटा देगा",
-    "pages.mealPlan.modal.noRecipes.header": "कोई रेसिपी नहीं",
-    "pages.mealPlan.modal.noRecipes.message": "चयनित दिनों में कोई रेसिपी नहीं है।\nध्यान रखें कि खरीदारी सूची में केवल वे भोजन आइटम जो रेसिपी हैं, जोड़े जा सकते हैं।\nआप यहाँ से मैन्युअल रूप से दर्ज किए गए भोजन आइटम को खरीदारी सूची में नहीं जोड़ सकते।",
     "pages.mealPlan.modal.copyConfirm.header": "सभी चयनित आइटम कॉपी करें",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "यह {{selectedDayList}} के भोजन आइटम को {{destDay}} पर कॉपी करेगा",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "यह {{selectedDayList}} के भोजन आइटम को {{destDay}} और उसके बाद के दिनों पर कॉपी करेगा",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "व्यंजन-विधियाँ लोड हो रही हैं..।",
     "pages.publishDiscoverRecipe.loading": "व्यंजन-विधियाँ लोड हो रही हैं..।",
     "pages.shareProfileModal.loading": "प्रोफ़ाइल लोड हो रही है..।",
-    "components.selectLabel.loading": "आपके लेबल लोड हो रहे हैं..।"
+    "components.selectLabel.loading": "आपके लेबल लोड हो रहे हैं..।",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "वस्तु संपादित करें",
+    "desktop.unsavedChanges.title": "सहेजे नहीं गए परिवर्तन",
+    "desktop.update.installUpdate": "अपडेट करें",
+    "desktop.update.continue": "जारी रखें",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "इस रेसिपी को खरीदारी सूची में जोड़ें",
+    "pages.addRecipeToShoppingListModal.title.items": "खरीदारी सूची में जोड़ें",
+    "pages.addRecipeToShoppingListModal.selectItems": "उन सामग्रियों का चयन करें जिन्हें आप जोड़ना चाहते हैं:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "इससे केवल आपकी खरीदारी सूची में जोड़ी जाने वाली सामग्री बदलती है। आपकी रेसिपी वैसी ही रहती है।",
+    "components.startTimer.addMinutes": "{{minutes}} मिनट विश्राम दें",
+    "components.loadError.message": "हम इस व्यंजन को लोड नहीं कर सके। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।"
 }

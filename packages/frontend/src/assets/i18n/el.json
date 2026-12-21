@@ -394,8 +394,6 @@
     "pages.mealPlan.modal.move.message": "Αυτό θα μεταφέρει τα στοιχεία γεύματος των επιλεγμένων ημερών σε μια σειρά ημερών που ξεκινούν από την ημέρα που επιλέγετε. Πατήστε στην ημέρα στην οποία θέλετε να μετακινηθείτε.",
     "pages.mealPlan.modal.delete.header": "Διαγραφή στοιχείων προγράμματος γευμάτων",
     "pages.mealPlan.modal.delete.message": "Αυτό θα διαγράψει όλα τα στοιχεία στις {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "Δεν υπάρχουν συνταγές",
-    "pages.mealPlan.modal.noRecipes.message": "Οι επιλεγμένες ημέρες δεν περιέχουν συνταγές.\nΛάβετε υπόψη ότι στη Λίστα Αγορών μπορούν να προστεθούν μόνο τα είδη γευμάτων που αποτελούν συνταγές.\nΔεν μπορείτε να προσθέσετε χειροκίνητα εισαγόμενα στοιχεία γεύματος στη Λίστα Αγορών από εδώ.",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "Αυτό θα αντιγράψει τα Γεύματα από τις {{selectedDayList}} στις {{destDay}}",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Αυτό θα αντιγράψει τα γεύματα από τις {{selectedDayList}} στις ημέρες από τις {{destDay}} και μετά",
     "pages.mealPlan.modal.copyConfirm.change": "Επιλέξτε μια άλλη μέρα",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Φόρτωση συνταγών...",
     "pages.publishDiscoverRecipe.loading": "Φόρτωση συνταγών...",
     "pages.shareProfileModal.loading": "Φόρτωση προφίλ...",
-    "components.selectLabel.loading": "Φόρτωση των ετικετών σας..."
+    "components.selectLabel.loading": "Φόρτωση των ετικετών σας...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Επεξεργασία στοιχείου",
+    "desktop.unsavedChanges.title": "Μη Αποθηκευμένες Αλλαγές",
+    "desktop.update.installUpdate": "Ενημέρωση",
+    "desktop.update.continue": "Συνέχεια",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Προσθέστε αυτή τη συνταγή στη Λίστα Αγορών",
+    "pages.addRecipeToShoppingListModal.title.items": "Προσθήκη στη Λίστα Αγορών",
+    "pages.addRecipeToShoppingListModal.selectItems": "Επιλέξτε τα συστατικά που θέλετε να προσθέσετε:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Αυτό αλλάζει μόνο ό,τι προστίθεται στη λίστα αγορών σας. Η συνταγή σας παραμένει ίδια.",
+    "components.startTimer.addMinutes": "Ανάπαυση {{minutes}} λεπ.",
+    "components.loadError.message": "Δεν ήταν δυνατή η φόρτωση αυτής της συνταγής. Παρακαλούμε ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά."
 }

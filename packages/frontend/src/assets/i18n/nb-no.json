@@ -441,8 +441,6 @@
     "pages.mealPlan.modal.move.message": "Dette vil flytte måltidselementene på de valgte dagene til en serie dager som starter på dagen du velger. Klikk på dagen du vil flytte til.",
     "pages.mealPlan.modal.delete.header": "Slett elementer i måltidsplanen",
     "pages.mealPlan.modal.delete.message": "Dette vil slette alle elementer på {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "Ingen oppskrifter",
-    "pages.mealPlan.modal.noRecipes.message": "De valgte dagene inneholder ingen oppskrifter.\nHusk at bare måltidselementer som er oppskrifter, kan legges til i handlelisten.\nDu kan ikke legge til manuelt angitte måltidselementer i handlelisten herfra.",
     "pages.mealPlan.modal.copyConfirm.header": "Kopier alle valgte elementer",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "Dette vil kopiere måltidselementene på {{selectedDayList}} til {{destDay}}",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Dette vil kopiere måltidselementene på {{selectedDayList}} til dagene på og etter {{destDay}}",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Laster inn oppskrifter...",
     "pages.publishDiscoverRecipe.loading": "Laster inn oppskrifter...",
     "pages.shareProfileModal.loading": "Laster inn profil...",
-    "components.selectLabel.loading": "Laster inn etikettene dine ..."
+    "components.selectLabel.loading": "Laster inn etikettene dine ...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Rediger vare",
+    "desktop.unsavedChanges.title": "Ulagrede endringer",
+    "desktop.update.installUpdate": "Oppdater",
+    "desktop.update.continue": "Fortsett",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Legg til denne oppskriften i handlelisten",
+    "pages.addRecipeToShoppingListModal.title.items": "Legg til i handleliste",
+    "pages.addRecipeToShoppingListModal.selectItems": "Velg ingrediensene du vil legge til:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Dette endrer bare hva som legges til i handlelisten din. Oppskriften din forblir den samme.",
+    "components.startTimer.addMinutes": "La hvile i {{minutes}} min",
+    "components.loadError.message": "Vi kunne ikke laste inn denne oppskriften. Kontroller tilkoblingen din og prøv igjen."
 }

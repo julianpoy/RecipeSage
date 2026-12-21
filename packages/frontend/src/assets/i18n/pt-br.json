@@ -981,7 +981,6 @@
     "pages.mealPlan.modal.copy.message": "Isso copiará os itens de refeição dos dias selecionados para uma série de dias, começando no dia que você selecionar. Clique no dia para o qual deseja copiar.",
     "pages.mealPlan.modal.move.header": "Mover para",
     "pages.mealPlan.modal.delete.header": "Excluir itens do plano de refeições",
-    "pages.mealPlan.modal.noRecipes.header": "Nenhuma receita",
     "pages.mealPlanPopover.dangerZone.title": "Zona de perigo",
     "pages.mealPlanPopover.dangerZone.delete": "Excluir plano de refeições",
     "pages.mealPlanPopover.removeSelfFromPlan.message": "Isso removerá este plano de refeições da sua conta. Somente o proprietário do plano de refeições pode excluí-lo permanentemente por completo, mas você deixará de ser membro deste plano de refeições se prosseguir. Somente o proprietário do plano de refeições pode reverter esta ação.",
@@ -1118,7 +1117,6 @@
     "pages.labels.label.selected": "Selecionado",
     "errors.resourceNotFound": "Recurso não encontrado",
     "pages.manageLabelGroupModal.delete.message": "A categoria de etiquetas \"{{title}}\" será excluída. Observação: esta ação não afetará nenhuma etiqueta nesta categoria.",
-    "pages.mealPlan.modal.noRecipes.message": "Os dias selecionados não contêm receitas.\nLembre-se de que apenas itens de refeição que sejam receitas podem ser adicionados à lista de compras.\nNão é possível adicionar itens de refeição inseridos manualmente à lista de compras por aqui.",
     "pages.mealPlanItemDetailsModal.scheduled": "Agendado para {{meal}} em {{date}}",
     "pages.mealPlanItemDetailsModal.lastModified": "Modificado pela última vez por {{name}} em {{date}}",
     "pages.mealPlanItemDetailsModal.clickToOpen": "Clique para abrir a receita",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Carregando receitas...",
     "pages.publishDiscoverRecipe.loading": "Carregando receitas...",
     "pages.shareProfileModal.loading": "Carregando perfil...",
-    "components.selectLabel.loading": "Carregando seus rótulos..."
+    "components.selectLabel.loading": "Carregando seus rótulos...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Editar item",
+    "desktop.unsavedChanges.title": "Alterações não salvas",
+    "desktop.update.installUpdate": "Atualizar",
+    "desktop.update.continue": "Continuar",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Adicionar esta receita à lista de compras",
+    "pages.addRecipeToShoppingListModal.title.items": "Adicionar à lista de compras",
+    "pages.addRecipeToShoppingListModal.selectItems": "Selecione os ingredientes que deseja adicionar:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Isso altera apenas o que é adicionado à sua lista de compras. Sua receita permanece a mesma.",
+    "components.startTimer.addMinutes": "Descansar {{minutes}} min",
+    "components.loadError.message": "Não foi possível carregar esta receita. Verifique sua conexão e tente novamente."
 }
