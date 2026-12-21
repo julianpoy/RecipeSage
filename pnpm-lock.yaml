@@ -105,11 +105,11 @@ importers:
         specifier: ^8.6.1
         version: 8.6.1(@capacitor/core@8.7.1)
       '@fanoutio/grip':
-        specifier: ^4.5.0
+        specifier: ^4.5.1
         version: 4.5.1
       '@fanoutio/serve-grip':
-        specifier: ^4.3.0
-        version: 4.3.0(hono@4.13.13)
+        specifier: ^4.4.0
+        version: 4.4.0(hono@4.13.13)
       '@google-cloud/vision':
         specifier: ^6.3.0
         version: 6.3.1
@@ -3351,11 +3351,11 @@ packages:
     resolution: {integrity: sha512-zVEy1rQYbmO2Z77QjdZuFPs3Uy3BTuDNU3TUQlZT7uIZyR80EIhRLvQcCCMTsjqbzqES0DXGqXS1Avycn6z3fA==}
     engines: {node: '>= 16'}
 
-  '@fanoutio/serve-grip@4.3.0':
-    resolution: {integrity: sha512-+LZLZP42y4D0T0kni34sFr3FVgVv1Szb/iphJ7PdSLqJiyAE5japYb4Lt95KmYVv+kmiYjQ7ACn4XUbRtzAs4w==}
+  '@fanoutio/serve-grip@4.4.0':
+    resolution: {integrity: sha512-hWLMR9MsEUtawhUW0VNRV+VIDVwKhIMgioMJ0Q96shQv0SxhWwCqsNDTXJXS5wRMw7MT4GF1z7ePzUWTFuDa9A==}
     peerDependencies:
       '@fastly/js-compute': ^3.0.0 || ^4.0.0
-      hono: ^4.0.0
+      hono: ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
       '@fastly/js-compute':
         optional: true
@@ -17341,7 +17341,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@fanoutio/serve-grip@4.3.0(hono@4.13.13)':
+  '@fanoutio/serve-grip@4.4.0(hono@4.13.13)':
     dependencies:
       '@fanoutio/grip': 4.5.1
       callable-instance: 2.0.0
