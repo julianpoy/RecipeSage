@@ -74,7 +74,6 @@
     "pages.recipeDetailsPopover.share": "Bendrinti",
     "pages.recipeDetailsPopover.print": "Spausdinti",
     "pages.recipeDetailsPopover.pinRecipe": "Prisegti atidarytą receptą",
-    "pages.mealPlan.modal.noRecipes.header": "Receptų nėra",
     "pages.mealPlanItemDetailsModal.actions.close": "Uždaryti",
     "pages.mealPlanItemDetailsModal.delete.header": "Patvirtinti pašalinimą",
     "pages.mealPlanItemDetailsModal.delete.message": "Tai pašalins \"{{title}}\" iš šio maitinimosi plano.",
@@ -330,7 +329,6 @@
     "pages.mealPlan.modal.copy.header": "Kopijuoti į",
     "pages.mealPlan.modal.move.header": "Perkelti į",
     "pages.editRecipe.titleRequired": "Pateikite recepto pavadinimą (vienintelį privalomą lauką).",
-    "pages.mealPlan.modal.noRecipes.message": "Pasirinktose dienose nėra receptų.\nAtminkite, kad į pirkinių sąrašą galima įtraukti tik tuos valgio elementus, kurie yra receptai.\nRankiniu būdu įvestų valgio elementų iš čia į pirkinių sąrašą įtraukti negalite.",
     "pages.editRecipe.clipText.header": "Automatiškai užpildyti receptą iš teksto bloko",
     "pages.editRecipe.clipText.message": "Įveskite teksto bloką, kuriame kažkur yra receptas",
     "pages.mealPlan.modal.moveConfirm.messageSingle": "Tai perkels valgio elementus iš {{selectedDayList}} į {{destDay}}",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Įkeliamas receptas...",
     "pages.publishDiscoverRecipe.loading": "Įkeliamas receptas...",
     "pages.shareProfileModal.loading": "Įkeliamas profilis...",
-    "components.selectLabel.loading": "Įkeliamos jūsų etiketės..."
+    "components.selectLabel.loading": "Įkeliamos jūsų etiketės...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Redaguoti elementą",
+    "desktop.unsavedChanges.title": "Neįrašyti pakeitimai",
+    "desktop.update.installUpdate": "Atnaujinti",
+    "desktop.update.continue": "Tęsti",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Pridėti šį receptą prie pirkinių sąrašo",
+    "pages.addRecipeToShoppingListModal.title.items": "Pridėti prie pirkinių sąrašo",
+    "pages.addRecipeToShoppingListModal.selectItems": "Pasirinkite ingredientus, kuriuos norėtumėte pridėti:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Tai pakeičia tik tai, kas įtraukiama į jūsų pirkinių sąrašą. Jūsų receptas lieka nepakitęs.",
+    "components.startTimer.addMinutes": "Pailsinti {{minutes}} min.",
+    "components.loadError.message": "Nepavyko įkelti šio recepto. Patikrinkite interneto ryšį ir bandykite dar kartą."
 }

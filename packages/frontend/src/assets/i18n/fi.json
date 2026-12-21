@@ -300,8 +300,6 @@
     "pages.mealPlan.modal.move.message": "Tämä toiminto siirtää valittujen päivien ateriat uusiin päiviin alkaen siitä päivästä, jonka valitset. Valitse päivä, johon haluat siirron alkavan.",
     "pages.mealPlan.modal.delete.header": "Poista ateriasuunnitelman merkinnät",
     "pages.mealPlan.modal.delete.message": "Tämä poistaa kaikki merkinnät päiviltä {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "Ei reseptejä",
-    "pages.mealPlan.modal.noRecipes.message": "Valituissa päivissä ei ole reseptejä.\nMuista, että vain resepteinä olevat ateriamerkinnät voidaan lisätä ostoslistalle.\nKäsin syötettyjä ateriamerkintöjä ei voi lisätä ostoslistalle täältä.",
     "pages.mealPlan.modal.copyConfirm.header": "Kopioi kaikki valitut kohteet",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "Tämä kopioi päivien {{selectedDayList}} ateriamerkinnät päivälle {{destDay}}",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Tämä kopioi päivien {{selectedDayList}} ateriamerkinnät päivälle {{destDay}} ja sitä seuraaville päiville",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Reseptiä ladataan...",
     "pages.publishDiscoverRecipe.loading": "Reseptiä ladataan...",
     "pages.shareProfileModal.loading": "Ladataan profiilia...",
-    "components.selectLabel.loading": "Ladataan tunnisteitasi..."
+    "components.selectLabel.loading": "Ladataan tunnisteitasi...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Muokkaa tuotetta",
+    "desktop.unsavedChanges.title": "Tallentamattomia muutoksia",
+    "desktop.update.installUpdate": "Päivitä",
+    "desktop.update.continue": "Jatka",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Lisää tämä resepti kauppalistalle",
+    "pages.addRecipeToShoppingListModal.title.items": "Lisää kauppalistalle",
+    "pages.addRecipeToShoppingListModal.selectItems": "Valitse ainesosat, jotka haluaisit lisätä:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Tämä muuttaa vain ostoslistallesi lisättäviä asioita. Reseptisi pysyy samana.",
+    "components.startTimer.addMinutes": "Anna levätä {{minutes}} min",
+    "components.loadError.message": "Reseptiä ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen."
 }

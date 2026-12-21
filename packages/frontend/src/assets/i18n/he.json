@@ -326,8 +326,6 @@
     "pages.mealPlan.modal.move.message": "פעולה זו תעביר את פריטי הארוחה בימים שנבחרו לסדרה של ימים החל מהיום שתבחר. אנא לחץ על היום שאליו תרצה לעבור.",
     "pages.mealPlan.modal.delete.header": "מחיקה של פריטי ארוחות",
     "pages.mealPlan.modal.delete.message": "פעולה זו תמחק את כל הפריטים ב- {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "אין מתכונים",
-    "pages.mealPlan.modal.noRecipes.message": "הימים שנבחרו אינם מכילים מתכונים.\nניתן להוסיף לרשימת הקניות רק פריטי ארוחה שהם מתכונים.\nמכאן לא ניתן להוסיף פריטי ארוחה שהוזנו ידנית לרשימת הקניות.",
     "pages.mealPlan.modal.copyConfirm.header": "העתקה של כל הפריטים שנבחרו",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "פעולה זו תעתיק את כל פריטי הארוחה שנבחרו ב {{selectedDayList}} אל {{destDay}}",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "פעולה זו תעתיק את פריטי הארוחה {{selectedDayList}} אל הימים הבאים {{destDay}}",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "טוען מתכון...",
     "pages.publishDiscoverRecipe.loading": "טוען מתכון...",
     "pages.shareProfileModal.loading": "הפרופיל נטען...",
-    "components.selectLabel.loading": "התוויות שלך נטענות..."
+    "components.selectLabel.loading": "התוויות שלך נטענות...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "עריכת פריט",
+    "desktop.unsavedChanges.title": "ישנם שינויים שלא נשמרו",
+    "desktop.update.installUpdate": "עדכן",
+    "desktop.update.continue": "המשך",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "הוספת המתכון לרשימת קניות",
+    "pages.addRecipeToShoppingListModal.title.items": "הוספה לרשימת קניות",
+    "pages.addRecipeToShoppingListModal.selectItems": "בחירת מרכיבים אותם יש להוסיף:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "פעולה זו משנה רק את מה שמתווסף לרשימת הקניות שלך. המתכון שלך נשאר ללא שינוי.",
+    "components.startTimer.addMinutes": "מנוחה {{minutes}} דק׳",
+    "components.loadError.message": "לא הצלחנו לטעון את המתכון הזה. נא לבדוק את החיבור ולנסות שוב."
 }

@@ -344,7 +344,6 @@
     "pages.mealPlanItemDetailsModal.actions.addToShoppingList": "Recept toevoegen aan boodschappenlijst",
     "pages.addRecipeToShoppingListModal.newListSuccess": "Uitstekend! Kies nu de boodschappenlijst die je net hebt gemaakt.",
     "pages.editRecipe.input.sourceUrl": "Bronlink",
-    "pages.mealPlan.modal.noRecipes.message": "De volgende dagen bevatten geen recepten.\nOnthoud dat alleen maaltijditems die recepten zijn aan de boodschappenlijst toegevoegd kunnen worden.\nJe kunt geen handmatig toegevoegde maaltijditems aan de boodschappenlijst toevoegen vanaf hier.",
     "pages.mealPlan.modal.copyConfirm.header": "Kopieer alle geselecteerde items",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "Dit kopieert de maaltijditems op {{selectedDayList}} naar {{destDay}}",
     "pages.mealPlanItemDetailsModal.delete.header": "Bevestig verwijderen",
@@ -398,7 +397,6 @@
     "pages.mealPlan.modal.move.message": "Dit verplaatst de maaltijditems op geselecteerde dagen naar een reeks dagen die begint op een door jou gekozen dag. Klik op de dag waar je naar wilt verplaatsen.",
     "pages.mealPlan.modal.delete.header": "Verwijder maaltijdplanitems",
     "pages.mealPlan.modal.delete.message": "Dit verwijdert alle items op {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "Geen recepten",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Dit kopieert de maaltijditems op {{selectedDayList}} naar {{destDay}} en volgende dagen",
     "pages.mealPlan.modal.copyConfirm.change": "Selecteer andere dag",
     "pages.mealPlan.modal.moveConfirm.header": "Verplaats alle geselecteerde items",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Recepten laden...",
     "pages.publishDiscoverRecipe.loading": "Recepten laden...",
     "pages.shareProfileModal.loading": "Profiel wordt geladen...",
-    "components.selectLabel.loading": "Uw labels worden geladen..."
+    "components.selectLabel.loading": "Uw labels worden geladen...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Item bewerken",
+    "desktop.unsavedChanges.title": "Niet opgeslagen veranderingen",
+    "desktop.update.installUpdate": "Bijwerken",
+    "desktop.update.continue": "Doorgaan",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Recept toevoegen aan boodschappenlijst",
+    "pages.addRecipeToShoppingListModal.title.items": "Aan boodschappenlijst toevoegen",
+    "pages.addRecipeToShoppingListModal.selectItems": "Selecteer de ingrediënten die je wilt toevoegen:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Dit verandert alleen wat aan uw boodschappenlijst wordt toegevoegd. Uw recept blijft hetzelfde.",
+    "components.startTimer.addMinutes": "Laat {{minutes}} min rusten",
+    "components.loadError.message": "We konden dit recept niet laden. Controleer uw verbinding en probeer het opnieuw."
 }

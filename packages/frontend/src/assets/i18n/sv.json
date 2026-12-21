@@ -593,8 +593,6 @@
     "pages.mealPlan.modal.move.message": "Detta flyttar måltidsposterna på de valda dagarna till en serie dagar som börjar på den dag du väljer. Klicka på den dag du vill flytta till.",
     "pages.mealPlan.modal.delete.header": "Ta bort måltidsplanposter",
     "pages.mealPlan.modal.delete.message": "Detta tar bort alla objekt på {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "Inga recept",
-    "pages.mealPlan.modal.noRecipes.message": "De valda dagarna innehåller inga recept.\nTänk på att endast måltidsposter som är recept kan läggas till i inköpslistan.\nDu kan inte lägga till manuellt angivna måltidsposter i inköpslistan härifrån.",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "Detta kopierar måltidsposterna på {{selectedDayList}} till {{destDay}}",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Detta kopierar måltidsposterna på {{selectedDayList}} till dagarna på och efter {{destDay}}",
     "pages.mealPlanBulkPinModal.instructions2": "Obs! Du kan endast fästa poster som är länkade till recept.",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Läser in recept...",
     "pages.publishDiscoverRecipe.loading": "Läser in recept...",
     "pages.shareProfileModal.loading": "Läser in profil...",
-    "components.selectLabel.loading": "Läser in dina etiketter..."
+    "components.selectLabel.loading": "Läser in dina etiketter...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Redigera ingrediens",
+    "desktop.unsavedChanges.title": "Osparade ändringar",
+    "desktop.update.installUpdate": "Uppdatera",
+    "desktop.update.continue": "Fortsätt",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Lägg till detta recept i inköpslistan",
+    "pages.addRecipeToShoppingListModal.title.items": "Lägg till i inköpslista",
+    "pages.addRecipeToShoppingListModal.selectItems": "Välj de ingredienser du vill lägga till:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Detta ändrar endast vad som läggs till i din inköpslista. Ditt recept förblir oförändrat.",
+    "components.startTimer.addMinutes": "Vila {{minutes}} min",
+    "components.loadError.message": "Det gick inte att läsa in det här receptet. Kontrollera din anslutning och försök igen."
 }

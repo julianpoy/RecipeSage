@@ -582,8 +582,6 @@
     "pages.mealPlan.list.pastMeals": "Předchozí jídla",
     "pages.mealPlan.modal.emptyDays.header": "Vybrán prázdný den / prázdné dny",
     "pages.mealPlan.modal.delete.message": "Tím se odstraní všechny položky v {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "Žádné recepty",
-    "pages.mealPlan.modal.noRecipes.message": "Vybrané dny neobsahují žádné recepty.\nMějte na paměti, že do nákupního seznamu lze přidat pouze položky jídelního plánu, které jsou recepty.\nRučně zadané položky jídelního plánu odtud do nákupního seznamu přidat nelze.",
     "pages.mealPlan.modal.copyConfirm.header": "Kopírovat všechny vybrané položky",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "Tím se zkopírují položky jídelního plánu z {{selectedDayList}} do {{destDay}}",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Tímto se zkopírují položky jídelního plánu z {{selectedDayList}} na den {{destDay}} a následující dny",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Načítání receptů...",
     "pages.publishDiscoverRecipe.loading": "Načítání receptů...",
     "pages.shareProfileModal.loading": "Načítá se profil...",
-    "components.selectLabel.loading": "Načítají se vaše štítky..."
+    "components.selectLabel.loading": "Načítají se vaše štítky...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Upravit položku",
+    "desktop.unsavedChanges.title": "Neuložené změny",
+    "desktop.update.installUpdate": "Aktualizovat",
+    "desktop.update.continue": "Pokračovat",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Přidat tento recept do nákupního seznamu",
+    "pages.addRecipeToShoppingListModal.title.items": "Přidat do nákupního seznamu",
+    "pages.addRecipeToShoppingListModal.selectItems": "Vyberte suroviny, které chcete přidat:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Tím se změní pouze to, co se přidá do vašeho nákupního seznamu. Váš recept zůstane stejný.",
+    "components.startTimer.addMinutes": "Nechte odpočívat {{minutes}} min",
+    "components.loadError.message": "Tento recept se nepodařilo načíst. Zkontrolujte prosím připojení a zkuste to znovu."
 }

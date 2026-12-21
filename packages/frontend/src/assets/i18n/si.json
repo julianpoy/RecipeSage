@@ -588,7 +588,6 @@
     "pages.measurementConverter.unitsShort.quart": "qt",
     "pages.pricing.support.hosting": "දායක වීම සම්පූර්ණයෙන්ම ඔබගේ කැමැත්ත මත සිදු වන අතර, එම මුදල් server සහ image-hosting වියදම් සඳහා යොදා ගනී.",
     "pages.discoverRecipe.saveSuccess": "වට්ටෝරුව ඔබගේ එකතුවට සුරකින ලදී",
-    "pages.mealPlan.modal.noRecipes.header": "වට්ටෝරු නැත",
     "pages.profile.send": "මිතුරු ඉල්ලීම යවන්න",
     "pages.measurementConverter.ingredients.kosherSaltDiamond": "කොෂර් ලුණු (දියමන්ති ස්ඵටික)",
     "pages.mealPlanPopover.actions.ical": "Ical සබැඳිය ලබා ගන්න",
@@ -1033,7 +1032,6 @@
     "pages.cookbook.field.title": "මාතෘකාව",
     "pages.manageLabelModal.notFound.message": "පවතින ලේබලයක් ඒකාබද්ධ කිරීමට ඔබ මාතෘකාව ඇතුළත් කළ යුතුය.",
     "pages.measurementConverter.ingredients.mapleSyrup": "මේපල් සිරප්",
-    "pages.mealPlan.modal.noRecipes.message": "තෝරාගත් දිනවල වට්ටෝරු අඩංගු නොවේ.\nභාණ්ඩ ලැයිස්තුවට එකතු කළ හැක්කේ වට්ටෝරු වන ආහාර ද්‍රව්‍ය පමණක් බව මතක තබා ගන්න.\nඔබට මෙතැනින් භාණ්ඩ ලැයිස්තුවට අතින් ඇතුළත් කළ ආහාර ද්‍රව්‍ය එක් කළ නොහැක.",
     "pages.editRecipe.input.nutritionDietaryFiber": "ආහාරමය තන්තු (g)",
     "webextension.inject.clickToOpen": "විවෘත කිරීමට ක්ලික් කරන්න",
     "pages.panBakewareConverter.units.liters": "L",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "වට්ටෝරුව loading...",
     "pages.publishDiscoverRecipe.loading": "වට්ටෝරුව loading...",
     "pages.shareProfileModal.loading": "පැතිකඩ loading...",
-    "components.selectLabel.loading": "ඔබගේ ලේබල loading..."
+    "components.selectLabel.loading": "ඔබගේ ලේබල loading...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "අයිතමය සංස්කරණය කරන්න",
+    "desktop.unsavedChanges.title": "නොසුරකින ලද වෙනස්කම්",
+    "desktop.update.installUpdate": "යාවත්කාලීන කරන්න",
+    "desktop.update.continue": "ඉදිරියට යන්න",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "මෙම වට්ටෝරුව භාණ්ඩ ලැයිස්තුවට එක් කරන්න",
+    "pages.addRecipeToShoppingListModal.title.items": "භාණ්ඩ ලැයිස්තුවට එක් කරන්න",
+    "pages.addRecipeToShoppingListModal.selectItems": "ඔබ එකතු කිරීමට කැමති අමුද්‍රව්‍ය තෝරන්න:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "මෙය වෙනස් කරන්නේ ඔබගේ භාණ්ඩ ලැයිස්තුවට එකතු කරන දේ පමණි. ඔබගේ වට්ටෝරුව එලෙසම පවතී.",
+    "components.startTimer.addMinutes": "විනාඩි {{minutes}}ක් නිවෙන්න තබන්න",
+    "components.loadError.message": "අපට මෙම වට්ටෝරුව load කළ නොහැකි විය. කරුණාකර ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න."
 }

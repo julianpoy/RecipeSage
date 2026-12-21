@@ -287,7 +287,6 @@
     "pages.mealPlan.modal.move.message": "Ez áthelyezi a kiválasztott napok étkezési tételeit a kiválasztott napon kezdődő napok sorozatába. Kérem, kattintson arra a napra, amelyre áthelyezni szeretne.",
     "pages.mealPlan.modal.delete.header": "Étkezési terv elemeinek törlése",
     "pages.mealPlan.modal.delete.message": "Ezzel törli a(z) {{daysList}} összes elemét",
-    "pages.mealPlan.modal.noRecipes.header": "Nincsenek receptek",
     "pages.mealPlan.modal.copyConfirm.header": "Az összes kijelölt elem másolása",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "Ezzel átmásolja a(z) {{selectedDayList}} étkezési tételeket a(z) {{destDay}} napra",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Ezzel átmásolja a(z) {{selectedDayList}} étkezési tételeket a következő napokra: {{destDay}}",
@@ -715,7 +714,6 @@
     "pages.newLabelItemModal.labelDescription": "A címkék a RecipeSage elsődleges szervezési módszere. A receptekhez csatolhatók, hogy később rendszerezni és szűrni lehessen őket. Néhány gyakori címke példa: „reggeli”, „desszert” és „vegetáriánus”.",
     "pages.manageLabelGroupModal.delete.message": "A(z) „{{title}}” címkekategória törlésre kerül. Megjegyzés: ez a művelet nem érinti a kategórián belüli címkéket.",
     "pages.manageLabelModal.merge.message": "A(z) \"{{title}}\" összes receptje a célcímke lesz, a \"{{title}}\" címke pedig el lesz távolítva.",
-    "pages.mealPlan.modal.noRecipes.message": "A kiválasztott napok nem tartalmaznak recepteket.\nNe feledje, hogy a bevásárlólistára csak receptes ételeket lehet felvenni.\nA manuálisan megadott étkezési tételeket innen nem adhatja hozzá a bevásárlólistához.",
     "pages.mealPlan.modal.moveConfirm.messageMultiple": "Ez áthelyezi a(z) {{selectedDayList}} étkezési tételeket a következő napokra: {{destDay}}",
     "pages.mealPlans.metadata.createdOn": "Létrehozva: {{date}}",
     "pages.app.oldBrowserAlert.message": "Úgy tűnik, régi böngészőt használ, amely nem támogatott. Előfordulhat, hogy egyes funkciók nem működnek, vagy meghibásodnak. A teljes funkcionalitás érdekében váltson egy modern böngészőre, például a Firefoxra.",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Receptek betöltése...",
     "pages.publishDiscoverRecipe.loading": "Receptek betöltése...",
     "pages.shareProfileModal.loading": "Profil betöltése...",
-    "components.selectLabel.loading": "Címkék betöltése..."
+    "components.selectLabel.loading": "Címkék betöltése...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Tétel szerkesztése",
+    "desktop.unsavedChanges.title": "Nem mentett módosítások",
+    "desktop.update.installUpdate": "Frissítés",
+    "desktop.update.continue": "Folytatás",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Adja hozzá ezt a receptet a bevásárlólistához",
+    "pages.addRecipeToShoppingListModal.title.items": "Hozzáadás a bevásárlólistához",
+    "pages.addRecipeToShoppingListModal.selectItems": "Válassza ki a hozzáadni kívánt összetevőket:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Ez csak azt módosítja, ami a bevásárlólistájához hozzáadódik. A receptje változatlan marad.",
+    "components.startTimer.addMinutes": "Pihentetés {{minutes}} perc",
+    "components.loadError.message": "Nem sikerült betölteni ezt a receptet. Ellenőrizze a kapcsolatát, majd próbálja újra."
 }

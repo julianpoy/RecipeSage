@@ -322,8 +322,6 @@
     "pages.mealPlan.modal.move.message": "Это переместит блюда в выбранные дни в серию дней, начиная с выбранного вами дня. Нажмите на день, в который вы хотите перейти.",
     "pages.mealPlan.modal.delete.header": "Удалить пункты плана питания",
     "pages.mealPlan.modal.delete.message": "Это приведет к удалению всех элементов в {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "Нет рецептов",
-    "pages.mealPlan.modal.noRecipes.message": "Выбранные дни не содержат рецептов.\nИмейте в виду, что в список покупок можно добавлять только блюда, являющиеся рецептами.\nОтсюда вы не можете добавлять блюда, введенные вручную, в список покупок.",
     "pages.mealPlan.modal.copyConfirm.header": "Копировать все выбранные элементы",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "При этом блюда из {{selectedDayList}} будут скопированы в {{destDay}}",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "При этом блюда из {{selectedDayList}} будут скопированы в дни, начиная и следующие за {{destDay}}",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Загрузка рецепта...",
     "pages.publishDiscoverRecipe.loading": "Загрузка рецепта...",
     "pages.shareProfileModal.loading": "Загрузка профиля...",
-    "components.selectLabel.loading": "Загрузка ваших меток..."
+    "components.selectLabel.loading": "Загрузка ваших меток...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Редактировать ингредиент",
+    "desktop.unsavedChanges.title": "Несохраненные изменения",
+    "desktop.update.installUpdate": "Обновить",
+    "desktop.update.continue": "Продолжить",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Добавить этот рецепт в список покупок",
+    "pages.addRecipeToShoppingListModal.title.items": "Добавить в список покупок",
+    "pages.addRecipeToShoppingListModal.selectItems": "Выберите ингредиенты, которые вы хотите добавить:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Это изменяет только то, что добавляется в список покупок. Рецепт остаётся без изменений.",
+    "components.startTimer.addMinutes": "Отдых {{minutes}} мин",
+    "components.loadError.message": "Не удалось загрузить этот рецепт. Проверьте подключение к интернету и попробуйте ещё раз."
 }

@@ -883,8 +883,6 @@
     "pages.mealPlan.modal.move.message": "Spowoduje to przeniesienie pozycji planu posiłków z wybranych dni do serii dni rozpoczynającej się w wybranym dniu. Kliknij dzień, do którego chcesz przenieść.",
     "pages.mealPlan.modal.delete.header": "Usuń pozycje planu posiłków",
     "pages.mealPlan.modal.delete.message": "Spowoduje to usunięcie wszystkich pozycji z {{daysList}}",
-    "pages.mealPlan.modal.noRecipes.header": "Brak przepisów",
-    "pages.mealPlan.modal.noRecipes.message": "Wybrane dni nie zawierają żadnych przepisów.\nPamiętaj, że do listy zakupów można dodać tylko te pozycje planu posiłków, które są przepisami.\nNie można tutaj dodać do listy zakupów ręcznie wprowadzonych pozycji planu posiłków.",
     "pages.mealPlan.modal.copyConfirm.header": "Kopiuj wszystkie wybrane pozycje",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Spowoduje to skopiowanie pozycji planu posiłków z {{selectedDayList}} do dni przypadających w dniu {{destDay}} i po nim",
     "pages.mealPlanBulkPinModal.title": "Przypnij pozycje posiłków",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Wczytywanie przepisów...",
     "pages.publishDiscoverRecipe.loading": "Wczytywanie przepisów...",
     "pages.shareProfileModal.loading": "Ładowanie profilu...",
-    "components.selectLabel.loading": "Ładowanie Twoich etykiet..."
+    "components.selectLabel.loading": "Ładowanie Twoich etykiet...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Edytuj pozycję",
+    "desktop.unsavedChanges.title": "Niezapisane zmiany",
+    "desktop.update.installUpdate": "Aktualizuj",
+    "desktop.update.continue": "Kontynuuj",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Dodaj ten przepis do listy zakupów",
+    "pages.addRecipeToShoppingListModal.title.items": "Dodaj do listy zakupów",
+    "pages.addRecipeToShoppingListModal.selectItems": "Wybierz składniki, które chcesz dodać:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Zmienia to tylko to, co zostanie dodane do Twojej listy zakupów. Twój przepis pozostanie bez zmian.",
+    "components.startTimer.addMinutes": "Odpoczynek {{minutes}} min",
+    "components.loadError.message": "Nie udało się wczytać tego przepisu. Sprawdź połączenie i spróbuj ponownie."
 }

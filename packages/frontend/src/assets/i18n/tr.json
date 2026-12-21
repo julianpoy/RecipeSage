@@ -745,8 +745,6 @@
     "pages.mealPlan.modal.move.message": "Bu işlem, seçili günlerdeki öğün öğelerini, seçeceğiniz günden başlayarak bir dizi güne taşıyacaktır. Lütfen taşımak istediğiniz günü seçin.",
     "pages.mealPlan.modal.delete.header": "Öğün Planı Öğelerini Sil",
     "pages.mealPlan.modal.delete.message": "Bu işlem, {{daysList}} tarihlerindeki tüm öğeleri silecektir",
-    "pages.mealPlan.modal.noRecipes.header": "Tarif Yok",
-    "pages.mealPlan.modal.noRecipes.message": "Seçili günlerde tarif bulunmamaktadır.\nAlışveriş listesine yalnızca tarif olan öğün öğelerinin eklenebileceğini unutmayın.\nBuradan alışveriş listesine elle girilmiş öğün öğelerini ekleyemezsiniz.",
     "pages.mealPlan.modal.copyConfirm.header": "Seçili Tüm Öğeleri Kopyala",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "Bu işlem, {{selectedDayList}} tarihlerindeki öğün öğelerini {{destDay}} tarihine kopyalayacaktır",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "Bu işlem, {{selectedDayList}} tarihlerindeki öğün öğelerini {{destDay}} tarihi ve sonraki günlere kopyalayacaktır",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Tarif yükleniyor...",
     "pages.publishDiscoverRecipe.loading": "Tarif yükleniyor...",
     "pages.shareProfileModal.loading": "Profil yükleniyor...",
-    "components.selectLabel.loading": "Etiketleriniz yükleniyor..."
+    "components.selectLabel.loading": "Etiketleriniz yükleniyor...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Öğeyi Düzenle",
+    "desktop.unsavedChanges.title": "Kaydedilmemiş Değişiklikler",
+    "desktop.update.installUpdate": "Güncelle",
+    "desktop.update.continue": "Devam et",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Bu tarifi alışveriş listesine ekleyin",
+    "pages.addRecipeToShoppingListModal.title.items": "Alışveriş Listesine Ekle",
+    "pages.addRecipeToShoppingListModal.selectItems": "Eklemek istediğiniz malzemeleri seçin:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Bu işlem yalnızca alışveriş listenize eklenenleri değiştirir. Tarifiniz aynı kalır.",
+    "components.startTimer.addMinutes": "{{minutes}} dk dinlendirin",
+    "components.loadError.message": "Bu tarifi yükleyemedik. Lütfen bağlantınızı kontrol edip tekrar deneyin."
 }

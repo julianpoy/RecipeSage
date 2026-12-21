@@ -477,8 +477,6 @@
     "pages.mealPlan.modal.emptyDays.message": "Ziua/zilele selectate nu conțin niciun element din planul de mese. Va trebui să selectezi cel puțin o zi cu elemente din planul de mese.",
     "pages.manageLabelModal.merge.message": "Toate rețetele din \"{{title}}\" vor fi reetichetate cu eticheta țintă, iar eticheta \"{{title}}\" va fi eliminată.",
     "pages.mealPlan.modal.copy.message": "Se vor copia articolele de masă din zilele selectate într-o serie de zile începând cu ziua pe care o selectezi. Apasă pe ziua în care dorești să copiezi.",
-    "pages.mealPlan.modal.noRecipes.header": "Nicio rețetă",
-    "pages.mealPlan.modal.noRecipes.message": "Zilele selectate nu conțin rețete.\nDoar rețetele pot fi adăugate la lista de cumpărături.\nNu poți adăuga articole de masă introduse manual la lista de cumpărături de aici.",
     "pages.mealPlan.modal.copyConfirm.header": "Copiază toate elementele selectate",
     "pages.mealPlan.modal.moveConfirm.messageSingle": "Se vor muta articolele de masă din {{selectedDayList}} în {{destDay}}",
     "pages.mealPlanBulkPinModal.selectAll": "Selectează tot",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "Se încarcă rețeta...",
     "pages.publishDiscoverRecipe.loading": "Se încarcă rețeta...",
     "pages.shareProfileModal.loading": "Se încarcă profilul...",
-    "components.selectLabel.loading": "Se încarcă etichetele dumneavoastră..."
+    "components.selectLabel.loading": "Se încarcă etichetele dumneavoastră...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "Editați articolul",
+    "desktop.unsavedChanges.title": "Modificări nesalvate",
+    "desktop.update.installUpdate": "Actualizează",
+    "desktop.update.continue": "Continuă",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "Adaugă rețeta la lista de cumpărături",
+    "pages.addRecipeToShoppingListModal.title.items": "Adaugă la lista de cumpărături",
+    "pages.addRecipeToShoppingListModal.selectItems": "Selectează ingredientele pe care vrei să le adaugi:",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "Aceasta modifică doar ceea ce este adăugat la lista dvs. de cumpărături. Rețeta dvs. rămâne neschimbată.",
+    "components.startTimer.addMinutes": "Lăsați să se odihnească {{minutes}} min",
+    "components.loadError.message": "Nu am putut încărca această rețetă. Verificați conexiunea și încercați din nou."
 }

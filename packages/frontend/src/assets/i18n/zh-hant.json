@@ -441,8 +441,6 @@
     "pages.mealPlan.modal.move.message": "這會將所選日期的餐點項目移動到從您所選日期開始的一系列日期。請點選您要移動到的日期。",
     "pages.mealPlan.modal.delete.header": "刪除餐點計畫項目",
     "pages.mealPlan.modal.delete.message": "這會刪除 {{daysList}} 上的所有項目",
-    "pages.mealPlan.modal.noRecipes.header": "沒有食譜",
-    "pages.mealPlan.modal.noRecipes.message": "所選日期不包含任何食譜。\n請注意，只有作為食譜的餐點項目可以新增到購物清單。\n您無法從此處將手動輸入的餐點項目新增到購物清單。",
     "pages.mealPlan.modal.copyConfirm.header": "複製所有選取的項目",
     "pages.mealPlan.modal.copyConfirm.messageSingle": "這會將 {{selectedDayList}} 上的餐點項目複製到 {{destDay}}",
     "pages.mealPlan.modal.copyConfirm.messageMultiple": "這會將 {{selectedDayList}} 上的餐點項目複製到 {{destDay}} 當天及其後的日期",
@@ -2597,5 +2595,15 @@
     "pages.discoverRecipe.loading": "正在載入食譜...",
     "pages.publishDiscoverRecipe.loading": "正在載入食譜...",
     "pages.shareProfileModal.loading": "正在載入個人檔案...",
-    "components.selectLabel.loading": "正在載入您的標籤..."
+    "components.selectLabel.loading": "正在載入您的標籤...",
+    "pages.addRecipeToShoppingListModal.editManualItem.header": "編輯項目",
+    "desktop.unsavedChanges.title": "未儲存的變更",
+    "desktop.update.installUpdate": "更新",
+    "desktop.update.continue": "繼續",
+    "pages.mealPlanItemDetailsModal.actions.addItemToShoppingList": "將此食譜加入購物清單",
+    "pages.addRecipeToShoppingListModal.title.items": "加入購物清單",
+    "pages.addRecipeToShoppingListModal.selectItems": "選取您想新增的食材：",
+    "pages.addRecipeToShoppingListModal.editManualItem.message": "這只會變更新增至購物清單的內容。您的食譜將保持不變。",
+    "components.startTimer.addMinutes": "靜置 {{minutes}} 分鐘",
+    "components.loadError.message": "無法載入此食譜。請檢查您的網路連線後再試一次。"
 }
