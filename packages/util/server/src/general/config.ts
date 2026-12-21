@@ -73,6 +73,9 @@ export const config = {
   appUi: {
     baseUrl: getEnvString("APP_UI_BASE_URL", Environment.All),
   },
+  passwordReset: {
+    useLegacyLinks: getEnvString("PASSWORD_RESET_LEGACY_LINKS", []) === "true",
+  },
   oauth: {
     jwks: getEnvString("OAUTH_JWKS", Environment.All),
     cookieKeys: getEnvStringList("OAUTH_COOKIE_KEYS", Environment.All),
