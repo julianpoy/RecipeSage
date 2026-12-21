@@ -105,8 +105,8 @@ importers:
         specifier: ^8.6.1
         version: 8.6.1(@capacitor/core@8.7.1)
       '@fanoutio/grip':
-        specifier: ^4.4.0
-        version: 4.4.0
+        specifier: ^4.5.0
+        version: 4.5.1
       '@fanoutio/serve-grip':
         specifier: ^4.3.0
         version: 4.3.0(hono@4.13.13)
@@ -3347,8 +3347,8 @@ packages:
     resolution: {integrity: sha512-3RQHgEtvL1Frl/d1cSreo7qhJ3Gk1OdNUai/CtZ8G+wYeRQnJih3s9xJ9/kgYekPQRdwgh0HXRPqMlzWGwivIQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || ^23.5.0 || >=24.0.0, npm: '>=10'}
 
-  '@fanoutio/grip@4.4.0':
-    resolution: {integrity: sha512-AeW0oVRfeugbuXP4o5fSBmOh2vbaMk6XyjNjidL6amsiirtChHOYtN6YVRXYbSFOU1ntniZt9DE8bs2gM3I4kg==}
+  '@fanoutio/grip@4.5.1':
+    resolution: {integrity: sha512-zVEy1rQYbmO2Z77QjdZuFPs3Uy3BTuDNU3TUQlZT7uIZyR80EIhRLvQcCCMTsjqbzqES0DXGqXS1Avycn6z3fA==}
     engines: {node: '>= 16'}
 
   '@fanoutio/serve-grip@4.3.0':
@@ -10166,9 +10166,6 @@ packages:
   jsonwebtoken@9.0.3:
     resolution: {integrity: sha512-MT/xP0CrubFRNLNKvxJ2BYfy53Zkm++5bX9dtuPbqAeQpTVe0MQTFhao8+Cp//EmJp244xt6Drw/GVEGCUj40g==}
     engines: {node: '>=12', npm: '>=6'}
-
-  jspack@0.0.4:
-    resolution: {integrity: sha512-DC/lSTXYDDdYWzyY/9A1kMzp6Ov9mCRhZQ1cGg4te2w3y4/aKZTSspvbYN4LUsvSzMCb/H8z4TV9mYYW/bs3PQ==}
 
   jsrsasign@11.1.5:
     resolution: {integrity: sha512-i6mAjey0/4UQmlOaNS2vROl8EkWV8Ei436reJAby2OPQ3lF6uXSs1VYpnM8hndmmCMFIzNc04Uw2GF+0JVLFbg==}
@@ -17337,17 +17334,16 @@ snapshots:
 
   '@faker-js/faker@10.6.0': {}
 
-  '@fanoutio/grip@4.4.0':
+  '@fanoutio/grip@4.5.1':
     dependencies:
       debug: 4.4.3
       jose: 5.10.0
-      jspack: 0.0.4
     transitivePeerDependencies:
       - supports-color
 
   '@fanoutio/serve-grip@4.3.0(hono@4.13.13)':
     dependencies:
-      '@fanoutio/grip': 4.4.0
+      '@fanoutio/grip': 4.5.1
       callable-instance: 2.0.0
       debug: 4.4.3
     optionalDependencies:
@@ -24306,8 +24302,6 @@ snapshots:
       lodash.once: 4.1.1
       ms: 2.1.3
       semver: 7.8.6
-
-  jspack@0.0.4: {}
 
   jsrsasign@11.1.5: {}
 
