@@ -36,16 +36,16 @@ importers:
         specifier: ^3.1.0
         version: 3.1.0
       '@aws-sdk/client-s3':
-        specifier: ^3.1191.0
+        specifier: ^3.1192.0
         version: 3.1194.0
       '@aws-sdk/client-ses':
-        specifier: ^3.1191.0
+        specifier: ^3.1192.0
         version: 3.1194.0
       '@aws-sdk/lib-storage':
-        specifier: ^3.1191.0
+        specifier: ^3.1192.0
         version: 3.1194.0
       '@aws-sdk/s3-request-presigner':
-        specifier: ^3.1191.0
+        specifier: ^3.1192.0
         version: 3.1194.0
       '@capacitor-community/keep-awake':
         specifier: 8.0.1
