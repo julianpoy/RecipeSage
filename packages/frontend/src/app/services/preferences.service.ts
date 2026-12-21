@@ -21,6 +21,8 @@ import {
   ShoppingListSortOptions,
   StartPageOptions,
   SupportedFontSize,
+  TimerPreferenceKey,
+  TimerSoundOptions,
   VOLUME_UNITS_COMMON,
   WEIGHT_UNITS_COMMON,
 } from "@recipesage/util/shared";
@@ -80,6 +82,8 @@ export class PreferencesService {
     [RecipeDetailsPreferenceKey.Layout]: RecipeDetailsLayoutOptions.Automatic,
 
     [CookModePreferenceKey.FontSize]: SupportedFontSize.PX20,
+
+    [TimerPreferenceKey.Sound]: TimerSoundOptions.Marimba,
 
     [ManageLabelsPreferenceKey.ShowCreatedAt]: true,
 

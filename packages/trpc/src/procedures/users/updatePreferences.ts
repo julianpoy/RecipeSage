@@ -24,6 +24,8 @@ import {
   StartPageOptions,
   SupportedFontSize,
   SupportedLanguages,
+  TimerPreferenceKey,
+  TimerSoundOptions,
 } from "@recipesage/util/shared";
 
 const appPreferencesUpdateSchema = z.object({
@@ -73,6 +75,8 @@ const appPreferencesUpdateSchema = z.object({
     .optional(),
 
   [CookModePreferenceKey.FontSize]: z.nativeEnum(SupportedFontSize).optional(),
+
+  [TimerPreferenceKey.Sound]: z.nativeEnum(TimerSoundOptions).optional(),
 
   [ManageLabelsPreferenceKey.ShowCreatedAt]: z.boolean().optional(),
 

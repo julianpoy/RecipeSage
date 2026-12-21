@@ -18,6 +18,7 @@ import { handleSquirrelEvent } from "./handleSquirrelEvent";
 import { openInBrowser } from "./openInBrowser";
 import { showUpdateRequiredMessage } from "./showUpdateRequiredMessage";
 import { startUpdateChecker } from "./startUpdateChecker";
+import { timerAlarms } from "./timerAlarms";
 import { setTranslationLanguage, translate } from "./translate";
 import type { DesktopNotification } from "./DesktopNotification";
 
@@ -170,6 +171,7 @@ function setupNavigationHandlers(webContents: WebContents): void {
   webContents.on("did-create-window", (childWindow) => {
     setupNavigationHandlers(childWindow.webContents);
     setupUnsavedChangesPrompt(childWindow);
+    setupTimerClosePrompt(childWindow);
   });
 
   webContents.on("will-navigate", (event) => {
@@ -200,11 +202,20 @@ function setupUnsavedChangesPrompt(window: BrowserWindow): void {
   });
 }
 
+function setupTimerClosePrompt(window: BrowserWindow): void {
+  window.on("close", (event) => {
+    if (process.platform === "darwin") return;
+    if (BrowserWindow.getAllWindows().length > 1) return;
+    if (!timerAlarms.confirmStop(window)) event.preventDefault();
+  });
+}
+
 function createWindow(route = "/"): BrowserWindow {
   const window = new BrowserWindow(getWindowOptions());
 
   setupNavigationHandlers(window.webContents);
   setupUnsavedChangesPrompt(window);
+  setupTimerClosePrompt(window);
 
   const relativeRoute = route.replace(/^\//, "");
   if (isDev && WEBUI_URL) {
@@ -303,6 +314,18 @@ function startApp(): void {
       },
     );
 
+    timerAlarms.setup({
+      getSoundWindow: () => getTargetWindow() ?? createWindow(),
+      showAppWindow: () => {
+        const targetWindow = getTargetWindow();
+        if (targetWindow) {
+          showWindow(targetWindow);
+        } else {
+          createWindow();
+        }
+      },
+    });
+
     ipcMain.handle("fetch-version-manifest", () => fetchVersionManifest());
 
     ipcMain.handle("fetch-latest-linux-version", () =>
@@ -397,6 +420,12 @@ function startApp(): void {
         createWindow();
       }
     });
+  });
+
+  app.on("before-quit", (event) => {
+    if (!timerAlarms.confirmStop(getTargetWindow() ?? undefined)) {
+      event.preventDefault();
+    }
   });
 
   app.on("window-all-closed", () => {

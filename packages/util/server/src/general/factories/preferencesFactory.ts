@@ -13,6 +13,7 @@ import {
   StartPageOptions,
   SupportedFontSize,
   SupportedLanguages,
+  TimerSoundOptions,
   VOLUME_UNITS_COMMON,
   WEIGHT_UNITS_COMMON,
 } from "@recipesage/util/shared";
@@ -41,6 +42,7 @@ export function preferencesFactory(): AppPreferenceTypes {
     "recipeDetails.autoExpandNutrition": false,
     "recipeDetails.layout": RecipeDetailsLayoutOptions.Automatic,
     "cookMode.fontSize": SupportedFontSize.PX20,
+    "timer.sound": TimerSoundOptions.Marimba,
     "manageLabels.showCreatedAt": false,
     "measurementConverter.enabledUnits": [
       ...VOLUME_UNITS_COMMON,

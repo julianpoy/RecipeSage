@@ -1,0 +1,9 @@
+ion-item {
+  --min-height: 48px;
+}
+
+ion-item ion-button {
+  min-width: 48px;
+  min-height: 44px;
+  margin-block: 2px;
+}

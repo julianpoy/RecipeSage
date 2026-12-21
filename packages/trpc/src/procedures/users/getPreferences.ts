@@ -23,6 +23,8 @@ import {
   StartPageOptions,
   SupportedFontSize,
   SupportedLanguages,
+  TimerPreferenceKey,
+  TimerSoundOptions,
   VOLUME_UNITS_COMMON,
   WEIGHT_UNITS_COMMON,
 } from "@recipesage/util/shared";
@@ -82,6 +84,10 @@ const appPreferencesSchema = z
     [CookModePreferenceKey.FontSize]: z
       .enum(SupportedFontSize)
       .catch(SupportedFontSize.PX20),
+
+    [TimerPreferenceKey.Sound]: z
+      .enum(TimerSoundOptions)
+      .catch(TimerSoundOptions.Marimba),
 
     [ManageLabelsPreferenceKey.ShowCreatedAt]: z.boolean().catch(true),
 

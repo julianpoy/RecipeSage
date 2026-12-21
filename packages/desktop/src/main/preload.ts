@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type { DesktopNotification } from "./DesktopNotification";
+import type { ScheduledTimerAlarm } from "./ScheduledTimerAlarm";
 
 const UNHANDLED_MESSAGE_LIFETIME = 60 * 1000;
 
@@ -65,6 +66,31 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("image-cache-delete", cachePath),
   showNotification: (notification: DesktopNotification) =>
     ipcRenderer.invoke("show-notification", notification),
+  scheduleTimerAlarm: (alarm: ScheduledTimerAlarm) =>
+    ipcRenderer.invoke("timer-alarm-schedule", alarm),
+  cancelTimerAlarm: (id: number) =>
+    ipcRenderer.invoke("timer-alarm-cancel", id),
+  getRingingTimerAlarms: () => ipcRenderer.invoke("timer-alarm-get-ringing"),
+  onTimerAlarmRing: (
+    callback: (ringingAlarm: { id: number; sound: string }) => void,
+  ) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      ringingAlarm: { id: number; sound: string },
+    ) => callback(ringingAlarm);
+    ipcRenderer.on("timer-alarm-ring", listener);
+    return () => {
+      ipcRenderer.off("timer-alarm-ring", listener);
+    };
+  },
+  onTimerAlarmStop: (callback: (id: number) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, id: number) =>
+      callback(id);
+    ipcRenderer.on("timer-alarm-stop", listener);
+    return () => {
+      ipcRenderer.off("timer-alarm-stop", listener);
+    };
+  },
   onNotificationClick: (callback: (route: string) => void) =>
     notificationClickChannel.subscribe((route) => {
       callback(route);

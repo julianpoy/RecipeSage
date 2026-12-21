@@ -124,6 +124,16 @@ export enum OfflineModePromptOptions {
   Never = "never",
 }
 
+export enum TimerSoundOptions {
+  Marimba = "marimba",
+  Osmium = "osmium",
+  Oxygen = "oxygen",
+  Carbon = "carbon",
+  Nudge = "nudge",
+  Rise = "rise",
+  Drip = "drip",
+}
+
 export enum GlobalPreferenceKey {
   EnableSplitPane = "global.enableSplitPane",
   Language = "global.language",
@@ -155,6 +165,10 @@ export enum RecipeDetailsPreferenceKey {
 
 export enum CookModePreferenceKey {
   FontSize = "cookMode.fontSize",
+}
+
+export enum TimerPreferenceKey {
+  Sound = "timer.sound",
 }
 
 export enum ManageLabelsPreferenceKey {
@@ -210,6 +224,8 @@ export interface AppPreferenceTypes {
   [RecipeDetailsPreferenceKey.Layout]: RecipeDetailsLayoutOptions;
 
   [CookModePreferenceKey.FontSize]: SupportedFontSize;
+
+  [TimerPreferenceKey.Sound]: TimerSoundOptions;
 
   [ManageLabelsPreferenceKey.ShowCreatedAt]: boolean;
 

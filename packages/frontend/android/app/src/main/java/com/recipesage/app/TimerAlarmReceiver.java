@@ -24,8 +24,8 @@ public class TimerAlarmReceiver extends BroadcastReceiver {
     static final String EXTRA_TITLE = "title";
     static final String EXTRA_BODY = "body";
     static final String EXTRA_STOP_LABEL = "stopLabel";
+    static final String EXTRA_SOUND = "sound";
 
-    private static final String CHANNEL_ID = "timer_alarms";
     private static final long[] VIBRATION_PATTERN = { 0, 500, 500, 500, 500, 500 };
 
     @Override
@@ -53,7 +53,8 @@ public class TimerAlarmReceiver extends BroadcastReceiver {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+        String sound = intent.getStringExtra(EXTRA_SOUND);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, sound)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(intent.getStringExtra(EXTRA_TITLE))
             .setContentText(intent.getStringExtra(EXTRA_BODY))
@@ -65,7 +66,7 @@ public class TimerAlarmReceiver extends BroadcastReceiver {
             .addAction(0, intent.getStringExtra(EXTRA_STOP_LABEL), stopPendingIntent);
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            builder.setSound(getSoundUri(context), AudioManager.STREAM_ALARM).setVibrate(VIBRATION_PATTERN);
+            builder.setSound(getSoundUri(context, sound), AudioManager.STREAM_ALARM).setVibrate(VIBRATION_PATTERN);
         }
 
         Notification notification = builder.build();
@@ -74,7 +75,7 @@ public class TimerAlarmReceiver extends BroadcastReceiver {
         NotificationManagerCompat.from(context).notify(id, notification);
     }
 
-    static void createChannel(Context context, String name) {
+    static void createChannel(Context context, String sound, String name) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
 
         AudioAttributes audioAttributes = new AudioAttributes.Builder()
@@ -82,8 +83,8 @@ public class TimerAlarmReceiver extends BroadcastReceiver {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build();
 
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_HIGH);
-        channel.setSound(getSoundUri(context), audioAttributes);
+        NotificationChannel channel = new NotificationChannel(sound, name, NotificationManager.IMPORTANCE_HIGH);
+        channel.setSound(getSoundUri(context, sound), audioAttributes);
         channel.enableVibration(true);
         channel.setVibrationPattern(VIBRATION_PATTERN);
         channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -101,7 +102,7 @@ public class TimerAlarmReceiver extends BroadcastReceiver {
         );
     }
 
-    private static Uri getSoundUri(Context context) {
-        return Uri.parse("android.resource://" + context.getPackageName() + "/" + R.raw.timer_alarm);
+    private static Uri getSoundUri(Context context, String sound) {
+        return Uri.parse("android.resource://" + context.getPackageName() + "/raw/" + sound);
     }
 }

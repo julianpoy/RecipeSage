@@ -14,7 +14,7 @@
   </ion-toolbar>
 </ion-header>
 
-<div class="grouped-content">
+<div class="grouped-content" [class.keypad-layout]="!useWheels">
   <ion-list inset="true">
     <ion-note class="prompt">
       {{ "components.startTimer.name" | translate }}
@@ -30,61 +30,116 @@
       </ion-item>
     </ion-item-group>
 
-    <ion-note class="prompt">
-      {{ "components.startTimer.duration" | translate }}
-    </ion-note>
-    <ion-item-group>
-      <ion-item class="duration">
-        <ion-picker>
-          <ion-picker-column
-            [value]="hours"
-            [attr.aria-label]="'components.startTimer.hours' | translate"
-            (ionChange)="setHours($event.detail.value)"
-          >
-            @for (hourOption of hourOptions; track hourOption) {
-              <ion-picker-column-option [value]="hourOption">
-                {{ hourOption }}
-              </ion-picker-column-option>
-            }
-            <span slot="suffix" class="unit" aria-hidden="true">
-              @if (hours === 1) {
-                {{ "components.startTimer.hourUnit" | translate }}
-              } @else {
-                {{ "components.startTimer.hoursUnit" | translate }}
+    @if (useWheels) {
+      <ion-note class="prompt">
+        {{ "components.startTimer.duration" | translate }}
+      </ion-note>
+      <ion-item-group>
+        <ion-item class="duration">
+          <ion-picker>
+            <ion-picker-column
+              [value]="hours"
+              [attr.aria-label]="'components.startTimer.hours' | translate"
+              (ionChange)="setHours($event.detail.value)"
+            >
+              @for (hourOption of hourOptions; track hourOption) {
+                <ion-picker-column-option [value]="hourOption">
+                  {{ hourOption }}
+                </ion-picker-column-option>
               }
-            </span>
-          </ion-picker-column>
-          <ion-picker-column
-            [value]="minutes"
-            [attr.aria-label]="'components.startTimer.minutes' | translate"
-            (ionChange)="setMinutes($event.detail.value)"
-          >
-            @for (minuteOption of minuteOptions; track minuteOption) {
-              <ion-picker-column-option [value]="minuteOption">
-                {{ minuteOption }}
-              </ion-picker-column-option>
-            }
-            <span slot="suffix" class="unit" aria-hidden="true">
-              {{ "components.startTimer.minutesUnit" | translate }}
-            </span>
-          </ion-picker-column>
-          <ion-picker-column
-            [value]="seconds"
-            [attr.aria-label]="'components.startTimer.seconds' | translate"
-            (ionChange)="setSeconds($event.detail.value)"
-          >
-            @for (secondOption of secondOptions; track secondOption) {
-              <ion-picker-column-option [value]="secondOption">
-                {{ secondOption }}
-              </ion-picker-column-option>
-            }
-            <span slot="suffix" class="unit" aria-hidden="true">
-              {{ "components.startTimer.secondsUnit" | translate }}
-            </span>
-          </ion-picker-column>
-        </ion-picker>
-      </ion-item>
-    </ion-item-group>
+              <span slot="suffix" class="unit" aria-hidden="true">
+                @if (hours === 1) {
+                  {{ "components.startTimer.hourUnit" | translate }}
+                } @else {
+                  {{ "components.startTimer.hoursUnit" | translate }}
+                }
+              </span>
+            </ion-picker-column>
+            <ion-picker-column
+              [value]="minutes"
+              [attr.aria-label]="'components.startTimer.minutes' | translate"
+              (ionChange)="setMinutes($event.detail.value)"
+            >
+              @for (minuteOption of minuteOptions; track minuteOption) {
+                <ion-picker-column-option [value]="minuteOption">
+                  {{ minuteOption }}
+                </ion-picker-column-option>
+              }
+              <span slot="suffix" class="unit" aria-hidden="true">
+                {{ "components.startTimer.minutesUnit" | translate }}
+              </span>
+            </ion-picker-column>
+            <ion-picker-column
+              [value]="seconds"
+              [attr.aria-label]="'components.startTimer.seconds' | translate"
+              (ionChange)="setSeconds($event.detail.value)"
+            >
+              @for (secondOption of secondOptions; track secondOption) {
+                <ion-picker-column-option [value]="secondOption">
+                  {{ secondOption }}
+                </ion-picker-column-option>
+              }
+              <span slot="suffix" class="unit" aria-hidden="true">
+                {{ "components.startTimer.secondsUnit" | translate }}
+              </span>
+            </ion-picker-column>
+          </ion-picker>
+        </ion-item>
+      </ion-item-group>
+    } @else {
+      <ion-item-group>
+        <ion-item class="duration">
+          <div class="keypad-time">
+            <div class="display" dir="ltr">
+              @for (part of displayParts; track part.labelKey) {
+                <div class="display-part">
+                  <span class="display-digits">
+                    @for (index of part.digitIndexes; track index) {
+                      <span [class.entered]="isDigitEntered(index)">{{
+                        getDigit(index)
+                      }}</span>
+                    }
+                  </span>
+                  <span class="display-label">
+                    {{ part.labelKey | translate }}
+                  </span>
+                </div>
+              }
+            </div>
+            <div class="presets">
+              @for (presetMinutes of presetMinuteOptions; track presetMinutes) {
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  shape="round"
+                  (click)="addMinutes(presetMinutes)"
+                >
+                  <span dir="auto">{{
+                    "components.startTimer.addMinutes"
+                      | translate: { minutes: presetMinutes }
+                  }}</span>
+                </ion-button>
+              }
+            </div>
+          </div>
+        </ion-item>
+      </ion-item-group>
+
+      <div class="keypad" dir="ltr">
+        @for (keypadDigits of keypadOptions; track keypadDigits) {
+          <ion-button fill="clear" (click)="typeDigits(keypadDigits)">
+            {{ keypadDigits }}
+          </ion-button>
+        }
+        <ion-button
+          fill="clear"
+          (click)="deleteDigit()"
+          [attr.aria-label]="'components.startTimer.deleteDigit' | translate"
+        >
+          <ion-icon name="backspace-outline"></ion-icon>
+        </ion-button>
+      </div>
+    }
   </ion-list>
 </div>
 

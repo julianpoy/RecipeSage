@@ -4,20 +4,26 @@ import { TranslateService } from "@ngx-translate/core";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import * as Sentry from "@sentry/browser";
+import { TimerPreferenceKey } from "@recipesage/util/shared";
+import { PreferencesService } from "./preferences.service";
 import { TimerAlarm } from "../utils/TimerAlarm";
+import { getElectronAPI } from "../utils/electron";
+import { playDesktopTimerAlarmSounds } from "../utils/playDesktopTimerAlarmSounds";
+import { getTimerSound } from "../utils/getTimerSound";
 
 const TIMERS_LOCALSTORAGE_KEY = "timers";
 const TIMERS_LOCALSTORAGE_VERSION = "1";
-const TIMER_NOTIFICATION_SOUND = "timer_alarm.wav";
 const MAX_NOTIFICATION_ID = 2147483647;
 const PENDING_GRACE_PERIOD_MS = 2000;
 
-type TimerAlertType = "iosAlarm" | "androidAlarm" | "iosNotification";
+type TimerAlertType =
+  "iosAlarm" | "androidAlarm" | "iosNotification" | "desktopAlarm";
 
 export interface KitchenTimer {
   id: number;
   label: string;
   endsAt: number;
+  durationSeconds: number;
   recipeTitle?: string;
 }
 
@@ -33,8 +39,11 @@ export interface StartTimerOptions {
 export class TimerService {
   private alertCtrl = inject(AlertController);
   private translate = inject(TranslateService);
+  private preferencesService = inject(PreferencesService);
 
-  isSupported = Capacitor.isNativePlatform();
+  private isNative = Capacitor.isNativePlatform();
+  private electronAPI = getElectronAPI();
+  isSupported = this.isNative || !!this.electronAPI;
   timers: KitchenTimer[] = [];
 
   private alertTypePromise?: Promise<TimerAlertType>;
@@ -44,14 +53,13 @@ export class TimerService {
   constructor() {
     if (!this.isSupported) return;
 
-    try {
-      const savedValue = localStorage.getItem(TIMERS_LOCALSTORAGE_KEY);
-      if (savedValue) {
-        const parsed = JSON.parse(savedValue);
-        if (Array.isArray(parsed.timers)) this.timers = parsed.timers;
-      }
-    } catch (e) {
-      Sentry.captureException(e);
+    this.loadTimers();
+
+    if (this.electronAPI) {
+      playDesktopTimerAlarmSounds(this.electronAPI);
+      window.addEventListener("storage", (event) => {
+        if (event.key === TIMERS_LOCALSTORAGE_KEY) this.loadTimers();
+      });
     }
 
     document.addEventListener("visibilitychange", () => {
@@ -60,6 +68,16 @@ export class TimerService {
       }
     });
     this.rescheduleRunningTimers();
+  }
+
+  private loadTimers() {
+    try {
+      const savedValue = localStorage.getItem(TIMERS_LOCALSTORAGE_KEY);
+      const parsed = savedValue ? JSON.parse(savedValue) : null;
+      this.timers = Array.isArray(parsed?.timers) ? parsed.timers : [];
+    } catch (e) {
+      Sentry.captureException(e);
+    }
   }
 
   getRemainingSeconds(timer: KitchenTimer, now: number) {
@@ -88,18 +106,43 @@ export class TimerService {
       id: this.createTimerId(),
       label: options.label,
       endsAt: Date.now() + options.durationSeconds * 1000,
+      durationSeconds: options.durationSeconds,
       recipeTitle: options.recipeTitle,
     };
     this.timers.push(timer);
     this.save();
 
+    return this.scheduleAlertOrRemove(timer, alertType);
+  }
+
+  async addTime(timer: KitchenTimer, seconds: number) {
+    const alertType = await this.getAlertType();
+    if (!this.timers.includes(timer)) return;
+
+    const previousEndsAt = timer.endsAt;
+    const previousDurationSeconds = timer.durationSeconds;
+    timer.endsAt = Math.max(timer.endsAt, Date.now()) + seconds * 1000;
+    timer.durationSeconds += seconds;
+    this.save();
+
     this.schedulingTimerIds.add(timer.id);
     try {
-      await this.scheduleAlert(timer, alertType);
+      if (await this.scheduleAlert(timer, alertType)) return;
     } finally {
       this.schedulingTimerIds.delete(timer.id);
     }
-    return true;
+
+    timer.endsAt = previousEndsAt;
+    timer.durationSeconds = previousDurationSeconds;
+    this.save();
+    await this.showErrorAlert(
+      "services.timer.addTimeFailedHeader",
+      "services.timer.addTimeFailedMessage",
+    );
+  }
+
+  async stopSound(timer: KitchenTimer) {
+    await this.cancelAlert(timer);
   }
 
   async remove(timer: KitchenTimer) {
@@ -110,6 +153,25 @@ export class TimerService {
     this.save();
 
     await this.cancelAlert(timer);
+  }
+
+  private async scheduleAlertOrRemove(
+    timer: KitchenTimer,
+    alertType: TimerAlertType,
+  ) {
+    this.schedulingTimerIds.add(timer.id);
+    try {
+      if (await this.scheduleAlert(timer, alertType)) return true;
+    } finally {
+      this.schedulingTimerIds.delete(timer.id);
+    }
+
+    await this.remove(timer);
+    await this.showErrorAlert(
+      "services.timer.scheduleFailedHeader",
+      "services.timer.scheduleFailedMessage",
+    );
+    return false;
   }
 
   private async cancelAlert(timer: KitchenTimer) {
@@ -131,6 +193,8 @@ export class TimerService {
   }
 
   private save() {
+    if (!this.isSupported) return;
+
     localStorage.setItem(
       TIMERS_LOCALSTORAGE_KEY,
       JSON.stringify({
@@ -154,6 +218,7 @@ export class TimerService {
   }
 
   private async findAlertType(): Promise<TimerAlertType> {
+    if (!this.isNative) return "desktopAlarm";
     if (Capacitor.getPlatform() === "android") return "androidAlarm";
 
     try {
@@ -166,6 +231,7 @@ export class TimerService {
   }
 
   private async requestPermission(alertType: TimerAlertType) {
+    if (alertType === "desktopAlarm") return true;
     if (alertType === "iosAlarm") return this.requestAlarmPermission();
     return this.requestNotificationPermission();
   }
@@ -229,6 +295,21 @@ export class TimerService {
     await alert.present();
   }
 
+  private async showErrorAlert(headerKey: string, messageKey: string) {
+    const [header, message, okay] = await Promise.all([
+      this.translate.get(headerKey).toPromise(),
+      this.translate.get(messageKey).toPromise(),
+      this.translate.get("generic.okay").toPromise(),
+    ]);
+
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      buttons: [okay],
+    });
+    await alert.present();
+  }
+
   private async getAlertBody(timer: KitchenTimer) {
     if (timer.recipeTitle) {
       return this.translate
@@ -242,12 +323,16 @@ export class TimerService {
 
   private async scheduleAlert(timer: KitchenTimer, alertType: TimerAlertType) {
     try {
+      const sound = getTimerSound(
+        this.preferencesService.preferences[TimerPreferenceKey.Sound],
+      );
+
       const [body, stopLabel, channelName] = await Promise.all([
         this.getAlertBody(timer),
         this.translate.get("services.timer.stop").toPromise(),
-        this.translate.get("services.timer.channelName").toPromise(),
+        this.translate.get(sound.channelNameKey).toPromise(),
       ]);
-      if (!this.timers.includes(timer)) return;
+      if (!this.timers.includes(timer)) return true;
 
       if (alertType === "iosNotification") {
         await LocalNotifications.schedule({
@@ -256,7 +341,7 @@ export class TimerService {
               id: timer.id,
               title: timer.label,
               body,
-              sound: TIMER_NOTIFICATION_SOUND,
+              sound: `${sound.fileName}.wav`,
               interruptionLevel: "timeSensitive",
               schedule: {
                 at: new Date(timer.endsAt),
@@ -272,14 +357,17 @@ export class TimerService {
           body,
           stopLabel,
           channelName,
+          sound: sound.fileName,
         });
       }
 
       if (!this.timers.includes(timer)) {
         await this.cancelAlert(timer);
       }
+      return true;
     } catch (e) {
       Sentry.captureException(e);
+      return false;
     }
   }
 
@@ -294,12 +382,14 @@ export class TimerService {
     const alertType = await this.getAlertType();
     if (alertType === "iosAlarm") return;
 
-    try {
-      const { display } = await LocalNotifications.checkPermissions();
-      if (display !== "granted") return;
-    } catch (e) {
-      Sentry.captureException(e);
-      return;
+    if (alertType !== "desktopAlarm") {
+      try {
+        const { display } = await LocalNotifications.checkPermissions();
+        if (display !== "granted") return;
+      } catch (e) {
+        Sentry.captureException(e);
+        return;
+      }
     }
 
     for (const timer of runningTimers) {

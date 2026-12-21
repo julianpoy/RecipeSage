@@ -7,15 +7,21 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { AlertController, IonButton, IonIcon } from "@ionic/angular";
+import {
+  ActionSheetController,
+  IonIcon,
+  ModalController,
+} from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 
 import { KitchenTimer, TimerService } from "../../services/timer.service";
+import { StartTimerComponent } from "../../modals/start-timer/start-timer.component";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
-import { closeOutline, timerOutline } from "ionicons/icons";
+import { timerOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
 const TICK_INTERVAL_MS = 1000;
+const ADDED_SECONDS = 30;
 
 @Component({
   standalone: true,
@@ -23,10 +29,11 @@ const TICK_INTERVAL_MS = 1000;
   templateUrl: "timers-toolbar.component.html",
   styleUrls: ["./timers-toolbar.component.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [...SHARED_UI_IMPORTS, IonButton, IonIcon],
+  imports: [...SHARED_UI_IMPORTS, IonIcon],
 })
 export class TimersToolbarComponent implements DoCheck, OnDestroy {
-  private alertCtrl = inject(AlertController);
+  private actionSheetCtrl = inject(ActionSheetController);
+  private modalCtrl = inject(ModalController);
   private translate = inject(TranslateService);
   private ngZone = inject(NgZone);
   private changeDetectorRef = inject(ChangeDetectorRef);
@@ -36,13 +43,13 @@ export class TimersToolbarComponent implements DoCheck, OnDestroy {
   private tickInterval?: ReturnType<typeof setInterval>;
 
   constructor() {
-    addIcons({ closeOutline, timerOutline });
+    addIcons({ timerOutline });
   }
 
   ngDoCheck() {
+    this.now = Date.now();
     if (this.tickInterval || !this.hasRunningTimer()) return;
 
-    this.now = Date.now();
     this.ngZone.runOutsideAngular(() => {
       this.tickInterval = setInterval(() => this.tick(), TICK_INTERVAL_MS);
     });
@@ -84,33 +91,64 @@ export class TimersToolbarComponent implements DoCheck, OnDestroy {
     return `${hours}:${paddedMinutes}:${paddedSeconds}`;
   }
 
-  async removeTimer(timer: KitchenTimer) {
-    if (this.isFinished(timer)) {
-      await this.timerService.remove(timer);
-      return;
+  async openActions(timer: KitchenTimer) {
+    if (this.timerService.getRemainingSeconds(timer, Date.now()) === 0) {
+      this.timerService.stopSound(timer);
     }
 
-    const [header, cancel, stop] = await Promise.all([
-      this.translate.get("components.timersToolbar.stopHeader").toPromise(),
-      this.translate.get("generic.cancel").toPromise(),
-      this.translate.get("components.timersToolbar.stop").toPromise(),
-    ]);
+    const [addThirtySeconds, restart, stop, remove, cancel] = await Promise.all(
+      [
+        this.translate
+          .get("components.timersToolbar.addThirtySeconds")
+          .toPromise(),
+        this.translate.get("components.timersToolbar.restart").toPromise(),
+        this.translate.get("components.timersToolbar.stop").toPromise(),
+        this.translate.get("components.timersToolbar.remove").toPromise(),
+        this.translate.get("generic.cancel").toPromise(),
+      ],
+    );
 
-    const alert = await this.alertCtrl.create({
-      header,
+    const actionSheet = await this.actionSheetCtrl.create({
+      header: timer.label,
       buttons: [
         {
-          text: cancel,
-          role: "cancel",
+          text: addThirtySeconds,
+          handler: () => {
+            this.timerService.addTime(timer, ADDED_SECONDS);
+          },
         },
         {
-          text: stop,
+          text: restart,
+          handler: () => {
+            this.openRestart(timer);
+          },
+        },
+        {
+          text: this.isFinished(timer) ? remove : stop,
+          role: "destructive",
           handler: () => {
             this.timerService.remove(timer);
           },
         },
+        {
+          text: cancel,
+          role: "cancel",
+        },
       ],
     });
-    await alert.present();
+    await actionSheet.present();
+  }
+
+  private async openRestart(timer: KitchenTimer) {
+    const modal = await this.modalCtrl.create({
+      component: StartTimerComponent,
+      componentProps: {
+        durationSeconds: timer.durationSeconds,
+        recipeTitle: timer.recipeTitle,
+        timerToReplace: timer,
+      },
+      cssClass: "startTimerModal",
+    });
+    await modal.present();
   }
 }
