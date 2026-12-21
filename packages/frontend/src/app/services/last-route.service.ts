@@ -9,6 +9,8 @@ const CATCHALL_ROUTE_PATTERN = "/**";
 
 const EXCLUDED_PATH_PREFIXES = [
   "/auth/",
+  RouteMap.ForgotPasswordPage.getPath(),
+  RouteMap.ResetPasswordPage.getPath(),
   RouteMap.GetStartedPage.getPath(),
   RouteMap.WelcomeFlowPage.getPath(),
   RouteMap.ContributeCancelPage.getPath(),

@@ -8,6 +8,9 @@ import * as Sentry from "@sentry/browser";
 
 import { AuthPage } from "../pages/auth/auth.page";
 import { IS_SELFHOST } from "../../environments/environment";
+import { appIdbStorageManager } from "../utils/appIdbStorageManager";
+import { EventName, EventService } from "./event.service";
+import { RouteMap } from "./util.service";
 
 export interface ErrorHandlers {
   [code: string]: (error: Error) => any;
@@ -23,6 +26,7 @@ export class HttpErrorHandlerService {
   private modalCtrl = inject(ModalController);
   private alertCtrl = inject(AlertController);
   private translate = inject(TranslateService);
+  private events = inject(EventService);
 
   isAuthOpen: boolean = false; // Track auth modal so we don't open multiple stacks
   defaultErrorHandlers: Record<number, (error: Error) => void> = {
@@ -59,7 +63,26 @@ export class HttpErrorHandlerService {
     );
   }
 
+  private isOnPasswordRecoveryPage() {
+    return [RouteMap.ForgotPasswordPage, RouteMap.ResetPasswordPage].some(
+      (page) => window.location.pathname.endsWith(page.getPath()),
+    );
+  }
+
+  private async clearExpiredSession() {
+    if (!localStorage.getItem("token")) return;
+
+    localStorage.removeItem("token");
+    await appIdbStorageManager.removeSession();
+    this.events.publish(EventName.Auth);
+  }
+
   async promptForAuth() {
+    if (this.isOnPasswordRecoveryPage()) {
+      await this.clearExpiredSession();
+      return;
+    }
+
     if (this.isAuthOpen) return;
     this.isAuthOpen = true;
 

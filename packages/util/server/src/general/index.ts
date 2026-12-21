@@ -2,6 +2,10 @@ export * from "./auth/validateSession";
 export * from "./auth/generateSession";
 export * from "./auth/extendSession";
 export * from "./auth/generatePasswordHash";
+export * from "./auth/generatePasswordResetToken";
+export * from "./auth/hashPasswordResetToken";
+export * from "./auth/purgeExpiredPasswordResetTokens";
+export * from "./auth/setUserPassword";
 export * from "./auth/validatePasswordHash";
 export * from "./auth/sanitizeUserEmail";
 export * from "./auth/redirectGoogleAuthCode";
@@ -37,6 +41,7 @@ export * from "./oauth/getOAuthClientDisplayInfo";
 export * from "./categorize/getShoppingListItemCategories";
 export * from "./categorize/getShoppingListItemGroupTitles";
 
+export * from "./email/sendPasswordChangedEmail";
 export * from "./email/sendPasswordResetEmail";
 
 export * from "./jobs/getJobResultCode";

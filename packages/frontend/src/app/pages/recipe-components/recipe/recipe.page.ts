@@ -858,6 +858,8 @@ export class RecipePage implements OnDestroy {
 
   authAndClone() {
     this.goToAuth(() => {
+      if (!this.isLoggedIn) return;
+
       this.cloneRecipe().then(async (success) => {
         if (!success) return;
 

@@ -140,6 +140,18 @@ export const RouteMap = {
     },
     path: "auth/:authType",
   },
+  ForgotPasswordPage: {
+    getPath() {
+      return `/forgot-password`;
+    },
+    path: "forgot-password",
+  },
+  ResetPasswordPage: {
+    getPath() {
+      return `/reset-password`;
+    },
+    path: "reset-password",
+  },
   MealPlansPage: {
     getPath() {
       return `/meal-planners`;

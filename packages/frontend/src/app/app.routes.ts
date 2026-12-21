@@ -179,6 +179,22 @@ export const appRoutes: Routes = [
     title: "pages.auth.tabTitle",
   },
   {
+    path: RouteMap.ForgotPasswordPage.path,
+    loadComponent: () =>
+      import("./pages/auth/forgot-password/forgot-password.page").then(
+        (m) => m.ForgotPasswordPage,
+      ),
+    title: "pages.forgotPassword.tabTitle",
+  },
+  {
+    path: RouteMap.ResetPasswordPage.path,
+    loadComponent: () =>
+      import("./pages/auth/reset-password/reset-password.page").then(
+        (m) => m.ResetPasswordPage,
+      ),
+    title: "pages.resetPassword.tabTitle",
+  },
+  {
     path: RouteMap.MealPlansPage.path,
     loadComponent: () =>
       import("./pages/meal-plan-components/meal-plans/meal-plans.page").then(

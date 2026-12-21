@@ -583,6 +583,19 @@ model Session {
   @@map("Sessions")
 }
 
+model PasswordResetToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique @db.VarChar(255)
+  expires   DateTime @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expires])
+  @@map("PasswordResetTokens")
+}
+
 model ShoppingListItem {
   id             String        @id @default(uuid()) @db.Uuid
   userId         String        @db.Uuid
@@ -764,6 +777,7 @@ model User {
   outgoingRecipes           Recipe[]                   @relation("Recipes_fromUserIdToUsers")
   recipes                   Recipe[]                   @relation("Recipes_userIdToUsers")
   sessions                  Session[]
+  passwordResetTokens       PasswordResetToken[]
   shoppingListItems         ShoppingListItem[]
   shoppingListCollaborators ShoppingListCollaborator[]
   shoppingLists             ShoppingList[]

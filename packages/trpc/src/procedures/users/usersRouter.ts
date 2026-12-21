@@ -22,6 +22,7 @@ import { logout } from "./logout";
 import { register } from "./register";
 import { removeFCMToken } from "./removeFCMToken";
 import { reportUser } from "./reportUser";
+import { resetPassword } from "./resetPassword";
 import { saveFCMToken } from "./saveFCMToken";
 import { signInWithGoogle } from "./signInWithGoogle";
 import { signInWithDesktopGoogle } from "./signInWithDesktopGoogle";
@@ -66,6 +67,7 @@ export const usersRouter = router({
   saveFCMToken,
   removeFCMToken,
   forgotPassword,
+  resetPassword,
   deleteUser,
   updateUser,
   validateSession,
