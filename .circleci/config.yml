@@ -369,7 +369,7 @@ jobs:
           node-version: "26.15"
       - run:
           name: enable-corepack
-          command: npm install -g corepack@0.36.0 && corepack enable
+          command: npm install -g corepack@0.37.0 && corepack enable
       - run:
           name: install-packages
           command: pnpm install --frozen-lockfile
@@ -454,7 +454,7 @@ jobs:
       - checkout
       - run:
           name: enable-corepack
-          command: sudo npm install -g --force corepack@0.36.0 && sudo corepack enable
+          command: sudo npm install -g --force corepack@0.37.0 && sudo corepack enable
       - install-dependencies
       - attach_workspace:
           at: .
@@ -500,7 +500,7 @@ jobs:
             nvm use 26.15.1
       - run:
           name: enable-corepack
-          command: npm install -g corepack@0.36.0 && corepack enable
+          command: npm install -g corepack@0.37.0 && corepack enable
       - run:
           name: install-packages
           command: pnpm install --frozen-lockfile
@@ -573,7 +573,7 @@ jobs:
           node-version: "26.15"
       - run:
           name: enable-corepack
-          command: npm install -g corepack@0.36.0 && corepack enable
+          command: npm install -g corepack@0.37.0 && corepack enable
       - run:
           name: install-packages
           command: pnpm install --frozen-lockfile
