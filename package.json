@@ -244,7 +244,7 @@
     "eslint": "10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-astro": "^3.2.3",
-    "globals": "^17.11.0",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "nx": "24.0.0",
