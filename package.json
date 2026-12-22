@@ -68,7 +68,7 @@
     "@erkamyaman/capacitor-foldable": "^8.6.1",
     "@fanoutio/grip": "^4.5.1",
     "@fanoutio/serve-grip": "^4.4.0",
-    "@google-cloud/vision": "^6.3.0",
+    "@google-cloud/vision": "^6.3.1",
     "@googleapis/androidpublisher": "^42.5.0",
     "@ionic/angular": "^9.1.1",
     "@mindlib-capacitor/send-intent": "^8.0.6",
