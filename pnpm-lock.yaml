@@ -634,8 +634,8 @@ importers:
         specifier: ^3.2.3
         version: 3.2.3(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))
       globals:
-        specifier: ^17.11.0
-        version: 17.13.0
+        specifier: ^17.15.0
+        version: 17.15.1
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -9379,8 +9379,8 @@ packages:
     resolution: {integrity: sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ==}
     engines: {node: '>=18'}
 
-  globals@17.13.0:
-    resolution: {integrity: sha512-RwMTC61u7hrG3ZJMkZQOK4JLJrKS8QtoTii63EmWvFXHqycY9FObBJQCbsLxSO8kjKhWE5kV1GC+Vb1g3RI0Zg==}
+  globals@17.15.1:
+    resolution: {integrity: sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==}
     engines: {node: '>=18'}
 
   globalthis@1.0.4:
@@ -18701,7 +18701,7 @@ snapshots:
       '@typescript-eslint/type-utils': 8.72.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@typescript-eslint/utils': 8.72.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       confusing-browser-globals: 1.0.11
-      globals: 17.13.0
+      globals: 17.15.1
       jsonc-eslint-parser: 2.4.2
       picocolors: 1.1.1
       semver: 7.8.6
@@ -22826,7 +22826,7 @@ snapshots:
       astro-eslint-parser: 3.2.0
       eslint: 10.16.0(jiti@2.7.0)
       espree: 11.2.0
-      globals: 17.13.0
+      globals: 17.15.1
       postcss: 8.5.35
       postcss-selector-parser: 7.2.1
       synckit: 0.12.3
@@ -23471,7 +23471,7 @@ snapshots:
 
   globals@14.0.0: {}
 
-  globals@17.13.0: {}
+  globals@17.15.1: {}
 
   globalthis@1.0.4:
     dependencies:
