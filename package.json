@@ -120,7 +120,7 @@
     "ical-generator": "^11.1.4",
     "idb": "^8.0.4",
     "ionicons": "8.1.1",
-    "ioredis": "^6.0.0",
+    "ioredis": "^6.2.0",
     "json-stream-stringify": "^3.1.7",
     "linkify-html": "^4.4.0",
     "linkify-string": "^4.4.0",
