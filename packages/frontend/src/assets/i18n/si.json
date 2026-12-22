@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "ඔබ එකතු කිරීමට කැමති අමුද්‍රව්‍ය තෝරන්න:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "මෙය වෙනස් කරන්නේ ඔබගේ භාණ්ඩ ලැයිස්තුවට එකතු කරන දේ පමණි. ඔබගේ වට්ටෝරුව එලෙසම පවතී.",
     "components.startTimer.addMinutes": "විනාඩි {{minutes}}ක් නිවෙන්න තබන්න",
-    "components.loadError.message": "අපට මෙම වට්ටෝරුව load කළ නොහැකි විය. කරුණාකර ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න."
+    "components.loadError.message": "අපට මෙම වට්ටෝරුව load කළ නොහැකි විය. කරුණාකර ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
+    "emails.passwordChanged.subject": "RecipeSage password යළි සැකසීම",
+    "pages.forgotPassword.title": "මුරපදය අමතක වී ඇත",
+    "pages.resetPassword.input.password": "මුරපදය සුරකින්න",
+    "pages.resetPassword.button.save": "මුරපදය සුරකින්න"
 }

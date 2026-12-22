@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Selectează ingredientele pe care vrei să le adaugi:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Aceasta modifică doar ceea ce este adăugat la lista dvs. de cumpărături. Rețeta dvs. rămâne neschimbată.",
     "components.startTimer.addMinutes": "Lăsați să se odihnească {{minutes}} min",
-    "components.loadError.message": "Nu am putut încărca această rețetă. Verificați conexiunea și încercați din nou."
+    "components.loadError.message": "Nu am putut încărca această rețetă. Verificați conexiunea și încercați din nou.",
+    "emails.passwordChanged.subject": "Resetarea parolei RecipeSage",
+    "pages.forgotPassword.title": "Am uitat parola",
+    "pages.resetPassword.input.password": "Salvare parolă",
+    "pages.resetPassword.button.save": "Salvare parolă"
 }

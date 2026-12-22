@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Selecione os ingredientes que deseja adicionar:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Isto apenas altera o que é adicionado à sua lista de compras. A sua receita mantém-se igual.",
     "components.startTimer.addMinutes": "Repousar {{minutes}} min",
-    "components.loadError.message": "Não foi possível carregar esta receita. Verifique a sua ligação e tente novamente."
+    "components.loadError.message": "Não foi possível carregar esta receita. Verifique a sua ligação e tente novamente.",
+    "emails.passwordChanged.subject": "Reposição da palavra-passe do RecipeSage",
+    "pages.forgotPassword.title": "Esqueceu a palavra passe",
+    "pages.resetPassword.input.password": "Guardar Palavra-passe",
+    "pages.resetPassword.button.save": "Guardar Palavra-passe"
 }

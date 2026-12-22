@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Hautatu gehitu nahi dituzun osagaiak:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Honek erosketa-zerrendara gehitzen dena baino ez du aldatzen. Zure errezetak berdin jarraitzen du.",
     "components.startTimer.addMinutes": "Atsedena {{minutes}} min",
-    "components.loadError.message": "Ezin izan dugu errezeta hau kargatu. Egiaztatu konexioa eta saiatu berriro."
+    "components.loadError.message": "Ezin izan dugu errezeta hau kargatu. Egiaztatu konexioa eta saiatu berriro.",
+    "emails.passwordChanged.subject": "RecipeSage-ren pasahitza berrezartzea",
+    "pages.forgotPassword.title": "Pasahitza ahaztu zait",
+    "pages.resetPassword.input.password": "Gorde pasahitza",
+    "pages.resetPassword.button.save": "Gorde pasahitza"
 }

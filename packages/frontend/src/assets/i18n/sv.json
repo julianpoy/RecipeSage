@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Välj de ingredienser du vill lägga till:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Detta ändrar endast vad som läggs till i din inköpslista. Ditt recept förblir oförändrat.",
     "components.startTimer.addMinutes": "Vila {{minutes}} min",
-    "components.loadError.message": "Det gick inte att läsa in det här receptet. Kontrollera din anslutning och försök igen."
+    "components.loadError.message": "Det gick inte att läsa in det här receptet. Kontrollera din anslutning och försök igen.",
+    "emails.passwordChanged.subject": "Återställning av lösenord för RecipeSage",
+    "pages.forgotPassword.title": "Glömt lösenord",
+    "pages.resetPassword.input.password": "Spara lösenord",
+    "pages.resetPassword.button.save": "Spara lösenord"
 }

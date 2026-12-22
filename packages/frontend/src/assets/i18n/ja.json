@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "追加したい材料を選択してください。",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "これは買い物リストに追加される内容のみを変更します。レシピ自体は変更されません。",
     "components.startTimer.addMinutes": "{{minutes}}分休ませる",
-    "components.loadError.message": "このレシピを読み込めませんでした。接続を確認して、もう一度お試しください。"
+    "components.loadError.message": "このレシピを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "emails.passwordChanged.subject": "RecipeSage パスワードのリセット",
+    "pages.forgotPassword.title": "パスワードを忘れた場合",
+    "pages.resetPassword.input.password": "パスワードを保存",
+    "pages.resetPassword.button.save": "パスワードを保存"
 }

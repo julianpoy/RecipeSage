@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "उन सामग्रियों का चयन करें जिन्हें आप जोड़ना चाहते हैं:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "इससे केवल आपकी खरीदारी सूची में जोड़ी जाने वाली सामग्री बदलती है। आपकी रेसिपी वैसी ही रहती है।",
     "components.startTimer.addMinutes": "{{minutes}} मिनट विश्राम दें",
-    "components.loadError.message": "हम इस व्यंजन को लोड नहीं कर सके। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।"
+    "components.loadError.message": "हम इस व्यंजन को लोड नहीं कर सके। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+    "emails.passwordChanged.subject": "RecipeSage पासवर्ड रीसेट",
+    "pages.forgotPassword.title": "पासवर्ड भूल गए",
+    "pages.resetPassword.input.password": "पासवर्ड सहेजें",
+    "pages.resetPassword.button.save": "पासवर्ड सहेजें"
 }

@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Velg ingrediensene du vil legge til:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Dette endrer bare hva som legges til i handlelisten din. Oppskriften din forblir den samme.",
     "components.startTimer.addMinutes": "La hvile i {{minutes}} min",
-    "components.loadError.message": "Vi kunne ikke laste inn denne oppskriften. Kontroller tilkoblingen din og prøv igjen."
+    "components.loadError.message": "Vi kunne ikke laste inn denne oppskriften. Kontroller tilkoblingen din og prøv igjen.",
+    "emails.passwordChanged.subject": "Tilbakestilling av RecipeSage-passord",
+    "pages.forgotPassword.title": "Glemt passord",
+    "pages.resetPassword.input.password": "Lagre passord",
+    "pages.resetPassword.button.save": "Lagre passord"
 }

@@ -2694,5 +2694,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Vælg de ingredienser, du vil tilføje:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Dette ændrer kun, hvad der tilføjes til din indkøbsliste. Din opskrift forbliver den samme.",
     "components.startTimer.addMinutes": "Hvile {{minutes}} min",
-    "components.loadError.message": "Vi kunne ikke indlæse denne opskrift. Kontrollér venligst din forbindelse, og prøv igen."
+    "components.loadError.message": "Vi kunne ikke indlæse denne opskrift. Kontrollér venligst din forbindelse, og prøv igen.",
+    "emails.passwordChanged.subject": "Nulstilling af RecipeSage-adgangskode",
+    "pages.forgotPassword.title": "Glemt password",
+    "pages.resetPassword.input.password": "Gem password",
+    "pages.resetPassword.button.save": "Gem password"
 }

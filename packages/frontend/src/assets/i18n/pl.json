@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Wybierz składniki, które chcesz dodać:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Zmienia to tylko to, co zostanie dodane do Twojej listy zakupów. Twój przepis pozostanie bez zmian.",
     "components.startTimer.addMinutes": "Odpoczynek {{minutes}} min",
-    "components.loadError.message": "Nie udało się wczytać tego przepisu. Sprawdź połączenie i spróbuj ponownie."
+    "components.loadError.message": "Nie udało się wczytać tego przepisu. Sprawdź połączenie i spróbuj ponownie.",
+    "emails.passwordChanged.subject": "Resetowanie hasła RecipeSage",
+    "pages.forgotPassword.title": "Zapomniałem hasła",
+    "pages.resetPassword.input.password": "Zapisz hasło",
+    "pages.resetPassword.button.save": "Zapisz hasło"
 }

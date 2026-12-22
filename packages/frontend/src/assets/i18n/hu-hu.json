@@ -2605,5 +2605,9 @@
     "pages.addRecipeToShoppingListModal.selectItems": "Válassza ki a hozzáadni kívánt összetevőket:",
     "pages.addRecipeToShoppingListModal.editManualItem.message": "Ez csak azt módosítja, ami a bevásárlólistájához hozzáadódik. A receptje változatlan marad.",
     "components.startTimer.addMinutes": "Pihentetés {{minutes}} perc",
-    "components.loadError.message": "Nem sikerült betölteni ezt a receptet. Ellenőrizze a kapcsolatát, majd próbálja újra."
+    "components.loadError.message": "Nem sikerült betölteni ezt a receptet. Ellenőrizze a kapcsolatát, majd próbálja újra.",
+    "emails.passwordChanged.subject": "RecipeSage-jelszó visszaállítása",
+    "pages.forgotPassword.title": "Elfelejtett jelszó",
+    "pages.resetPassword.input.password": "Jelszó mentése",
+    "pages.resetPassword.button.save": "Jelszó mentése"
 }

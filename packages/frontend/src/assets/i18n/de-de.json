@@ -2716,5 +2716,9 @@
     "pages.addRecipeToShoppingListModal.editManualItem": "{{title}} bearbeiten",
     "pages.addRecipeToShoppingListModal.otherItems": "Weitere Artikel",
     "components.startTimer.addMinutes": "{{minutes}} min Ruhezeit",
-    "components.loadError.message": "Dieses Rezept konnte nicht geladen werden. Überprüfe deine Verbindung und versuche es erneut."
+    "components.loadError.message": "Dieses Rezept konnte nicht geladen werden. Überprüfe deine Verbindung und versuche es erneut.",
+    "emails.passwordChanged.subject": "RecipeSage – Passwortrücksetzung",
+    "pages.forgotPassword.title": "Passwort vergessen",
+    "pages.resetPassword.input.password": "Passwort speichern",
+    "pages.resetPassword.button.save": "Passwort speichern"
 }
