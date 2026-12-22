@@ -619,7 +619,7 @@ importers:
         specifier: ^14.0.0
         version: 14.0.0(webpack@5.113.0)
       electron:
-        specifier: ^45.8.0
+        specifier: ^45.8.1
         version: 45.8.2
       esbuild:
         specifier: ^0.28.2
