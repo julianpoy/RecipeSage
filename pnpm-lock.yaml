@@ -156,8 +156,8 @@ importers:
         specifier: ^0.16.1
         version: 0.16.1
       '@rdlabo/ionic-theme-ios27':
-        specifier: 2.3.0
-        version: 2.3.0(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))
+        specifier: 2.3.1
+        version: 2.3.1(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))
       '@rdlabo/ionic-theme-md3':
         specifier: ^9.3.1
         version: 9.3.1(@ionic/core@9.1.1)
@@ -5598,8 +5598,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@rdlabo/ionic-theme-ios27@2.3.0':
-    resolution: {integrity: sha512-SvCwDGuNm+vTS1ti+70hgAoEmYDJzDY6TcMN9jugguBfKzmMb/MZosAlG3kY20QWxJu9FkySQNqoNxr+6tKk1A==}
+  '@rdlabo/ionic-theme-ios27@2.3.1':
+    resolution: {integrity: sha512-3ztyV2TeGcPFlFqwBXHL79mw7ZZX7xS9PFul30cIRoJGSpbAfs+7itf5GSTsagjtCjuVyYqL7bHEvs+K1CfTuQ==}
     peerDependencies:
       '@capacitor/core': ^9.0.0
       '@ionic/core': '>=8.8.1 <10'
@@ -5615,6 +5615,15 @@ packages:
 
   '@rdlabo/ionic-theme-utils@0.1.5':
     resolution: {integrity: sha512-LTf+GQ3S786xF1R6ITs9PtfDfSZxPcWJqzIzk046X9dvwgS+9+cCmdA5ENXYbo2Xbdv4KnxS/LKvm4fPL9THGQ==}
+    hasBin: true
+    peerDependencies:
+      '@ionic/core': '>=8.8.1 <10'
+    peerDependenciesMeta:
+      '@ionic/core':
+        optional: true
+
+  '@rdlabo/ionic-theme-utils@0.1.6':
+    resolution: {integrity: sha512-ZALsInRkHBRqEqstnvA/Za1SqW0WstbCdM/SnKTf/HwmbDvbVxUnQptO6WTJ1z2KOUVRSvBg2HkJyu4F3hqD1g==}
     hasBin: true
     peerDependencies:
       '@ionic/core': '>=8.8.1 <10'
@@ -19465,10 +19474,10 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@rdlabo/ionic-theme-ios27@2.3.0(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))':
+  '@rdlabo/ionic-theme-ios27@2.3.1(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))':
     dependencies:
       '@ionic/core': 9.1.1
-      '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.1.1)
+      '@rdlabo/ionic-theme-utils': 0.1.6(@ionic/core@9.1.1)
       '@stencil/core': 4.45.6
       '@webview-native-ui/capacitor-plugin': 9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1)
       ionicons: 8.1.1
@@ -19481,6 +19490,10 @@ snapshots:
       '@rdlabo/ionic-theme-utils': 0.1.5(@ionic/core@9.1.1)
 
   '@rdlabo/ionic-theme-utils@0.1.5(@ionic/core@9.1.1)':
+    optionalDependencies:
+      '@ionic/core': 9.1.1
+
+  '@rdlabo/ionic-theme-utils@0.1.6(@ionic/core@9.1.1)':
     optionalDependencies:
       '@ionic/core': 9.1.1
 
