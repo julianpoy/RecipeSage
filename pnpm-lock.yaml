@@ -9,13 +9,13 @@ importers:
   .:
     dependencies:
       '@ai-sdk/anthropic':
-        specifier: ^4.0.123
+        specifier: ^4.0.124
         version: 4.0.125(zod@4.6.7)
       '@ai-sdk/google':
-        specifier: ^4.0.143
+        specifier: ^4.0.144
         version: 4.0.145(zod@4.6.7)
       '@ai-sdk/openai':
-        specifier: ^4.0.138
+        specifier: ^4.0.139
         version: 4.0.140(zod@4.6.7)
       '@angular/common':
         specifier: 22.3.3
@@ -186,7 +186,7 @@ importers:
         specifier: ^3.0.20
         version: 3.0.20
       ai:
-        specifier: ^7.1.10
+        specifier: ^7.1.11
         version: 7.1.14(zod@4.6.7)
       apple-signin-auth:
         specifier: ^2.1.0
