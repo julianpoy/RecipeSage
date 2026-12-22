@@ -18,20 +18,20 @@ importers:
         specifier: ^4.0.139
         version: 4.0.140(zod@4.6.7)
       '@angular/common':
-        specifier: 22.3.3
-        version: 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+        specifier: 22.3.4
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
       '@angular/core':
-        specifier: 22.3.3
-        version: 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
+        specifier: 22.3.4
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
       '@angular/forms':
-        specifier: 22.3.3
-        version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
+        specifier: 22.3.4
+        version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
       '@angular/platform-browser':
-        specifier: 22.3.3
-        version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))
+        specifier: 22.3.4
+        version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))
       '@angular/router':
-        specifier: 22.3.3
-        version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
+        specifier: 22.3.4
+        version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
       '@apple/app-store-server-library':
         specifier: ^3.1.0
         version: 3.1.0
@@ -118,7 +118,7 @@ importers:
         version: 42.5.0
       '@ionic/angular':
         specifier: ^9.1.1
-        version: 9.1.1(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/forms@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(@angular/router@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(rxjs@7.8.2)(zone.js@0.16.4)
+        version: 9.1.1(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/forms@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(@angular/router@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(rxjs@7.8.2)(zone.js@0.16.4)
       '@mindlib-capacitor/send-intent':
         specifier: ^8.0.6
         version: 8.0.6(@capacitor/core@8.7.1)
@@ -133,10 +133,10 @@ importers:
         version: 2.6.0
       '@ngx-translate/core':
         specifier: ^18.1.0
-        version: 18.1.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+        version: 18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
       '@ngx-translate/http-loader':
         specifier: ^18.1.0
-        version: 18.1.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@ngx-translate/core@18.1.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))
+        version: 18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@ngx-translate/core@18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))
       '@openrouter/ai-sdk-provider':
         specifier: ^3.1.0
         version: 3.1.0(ai@7.1.14(zod@4.6.7))(zod@4.6.7)
@@ -166,7 +166,7 @@ importers:
         version: 1.0.2
       '@sentry/angular':
         specifier: ^11.23.0
-        version: 11.23.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/router@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(rxjs@7.8.2)
+        version: 11.23.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/router@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(rxjs@7.8.2)
       '@sentry/browser':
         specifier: ^11.23.0
         version: 11.23.0
@@ -292,7 +292,7 @@ importers:
         version: 2.5.0
       ngx-ui-scroll:
         specifier: ^4.2.0
-        version: 4.2.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(vscroll@1.8.4)
+        version: 4.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(vscroll@1.8.4)
       node-fetch:
         specifier: ^3.3.2
         version: 3.3.2
@@ -410,7 +410,7 @@ importers:
         version: 0.2203.2(chokidar@6.0.0)
       '@angular-devkit/build-angular':
         specifier: 22.3.2
-        version: 22.3.2(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(@angular/compiler@22.3.3)(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@26.6.12)(@volar/typescript@2.4.30(typescript@6.0.3))(chokidar@6.0.0)(jiti@2.7.0)(oxc-resolver@11.24.2)(rollup@4.65.0)(sass-embedded@1.108.2)(sass@1.108.2)(sharp@0.35.6(@types/node@26.6.12))(tsx@4.23.16)(typescript@6.0.3)(vitest@5.1.2)(webpack-cli@7.3.3)(yaml@2.9.1)
+        version: 22.3.2(@angular/compiler-cli@22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3))(@angular/compiler@22.3.4)(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@26.6.12)(@volar/typescript@2.4.30(typescript@6.0.3))(chokidar@6.0.0)(jiti@2.7.0)(oxc-resolver@11.24.2)(rollup@4.65.0)(sass-embedded@1.108.2)(sass@1.108.2)(sharp@0.35.6(@types/node@26.6.12))(tsx@4.23.16)(typescript@6.0.3)(vitest@5.1.2)(webpack-cli@7.3.3)(yaml@2.9.1)
       '@angular-devkit/core':
         specifier: 22.3.2
         version: 22.3.2(chokidar@6.0.0)
@@ -436,14 +436,14 @@ importers:
         specifier: 22.3.2
         version: 22.3.2(@types/node@26.6.12)(chokidar@6.0.0)
       '@angular/compiler':
-        specifier: 22.3.3
-        version: 22.3.3
+        specifier: 22.3.4
+        version: 22.3.4
       '@angular/compiler-cli':
-        specifier: 22.3.3
-        version: 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
+        specifier: 22.3.4
+        version: 22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)
       '@angular/language-service':
-        specifier: 22.3.3
-        version: 22.3.3
+        specifier: 22.3.4
+        version: 22.3.4
       '@astrojs/check':
         specifier: ^0.9.12
         version: 0.9.12(prettier@3.9.10)(typescript@6.0.3)
@@ -890,33 +890,33 @@ packages:
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0, npm: ^6.11.0 || ^7.5.6 || >=8.0.0, yarn: '>= 1.13.0'}
     hasBin: true
 
-  '@angular/common@22.3.3':
-    resolution: {integrity: sha512-MfxzPjvdgEt56hPJQyBHsBZeIF5v8stQTgpLptf000B/6mmt5LVI6R99d46qexEAmdaYCoIX7X4NMY+iZoNtlA==}
+  '@angular/common@22.3.4':
+    resolution: {integrity: sha512-nivKOQs7Pq7uGhhGm06C8lgGxsbHHXocwNoMLnFeQwgMgr32oIvDyHBW06EOA31L1SDnea3a6mRbFWW4wo0n1A==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     peerDependencies:
-      '@angular/core': 22.3.3
+      '@angular/core': 22.3.4
       rxjs: ^6.5.3 || ^7.4.0
 
-  '@angular/compiler-cli@22.3.3':
-    resolution: {integrity: sha512-nPZavr03VG1vovF/FecCidIRgLLlu9BkD/4W2gwPwQ/Z+l7kXQaB50SeQICaDcFSOFbhgYT/eR47rmk9VlFu7w==}
+  '@angular/compiler-cli@22.3.4':
+    resolution: {integrity: sha512-XKdPDdLgSh93nMfvn91OdvMppUfsVFjXa+TqYc6a1JWKUfe/wOT3jOBwytBOsIUFXpqdm2AQzaxuuXJgfP/JFQ==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
-      '@angular/compiler': 22.3.3
+      '@angular/compiler': 22.3.4
       typescript: '>=6.0 <6.1'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  '@angular/compiler@22.3.3':
-    resolution: {integrity: sha512-pCHuR0XN0wnB3v89LAip/Qvvjcec7XsqX2XadhmxhQhInNzRPrsN72HynciANWnANDBLcaQYPlLrhy/kioJ15A==}
+  '@angular/compiler@22.3.4':
+    resolution: {integrity: sha512-CRW1Ce7HFJzW35JHdK5YDwbvKN8I3sFs8liGN/eAWVqqWr9goCDKGRm6TRtRlmTHWNJhfsjkBhGDKIF9hM8prQ==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
 
-  '@angular/core@22.3.3':
-    resolution: {integrity: sha512-ZjYy8TiFYBS+yXAut9zFMYUj4s5G6Mv3RoWztG+D9Ls8eD/a8wQML+cNLghiHWXOfWRr4nBe/c+U4xRdttTFEw==}
+  '@angular/core@22.3.4':
+    resolution: {integrity: sha512-j6TCDtgMzSEir749yvJocIWK/x+OEPDrdZ2gCTO/NLeMydH35if78ozgUIMMFO6s6HcFFK+i2XbGsfLBORTDjg==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     peerDependencies:
-      '@angular/compiler': 22.3.3
+      '@angular/compiler': 22.3.4
       rxjs: ^6.5.3 || ^7.4.0
       zone.js: ~0.15.0 || ~0.16.0
     peerDependenciesMeta:
@@ -925,37 +925,37 @@ packages:
       zone.js:
         optional: true
 
-  '@angular/forms@22.3.3':
-    resolution: {integrity: sha512-tazx+xehMf2jQXex+dl3jOo7yajUvJ0VLTfkI2wiq2+vmI9LEvs4VTlSBL12aGQnXkeazKOSDsnmhxARLbHU0w==}
+  '@angular/forms@22.3.4':
+    resolution: {integrity: sha512-H+PhQ0TL3ElGhiIYeqmOjrflmVSoq+z4NUJizUXWg9p9GIIUWaJS/t2TLcCZvU8o0W1lbvUntoTlp8rrRYjl0g==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     peerDependencies:
-      '@angular/common': 22.3.3
-      '@angular/core': 22.3.3
-      '@angular/platform-browser': 22.3.3
+      '@angular/common': 22.3.4
+      '@angular/core': 22.3.4
+      '@angular/platform-browser': 22.3.4
       rxjs: ^6.5.3 || ^7.4.0
 
-  '@angular/language-service@22.3.3':
-    resolution: {integrity: sha512-O+aNP3WB3PoVx1mNOw1lOlgIvJO/yq1XF9iM7/xNM6Od69TII8LuJEFDm2FFtVI28vg6Y00BOF0/Apiaw+DYaQ==}
+  '@angular/language-service@22.3.4':
+    resolution: {integrity: sha512-kES8gORh5fa1UL+sKzH4T7+BNHMj2+3cv/TqwR6zcbDfku+M+/qwvoPHGptUxRdcmBq6fB7HFZw7CtFnVeFt6A==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
 
-  '@angular/platform-browser@22.3.3':
-    resolution: {integrity: sha512-JDBPFi8OWIFw6+2F2pe/KD7OG7DvXLS73pt4zO/KjBB31jBDGpIF+7W6L89LfNWtjjeAvyHfvx7c1TbatikMKQ==}
+  '@angular/platform-browser@22.3.4':
+    resolution: {integrity: sha512-TUjE3rK+EgT1CGTRGcRtoQuFoge/SSdqWFUa/eAje4HU7I5bap8GdSaHlDB5ja2TeB/AqcJ/o2+tofAQD588Tw==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     peerDependencies:
-      '@angular/animations': 22.3.3
-      '@angular/common': 22.3.3
-      '@angular/core': 22.3.3
+      '@angular/animations': 22.3.4
+      '@angular/common': 22.3.4
+      '@angular/core': 22.3.4
     peerDependenciesMeta:
       '@angular/animations':
         optional: true
 
-  '@angular/router@22.3.3':
-    resolution: {integrity: sha512-hSwL0BH5ooWURKyliALedDzbBGlMxir6xBGZXUGVE63DbuobtvXvpIdgDg27+xqAhKRqc/acL+qCpjDq+FMxlw==}
+  '@angular/router@22.3.4':
+    resolution: {integrity: sha512-lUQV6dlhjk4yuEjraTLYtLl9ts/mMM1B9D/OscEFdajcysGDPC1S1Tme78PmC0kaVo837tKBJjnLmiqjQy/aBg==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     peerDependencies:
-      '@angular/common': 22.3.3
-      '@angular/core': 22.3.3
-      '@angular/platform-browser': 22.3.3
+      '@angular/common': 22.3.4
+      '@angular/core': 22.3.4
+      '@angular/platform-browser': 22.3.4
       rxjs: ^6.5.3 || ^7.4.0
 
   '@apideck/better-ajv-errors@0.3.7':
@@ -13817,14 +13817,14 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@angular-devkit/build-angular@22.3.2(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(@angular/compiler@22.3.3)(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@26.6.12)(@volar/typescript@2.4.30(typescript@6.0.3))(chokidar@6.0.0)(jiti@2.7.0)(oxc-resolver@11.24.2)(rollup@4.65.0)(sass-embedded@1.108.2)(sass@1.108.2)(sharp@0.35.6(@types/node@26.6.12))(tsx@4.23.16)(typescript@6.0.3)(vitest@5.1.2)(webpack-cli@7.3.3)(yaml@2.9.1)':
+  '@angular-devkit/build-angular@22.3.2(@angular/compiler-cli@22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3))(@angular/compiler@22.3.4)(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@26.6.12)(@volar/typescript@2.4.30(typescript@6.0.3))(chokidar@6.0.0)(jiti@2.7.0)(oxc-resolver@11.24.2)(rollup@4.65.0)(sass-embedded@1.108.2)(sass@1.108.2)(sharp@0.35.6(@types/node@26.6.12))(tsx@4.23.16)(typescript@6.0.3)(vitest@5.1.2)(webpack-cli@7.3.3)(yaml@2.9.1)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular-devkit/architect': 0.2203.2(chokidar@6.0.0)
       '@angular-devkit/build-webpack': 0.2203.2(chokidar@6.0.0)(webpack-dev-server@6.1.0)(webpack@5.112.2(@swc/core@1.16.31(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3))
       '@angular-devkit/core': 22.3.2(chokidar@6.0.0)
-      '@angular/build': 22.3.2(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(@angular/compiler@22.3.3)(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(@types/node@26.6.12)(@volar/typescript@2.4.30(typescript@6.0.3))(istanbul-lib-instrument@6.0.3)(jiti@2.7.0)(less@4.9.1)(oxc-resolver@11.24.2)(postcss@8.5.32)(rollup@4.65.0)(terser@5.51.2)(tslib@2.9.1)(tsx@4.23.16)(typescript@6.0.3)(vitest@5.1.2)(yaml@2.9.1)
-      '@angular/compiler-cli': 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
+      '@angular/build': 22.3.2(@angular/compiler-cli@22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3))(@angular/compiler@22.3.4)(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(@types/node@26.6.12)(@volar/typescript@2.4.30(typescript@6.0.3))(istanbul-lib-instrument@6.0.3)(jiti@2.7.0)(less@4.9.1)(oxc-resolver@11.24.2)(postcss@8.5.32)(rollup@4.65.0)(terser@5.51.2)(tslib@2.9.1)(tsx@4.23.16)(typescript@6.0.3)(vitest@5.1.2)(yaml@2.9.1)
+      '@angular/compiler-cli': 22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)
       '@babel/core': 8.1.0
       '@babel/generator': 8.1.0
       '@babel/helper-annotate-as-pure': 8.0.0
@@ -13835,7 +13835,7 @@ snapshots:
       '@babel/preset-env': 8.0.7(@babel/core@8.1.0)
       '@babel/runtime': 8.1.0
       '@discoveryjs/json-ext': 1.1.0
-      '@ngtools/webpack': 22.3.2(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(typescript@6.0.3)(webpack@5.112.2(@swc/core@1.16.31(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3))
+      '@ngtools/webpack': 22.3.2(@angular/compiler-cli@22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3))(typescript@6.0.3)(webpack@5.112.2(@swc/core@1.16.31(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3))
       ansi-colors: 4.1.3
       autoprefixer: 10.6.2(postcss@8.5.32)
       babel-loader: 10.1.1(@babel/core@8.1.0)(webpack@5.112.2(@swc/core@1.16.31(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3))
@@ -13874,8 +13874,8 @@ snapshots:
       webpack-merge: 6.0.1
       webpack-subresource-integrity: 5.1.0(webpack@5.112.2(@swc/core@1.16.31(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3))
     optionalDependencies:
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
-      '@angular/platform-browser': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/platform-browser': 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))
       esbuild: 0.28.2
     transitivePeerDependencies:
       - '@angular/compiler'
@@ -14057,12 +14057,12 @@ snapshots:
       eslint: 10.16.0(jiti@2.7.0)
       typescript: 6.0.3
 
-  '@angular/build@22.3.2(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(@angular/compiler@22.3.3)(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(@types/node@26.6.12)(@volar/typescript@2.4.30(typescript@6.0.3))(istanbul-lib-instrument@6.0.3)(jiti@2.7.0)(less@4.9.1)(oxc-resolver@11.24.2)(postcss@8.5.32)(rollup@4.65.0)(terser@5.51.2)(tslib@2.9.1)(tsx@4.23.16)(typescript@6.0.3)(vitest@5.1.2)(yaml@2.9.1)':
+  '@angular/build@22.3.2(@angular/compiler-cli@22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3))(@angular/compiler@22.3.4)(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(@types/node@26.6.12)(@volar/typescript@2.4.30(typescript@6.0.3))(istanbul-lib-instrument@6.0.3)(jiti@2.7.0)(less@4.9.1)(oxc-resolver@11.24.2)(postcss@8.5.32)(rollup@4.65.0)(terser@5.51.2)(tslib@2.9.1)(tsx@4.23.16)(typescript@6.0.3)(vitest@5.1.2)(yaml@2.9.1)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular-devkit/architect': 0.2203.2(chokidar@6.0.0)
-      '@angular/compiler': 22.3.3
-      '@angular/compiler-cli': 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
+      '@angular/compiler': 22.3.4
+      '@angular/compiler-cli': 22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)
       '@babel/core': 8.1.0
       '@inquirer/confirm': 6.4.0(@types/node@26.6.12)
       '@parcel/watcher': 2.6.0
@@ -14092,8 +14092,8 @@ snapshots:
       vite: 8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)
       xxhash-wasm: 1.1.0
     optionalDependencies:
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
-      '@angular/platform-browser': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/platform-browser': 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))
       '@oxc-parser/binding-wasm32-wasi': 0.158.0
       istanbul-lib-instrument: 6.0.3
       less: 4.9.1
@@ -14139,15 +14139,15 @@ snapshots:
       - '@types/node'
       - chokidar
 
-  '@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)':
+  '@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)':
     dependencies:
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
       rxjs: 7.8.2
       tslib: 2.9.1
 
-  '@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)':
+  '@angular/compiler-cli@22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)':
     dependencies:
-      '@angular/compiler': 22.3.3
+      '@angular/compiler': 22.3.4
       '@babel/core': 8.1.0
       '@jridgewell/sourcemap-codec': 1.6.0
       chokidar: 6.0.0
@@ -14159,41 +14159,41 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  '@angular/compiler@22.3.3':
+  '@angular/compiler@22.3.4':
     dependencies:
       tslib: 2.9.1
 
-  '@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)':
+  '@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)':
     dependencies:
       rxjs: 7.8.2
       tslib: 2.9.1
     optionalDependencies:
-      '@angular/compiler': 22.3.3
+      '@angular/compiler': 22.3.4
       zone.js: 0.16.4
 
-  '@angular/forms@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)':
+  '@angular/forms@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)':
     dependencies:
-      '@angular/common': 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
-      '@angular/platform-browser': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))
+      '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/platform-browser': 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))
       '@standard-schema/spec': 1.1.0
       rxjs: 7.8.2
       tslib: 2.9.1
       zod: 4.6.7
 
-  '@angular/language-service@22.3.3': {}
+  '@angular/language-service@22.3.4': {}
 
-  '@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))':
+  '@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))':
     dependencies:
-      '@angular/common': 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
       tslib: 2.9.1
 
-  '@angular/router@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)':
+  '@angular/router@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)':
     dependencies:
-      '@angular/common': 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
-      '@angular/platform-browser': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))
+      '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/platform-browser': 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))
       rxjs: 7.8.2
       tslib: 2.9.1
 
@@ -18020,11 +18020,11 @@ snapshots:
       '@schematics/angular': 22.3.2(chokidar@6.0.0)
       typescript: 6.0.3
 
-  '@ionic/angular@9.1.1(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/forms@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(@angular/router@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(rxjs@7.8.2)(zone.js@0.16.4)':
+  '@ionic/angular@9.1.1(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/forms@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(@angular/router@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(rxjs@7.8.2)(zone.js@0.16.4)':
     dependencies:
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
-      '@angular/forms': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
-      '@angular/router': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/forms': 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
+      '@angular/router': 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
       '@ionic/core': 9.1.1
       ionicons: 8.1.1
       jsonc-parser: 3.3.1
@@ -18526,24 +18526,24 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@ngtools/webpack@22.3.2(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(typescript@6.0.3)(webpack@5.112.2(@swc/core@1.16.31(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3))':
+  '@ngtools/webpack@22.3.2(@angular/compiler-cli@22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3))(typescript@6.0.3)(webpack@5.112.2(@swc/core@1.16.31(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3))':
     dependencies:
-      '@angular/compiler-cli': 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
+      '@angular/compiler-cli': 22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)
       typescript: 6.0.3
       webpack: 5.112.2(@swc/core@1.16.31(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3)
 
-  '@ngx-translate/core@18.1.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)':
+  '@ngx-translate/core@18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)':
     dependencies:
-      '@angular/common': 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
       rxjs: 7.8.2
       tslib: 2.9.1
 
-  '@ngx-translate/http-loader@18.1.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@ngx-translate/core@18.1.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))':
+  '@ngx-translate/http-loader@18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@ngx-translate/core@18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))':
     dependencies:
-      '@angular/common': 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
-      '@ngx-translate/core': 18.1.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+      '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@ngx-translate/core': 18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
       tslib: 2.9.1
 
   '@noble/ciphers@2.5.0': {}
@@ -19871,11 +19871,11 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@sentry/angular@11.23.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/router@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(rxjs@7.8.2)':
+  '@sentry/angular@11.23.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/router@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(rxjs@7.8.2)':
     dependencies:
-      '@angular/common': 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
-      '@angular/router': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
+      '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/router': 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
       '@sentry/browser': 11.23.0
       '@sentry/conventions': 0.37.0
       '@sentry/core': 11.23.0
@@ -24891,10 +24891,10 @@ snapshots:
 
   neotraverse@1.0.2: {}
 
-  ngx-ui-scroll@4.2.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(vscroll@1.8.4):
+  ngx-ui-scroll@4.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(vscroll@1.8.4):
     dependencies:
-      '@angular/common': 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
-      '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
+      '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
       tslib: 2.9.1
       vscroll: 1.8.4
 
