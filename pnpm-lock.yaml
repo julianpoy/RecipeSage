@@ -351,8 +351,8 @@ importers:
         specifier: ^1.0.16
         version: 1.0.16
       trpc-to-openapi:
-        specifier: ^3.3.0
-        version: 3.3.3(@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7)
+        specifier: ^3.8.0
+        version: 3.8.0(@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7)
       ts-dedent:
         specifier: ^2.3.0
         version: 2.3.0
@@ -12623,8 +12623,8 @@ packages:
   trough@2.2.0:
     resolution: {integrity: sha512-tmMpK00BjZiUyVyvrBK7knerNgmgvcV/KLVyuma/SC+TQN167GrMRciANTz09+k3zW8L8t60jWO1GpfkZdjTaw==}
 
-  trpc-to-openapi@3.3.3:
-    resolution: {integrity: sha512-N4uLkDwaUIUX8bFDNTG71HlQP3iOfHbu/hGxX7D1zFbwG3pC48ekj0KgyX5j2dP7u+/trLMGLYfG4ZwwgJtKBA==}
+  trpc-to-openapi@3.8.0:
+    resolution: {integrity: sha512-1ML5oxDQiuk0oxwOhzgTe8uqRnNy+dCSth9R8fSM6yJvLcOIC41BOeuiT9/O7ArIcrq76p7QXiixSQCPgii1Zg==}
     peerDependencies:
       '@trpc/server': ^11.1.0
       zod: ^3.25.0 || ^4.0.0
@@ -27063,7 +27063,7 @@ snapshots:
 
   trough@2.2.0: {}
 
-  trpc-to-openapi@3.3.3(@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7):
+  trpc-to-openapi@3.8.0(@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7):
     dependencies:
       '@trpc/server': 11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)
       co-body: 6.2.0
