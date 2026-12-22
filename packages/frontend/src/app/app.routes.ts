@@ -266,6 +266,22 @@ export const appRoutes: Routes = [
     title: "pages.cook.tabTitle",
   },
   {
+    path: RouteMap.RecipeVersionsPage.path,
+    loadComponent: () =>
+      import("./pages/recipe-components/recipe-versions/recipe-versions.page").then(
+        (m) => m.RecipeVersionsPage,
+      ),
+    title: "pages.recipeVersions.tabTitle",
+  },
+  {
+    path: RouteMap.RecipeVersionPage.path,
+    loadComponent: () =>
+      import("./pages/recipe-components/recipe-version/recipe-version.page").then(
+        (m) => m.RecipeVersionPage,
+      ),
+    title: "pages.recipeVersion.tabTitle",
+  },
+  {
     path: RouteMap.DiscoverPage.path,
     loadComponent: () =>
       import("./pages/discover-components/discover/discover.page").then(

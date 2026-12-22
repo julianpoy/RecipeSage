@@ -17,5 +17,7 @@ export * from "./personalAccessTokenSummary";
 export * from "./profileItemSummary";
 export * from "./recipeSummary";
 export * from "./recipeSummaryLite";
+export * from "./recipeVersionSummary";
+export * from "./recipeVersionSummaryLite";
 export * from "./userPublic";
 export * from "./StandardizedRecipeImportEntryForWeb";

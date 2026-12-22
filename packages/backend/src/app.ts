@@ -24,8 +24,12 @@ import {
   openApiExpressMiddleware,
 } from "@recipesage/trpc";
 
-import { setupInvalidateStaleJobsInterval } from "@recipesage/util/server/db";
+import {
+  setupInvalidateStaleJobsInterval,
+  setupPurgeExpiredRecipeVersionsInterval,
+} from "@recipesage/util/server/db";
 setupInvalidateStaleJobsInterval();
+setupPurgeExpiredRecipeVersionsInterval();
 import {
   metrics,
   config,

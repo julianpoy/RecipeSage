@@ -1,15 +1,20 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
+import * as Sentry from "@sentry/node";
 import { TRPCError } from "@trpc/server";
 import {
   MULTIPLE_IMAGES_UNLOCKED_LIMIT,
   userHasCapability,
 } from "@recipesage/util/server/capabilities";
+import { enqueueImageDeletion } from "@recipesage/util/server/general";
 import { Capabilities } from "@recipesage/util/shared";
 import {
   getFriendshipIds,
   markRecipesForResync,
+  getRecipeWithImageIds,
+  lockRecipe,
+  saveRecipeVersionIfChanged,
 } from "@recipesage/util/server/db";
 
 export const updateRecipe = authenticatedProcedure
@@ -201,8 +206,29 @@ export const updateRecipe = authenticatedProcedure
       }
     }
 
-    return prisma.$transaction(
+    const removedImageIds = recipeImages
+      ? initialRecipe.recipeImages
+          .map((recipeImage) => recipeImage.imageId)
+          .filter(
+            (imageId) =>
+              !recipeImages.some(
+                (recipeImage) => recipeImage.imageId === imageId,
+              ),
+          )
+      : [];
+
+    const shouldSaveVersion = await userHasCapability(
+      ctx.session.userId,
+      Capabilities.RecipeVersionHistory,
+    );
+
+    const { id, possiblyUnusedImageIds } = await prisma.$transaction(
       async (tx) => {
+        if (shouldSaveVersion) await lockRecipe(input.id, tx);
+        const previousRecipe = shouldSaveVersion
+          ? await getRecipeWithImageIds(input.id, tx)
+          : null;
+
         if (input.linkedRecipeIds !== undefined) {
           const currentLinkedIds = input.linkedRecipeIds;
           const linkedRecipeIdsToRemove = Array.from(
@@ -338,12 +364,28 @@ export const updateRecipe = authenticatedProcedure
           tx,
         );
 
+        const { possiblyUnusedImageIds } = previousRecipe
+          ? await saveRecipeVersionIfChanged(previousRecipe, tx)
+          : { possiblyUnusedImageIds: removedImageIds };
+
         return {
           id: recipe.id,
+          possiblyUnusedImageIds,
         };
       },
       {
         timeout: 30000,
       },
     );
+
+    await enqueueImageDeletion(
+      possiblyUnusedImageIds,
+      ctx.session.userId,
+    ).catch((e) => {
+      Sentry.captureException(e);
+    });
+
+    return {
+      id,
+    };
   });

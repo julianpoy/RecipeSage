@@ -9,6 +9,7 @@ const dateFields = new Set([
   "expires",
   "expiresAt",
   "lastUsedAt",
+  "replacedAt",
 ]);
 
 function transformDateFields<T>(payload: Record<string, any>): T {

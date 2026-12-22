@@ -5,6 +5,7 @@ import { processImageDeletionJob } from "./processImageDeletionJob";
 import {
   discoverRecipeFactory,
   recipeFactory,
+  recipeVersionFactory,
   userFactory,
 } from "../../factories";
 
@@ -73,6 +74,31 @@ describe("processImageDeletionJob", () => {
     });
     await prisma.recipeImage.create({
       data: { recipeId: recipe.id, imageId: image.id, order: 0 },
+    });
+
+    await processImageDeletionJob({
+      imageIds: [image.id],
+      imageOwnerUserId: user.id,
+    });
+
+    expect(deleteObjectsMock).not.toHaveBeenCalled();
+    expect(
+      (await prisma.image.findUnique({ where: { id: image.id } }))?.id,
+    ).toEqual(image.id);
+  });
+
+  it("keeps an image that is still linked to a recipe version", async () => {
+    const image = await createImage(user.id);
+    const recipe = await prisma.recipe.create({
+      data: recipeFactory(user.id),
+    });
+    await prisma.recipeVersion.create({
+      data: {
+        ...recipeVersionFactory(recipe.id),
+        recipeVersionImages: {
+          create: { imageId: image.id, order: 0 },
+        },
+      },
     });
 
     await processImageDeletionJob({

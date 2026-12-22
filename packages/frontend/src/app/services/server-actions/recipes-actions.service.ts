@@ -517,6 +517,42 @@ export class RecipesActionsService extends ActionsBase {
     );
   }
 
+  getRecipeVersionsAsSignal(
+    input: RouterInputs["recipes"]["getRecipeVersions"],
+    errorHandlers?: ErrorHandlers,
+  ): RefreshableSignal<RouterOutputs["recipes"]["getRecipeVersions"]> {
+    return this.executeQueryAsSignal(
+      () => this.trpc.recipes.getRecipeVersions.query(input),
+      async () => undefined,
+      errorHandlers,
+    );
+  }
+
+  getRecipeVersionAsSignal(
+    input: RouterInputs["recipes"]["getRecipeVersion"],
+    errorHandlers?: ErrorHandlers,
+  ): RefreshableSignal<RouterOutputs["recipes"]["getRecipeVersion"]> {
+    return this.executeQueryAsSignal(
+      () => this.trpc.recipes.getRecipeVersion.query(input),
+      async () => undefined,
+      errorHandlers,
+    );
+  }
+
+  restoreRecipeVersion(
+    input: RouterInputs["recipes"]["restoreRecipeVersion"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["recipes"]["restoreRecipeVersion"] | undefined> {
+    return this.executeMutation(
+      () => this.trpc.recipes.restoreRecipeVersion.mutate(input),
+      (result) => {
+        this.syncService.syncRecipe(result.id);
+        this.events.publish(EventName.RecipeUpdated);
+      },
+      errorHandlers,
+    );
+  }
+
   deleteRecipe(
     input: RouterInputs["recipes"]["deleteRecipe"],
     errorHandlers?: ErrorHandlers,

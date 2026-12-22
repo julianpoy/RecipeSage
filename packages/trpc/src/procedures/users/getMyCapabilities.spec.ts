@@ -13,6 +13,7 @@ describe("getMyCapabilities", () => {
         expandablePreviews: false,
         assistantMoreMessages: false,
         moreUsageCredits: false,
+        recipeVersionHistory: false,
       });
     });
 
@@ -22,6 +23,7 @@ describe("getMyCapabilities", () => {
       const response = await trpc.users.getMyCapabilities();
 
       expect(response.multipleImages).toEqual(true);
+      expect(response.recipeVersionHistory).toEqual(true);
     });
 
     test("returns all capabilities disabled when not logged in", async () => {
@@ -33,6 +35,7 @@ describe("getMyCapabilities", () => {
         expandablePreviews: false,
         assistantMoreMessages: false,
         moreUsageCredits: false,
+        recipeVersionHistory: false,
       });
     });
   });

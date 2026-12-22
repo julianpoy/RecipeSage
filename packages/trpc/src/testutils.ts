@@ -103,8 +103,8 @@ export async function createSession(userId: string) {
   });
 }
 
-export async function createRecipeWithImage(userId: string) {
-  const image = await prisma.image.create({
+export async function createImage(userId: string) {
+  return prisma.image.create({
     data: {
       userId,
       location: "https://example.com/image.jpg",
@@ -112,6 +112,10 @@ export async function createRecipeWithImage(userId: string) {
       json: {},
     },
   });
+}
+
+export async function createRecipeWithImage(userId: string) {
+  const image = await createImage(userId);
   const recipe = await prisma.recipe.create({
     data: {
       ...recipeFactory(userId),

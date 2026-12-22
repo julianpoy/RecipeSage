@@ -64,6 +64,7 @@ import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyState } from "../../../utils/createBusyState";
 import { RatingComponent } from "../../../components/rating/rating.component";
 import { IngredientsInstructionsLayoutComponent } from "../../../components/ingredients-instructions-layout/ingredients-instructions-layout.component";
+import { RecipeNutritionComponent } from "../../../components/recipe-nutrition/recipe-nutrition.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import {
@@ -93,7 +94,6 @@ import {
   copyOutline,
   createOutline,
   documentTextOutline,
-  fitnessOutline,
   flashlightOutline,
   linkOutline,
   listOutline,
@@ -117,6 +117,7 @@ import { resolveStorageLocation } from "../../../utils/resolveStorageLocation";
     ...SHARED_UI_IMPORTS,
     RatingComponent,
     IngredientsInstructionsLayoutComponent,
+    RecipeNutritionComponent,
     NullStateComponent,
     LoadErrorComponent,
     IonHeader,
@@ -215,30 +216,6 @@ export class RecipePage implements OnDestroy {
 
   isLoggedIn: boolean = !!localStorage.getItem("token");
 
-  hasNutrition(): boolean {
-    return [
-      this.recipe?.nutritionServingSize,
-      this.recipe?.nutritionCalories,
-      this.recipe?.nutritionTotalFat,
-      this.recipe?.nutritionSaturatedFat,
-      this.recipe?.nutritionTransFat,
-      this.recipe?.nutritionPolyunsaturatedFat,
-      this.recipe?.nutritionMonounsaturatedFat,
-      this.recipe?.nutritionCholesterol,
-      this.recipe?.nutritionSodium,
-      this.recipe?.nutritionTotalCarbs,
-      this.recipe?.nutritionDietaryFiber,
-      this.recipe?.nutritionTotalSugars,
-      this.recipe?.nutritionAddedSugars,
-      this.recipe?.nutritionProtein,
-      this.recipe?.nutritionVitaminD,
-      this.recipe?.nutritionCalcium,
-      this.recipe?.nutritionIron,
-      this.recipe?.nutritionPotassium,
-      this.recipe?.nutritionOtherDetails,
-    ].some((v) => v != null && v !== "");
-  }
-
   constructor() {
     addIcons({
       alertCircleOutline,
@@ -248,7 +225,6 @@ export class RecipePage implements OnDestroy {
       copyOutline,
       createOutline,
       documentTextOutline,
-      fitnessOutline,
       flashlightOutline,
       linkOutline,
       listOutline,
@@ -455,6 +431,8 @@ export class RecipePage implements OnDestroy {
         return this.pinRecipe();
       case "edit":
         return this.editRecipe();
+      case "versionHistory":
+        return this.openVersionHistory();
       case "authAndClone":
         return this.authAndClone();
       case "publishToDiscover":
@@ -638,6 +616,12 @@ export class RecipePage implements OnDestroy {
   editRecipe() {
     this.navCtrl.navigateForward(
       RouteMap.EditRecipePage.getPath(this.recipeId),
+    );
+  }
+
+  openVersionHistory() {
+    this.navCtrl.navigateForward(
+      RouteMap.RecipeVersionsPage.getPath(this.recipeId),
     );
   }
 

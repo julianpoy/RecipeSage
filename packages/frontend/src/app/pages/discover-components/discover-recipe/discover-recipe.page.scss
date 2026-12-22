@@ -101,14 +101,6 @@ h2.recipeTitle {
   }
 }
 
-.pre {
-  white-space: pre-wrap;
-}
-
-.section-title p {
-  font-weight: bold;
-}
-
 .ingredients {
   .ingredient {
     &.header {
@@ -165,12 +157,6 @@ h2.recipeTitle {
   .header {
     font-weight: bold;
   }
-}
-
-.nutrition-fields {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 20px;
 }
 
 .modified {

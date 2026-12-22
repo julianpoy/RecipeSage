@@ -32,12 +32,24 @@ export const deleteRecipesAndEnqueueImageDeletion = async (
     tx,
   );
 
+  const recipeVersionImages = await tx.recipeVersionImage.findMany({
+    where: {
+      recipeVersion: {
+        recipe: userRecipesWhere,
+      },
+    },
+    select: {
+      imageId: true,
+    },
+    distinct: ["imageId"],
+  });
+
   await tx.recipe.deleteMany({
     where: userRecipesWhere,
   });
 
   await enqueueImageDeletion(
-    recipeImages.map((recipeImage) => recipeImage.imageId),
+    [...recipeImages, ...recipeVersionImages].map((image) => image.imageId),
     userId,
   );
 };

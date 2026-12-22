@@ -52,6 +52,7 @@ import { getShareLinkOrigin } from "../../../utils/serverConfig";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { RatingComponent } from "../../../components/rating/rating.component";
 import { IngredientsInstructionsLayoutComponent } from "../../../components/ingredients-instructions-layout/ingredients-instructions-layout.component";
+import { RecipeNutritionComponent } from "../../../components/recipe-nutrition/recipe-nutrition.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { createBusyState } from "../../../utils/createBusyState";
 import {
@@ -77,7 +78,6 @@ import {
   bookOutline,
   bookmarkOutline,
   documentTextOutline,
-  fitnessOutline,
   linkOutline,
   listOutline,
   optionsOutline,
@@ -98,6 +98,7 @@ type DiscoverRecipeDetail = RouterOutputs["discover"]["getDiscoverRecipe"];
     ...SHARED_UI_IMPORTS,
     RatingComponent,
     IngredientsInstructionsLayoutComponent,
+    RecipeNutritionComponent,
     NullStateComponent,
     IonHeader,
     IonToolbar,
@@ -169,7 +170,6 @@ export class DiscoverRecipePage {
       bookOutline,
       bookmarkOutline,
       documentTextOutline,
-      fitnessOutline,
       linkOutline,
       listOutline,
       optionsOutline,
@@ -616,31 +616,6 @@ export class DiscoverRecipePage {
 
   isAuthor() {
     return !!this.recipe && this.me()?.id === this.recipe.author.id;
-  }
-
-  hasNutrition(): boolean {
-    if (!this.recipe) return false;
-    return [
-      this.recipe.nutritionServingSize,
-      this.recipe.nutritionCalories,
-      this.recipe.nutritionTotalFat,
-      this.recipe.nutritionSaturatedFat,
-      this.recipe.nutritionTransFat,
-      this.recipe.nutritionPolyunsaturatedFat,
-      this.recipe.nutritionMonounsaturatedFat,
-      this.recipe.nutritionCholesterol,
-      this.recipe.nutritionSodium,
-      this.recipe.nutritionTotalCarbs,
-      this.recipe.nutritionDietaryFiber,
-      this.recipe.nutritionTotalSugars,
-      this.recipe.nutritionAddedSugars,
-      this.recipe.nutritionProtein,
-      this.recipe.nutritionVitaminD,
-      this.recipe.nutritionCalcium,
-      this.recipe.nutritionIron,
-      this.recipe.nutritionPotassium,
-      this.recipe.nutritionOtherDetails,
-    ].some((value) => value != null && value !== "");
   }
 
   authorProfilePath(handle: string) {

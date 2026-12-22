@@ -1,0 +1,208 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="nav">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="defaultBackHref"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>{{ "pages.recipeVersion.title" | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  @if (version(); as version) {
+    <div class="page-wrapper">
+      <info-block icon="time-outline">
+        <ng-container virtualSlot="title">{{
+          "pages.recipeVersion.notice"
+            | translate: { date: formatDate(version.replacedAt) }
+        }}</ng-container>
+        <ion-button (click)="restore()" [disabled]="restoring.busy()">
+          @if (restoring.busy()) {
+            <ion-spinner slot="start" name="crescent"></ion-spinner>
+          }
+          {{ "pages.recipeVersion.restore" | translate }}
+        </ion-button>
+      </info-block>
+
+      <ion-item lines="none">
+        @if (version.recipeVersionImages.length) {
+          <ion-thumbnail
+            class="ion-margin-top"
+            slot="start"
+            (click)="openImageViewer()"
+          >
+            <img [cachedSrc]="version.recipeVersionImages[0].image.location" />
+          </ion-thumbnail>
+        }
+        <ion-label dir="auto">
+          <h2 class="recipeTitle ion-text-wrap">{{ version.title }}</h2>
+          <p dir="auto" class="ion-text-wrap">{{ version.description }}</p>
+        </ion-label>
+      </ion-item>
+
+      @if (
+        version.source ||
+        version.url ||
+        version.activeTime ||
+        version.totalTime ||
+        version.yield
+      ) {
+        <ion-grid class="meta">
+          <ion-row>
+            @if (version.source) {
+              <ion-col class="ion-no-padding" size="auto">
+                <p class="ion-text-wrap">
+                  <b>{{ "pages.recipeDetails.source" | translate }}: </b
+                  >{{ version.source }}
+                </p>
+              </ion-col>
+            }
+            @if (version.url) {
+              <ion-col class="ion-no-padding" size="auto">
+                <p class="ion-text-wrap">
+                  <b>{{ "pages.editRecipe.input.sourceUrl" | translate }}: </b
+                  >{{ version.url }}
+                </p>
+              </ion-col>
+            }
+            @if (version.activeTime) {
+              <ion-col class="ion-no-padding" size="auto">
+                <p class="ion-text-wrap">
+                  <b>{{ "pages.recipeDetails.activeTime" | translate }}: </b
+                  >{{ version.activeTime }}
+                </p>
+              </ion-col>
+            }
+            @if (version.totalTime) {
+              <ion-col class="ion-no-padding" size="auto">
+                <p class="ion-text-wrap">
+                  <b>{{ "pages.recipeDetails.totalTime" | translate }}: </b
+                  >{{ version.totalTime }}
+                </p>
+              </ion-col>
+            }
+            @if (version.yield) {
+              <ion-col class="ion-no-padding" size="auto">
+                <p class="ion-text-wrap">
+                  <b>{{ "pages.recipeDetails.yield" | translate }}: </b
+                  >{{ version.yield }}
+                </p>
+              </ion-col>
+            }
+          </ion-row>
+        </ion-grid>
+      }
+
+      <ingredients-instructions-layout>
+        <ion-item lines="none" ingredientsHeader>
+          <ion-icon
+            name="book-outline"
+            slot="start"
+            class="section-icon"
+          ></ion-icon>
+          <ion-label class="section-title">
+            <p>{{ "pages.recipeDetails.ingredients" | translate }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item class="ion-text-wrap" lines="none" ingredientsContent>
+          <ion-label dir="auto">
+            @for (ingredient of parsedContent()?.ingredients; track $index) {
+              <p
+                [innerHTML]="ingredient.htmlContent"
+                dir="auto"
+                class="ion-text-wrap"
+                [ngClass]="{ header: ingredient.isHeader }"
+              ></p>
+            } @empty {
+              <p>{{ "pages.recipeDetails.noIngredients" | translate }}</p>
+            }
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none" instructionsHeader>
+          <ion-icon
+            name="list-outline"
+            slot="start"
+            class="section-icon"
+          ></ion-icon>
+          <ion-label class="section-title">
+            <p>{{ "pages.recipeDetails.instructions" | translate }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item class="ion-text-wrap" lines="none" instructionsContent>
+          <ion-label dir="auto">
+            @for (instruction of parsedContent()?.instructions; track $index) {
+              <p class="instruction ion-text-wrap" dir="auto">
+                @if (!instruction.isHeader) {
+                  <b>{{ instruction.count }} &nbsp;</b>
+                }
+                <span
+                  [innerHTML]="instruction.htmlContent"
+                  [ngClass]="{ header: instruction.isHeader }"
+                  dir="auto"
+                ></span>
+              </p>
+            } @empty {
+              <p>{{ "pages.recipeDetails.noInstructions" | translate }}</p>
+            }
+          </ion-label>
+        </ion-item>
+      </ingredients-instructions-layout>
+
+      @if (parsedContent()?.notes?.length) {
+        <div class="ion-margin-top">
+          <ion-item lines="none">
+            <ion-icon
+              name="document-text-outline"
+              slot="start"
+              class="section-icon"
+            ></ion-icon>
+            <ion-label class="section-title">
+              <p>{{ "pages.recipeDetails.notes" | translate }}</p>
+            </ion-label>
+          </ion-item>
+          <ion-item lines="none" class="ion-text-wrap">
+            <ion-label dir="auto">
+              @for (note of parsedContent()?.notes; track $index) {
+                @if (note.isTable) {
+                  <div
+                    [innerHTML]="note.htmlContent"
+                    class="ion-text-wrap"
+                  ></div>
+                } @else {
+                  <p
+                    dir="auto"
+                    [innerHTML]="note.htmlContent"
+                    [ngClass]="{ header: note.isHeader }"
+                    class="ion-text-wrap"
+                  ></p>
+                }
+              }
+            </ion-label>
+          </ion-item>
+        </div>
+      }
+
+      <recipe-nutrition [recipe]="version"></recipe-nutrition>
+    </div>
+  } @else if (status() === "notFound") {
+    <null-state>
+      <ion-icon
+        name="alert-circle-outline"
+        class="big-icon"
+        virtualSlot="header"
+      ></ion-icon>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.recipeVersion.notFound" | translate }}</p>
+      </ion-label>
+    </null-state>
+  } @else if (status() === "error") {
+    <load-error (retry)="load()"></load-error>
+  } @else {
+    <null-state loading>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.recipeVersion.loading" | translate }}</p>
+      </ion-label>
+    </null-state>
+  }
+</ion-content>

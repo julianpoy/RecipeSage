@@ -200,6 +200,18 @@ export const RouteMap = {
     },
     path: "recipe/:recipeId/cook",
   },
+  RecipeVersionsPage: {
+    getPath(recipeId: string) {
+      return `/recipe/${recipeId}/versions`;
+    },
+    path: "recipe/:recipeId/versions",
+  },
+  RecipeVersionPage: {
+    getPath(recipeId: string, versionId: string) {
+      return `/recipe/${recipeId}/versions/${versionId}`;
+    },
+    path: "recipe/:recipeId/versions/:versionId",
+  },
   DiscoverPage: {
     getPath(filters?: { categories?: string[] }) {
       let url = `/discover`;

@@ -8,6 +8,8 @@ import { isHandleValid, Capabilities } from "@recipesage/util/shared";
 import { userHasCapability } from "@recipesage/util/server/capabilities";
 import { TRPCError } from "@trpc/server";
 import { markRecipesForResync } from "@recipesage/util/server/db";
+import { enqueueImageDeletion } from "@recipesage/util/server/general";
+import * as Sentry from "@sentry/node";
 import { z } from "zod";
 
 const MAX_PROFILE_IMAGES = 10;
@@ -102,6 +104,15 @@ export const updateMyProfile = authenticatedProcedure
         MAX_PROFILE_IMAGES,
       );
     }
+
+    const previousProfileImages = await prisma.userProfileImage.findMany({
+      where: {
+        userId,
+      },
+      select: {
+        imageId: true,
+      },
+    });
 
     await prisma.$transaction(
       async (tx) => {
@@ -224,6 +235,16 @@ export const updateMyProfile = authenticatedProcedure
         timeout: 30000,
       },
     );
+
+    if (allowedProfileImageIds) {
+      const keptImageIds = new Set(allowedProfileImageIds);
+      const removedImageIds = previousProfileImages
+        .map((profileImage) => profileImage.imageId)
+        .filter((imageId) => !keptImageIds.has(imageId));
+      await enqueueImageDeletion(removedImageIds, userId).catch((e) => {
+        Sentry.captureException(e);
+      });
+    }
 
     return "Updated";
   });

@@ -22,6 +22,7 @@ export const SUBSCRIPTION_MODELS = {
       Capabilities.ExpandablePreviews,
       Capabilities.AssistantMoreMessages,
       Capabilities.MoreUsageCredits,
+      Capabilities.RecipeVersionHistory,
     ],
   },
   [SubscriptionModelName.PyoYearly]: {
@@ -33,6 +34,7 @@ export const SUBSCRIPTION_MODELS = {
       Capabilities.ExpandablePreviews,
       Capabilities.AssistantMoreMessages,
       Capabilities.MoreUsageCredits,
+      Capabilities.RecipeVersionHistory,
     ],
   },
   [SubscriptionModelName.PyoSingle]: {
@@ -44,6 +46,7 @@ export const SUBSCRIPTION_MODELS = {
       Capabilities.ExpandablePreviews,
       Capabilities.AssistantMoreMessages,
       Capabilities.MoreUsageCredits,
+      Capabilities.RecipeVersionHistory,
     ],
   },
   [SubscriptionModelName.Forever]: {
@@ -55,6 +58,7 @@ export const SUBSCRIPTION_MODELS = {
       Capabilities.ExpandablePreviews,
       Capabilities.AssistantMoreMessages,
       Capabilities.MoreUsageCredits,
+      Capabilities.RecipeVersionHistory,
     ],
   },
 };

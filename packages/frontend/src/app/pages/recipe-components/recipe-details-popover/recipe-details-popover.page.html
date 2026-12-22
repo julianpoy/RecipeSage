@@ -262,6 +262,17 @@
           </ion-label>
         </ion-item>
         <ion-item
+          (click)="closeWithAction('versionHistory')"
+          button
+          [detail]="false"
+          [disabled]="runningAction.isAnyBusy()"
+        >
+          <ion-icon name="time-outline" slot="start"></ion-icon>
+          <ion-label>
+            {{ "pages.recipeDetailsPopover.versionHistory" | translate }}
+          </ion-label>
+        </ion-item>
+        <ion-item
           (click)="runActionAndClose('clone')"
           button
           [detail]="false"
