@@ -186,7 +186,7 @@ importers:
         specifier: ^3.0.20
         version: 3.0.20
       ai:
-        specifier: ^7.1.11
+        specifier: ^7.1.13
         version: 7.1.14(zod@4.6.7)
       apple-signin-auth:
         specifier: ^2.1.0
