@@ -345,8 +345,8 @@ importers:
         specifier: 23.0.1
         version: 23.0.1(@types/node@26.6.12)
       swiper:
-        specifier: ^14.1.0
-        version: 14.3.0
+        specifier: ^14.5.0
+        version: 14.5.0
       switch-chinese:
         specifier: ^1.0.16
         version: 1.0.16
@@ -12453,8 +12453,8 @@ packages:
     engines: {node: '>=16'}
     hasBin: true
 
-  swiper@14.3.0:
-    resolution: {integrity: sha512-qw0Xv1+sylM8KCQxWxV2iYAK2G6XjFGPZ/8F1baEsY8DK4A3sTnLx6jUJ0G71rDbVQ05JHMWkcWmJ5NvlxZO0w==}
+  swiper@14.5.0:
+    resolution: {integrity: sha512-d4fR/Dj27KfLksSpz9/Ji2PdZJZZPTLBP83vZGHfJEDuWBt8EPXMpy9aM7KEEE+oSWR7T2i7lfrgJMdaox8WSg==}
     engines: {node: '>= 4.7.0'}
 
   switch-chinese@1.0.16:
@@ -26922,7 +26922,7 @@ snapshots:
       picocolors: 1.1.1
       sax: 1.6.1
 
-  swiper@14.3.0: {}
+  swiper@14.5.0: {}
 
   switch-chinese@1.0.16: {}
 
