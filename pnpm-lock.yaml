@@ -237,8 +237,8 @@ importers:
         specifier: ^12.19.0
         version: 12.19.0
       firebase-admin:
-        specifier: ^14.5.1
-        version: 14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
+        specifier: ^14.7.0
+        version: 14.7.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
       fraction.js:
         specifier: ^5.3.4
         version: 5.3.4
@@ -9105,8 +9105,8 @@ packages:
     resolution: {integrity: sha512-78/PXT1wlLLDgTzDs7sjq9hzz0vXD+zn+7wypEe4fXQxCmdmqfGsEPQxmiCSQI3ajFV91bVSsvNtrJRiW6nGng==}
     engines: {node: '>=10'}
 
-  firebase-admin@14.5.1:
-    resolution: {integrity: sha512-3NSWRREeFCET2tyiOd0ENvRFdagi9voBRGCiNbGSIRbwuMJh2Eh/dcmItNWd82rcqd+fyW5/77/oZOZxC27/sA==}
+  firebase-admin@14.7.0:
+    resolution: {integrity: sha512-DRBwkLPCNl+mTzRH+GDnifFbFCC55qK/zI3du+ysjRjxahGPFTokHUcsCk47yxwBct4H85WdF9DaNQMqYn75LQ==}
     engines: {node: '>=22'}
 
   firebase@12.19.0:
@@ -23119,7 +23119,7 @@ snapshots:
       locate-path: 6.0.0
       path-exists: 4.0.0
 
-  firebase-admin@14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2):
+  firebase-admin@14.7.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2):
     dependencies:
       '@fastify/busboy': 3.2.5
       '@firebase/database-compat': 2.1.8(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
