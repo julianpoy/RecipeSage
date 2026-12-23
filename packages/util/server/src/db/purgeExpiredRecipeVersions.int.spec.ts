@@ -76,26 +76,18 @@ describe("purgeExpiredRecipeVersions", () => {
     expect(remaining.map((version) => version.id)).toEqual([recent.id]);
   });
 
-  it("enqueues only the images that nothing else uses", async () => {
-    const unusedImage = await createImage();
-    const recipeImage = await createImage();
-    const versionImage = await createImage();
-    await prisma.recipeImage.create({
-      data: { recipeId: recipe.id, imageId: recipeImage.id, order: 0 },
-    });
-    await createVersion(370, [unusedImage.id, recipeImage.id, versionImage.id]);
-    await createVersion(360, [versionImage.id]);
+  it("enqueues the images of the deleted versions for deletion", async () => {
+    const image = await createImage();
+    const recentImage = await createImage();
+    await createVersion(370, [image.id]);
+    await createVersion(360, [recentImage.id]);
 
     await purgeExpiredRecipeVersions();
 
-    expect(enqueueImageDeletionMock).toHaveBeenCalledWith(
-      [unusedImage.id],
-      user.id,
-    );
+    expect(enqueueImageDeletionMock).toHaveBeenCalledWith([image.id], user.id);
     const enqueuedImageIds = enqueueImageDeletionMock.mock.calls.flatMap(
       ([enqueuedIds]) => enqueuedIds,
     );
-    expect(enqueuedImageIds).not.toContain(recipeImage.id);
-    expect(enqueuedImageIds).not.toContain(versionImage.id);
+    expect(enqueuedImageIds).not.toContain(recentImage.id);
   });
 });

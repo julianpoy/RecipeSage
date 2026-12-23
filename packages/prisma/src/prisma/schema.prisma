@@ -425,11 +425,12 @@ model Recipe {
 }
 
 model RecipeVersion {
-  id                          String               @id @default(uuid()) @db.Uuid
-  recipeId                    String               @db.Uuid
+  id                          String                 @id @default(uuid()) @db.Uuid
+  recipeId                    String                 @db.Uuid
+  changedByUserId             String?                @db.Uuid
   replacedAt                  DateTime               @default(now()) @db.Timestamptz(6)
   changedSections             RecipeVersionSection[]
-  title                       String               @db.VarChar(255)
+  title                       String                 @db.VarChar(255)
   description                 String
   yield                       String
   activeTime                  String
@@ -458,11 +459,13 @@ model RecipeVersion {
   nutritionIron               Float?
   nutritionPotassium          Float?
   nutritionOtherDetails       String?
-  recipe                      Recipe               @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipe                      Recipe                 @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  changedByUser               User?                  @relation(fields: [changedByUserId], references: [id], onDelete: SetNull)
   recipeVersionImages         RecipeVersionImage[]
 
   @@index([recipeId, replacedAt(sort: Desc)])
   @@index([replacedAt])
+  @@index([changedByUserId])
   @@map("RecipeVersions")
 }
 
@@ -834,6 +837,7 @@ model User {
   profileItems              ProfileItem[]
   outgoingRecipes           Recipe[]                   @relation("Recipes_fromUserIdToUsers")
   recipes                   Recipe[]                   @relation("Recipes_userIdToUsers")
+  changedRecipeVersions     RecipeVersion[]
   sessions                  Session[]
   passwordResetTokens       PasswordResetToken[]
   shoppingListItems         ShoppingListItem[]

@@ -6,6 +6,7 @@ import {
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import { recipeVersionAccessWhere } from "@recipesage/util/server/db";
 import { sanitizeRemoveHtmlFromString } from "@recipesage/util/server/general";
 
 export const getRecipeVersion = authenticatedProcedure
@@ -28,9 +29,7 @@ export const getRecipeVersion = authenticatedProcedure
     const version = await prisma.recipeVersion.findUnique({
       where: {
         id: input.id,
-        recipe: {
-          userId: ctx.session.userId,
-        },
+        recipe: recipeVersionAccessWhere(ctx.session.userId),
       },
       ...recipeVersionSummary,
     });

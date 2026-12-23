@@ -1,8 +1,7 @@
 import { prisma } from "@recipesage/prisma";
 import * as Sentry from "@sentry/node";
 import { config, Environment } from "../general/config";
-import { enqueueImageDeletion } from "../general/queue/imageDeletion/enqueueImageDeletion";
-import { hangingImageWhere } from "./hangingImageWhere";
+import { enqueueImageDeletionByOwner } from "./enqueueImageDeletionByOwner";
 
 const RECIPE_VERSION_RETENTION_YEARS = 1;
 const PURGE_BATCH_SIZE = 500;
@@ -39,38 +38,14 @@ const purgeExpiredRecipeVersionsBatch = (replacedBefore: Date) =>
         },
       });
 
-      const imageIds = new Set(
+      await enqueueImageDeletionByOwner(
         expiredVersions.flatMap((version) =>
           version.recipeVersionImages.map(
             (versionImage) => versionImage.imageId,
           ),
         ),
+        tx,
       );
-      const hangingImages = await tx.image.findMany({
-        where: {
-          id: {
-            in: [...imageIds],
-          },
-          userId: {
-            not: null,
-          },
-          ...hangingImageWhere,
-        },
-        select: {
-          id: true,
-          userId: true,
-        },
-      });
-
-      const imageIdsByUserId = new Map<string | null, string[]>();
-      for (const image of hangingImages) {
-        const userImageIds = imageIdsByUserId.get(image.userId) ?? [];
-        userImageIds.push(image.id);
-        imageIdsByUserId.set(image.userId, userImageIds);
-      }
-      for (const [userId, userImageIds] of imageIdsByUserId) {
-        await enqueueImageDeletion(userImageIds, userId);
-      }
 
       return expiredVersions.length;
     },

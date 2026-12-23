@@ -233,7 +233,7 @@ export class RecipeVersionPage {
     );
     if (!response) return;
 
-    this.navCtrl.navigateBack(RouteMap.RecipePage.getPath(this.recipeId));
+    this.navCtrl.navigateBack(RouteMap.RecipePage.getPath(response.id));
 
     const message = await this.translate
       .get("pages.recipeVersion.restored")

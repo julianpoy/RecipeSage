@@ -45,7 +45,10 @@ describe("saveRecipeVersionIfChanged", () => {
     prisma.$transaction(async (tx) => {
       const previousRecipe = await getRecipeWithImageIds(recipe.id, tx);
       await tx.recipe.update({ where: { id: recipe.id }, data: { title } });
-      return saveRecipeVersionIfChanged(previousRecipe, tx);
+      return saveRecipeVersionIfChanged(
+        { previousRecipe, changedByUserId: user.id },
+        tx,
+      );
     });
 
   it("saves the previous recipe", async () => {
@@ -55,6 +58,30 @@ describe("saveRecipeVersionIfChanged", () => {
       where: { recipeId: recipe.id },
     });
     expect(versions.map(({ title }) => title)).toEqual([recipe.title]);
+  });
+
+  it("keeps the version when the user who changed the recipe is deleted", async () => {
+    const editor = await prisma.user.create({ data: userFactory() });
+    await prisma.$transaction(async (tx) => {
+      const previousRecipe = await getRecipeWithImageIds(recipe.id, tx);
+      await tx.recipe.update({
+        where: { id: recipe.id },
+        data: { title: "changed" },
+      });
+      await saveRecipeVersionIfChanged(
+        { previousRecipe, changedByUserId: editor.id },
+        tx,
+      );
+    });
+    const where = { recipeId: recipe.id };
+    const version = await prisma.recipeVersion.findFirstOrThrow({ where });
+    expect(version.changedByUserId).toEqual(editor.id);
+
+    await prisma.user.delete({ where: { id: editor.id } });
+
+    const keptVersion = await prisma.recipeVersion.findFirstOrThrow({ where });
+    expect(keptVersion.id).toEqual(version.id);
+    expect(keptVersion.changedByUserId).toBeNull();
   });
 
   it("does not save a version when nothing changed", async () => {

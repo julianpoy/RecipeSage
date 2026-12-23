@@ -7,14 +7,15 @@ import {
   MULTIPLE_IMAGES_UNLOCKED_LIMIT,
   userHasCapability,
 } from "@recipesage/util/server/capabilities";
-import { enqueueImageDeletion } from "@recipesage/util/server/general";
 import { Capabilities } from "@recipesage/util/shared";
 import {
   getFriendshipIds,
   markRecipesForResync,
+  enqueueImageDeletionByOwner,
   getRecipeWithImageIds,
   lockRecipe,
   saveRecipeVersionIfChanged,
+  shouldSaveRecipeVersion,
 } from "@recipesage/util/server/db";
 
 export const updateRecipe = authenticatedProcedure
@@ -206,25 +207,32 @@ export const updateRecipe = authenticatedProcedure
       }
     }
 
-    const removedImageIds = recipeImages
-      ? initialRecipe.recipeImages
-          .map((recipeImage) => recipeImage.imageId)
-          .filter(
-            (imageId) =>
-              !recipeImages.some(
-                (recipeImage) => recipeImage.imageId === imageId,
-              ),
-          )
-      : [];
-
-    const shouldSaveVersion = await userHasCapability(
-      ctx.session.userId,
-      Capabilities.RecipeVersionHistory,
-    );
+    const shouldSaveVersion = await shouldSaveRecipeVersion({
+      editorUserId: ctx.session.userId,
+      ownerUserId: initialRecipe.userId,
+    });
 
     const { id, possiblyUnusedImageIds } = await prisma.$transaction(
       async (tx) => {
-        if (shouldSaveVersion) await lockRecipe(input.id, tx);
+        await lockRecipe(input.id, tx);
+        const previousRecipeImages = await tx.recipeImage.findMany({
+          where: {
+            recipeId: input.id,
+          },
+          select: {
+            imageId: true,
+          },
+        });
+        const removedImageIds = recipeImages
+          ? previousRecipeImages
+              .map((recipeImage) => recipeImage.imageId)
+              .filter(
+                (imageId) =>
+                  !recipeImages.some(
+                    (recipeImage) => recipeImage.imageId === imageId,
+                  ),
+              )
+          : [];
         const previousRecipe = shouldSaveVersion
           ? await getRecipeWithImageIds(input.id, tx)
           : null;
@@ -365,7 +373,10 @@ export const updateRecipe = authenticatedProcedure
         );
 
         const { possiblyUnusedImageIds } = previousRecipe
-          ? await saveRecipeVersionIfChanged(previousRecipe, tx)
+          ? await saveRecipeVersionIfChanged(
+              { previousRecipe, changedByUserId: ctx.session.userId },
+              tx,
+            )
           : { possiblyUnusedImageIds: removedImageIds };
 
         return {
@@ -378,10 +389,7 @@ export const updateRecipe = authenticatedProcedure
       },
     );
 
-    await enqueueImageDeletion(
-      possiblyUnusedImageIds,
-      ctx.session.userId,
-    ).catch((e) => {
+    await enqueueImageDeletionByOwner(possiblyUnusedImageIds).catch((e) => {
       Sentry.captureException(e);
     });
 

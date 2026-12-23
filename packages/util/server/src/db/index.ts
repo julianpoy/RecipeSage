@@ -37,3 +37,6 @@ export * from "./lockRecipe";
 export * from "./getRecipeWithImageIds";
 export * from "./saveRecipeVersionIfChanged";
 export * from "./purgeExpiredRecipeVersions";
+export * from "./enqueueImageDeletionByOwner";
+export * from "./shouldSaveRecipeVersion";
+export * from "./recipeVersionAccessWhere";

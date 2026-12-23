@@ -49,7 +49,13 @@ const deleteExcessRecipeVersions = async (
 };
 
 export const saveRecipeVersionIfChanged = async (
-  previousRecipe: RecipeWithImageIds,
+  {
+    previousRecipe,
+    changedByUserId,
+  }: {
+    previousRecipe: RecipeWithImageIds;
+    changedByUserId: string;
+  },
   tx: PrismaTransactionClient,
 ) => {
   const currentRecipe = await getRecipeWithImageIds(previousRecipe.id, tx);
@@ -96,6 +102,7 @@ export const saveRecipeVersionIfChanged = async (
     data: {
       ...content,
       recipeId: previousRecipe.id,
+      changedByUserId,
       changedSections,
       recipeVersionImages: {
         createMany: {

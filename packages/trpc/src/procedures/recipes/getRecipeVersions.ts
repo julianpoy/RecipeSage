@@ -6,6 +6,7 @@ import {
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import { recipeVersionAccessWhere } from "@recipesage/util/server/db";
 
 export const getRecipeVersions = authenticatedProcedure
   .meta({
@@ -27,7 +28,7 @@ export const getRecipeVersions = authenticatedProcedure
     const recipe = await prisma.recipe.findUnique({
       where: {
         id: input.recipeId,
-        userId: ctx.session.userId,
+        ...recipeVersionAccessWhere(ctx.session.userId),
       },
       select: {
         recipeVersions: {

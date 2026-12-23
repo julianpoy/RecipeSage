@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { prisma, User } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
 import { processImageDeletionJob } from "./processImageDeletionJob";
+import { exampleRecipeDefinitions } from "../../../db/exampleRecipeDefinitions";
 import {
   discoverRecipeFactory,
   recipeFactory,
@@ -178,6 +179,35 @@ describe("processImageDeletionJob", () => {
     expect(
       await prisma.image.findUnique({ where: { id: image.id } }),
     ).toBeNull();
+  });
+
+  it("keeps an example recipe image that has no links", async () => {
+    const exampleImageId = exampleRecipeDefinitions[0].images[0].id;
+    const existingImage = await prisma.image.findUnique({
+      where: { id: exampleImageId },
+    });
+    if (!existingImage) {
+      await prisma.image.create({
+        data: {
+          id: exampleImageId,
+          userId: null,
+          location: "https://example.com/image.jpg",
+          key: faker.string.alphanumeric(20),
+          json: {},
+        },
+      });
+      imageIds.push(exampleImageId);
+    }
+
+    await processImageDeletionJob({
+      imageIds: [exampleImageId],
+      imageOwnerUserId: null,
+    });
+
+    expect(deleteObjectsMock).not.toHaveBeenCalled();
+    expect(
+      (await prisma.image.findUnique({ where: { id: exampleImageId } }))?.id,
+    ).toEqual(exampleImageId);
   });
 
   it("keeps an image that has an owner when the owner is null", async () => {

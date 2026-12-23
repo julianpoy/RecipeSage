@@ -5,6 +5,7 @@ CREATE TYPE "RecipeVersionSection" AS ENUM ('TITLE', 'DESCRIPTION', 'YIELD', 'AC
 CREATE TABLE "RecipeVersions" (
     "id" UUID NOT NULL,
     "recipeId" UUID NOT NULL,
+    "changedByUserId" UUID,
     "replacedAt" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "changedSections" "RecipeVersionSection"[],
     "title" VARCHAR(255) NOT NULL,
@@ -57,6 +58,9 @@ CREATE INDEX "RecipeVersions_recipeId_replacedAt_idx" ON "RecipeVersions"("recip
 CREATE INDEX "RecipeVersions_replacedAt_idx" ON "RecipeVersions"("replacedAt");
 
 -- CreateIndex
+CREATE INDEX "RecipeVersions_changedByUserId_idx" ON "RecipeVersions"("changedByUserId");
+
+-- CreateIndex
 CREATE INDEX "RecipeVersionImages_recipeVersionId_idx" ON "RecipeVersionImages"("recipeVersionId");
 
 -- CreateIndex
@@ -64,6 +68,9 @@ CREATE INDEX "RecipeVersionImages_imageId_idx" ON "RecipeVersionImages"("imageId
 
 -- AddForeignKey
 ALTER TABLE "RecipeVersions" ADD CONSTRAINT "RecipeVersions_recipeId_fkey" FOREIGN KEY ("recipeId") REFERENCES "Recipes"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "RecipeVersions" ADD CONSTRAINT "RecipeVersions_changedByUserId_fkey" FOREIGN KEY ("changedByUserId") REFERENCES "Users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "RecipeVersionImages" ADD CONSTRAINT "RecipeVersionImages_recipeVersionId_fkey" FOREIGN KEY ("recipeVersionId") REFERENCES "RecipeVersions"("id") ON DELETE CASCADE ON UPDATE CASCADE;

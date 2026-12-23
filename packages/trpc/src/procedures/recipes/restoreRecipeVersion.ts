@@ -3,11 +3,12 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import * as Sentry from "@sentry/node";
 import { TRPCError } from "@trpc/server";
-import { enqueueImageDeletion } from "@recipesage/util/server/general";
 import {
+  enqueueImageDeletionByOwner,
   getRecipeWithImageIds,
   lockRecipe,
   markRecipesForResync,
+  recipeVersionAccessWhere,
   saveRecipeVersionIfChanged,
   type RecipeVersionContent,
 } from "@recipesage/util/server/db";
@@ -36,9 +37,7 @@ export const restoreRecipeVersion = authenticatedProcedure
     const version = await prisma.recipeVersion.findUnique({
       where: {
         id: input.id,
-        recipe: {
-          userId: ctx.session.userId,
-        },
+        recipe: recipeVersionAccessWhere(ctx.session.userId),
       },
       ...recipeVersionSummary,
     });
@@ -123,17 +122,17 @@ export const restoreRecipeVersion = authenticatedProcedure
           tx,
         );
 
-        return saveRecipeVersionIfChanged(previousRecipe, tx);
+        return saveRecipeVersionIfChanged(
+          { previousRecipe, changedByUserId: ctx.session.userId },
+          tx,
+        );
       },
       {
         timeout: 30000,
       },
     );
 
-    await enqueueImageDeletion(
-      possiblyUnusedImageIds,
-      ctx.session.userId,
-    ).catch((e) => {
+    await enqueueImageDeletionByOwner(possiblyUnusedImageIds).catch((e) => {
       Sentry.captureException(e);
     });
 

@@ -3,7 +3,10 @@ import {
   recipeFactory,
   recipeVersionFactory,
 } from "@recipesage/util/server/general";
-import { MAX_VERSIONS_PER_RECIPE } from "@recipesage/util/server/db";
+import {
+  lockRecipe,
+  MAX_VERSIONS_PER_RECIPE,
+} from "@recipesage/util/server/db";
 import {
   test,
   legacyRecipeDate,
@@ -340,6 +343,58 @@ describe("updateRecipe", () => {
       ]);
     });
 
+    test("enqueues a removed image under the user who owns the image", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const image = await createImage(user2.id);
+      const recipe = await prisma.recipe.create({
+        data: {
+          ...recipeFactory(user.id),
+          recipeImages: { create: { imageId: image.id, order: 0 } },
+        },
+      });
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, imageIds: [] });
+
+      expect(addBulkMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          data: { imageIds: [image.id], imageOwnerUserId: user2.id },
+        }),
+      ]);
+    });
+
+    test("enqueues an image that another update added while this update waited", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+      const image = await createImage(user.id);
+
+      const { waitingUpdate } = await prisma.$transaction(async (tx) => {
+        await lockRecipe(recipe.id, tx);
+        const waitingUpdate = trpc.recipes.updateRecipe({
+          id: recipe.id,
+          imageIds: [],
+        });
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await tx.recipeImage.create({
+          data: { recipeId: recipe.id, imageId: image.id, order: 0 },
+        });
+        return { waitingUpdate };
+      });
+      await waitingUpdate;
+
+      expect(addBulkMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+        }),
+      ]);
+    });
+
     test("does not enqueue an image that a version still uses", async ({
       trpc,
       user,
@@ -393,6 +448,7 @@ describe("updateRecipe", () => {
       });
       expect(versions.length).toEqual(1);
       expect(versions[0].title).toEqual(recipe.title);
+      expect(versions[0].changedByUserId).toEqual(user.id);
       expect(versions[0].ingredients).toEqual(recipe.ingredients);
       expect(versions[0].changedSections).toEqual(["TITLE", "IMAGES"]);
       expect(
