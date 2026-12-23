@@ -210,7 +210,7 @@
     "@swc-node/register": "~1.12.1",
     "@swc/core": "1.16.31",
     "@swc/helpers": "0.5.24",
-    "@types/body-parser": "^1.19.6",
+    "@types/body-parser": "^2.2.0",
     "@types/chrome": "^0.3.10",
     "@types/compression": "^1.8.1",
     "@types/cookie-parser": "^1.4.10",
