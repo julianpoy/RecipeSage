@@ -99,8 +99,8 @@ importers:
         specifier: ^8.16.7
         version: 8.16.7(@capacitor/core@8.7.1)
       '@capgo/native-purchases':
-        specifier: ^8.11.2
-        version: 8.11.2(@capacitor/core@8.7.1)
+        specifier: ^9.0.1
+        version: 9.0.1(@capacitor/core@8.7.1)
       '@erkamyaman/capacitor-foldable':
         specifier: ^8.6.1
         version: 8.6.1(@capacitor/core@8.7.1)
@@ -2897,10 +2897,10 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capgo/native-purchases@8.11.2':
-    resolution: {integrity: sha512-rvJILtVgoFwD3YzJI6bnWX8TZwOuBFhYUviYFuo4Z4Ht2vKhqskROvA+tMqh1GCwwAdmwTuaU4nZ8JEVEPciQA==}
+  '@capgo/native-purchases@9.0.1':
+    resolution: {integrity: sha512-HeIKMEWVdMyagMvzovCVrSAib6DweRRMdIkznGZWSELpulf/YQ8RzD0LEp7J09FIaOq4NOY/ZuuTs1mQPSgqfA==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': ^9.0.0
 
   '@capsizecss/unpack@4.0.1':
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
@@ -16785,7 +16785,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.7.1
 
-  '@capgo/native-purchases@8.11.2(@capacitor/core@8.7.1)':
+  '@capgo/native-purchases@9.0.1(@capacitor/core@8.7.1)':
     dependencies:
       '@capacitor/core': 8.7.1
 
