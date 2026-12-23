@@ -177,10 +177,10 @@ importers:
         specifier: ^11.28.0
         version: 11.29.0(rollup@4.65.0)(webpack@5.113.0)
       '@trpc/client':
-        specifier: ^11.36.17
+        specifier: ^11.37.1
         version: 11.37.2(@trpc/server@11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3))(typescript@6.0.3)
       '@trpc/server':
-        specifier: ^11.36.17
+        specifier: ^11.37.1
         version: 11.37.2(@types/express@5.0.6)(@types/ws@8.18.2)(typescript@6.0.3)
       accept-language:
         specifier: ^3.0.20
