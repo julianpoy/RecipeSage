@@ -132,11 +132,11 @@ importers:
         specifier: ^2.5.0
         version: 2.6.0
       '@ngx-translate/core':
-        specifier: ^18.1.0
-        version: 18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+        specifier: ^18.2.0
+        version: 18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
       '@ngx-translate/http-loader':
-        specifier: ^18.1.0
-        version: 18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@ngx-translate/core@18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))
+        specifier: ^18.2.0
+        version: 18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@ngx-translate/core@18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))
       '@openrouter/ai-sdk-provider':
         specifier: ^3.1.0
         version: 3.1.0(ai@7.1.14(zod@4.6.7))(zod@4.6.7)
@@ -4534,19 +4534,19 @@ packages:
       typescript: '>=6.0 <6.1'
       webpack: ^5.54.0
 
-  '@ngx-translate/core@18.1.0':
-    resolution: {integrity: sha512-UYbxYUmobUboO9aa8LO+rJBfvxbwRsIrbCI7+fC5lGzwwcVbQ0FiPysYFgZC+JWsGBw/+z7u1a6vciJZzqXrcQ==}
+  '@ngx-translate/core@18.2.0':
+    resolution: {integrity: sha512-WvzjsBNMjNWovgljR+ODpAKK06AP28sYrUXMrUpTXRn4ZqUy2hhZLMl1mql5y0nX27iKRbJoNXKBBPyINU9l7g==}
     peerDependencies:
       '@angular/common': '>=18'
       '@angular/core': '>=18'
       rxjs: '>=7'
 
-  '@ngx-translate/http-loader@18.1.0':
-    resolution: {integrity: sha512-kr5aObQseH2fE02emSJpjKIXfkHBgUxuba88uFZkR3aN2JRAWcIosBW8SsU4Z4rqrglBW1ZiG/HzbOD/FyHdxQ==}
+  '@ngx-translate/http-loader@18.2.0':
+    resolution: {integrity: sha512-IPFJYiVH32xOO2hhyTkys9oxnBsXsKiFjps7otKsX0yG0ugbv51G2pQFY9iCYvv51w7bxGprlnuGP7Kh+SZW9Q==}
     peerDependencies:
       '@angular/common': '>=18'
       '@angular/core': '>=18'
-      '@ngx-translate/core': '>=18.1.0'
+      '@ngx-translate/core': '>=18.2.0'
 
   '@noble/ciphers@2.5.0':
     resolution: {integrity: sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==}
@@ -18593,18 +18593,18 @@ snapshots:
       typescript: 6.0.3
       webpack: 5.112.2(@swc/core@1.16.31(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3)
 
-  '@ngx-translate/core@18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)':
+  '@ngx-translate/core@18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)':
     dependencies:
       '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
       '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
       rxjs: 7.8.2
       tslib: 2.9.1
 
-  '@ngx-translate/http-loader@18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@ngx-translate/core@18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))':
+  '@ngx-translate/http-loader@18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@ngx-translate/core@18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))':
     dependencies:
       '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
       '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)
-      '@ngx-translate/core': 18.1.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
+      '@ngx-translate/core': 18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
       tslib: 2.9.1
 
   '@noble/ciphers@2.5.0': {}
