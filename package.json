@@ -239,7 +239,7 @@
     "astro": "^7.5.2",
     "astro-eslint-parser": "^3.2.0",
     "copy-webpack-plugin": "^14.0.0",
-    "electron": "^45.8.1",
+    "electron": "^45.8.2",
     "esbuild": "^0.28.2",
     "eslint": "10.17.0",
     "eslint-config-prettier": "^10.2.0",
