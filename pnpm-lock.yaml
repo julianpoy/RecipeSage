@@ -198,7 +198,7 @@ importers:
         specifier: ~2.4.0
         version: 2.4.0
       bullmq:
-        specifier: ^6.7.15
+        specifier: ^6.7.16
         version: 6.9.0(ioredis@6.2.0)(pg@8.23.1)
       cheerio:
         specifier: ^1.2.0

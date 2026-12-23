@@ -97,7 +97,7 @@
     "apple-signin-auth": "^2.1.0",
     "axios": "^1.22.0",
     "body-parser": "~2.4.0",
-    "bullmq": "^6.7.15",
+    "bullmq": "^6.7.16",
     "cheerio": "^1.2.0",
     "commander": "15.1.0",
     "compression": "^1.8.2",
