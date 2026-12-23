@@ -125,7 +125,7 @@ services:
     stop_grace_period: 1s
   postgres:
     restart: on-failure
-    image: postgres:16.1
+    image: postgres:16.15
     command:
       - "postgres"
       - "-c"
