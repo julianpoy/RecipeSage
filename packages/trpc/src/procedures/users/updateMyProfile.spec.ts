@@ -19,7 +19,24 @@ const createOwnImage = (userId: string) =>
     },
   });
 
+const { addBulkMock } = vi.hoisted(() => ({
+  addBulkMock: vi.fn(),
+}));
+
+vi.mock("bullmq", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  Queue: class {
+    addBulk = addBulkMock;
+    on = vi.fn();
+  },
+}));
+
 describe("updateMyProfile", () => {
+  beforeEach(() => {
+    addBulkMock.mockReset();
+    addBulkMock.mockResolvedValue([]);
+  });
+
   describe("success", () => {
     test("updates name, handle, and enableProfile", async ({ trpc, user }) => {
       const handle = uniqueHandle();
@@ -150,6 +167,42 @@ describe("updateMyProfile", () => {
         where: { userId: user.id },
       });
       expect(profileImages).toHaveLength(0);
+    });
+
+    test("enqueues only the removed profile images for deletion", async ({
+      trpc,
+      user,
+    }) => {
+      const keptImage = await createOwnImage(user.id);
+      const removedImage = await createOwnImage(user.id);
+      await prisma.userProfileImage.createMany({
+        data: [
+          { userId: user.id, imageId: keptImage.id, order: 0 },
+          { userId: user.id, imageId: removedImage.id, order: 1 },
+        ],
+      });
+
+      await trpc.users.updateMyProfile({ profileImageIds: [keptImage.id] });
+
+      expect(addBulkMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          data: { imageIds: [removedImage.id], imageOwnerUserId: user.id },
+        }),
+      ]);
+    });
+
+    test("does not enqueue images when profile images are not updated", async ({
+      trpc,
+      user,
+    }) => {
+      const image = await createOwnImage(user.id);
+      await prisma.userProfileImage.create({
+        data: { userId: user.id, imageId: image.id, order: 0 },
+      });
+
+      await trpc.users.updateMyProfile({ name: "New name" });
+
+      expect(addBulkMock).not.toHaveBeenCalled();
     });
 
     test("drops another user's image", async ({ trpc, user, user2 }) => {

@@ -1,0 +1,265 @@
+@if (hasNutrition()) {
+  <div class="ion-margin-top">
+    <ion-item lines="none">
+      <ion-icon
+        name="fitness-outline"
+        slot="start"
+        class="section-icon"
+      ></ion-icon>
+      <ion-label class="section-title">
+        <p>{{ "pages.recipeDetails.nutrition" | translate }}</p>
+      </ion-label>
+    </ion-item>
+    @if (recipe.nutritionServingSize) {
+      <ion-item lines="none">
+        <ion-label class="ion-text-wrap">
+          <p>
+            <b
+              >{{ "pages.recipeDetails.nutritionServingSize" | translate }}:
+            </b>
+            {{ recipe.nutritionServingSize }}
+          </p>
+        </ion-label>
+      </ion-item>
+    }
+    <ion-item lines="none">
+      <ion-label class="ion-text-wrap nutrition-fields">
+        @if (
+          recipe.nutritionCalories !== null &&
+          recipe.nutritionCalories !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionCalories" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.kcal"
+                | translate: { value: recipe.nutritionCalories }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionTotalFat !== null &&
+          recipe.nutritionTotalFat !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionTotalFat" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionTotalFat }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionSaturatedFat !== null &&
+          recipe.nutritionSaturatedFat !== undefined
+        ) {
+          <p>
+            <b
+              >{{ "pages.recipeDetails.nutritionSaturatedFat" | translate }}:
+            </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionSaturatedFat }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionTransFat !== null &&
+          recipe.nutritionTransFat !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionTransFat" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionTransFat }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionPolyunsaturatedFat !== null &&
+          recipe.nutritionPolyunsaturatedFat !== undefined
+        ) {
+          <p>
+            <b
+              >{{
+                "pages.recipeDetails.nutritionPolyunsaturatedFat" | translate
+              }}:
+            </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionPolyunsaturatedFat }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionMonounsaturatedFat !== null &&
+          recipe.nutritionMonounsaturatedFat !== undefined
+        ) {
+          <p>
+            <b
+              >{{
+                "pages.recipeDetails.nutritionMonounsaturatedFat" | translate
+              }}:
+            </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionMonounsaturatedFat }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionCholesterol !== null &&
+          recipe.nutritionCholesterol !== undefined
+        ) {
+          <p>
+            <b
+              >{{ "pages.recipeDetails.nutritionCholesterol" | translate }}:
+            </b>
+            {{
+              "pages.recipeDetails.units.mg"
+                | translate: { value: recipe.nutritionCholesterol }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionSodium !== null &&
+          recipe.nutritionSodium !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionSodium" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.mg"
+                | translate: { value: recipe.nutritionSodium }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionTotalCarbs !== null &&
+          recipe.nutritionTotalCarbs !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionTotalCarbs" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionTotalCarbs }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionDietaryFiber !== null &&
+          recipe.nutritionDietaryFiber !== undefined
+        ) {
+          <p>
+            <b
+              >{{ "pages.recipeDetails.nutritionDietaryFiber" | translate }}:
+            </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionDietaryFiber }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionTotalSugars !== null &&
+          recipe.nutritionTotalSugars !== undefined
+        ) {
+          <p>
+            <b
+              >{{ "pages.recipeDetails.nutritionTotalSugars" | translate }}:
+            </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionTotalSugars }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionAddedSugars !== null &&
+          recipe.nutritionAddedSugars !== undefined
+        ) {
+          <p>
+            <b
+              >{{ "pages.recipeDetails.nutritionAddedSugars" | translate }}:
+            </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionAddedSugars }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionProtein !== null &&
+          recipe.nutritionProtein !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionProtein" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.g"
+                | translate: { value: recipe.nutritionProtein }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionVitaminD !== null &&
+          recipe.nutritionVitaminD !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionVitaminD" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.mcg"
+                | translate: { value: recipe.nutritionVitaminD }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionCalcium !== null &&
+          recipe.nutritionCalcium !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionCalcium" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.mg"
+                | translate: { value: recipe.nutritionCalcium }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionIron !== null && recipe.nutritionIron !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionIron" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.mg"
+                | translate: { value: recipe.nutritionIron }
+            }}
+          </p>
+        }
+        @if (
+          recipe.nutritionPotassium !== null &&
+          recipe.nutritionPotassium !== undefined
+        ) {
+          <p>
+            <b>{{ "pages.recipeDetails.nutritionPotassium" | translate }}: </b>
+            {{
+              "pages.recipeDetails.units.mg"
+                | translate: { value: recipe.nutritionPotassium }
+            }}
+          </p>
+        }
+      </ion-label>
+    </ion-item>
+    @if (recipe.nutritionOtherDetails) {
+      <ion-item lines="none">
+        <ion-label class="ion-text-wrap">
+          <p>
+            <b
+              >{{ "pages.recipeDetails.nutritionOtherDetails" | translate }}:
+            </b>
+          </p>
+          <p class="ion-text-wrap pre">
+            {{ recipe.nutritionOtherDetails }}
+          </p>
+        </ion-label>
+      </ion-item>
+    }
+  </div>
+}

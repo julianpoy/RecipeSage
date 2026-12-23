@@ -1,7 +1,11 @@
 import { prisma } from "@recipesage/prisma";
-import { recipeFactory } from "@recipesage/util/server/general";
+import {
+  recipeFactory,
+  recipeVersionFactory,
+} from "@recipesage/util/server/general";
 import {
   test,
+  createImage,
   createRecipeWithImage,
   createLegacyRecipe,
   linkRecipesBothWays,
@@ -44,6 +48,30 @@ describe("deleteRecipe", () => {
         where: { id: recipe.id },
       });
       expect(deletedRecipe).toEqual(null);
+    });
+
+    test("enqueues the images of the recipe's versions for deletion", async ({
+      trpc,
+      user,
+    }) => {
+      const image = await createImage(user.id);
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+      await prisma.recipeVersion.create({
+        data: {
+          ...recipeVersionFactory(recipe.id),
+          recipeVersionImages: { create: { imageId: image.id, order: 0 } },
+        },
+      });
+
+      await trpc.recipes.deleteRecipe({ id: recipe.id });
+
+      expect(addBulkMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+        }),
+      ]);
     });
 
     test("enqueues the recipe's images for deletion", async ({

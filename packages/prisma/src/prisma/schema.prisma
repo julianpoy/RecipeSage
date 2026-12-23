@@ -91,6 +91,7 @@ model Image {
   updatedAt            DateTime              @updatedAt @db.Timestamptz(6)
   user                 User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
   recipeImages         RecipeImage[]
+  recipeVersionImages  RecipeVersionImage[]
   profileImages        UserProfileImage[]
   discoverRecipeImages DiscoverRecipeImage[]
 
@@ -405,6 +406,7 @@ model Recipe {
   recipeImages                RecipeImage[]
   recipeLabels                RecipeLabel[]
   recipeLinks                 RecipeLink[]             @relation("RecipeLinks_recipeId")
+  recipeVersions              RecipeVersion[]
   linkedByRecipes             RecipeLink[]             @relation("RecipeLinks_linkedRecipeId")
   fromUser                    User?                    @relation("Recipes_fromUserIdToUsers", fields: [fromUserId], references: [id])
   user                        User                     @relation("Recipes_userIdToUsers", fields: [userId], references: [id], onDelete: Cascade)
@@ -420,6 +422,64 @@ model Recipe {
   @@index([userId, folder, title], map: "recipes_user_folder_title")
   @@index([userId(ops: raw("uuid_ops")), tsv], type: Gin, map: "recipes_user_tsv_idx")
   @@map("Recipes")
+}
+
+model RecipeVersion {
+  id                          String                 @id @default(uuid()) @db.Uuid
+  recipeId                    String                 @db.Uuid
+  changedByUserId             String?                @db.Uuid
+  replacedAt                  DateTime               @default(now()) @db.Timestamptz(6)
+  changedSections             RecipeVersionSection[]
+  title                       String                 @db.VarChar(255)
+  description                 String
+  yield                       String
+  activeTime                  String
+  totalTime                   String
+  source                      String
+  url                         String
+  notes                       String
+  ingredients                 String
+  instructions                String
+  nutritionServingSize        String?
+  nutritionCalories           Float?
+  nutritionTotalFat           Float?
+  nutritionSaturatedFat       Float?
+  nutritionTransFat           Float?
+  nutritionPolyunsaturatedFat Float?
+  nutritionMonounsaturatedFat Float?
+  nutritionCholesterol        Float?
+  nutritionSodium             Float?
+  nutritionTotalCarbs         Float?
+  nutritionDietaryFiber       Float?
+  nutritionTotalSugars        Float?
+  nutritionAddedSugars        Float?
+  nutritionProtein            Float?
+  nutritionVitaminD           Float?
+  nutritionCalcium            Float?
+  nutritionIron               Float?
+  nutritionPotassium          Float?
+  nutritionOtherDetails       String?
+  recipe                      Recipe                 @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  changedByUser               User?                  @relation(fields: [changedByUserId], references: [id], onDelete: SetNull)
+  recipeVersionImages         RecipeVersionImage[]
+
+  @@index([recipeId, replacedAt(sort: Desc)])
+  @@index([replacedAt])
+  @@index([changedByUserId])
+  @@map("RecipeVersions")
+}
+
+model RecipeVersionImage {
+  id              String        @id @default(uuid()) @db.Uuid
+  recipeVersionId String        @db.Uuid
+  imageId         String        @db.Uuid
+  order           Int
+  recipeVersion   RecipeVersion @relation(fields: [recipeVersionId], references: [id], onDelete: Cascade)
+  image           Image         @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@index([recipeVersionId])
+  @@index([imageId])
+  @@map("RecipeVersionImages")
 }
 
 model DiscoverRecipe {
@@ -777,6 +837,7 @@ model User {
   profileItems              ProfileItem[]
   outgoingRecipes           Recipe[]                   @relation("Recipes_fromUserIdToUsers")
   recipes                   Recipe[]                   @relation("Recipes_userIdToUsers")
+  changedRecipeVersions     RecipeVersion[]
   sessions                  Session[]
   passwordResetTokens       PasswordResetToken[]
   shoppingListItems         ShoppingListItem[]
@@ -845,6 +906,21 @@ enum JobStatus {
   RUN
   FAIL
   SUCCESS
+}
+
+enum RecipeVersionSection {
+  TITLE
+  DESCRIPTION
+  YIELD
+  ACTIVE_TIME
+  TOTAL_TIME
+  SOURCE
+  URL
+  INGREDIENTS
+  INSTRUCTIONS
+  NOTES
+  NUTRITION
+  IMAGES
 }
 
 enum DiscoverApprovalState {

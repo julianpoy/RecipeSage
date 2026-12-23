@@ -20,6 +20,7 @@ export const getMyCapabilities = publicProcedure
       expandablePreviews: z.boolean(),
       assistantMoreMessages: z.boolean(),
       moreUsageCredits: z.boolean(),
+      recipeVersionHistory: z.boolean(),
     }),
   )
   .query(async ({ ctx }) => {
@@ -30,6 +31,7 @@ export const getMyCapabilities = publicProcedure
         expandablePreviews: false,
         assistantMoreMessages: false,
         moreUsageCredits: false,
+        recipeVersionHistory: false,
       };
     }
 
@@ -46,6 +48,9 @@ export const getMyCapabilities = publicProcedure
       ),
       moreUsageCredits: userCapabilities.includes(
         Capabilities.MoreUsageCredits,
+      ),
+      recipeVersionHistory: userCapabilities.includes(
+        Capabilities.RecipeVersionHistory,
       ),
     };
   });

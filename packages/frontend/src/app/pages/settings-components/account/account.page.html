@@ -438,6 +438,76 @@
               }
             </ion-label>
           </ion-item>
+          <ion-item class="ion-text-wrap">
+            <ion-label class="ion-text-wrap">
+              <h2>
+                {{ "pages.account.bonus.recipeVersionHistory" | translate }}
+              </h2>
+              @if (capabilitySubscriptions["recipeVersionHistory"]?.enabled) {
+                <p>{{ "pages.account.bonus.enabled" | translate }}</p>
+              }
+              @if (!capabilitySubscriptions["recipeVersionHistory"]?.enabled) {
+                <p>{{ "pages.account.bonus.notEnabled" | translate }}</p>
+              }
+              @if (
+                capabilitySubscriptions["recipeVersionHistory"] &&
+                capabilitySubscriptions["recipeVersionHistory"].expired !== null
+              ) {
+                <p>
+                  @if (
+                    capabilitySubscriptions["recipeVersionHistory"].expires &&
+                    capabilitySubscriptions["recipeVersionHistory"].expired
+                  ) {
+                    <span>
+                      {{
+                        "pages.account.bonus.subscriptionExpired"
+                          | translate
+                            : {
+                                date: capabilitySubscriptions[
+                                  "recipeVersionHistory"
+                                ].expires,
+                              }
+                      }}
+                    </span>
+                  }
+                  @if (
+                    capabilitySubscriptions["recipeVersionHistory"].expires &&
+                    !capabilitySubscriptions["recipeVersionHistory"].expired
+                  ) {
+                    <span>
+                      {{
+                        "pages.account.bonus.subscriptionExpires"
+                          | translate
+                            : {
+                                date: capabilitySubscriptions[
+                                  "recipeVersionHistory"
+                                ].expires,
+                              }
+                      }}
+                    </span>
+                  }
+                  @if (
+                    !capabilitySubscriptions["recipeVersionHistory"].expires
+                  ) {
+                    <span>
+                      {{
+                        "pages.account.bonus.subscriptionNeverExpires"
+                          | translate
+                      }}
+                    </span>
+                  }
+                  @if (
+                    capabilitySubscriptions["recipeVersionHistory"].expires &&
+                    capabilitySubscriptions["recipeVersionHistory"].enabled
+                  ) {
+                    <span>
+                      {{ "pages.account.bonus.automaticRenewal" | translate }}
+                    </span>
+                  }
+                </p>
+              }
+            </ion-label>
+          </ion-item>
         </ion-item-group>
         <ion-note>
           <a [routerLink]="contributePath" [state]="{ showBack: true }">

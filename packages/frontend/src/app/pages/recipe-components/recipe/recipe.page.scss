@@ -36,10 +36,6 @@ ion-thumbnail {
   cursor: pointer;
 }
 
-.pre {
-  white-space: pre-wrap;
-}
-
 h2.recipeTitle {
   font-size: 1.125rem;
   margin-top: 0 !important;
@@ -147,12 +143,6 @@ h2.recipeTitle {
     font-size: 18px;
     line-height: 14px; /* Should match other meta items */
   }
-}
-
-.nutrition-fields {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 20px;
 }
 
 .label {

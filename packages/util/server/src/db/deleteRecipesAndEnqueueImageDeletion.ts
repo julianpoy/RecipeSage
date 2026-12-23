@@ -1,5 +1,5 @@
 import { Prisma, PrismaTransactionClient } from "@recipesage/prisma";
-import { enqueueImageDeletion } from "../general/queue/imageDeletion/enqueueImageDeletion";
+import { enqueueImageDeletionByOwner } from "./enqueueImageDeletionByOwner";
 import { markRecipesForResync } from "./markRecipesForResync";
 
 export const deleteRecipesAndEnqueueImageDeletion = async (
@@ -32,12 +32,24 @@ export const deleteRecipesAndEnqueueImageDeletion = async (
     tx,
   );
 
+  const recipeVersionImages = await tx.recipeVersionImage.findMany({
+    where: {
+      recipeVersion: {
+        recipe: userRecipesWhere,
+      },
+    },
+    select: {
+      imageId: true,
+    },
+    distinct: ["imageId"],
+  });
+
   await tx.recipe.deleteMany({
     where: userRecipesWhere,
   });
 
-  await enqueueImageDeletion(
-    recipeImages.map((recipeImage) => recipeImage.imageId),
-    userId,
+  await enqueueImageDeletionByOwner(
+    [...recipeImages, ...recipeVersionImages].map((image) => image.imageId),
+    tx,
   );
 };

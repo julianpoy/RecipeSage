@@ -1,15 +1,42 @@
 import { prisma } from "@recipesage/prisma";
-import { recipeFactory } from "@recipesage/util/server/general";
+import {
+  recipeFactory,
+  recipeVersionFactory,
+} from "@recipesage/util/server/general";
+import {
+  lockRecipe,
+  MAX_VERSIONS_PER_RECIPE,
+} from "@recipesage/util/server/db";
 import {
   test,
   legacyRecipeDate,
+  createActiveSubscription,
+  createImage,
+  createRecipeWithImage,
   createLegacyRecipe,
   linkRecipesBothWays,
   getRecipeIdsWithChangedSyncUpdatedAt,
   expectLegacyUpdatedAt,
 } from "../../testutils";
 
+const { addBulkMock } = vi.hoisted(() => ({
+  addBulkMock: vi.fn(),
+}));
+
+vi.mock("bullmq", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  Queue: class {
+    addBulk = addBulkMock;
+    on = vi.fn();
+  },
+}));
+
 describe("updateRecipe", () => {
+  beforeEach(() => {
+    addBulkMock.mockReset();
+    addBulkMock.mockResolvedValue([]);
+  });
+
   describe("success", () => {
     test("updates the recipe's title", async ({ trpc, user }) => {
       const recipe = await prisma.recipe.create({
@@ -300,6 +327,199 @@ describe("updateRecipe", () => {
       expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual(
         [recipe.id, unlinkedRecipe.id, linkedRecipe.id].sort(),
       );
+    });
+  });
+
+  describe("removed images", () => {
+    test("enqueues a removed image for deletion", async ({ trpc, user }) => {
+      const { image, recipe } = await createRecipeWithImage(user.id);
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, imageIds: [] });
+
+      expect(addBulkMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+        }),
+      ]);
+    });
+
+    test("enqueues a removed image under the user who owns the image", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const image = await createImage(user2.id);
+      const recipe = await prisma.recipe.create({
+        data: {
+          ...recipeFactory(user.id),
+          recipeImages: { create: { imageId: image.id, order: 0 } },
+        },
+      });
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, imageIds: [] });
+
+      expect(addBulkMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          data: { imageIds: [image.id], imageOwnerUserId: user2.id },
+        }),
+      ]);
+    });
+
+    test("enqueues an image that another update added while this update waited", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+      const image = await createImage(user.id);
+
+      const { waitingUpdate } = await prisma.$transaction(async (tx) => {
+        await lockRecipe(recipe.id, tx);
+        const waitingUpdate = trpc.recipes.updateRecipe({
+          id: recipe.id,
+          imageIds: [],
+        });
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await tx.recipeImage.create({
+          data: { recipeId: recipe.id, imageId: image.id, order: 0 },
+        });
+        return { waitingUpdate };
+      });
+      await waitingUpdate;
+
+      expect(addBulkMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+        }),
+      ]);
+    });
+
+    test("does not enqueue an image that a version still uses", async ({
+      trpc,
+      user,
+    }) => {
+      await createActiveSubscription(user.id);
+      const { recipe } = await createRecipeWithImage(user.id);
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, imageIds: [] });
+
+      expect(addBulkMock).not.toHaveBeenCalled();
+    });
+
+    test("still saves the recipe when the queue is unavailable", async ({
+      trpc,
+      user,
+    }) => {
+      addBulkMock.mockRejectedValue(new Error("Queue unavailable"));
+      const { recipe } = await createRecipeWithImage(user.id);
+
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        title: "changed",
+        imageIds: [],
+      });
+
+      const updatedRecipe = await prisma.recipe.findUniqueOrThrow({
+        where: { id: recipe.id },
+      });
+      expect(updatedRecipe.title).toEqual("changed");
+    });
+  });
+
+  describe("versions", () => {
+    test("keeps the previous content and images for a contributor", async ({
+      trpc,
+      user,
+    }) => {
+      await createActiveSubscription(user.id);
+      const { image, recipe } = await createRecipeWithImage(user.id);
+      const newImage = await createImage(user.id);
+
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        title: "changed",
+        imageIds: [newImage.id],
+      });
+
+      const versions = await prisma.recipeVersion.findMany({
+        where: { recipeId: recipe.id },
+        include: { recipeVersionImages: true },
+      });
+      expect(versions.length).toEqual(1);
+      expect(versions[0].title).toEqual(recipe.title);
+      expect(versions[0].changedByUserId).toEqual(user.id);
+      expect(versions[0].ingredients).toEqual(recipe.ingredients);
+      expect(versions[0].changedSections).toEqual(["TITLE", "IMAGES"]);
+      expect(
+        versions[0].recipeVersionImages.map(({ imageId }) => imageId),
+      ).toEqual([image.id]);
+    });
+
+    test("does not keep a version when only organizational fields change", async ({
+      trpc,
+      user,
+    }) => {
+      await createActiveSubscription(user.id);
+      const { image, recipe } = await createRecipeWithImage(user.id);
+
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        title: recipe.title,
+        imageIds: [image.id],
+        rating: 1,
+        folder: "inbox",
+        labelIds: [],
+        lastMadeAt: "2026-11-27",
+      });
+
+      expect(
+        await prisma.recipeVersion.count({ where: { recipeId: recipe.id } }),
+      ).toEqual(0);
+    });
+
+    test("does not keep a version for a user who is not a contributor", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, title: "changed" });
+
+      expect(
+        await prisma.recipeVersion.count({ where: { recipeId: recipe.id } }),
+      ).toEqual(0);
+    });
+
+    test("removes the oldest version when a recipe has too many", async ({
+      trpc,
+      user,
+    }) => {
+      await createActiveSubscription(user.id);
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+      const now = Date.now();
+      const versions = await prisma.recipeVersion.createManyAndReturn({
+        data: Array.from({ length: MAX_VERSIONS_PER_RECIPE }, (_, idx) => ({
+          ...recipeVersionFactory(recipe.id),
+          replacedAt: new Date(now - (idx + 1) * 60000),
+        })),
+      });
+      const oldestVersion = versions.reduce((oldest, version) =>
+        version.replacedAt < oldest.replacedAt ? version : oldest,
+      );
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, title: "changed" });
+
+      const remaining = await prisma.recipeVersion.findMany({
+        where: { recipeId: recipe.id },
+      });
+      expect(remaining.length).toEqual(MAX_VERSIONS_PER_RECIPE);
+      expect(remaining.map(({ id }) => id)).not.toContain(oldestVersion.id);
+      expect(remaining.map(({ title }) => title)).toContain(recipe.title);
     });
   });
 

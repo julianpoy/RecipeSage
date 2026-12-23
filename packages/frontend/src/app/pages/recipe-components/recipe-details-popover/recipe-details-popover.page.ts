@@ -45,6 +45,7 @@ import {
   printOutline,
   restaurantOutline,
   shareOutline,
+  timeOutline,
   timerOutline,
   trashOutline,
 } from "ionicons/icons";
@@ -62,6 +63,7 @@ export type RecipeDetailsPopoverActionTypes =
   | "pin"
   | "unpin"
   | "edit"
+  | "versionHistory"
   | "updateWakeLock"
   | "enterCookMode"
   | "newTimer"
@@ -136,6 +138,7 @@ export class RecipeDetailsPopoverPage {
       printOutline,
       restaurantOutline,
       shareOutline,
+      timeOutline,
       timerOutline,
       trashOutline,
     });

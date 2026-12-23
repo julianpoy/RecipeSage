@@ -255,6 +255,14 @@
             }}</ion-badge>
           }
         </li>
+        <li>
+          {{ "pages.contribute.bonus.feature.5" | translate }} &nbsp;
+          @if (capabilitiesService.capabilities.recipeVersionHistory) {
+            <ion-badge slot="end">{{
+              "pages.contribute.bonus.enabled" | translate
+            }}</ion-badge>
+          }
+        </li>
       </ul>
     </div>
 

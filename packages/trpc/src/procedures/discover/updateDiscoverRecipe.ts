@@ -1,8 +1,12 @@
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
+import * as Sentry from "@sentry/node";
 import { prisma, DiscoverApprovalState } from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
-import { enqueueJob } from "@recipesage/util/server/general";
+import {
+  enqueueImageDeletion,
+  enqueueJob,
+} from "@recipesage/util/server/general";
 import {
   assertImagesOwned,
   assertDiscoverRecipesExist,
@@ -43,6 +47,11 @@ export const updateDiscoverRecipe = authenticatedProcedure
       select: {
         id: true,
         approvalState: true,
+        discoverRecipeImages: {
+          select: {
+            imageId: true,
+          },
+        },
       },
     });
 
@@ -134,6 +143,15 @@ export const updateDiscoverRecipe = authenticatedProcedure
         });
       }
     });
+
+    const removedImageIds = existing.discoverRecipeImages
+      .map((discoverRecipeImage) => discoverRecipeImage.imageId)
+      .filter((imageId) => !input.imageIds.includes(imageId));
+    await enqueueImageDeletion(removedImageIds, ctx.session.userId).catch(
+      (e) => {
+        Sentry.captureException(e);
+      },
+    );
 
     if (!isModeratorShadowbanned) {
       await enqueueJob(

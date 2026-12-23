@@ -3,9 +3,10 @@ import {
   discoverRecipeFactory,
   discoverRecipeContentFactory,
 } from "@recipesage/util/server/general";
-import { test, createActiveSubscription } from "../../testutils";
+import { test, createActiveSubscription, createImage } from "../../testutils";
 
-const { enqueueJobMock } = vi.hoisted(() => ({
+const { enqueueImageDeletionMock, enqueueJobMock } = vi.hoisted(() => ({
+  enqueueImageDeletionMock: vi.fn().mockResolvedValue(undefined),
   enqueueJobMock: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -14,12 +15,14 @@ vi.mock("@recipesage/util/server/general", async (importOriginal) => {
     await importOriginal<typeof import("@recipesage/util/server/general")>();
   return {
     ...actual,
+    enqueueImageDeletion: enqueueImageDeletionMock,
     enqueueJob: enqueueJobMock,
   };
 });
 
 describe("updateDiscoverRecipe", () => {
   beforeEach(() => {
+    enqueueImageDeletionMock.mockClear();
     enqueueJobMock.mockClear();
   });
 
@@ -60,6 +63,40 @@ describe("updateDiscoverRecipe", () => {
             delay: 5000,
           },
         },
+      );
+    });
+
+    test("enqueues only the removed images for deletion", async ({
+      trpc,
+      user,
+    }) => {
+      const keptImage = await createImage(user.id);
+      const removedImage = await createImage(user.id);
+      const recipe = await prisma.discoverRecipe.create({
+        data: {
+          ...discoverRecipeFactory(user.id),
+          discoverRecipeImages: {
+            createMany: {
+              data: [
+                { imageId: keptImage.id, order: 0 },
+                { imageId: removedImage.id, order: 1 },
+              ],
+            },
+          },
+        },
+      });
+
+      await trpc.discover.updateDiscoverRecipe({
+        id: recipe.id,
+        content: discoverRecipeContentFactory(),
+        language: "en",
+        imageIds: [keptImage.id],
+        linkedDiscoverRecipeIds: [],
+      });
+
+      expect(enqueueImageDeletionMock).toHaveBeenCalledWith(
+        [removedImage.id],
+        user.id,
       );
     });
 

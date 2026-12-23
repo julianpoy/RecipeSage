@@ -12,6 +12,7 @@ const DEFAULT_CAPABILITIES: RouterOutputs["users"]["getMyCapabilities"] = {
   expandablePreviews: false,
   assistantMoreMessages: false,
   moreUsageCredits: false,
+  recipeVersionHistory: false,
 };
 
 @Injectable({

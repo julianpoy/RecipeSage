@@ -1,0 +1,14 @@
+ion-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+
+.nutrition-fields {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+
+.pre {
+  white-space: pre-wrap;
+}
