@@ -135,7 +135,7 @@
     "p-limit": "^7.3.3",
     "p-throttle": "^8.1.1",
     "pdfmake": "^0.3.16",
-    "pg": "8.21.0",
+    "pg": "8.23.1",
     "prisma": "^7.10.1",
     "prisma-cursorstream": "^0.4.2",
     "pug": "^3.0.4",
