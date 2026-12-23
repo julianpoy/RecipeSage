@@ -5,6 +5,7 @@ import {
   isRecipeVisibilityEmpty,
   resolveRecipeVisibility,
 } from "./resolveRecipeVisibility";
+import { recipePersonalDetailSql } from "./recipePersonalDetailSql";
 import { recipeVisibilityToSql } from "./recipeVisibilityToSql";
 
 export const getRecipeConstraintsSql = async (
@@ -13,6 +14,7 @@ export const getRecipeConstraintsSql = async (
 ): Promise<Prisma.Sql | null> => {
   const {
     userIds,
+    personalDataUserId,
     folder,
     recipeIds,
     labels: _labels,
@@ -23,6 +25,10 @@ export const getRecipeConstraintsSql = async (
 
   const labels = _labels?.filter((label) => label !== "unlabeled");
   const mustBeUnlabeled = !!_labels?.includes("unlabeled");
+  const labelUserIds = personalDataUserId ? [personalDataUserId] : userIds;
+  const includesOtherUsers = userIds.some(
+    (userId) => userId !== personalDataUserId,
+  );
 
   const visibility = await resolveRecipeVisibility({
     tx,
@@ -44,15 +50,19 @@ export const getRecipeConstraintsSql = async (
   }
 
   if (ratings?.length) {
+    const ratingSql =
+      personalDataUserId && includesOtherUsers
+        ? recipePersonalDetailSql(personalDataUserId, Prisma.sql`rating`)
+        : Prisma.sql`"Recipes".rating`;
     const ors: Prisma.Sql[] = [];
     const numericRatings = ratings.filter(
       (rating): rating is number => rating !== null && Number.isInteger(rating),
     );
     if (numericRatings.length) {
-      ors.push(Prisma.sql`"Recipes".rating = ANY(${numericRatings}::int[])`);
+      ors.push(Prisma.sql`${ratingSql} = ANY(${numericRatings}::int[])`);
     }
     if (ratings.includes(null)) {
-      ors.push(Prisma.sql`"Recipes".rating IS NULL`);
+      ors.push(Prisma.sql`${ratingSql} IS NULL`);
     }
     conditions.push(
       ors.length
@@ -116,7 +126,7 @@ export const getRecipeConstraintsSql = async (
       FROM "Recipe_Labels" rl
       JOIN "Labels" l ON l.id = rl."labelId"
       WHERE rl."recipeId" = "Recipes".id
-        AND l."userId" = ANY(${userIds}::uuid[])
+        AND l."userId" = ANY(${labelUserIds}::uuid[])
     )`);
   }
 
@@ -127,7 +137,7 @@ export const getRecipeConstraintsSql = async (
         FROM "Recipe_Labels" rl
         JOIN "Labels" l ON l.id = rl."labelId"
         WHERE rl."recipeId" = "Recipes".id
-          AND l."userId" = ANY(${userIds}::uuid[])
+          AND l."userId" = ANY(${labelUserIds}::uuid[])
           AND l.title = ${label}
       )`);
     }
@@ -139,7 +149,7 @@ export const getRecipeConstraintsSql = async (
       FROM "Recipe_Labels" rl
       JOIN "Labels" l ON l.id = rl."labelId"
       WHERE rl."recipeId" = "Recipes".id
-        AND l."userId" = ANY(${userIds}::uuid[])
+        AND l."userId" = ANY(${labelUserIds}::uuid[])
         AND l.title = ANY(${labels}::text[])
     )`);
   }

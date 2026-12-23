@@ -110,6 +110,7 @@ model Label {
   labelGroup   LabelGroup?   @relation(fields: [labelGroupId], references: [id], onDelete: SetNull)
   profileItems ProfileItem[]
   recipeLabels RecipeLabel[]
+  recipeShares RecipeShare[]
 
   @@unique([userId, title], map: "Labels_userId_title_uk")
   @@index([userId], map: "labels_user_id")
@@ -406,6 +407,8 @@ model Recipe {
   recipeImages                RecipeImage[]
   recipeLabels                RecipeLabel[]
   recipeLinks                 RecipeLink[]             @relation("RecipeLinks_recipeId")
+  recipePersonalDetails       RecipePersonalDetails[]
+  recipeShares                RecipeShare[]
   recipeVersions              RecipeVersion[]
   linkedByRecipes             RecipeLink[]             @relation("RecipeLinks_linkedRecipeId")
   fromUser                    User?                    @relation("Recipes_fromUserIdToUsers", fields: [fromUserId], references: [id])
@@ -422,6 +425,45 @@ model Recipe {
   @@index([userId, folder, title], map: "recipes_user_folder_title")
   @@index([userId(ops: raw("uuid_ops")), tsv], type: Gin, map: "recipes_user_tsv_idx")
   @@map("Recipes")
+}
+
+model RecipeShare {
+  id              String          @id @default(uuid()) @db.Uuid
+  ownerUserId     String          @db.Uuid
+  recipientUserId String          @db.Uuid
+  type            RecipeShareType
+  recipeId        String?         @db.Uuid
+  labelId         String?         @db.Uuid
+  canEdit         Boolean         @default(false)
+  createdAt       DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
+  ownerUser       User            @relation("RecipeShares_ownerUserIdToUsers", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  recipientUser   User            @relation("RecipeShares_recipientUserIdToUsers", fields: [recipientUserId], references: [id], onDelete: Cascade)
+  recipe          Recipe?         @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  label           Label?          @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@unique([recipientUserId, recipeId])
+  @@unique([recipientUserId, labelId])
+  @@index([ownerUserId, recipientUserId])
+  @@index([recipeId])
+  @@index([labelId])
+  @@map("RecipeShares")
+}
+
+model RecipePersonalDetails {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  recipeId   String    @db.Uuid
+  rating     Int?
+  lastMadeAt DateTime? @db.Date
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe     Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+  @@index([recipeId])
+  @@map("RecipePersonalDetails")
 }
 
 model RecipeVersion {
@@ -839,6 +881,9 @@ model User {
   outgoingRecipes           Recipe[]                   @relation("Recipes_fromUserIdToUsers")
   recipes                   Recipe[]                   @relation("Recipes_userIdToUsers")
   changedRecipeVersions     RecipeVersion[]
+  recipePersonalDetails     RecipePersonalDetails[]
+  incomingRecipeShares      RecipeShare[]              @relation("RecipeShares_recipientUserIdToUsers")
+  outgoingRecipeShares      RecipeShare[]              @relation("RecipeShares_ownerUserIdToUsers")
   sessions                  Session[]
   passwordResetTokens       PasswordResetToken[]
   shoppingListItems         ShoppingListItem[]
@@ -907,6 +952,12 @@ enum JobStatus {
   RUN
   FAIL
   SUCCESS
+}
+
+enum RecipeShareType {
+  ALL_RECIPES
+  LABEL
+  RECIPE
 }
 
 enum RecipeVersionSection {

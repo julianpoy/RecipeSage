@@ -13,6 +13,7 @@ export const getRecipeConstraintsWhere = async (
 ): Promise<Prisma.RecipeWhereInput | null> => {
   const {
     userIds,
+    personalDataUserId,
     folder,
     recipeIds,
     labels: _labels,
@@ -23,6 +24,10 @@ export const getRecipeConstraintsWhere = async (
 
   const labels = _labels?.filter((label) => label !== "unlabeled");
   const mustBeUnlabeled = !!_labels?.includes("unlabeled");
+  const labelUserIds = personalDataUserId ? [personalDataUserId] : userIds;
+  const includesOtherUsers = userIds.some(
+    (userId) => userId !== personalDataUserId,
+  );
 
   const visibility = await resolveRecipeVisibility({
     tx,
@@ -58,11 +63,53 @@ export const getRecipeConstraintsWhere = async (
     const usableRatings = ratings.filter(
       (rating) => rating === null || Number.isInteger(rating),
     );
-    where.AND.push(
-      usableRatings.length
-        ? { OR: usableRatings.map((rating) => ({ rating })) }
-        : { rating: { in: [] } },
-    );
+    const ownerRatingFilter = usableRatings.length
+      ? { OR: usableRatings.map((rating) => ({ rating })) }
+      : { rating: { in: [] } };
+
+    if (personalDataUserId && includesOtherUsers) {
+      const personalRatingFilters: Prisma.RecipeWhereInput[] = [
+        {
+          recipePersonalDetails: {
+            some: {
+              userId: personalDataUserId,
+              rating: {
+                in: usableRatings.filter((rating) => rating !== null),
+              },
+            },
+          },
+        },
+      ];
+      if (usableRatings.includes(null)) {
+        personalRatingFilters.push({
+          recipePersonalDetails: {
+            none: {
+              userId: personalDataUserId,
+              rating: {
+                not: null,
+              },
+            },
+          },
+        });
+      }
+
+      where.AND.push({
+        OR: [
+          {
+            userId: personalDataUserId,
+            ...ownerRatingFilter,
+          },
+          {
+            userId: {
+              not: personalDataUserId,
+            },
+            OR: personalRatingFilters,
+          },
+        ],
+      });
+    } else {
+      where.AND.push(ownerRatingFilter);
+    }
   }
 
   const addNutritionFilter = (
@@ -131,7 +178,7 @@ export const getRecipeConstraintsWhere = async (
         none: {
           label: {
             userId: {
-              in: userIds, // We do this rather than none:{} due to Prisma perf issues...
+              in: labelUserIds, // We do this rather than none:{} due to Prisma perf issues...
             },
           },
         },
@@ -148,7 +195,7 @@ export const getRecipeConstraintsWhere = async (
               some: {
                 label: {
                   userId: {
-                    in: userIds,
+                    in: labelUserIds,
                   },
                   title: label,
                 },
@@ -165,7 +212,7 @@ export const getRecipeConstraintsWhere = async (
         some: {
           label: {
             userId: {
-              in: userIds,
+              in: labelUserIds,
             },
             title: {
               in: labels,

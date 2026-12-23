@@ -71,7 +71,7 @@ describe("updateMyProfile", () => {
             title: "A recipe",
             type: "recipe",
             recipeId: recipe.id,
-            visibility: "friends-only",
+            visibility: "public",
           },
         ],
       });

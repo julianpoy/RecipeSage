@@ -7,6 +7,7 @@ import {
   labelFactory,
   friendshipFactory,
   profileItemFactory,
+  recipeShareFactory,
 } from "../general/factories";
 
 describe("getVisibleLabels", () => {
@@ -79,11 +80,10 @@ describe("getVisibleLabels", () => {
       await prisma.friendship.createMany({
         data: friendshipFactory(owner.id, friendA.id),
       });
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "all-recipes",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
         }),
       });
 
@@ -106,7 +106,7 @@ describe("getVisibleLabels", () => {
       );
     });
 
-    it("excludes a friend's labels when all-recipes is missing and only friends-only profile items exist for non-shared labels", async () => {
+    it("excludes a friend's labels when the friend shares nothing", async () => {
       await prisma.friendship.createMany({
         data: friendshipFactory(owner.id, friendA.id),
       });
@@ -173,11 +173,10 @@ describe("getVisibleLabels", () => {
         },
       });
 
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "label",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
           labelId: veg.id,
         }),
       });
@@ -211,19 +210,17 @@ describe("getVisibleLabels", () => {
         },
       });
 
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "label",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
           labelId: lA.id,
         }),
       });
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "label",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
           labelId: lB.id,
         }),
       });
@@ -253,11 +250,10 @@ describe("getVisibleLabels", () => {
         },
       });
 
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "label",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
           labelId: orphan.id,
         }),
       });
@@ -299,11 +295,10 @@ describe("getVisibleLabels", () => {
         },
       });
 
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "recipe",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
           recipeId: sharedRecipe.id,
         }),
       });
@@ -359,19 +354,17 @@ describe("getVisibleLabels", () => {
         },
       });
 
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "label",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
           labelId: veg.id,
         }),
       });
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "recipe",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
           recipeId: sharedRecipe.id,
         }),
       });
@@ -407,26 +400,23 @@ describe("getVisibleLabels", () => {
         },
       });
 
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "all-recipes",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
         }),
       });
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "label",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
           labelId: lA.id,
         }),
       });
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "recipe",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
           recipeId: sharedRecipe.id,
         }),
       });
@@ -451,11 +441,10 @@ describe("getVisibleLabels", () => {
       });
 
       // friendA: all-recipes
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "all-recipes",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
         }),
       });
       const aL1 = await prisma.label.create({ data: labelFactory(friendA.id) });
@@ -485,11 +474,10 @@ describe("getVisibleLabels", () => {
           recipeLabels: { create: [{ labelId: bUnrelated.id }] },
         },
       });
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendB.id,
-          type: "label",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendB.id,
+          recipientUserId: owner.id,
           labelId: bShared.id,
         }),
       });
@@ -513,11 +501,10 @@ describe("getVisibleLabels", () => {
           recipeLabels: { create: [{ labelId: cOther.id }] },
         },
       });
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendC.id,
-          type: "recipe",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendC.id,
+          recipientUserId: owner.id,
           recipeId: cRecipe.id,
         }),
       });
@@ -581,12 +568,11 @@ describe("getVisibleLabels", () => {
       expect(ids.has(hidden.id)).toBe(false);
     });
 
-    it("excludes a non-friend's friends-only profile items", async () => {
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: stranger.id,
-          type: "all-recipes",
-          visibility: "friends-only",
+    it("ignores a share from a user who is not a friend", async () => {
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: stranger.id,
+          recipientUserId: owner.id,
         }),
       });
       await prisma.label.create({ data: labelFactory(stranger.id) });
@@ -598,11 +584,10 @@ describe("getVisibleLabels", () => {
     });
 
     it("returns nothing for an anonymous viewer when target has no public items", async () => {
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: stranger.id,
-          type: "all-recipes",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: stranger.id,
+          recipientUserId: owner.id,
         }),
       });
       await prisma.label.create({ data: labelFactory(stranger.id) });
@@ -619,11 +604,10 @@ describe("getVisibleLabels", () => {
       await prisma.friendship.createMany({
         data: friendshipFactory(owner.id, friendA.id),
       });
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friendA.id,
-          type: "all-recipes",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
         }),
       });
       const ownL = await prisma.label.create({

@@ -2,8 +2,11 @@ import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import {
   getRecipeConstraintsWhere,
+  getRecipeIdsByLastMadeAt,
   getFriendshipIds,
   convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
+  personalizeRecipeSummaryLites,
+  type RecipeConstraints,
 } from "@recipesage/util/server/db";
 import { TRPCError } from "@trpc/server";
 import {
@@ -74,9 +77,11 @@ export const getRecipes = publicProcedure
       }
     }
 
-    const where = await getRecipeConstraintsWhere({
+    const personalDataUserId = input.userIds ? undefined : ctx.session?.userId;
+    const constraints = {
       sessionUserId: ctx.session?.userId,
       userIds,
+      personalDataUserId,
       friendIds,
       folder: input.folder,
       recipeIds: input.recipeIds,
@@ -84,9 +89,49 @@ export const getRecipes = publicProcedure
       labelIntersection: input.labelIntersection,
       ratings: input.ratings,
       nutritionFilter: input.nutritionFilter,
-    });
+    } satisfies RecipeConstraints;
+
+    const where = await getRecipeConstraintsWhere(constraints);
 
     if (!where) return { recipes: [], totalCount: 0 };
+
+    if (
+      personalDataUserId &&
+      input.includeAllFriends &&
+      input.orderBy === "lastMadeAt"
+    ) {
+      const [totalCount, recipeIds] = await Promise.all([
+        prisma.recipe.count({ where }),
+        getRecipeIdsByLastMadeAt({
+          constraints,
+          userId: personalDataUserId,
+          orderDirection: input.orderDirection,
+          offset: input.offset,
+          limit: input.limit,
+        }),
+      ]);
+      const recipes = await prisma.recipe.findMany({
+        where: {
+          id: {
+            in: recipeIds,
+          },
+        },
+        ...recipeSummaryLite,
+      });
+      const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+
+      return {
+        recipes: await personalizeRecipeSummaryLites(
+          convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+            recipeIds
+              .map((recipeId) => recipesById.get(recipeId))
+              .filter((recipe) => recipe !== undefined),
+          ),
+          personalDataUserId,
+        ),
+        totalCount,
+      };
+    }
 
     const primaryOrderBy: Prisma.RecipeOrderByWithRelationInput =
       input.orderBy === "lastMadeAt"
@@ -104,8 +149,16 @@ export const getRecipes = publicProcedure
       }),
     ]);
 
+    const recipeSummaryLites =
+      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes);
+
     return {
-      recipes: convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes),
+      recipes: personalDataUserId
+        ? await personalizeRecipeSummaryLites(
+            recipeSummaryLites,
+            personalDataUserId,
+          )
+        : recipeSummaryLites,
       totalCount,
     };
   });

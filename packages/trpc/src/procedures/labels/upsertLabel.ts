@@ -8,7 +8,7 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { cleanLabelTitle } from "@recipesage/util/shared";
-import { assertRecipesOwned } from "@recipesage/util/server/trpc";
+import { assertRecipesOwnedOrShared } from "@recipesage/util/server/trpc";
 import { markRecipesForResync } from "@recipesage/util/server/db";
 
 export const upsertLabel = authenticatedProcedure
@@ -110,7 +110,7 @@ export const upsertLabel = authenticatedProcedure
 
         if (input.addToRecipeIds?.length) {
           const recipeIds = new Set(input.addToRecipeIds);
-          await assertRecipesOwned(
+          await assertRecipesOwnedOrShared(
             Array.from(recipeIds),
             ctx.session.userId,
             tx,

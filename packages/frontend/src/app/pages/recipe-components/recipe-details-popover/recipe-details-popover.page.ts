@@ -13,7 +13,11 @@ import {
 import { WakeLockService } from "../../../services/wakelock.service";
 import { CookingToolbarService } from "../../../services/cooking-toolbar.service";
 import { TimerService } from "../../../services/timer.service";
-import type { RecipeSummary, UserPublic } from "@recipesage/prisma";
+import type {
+  RecipeAccessLevel,
+  RecipeSummary,
+  UserPublic,
+} from "@recipesage/prisma";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyStateById } from "../../../utils/createBusyStateById";
 import { preventPopoverBackdropDismissWhileBusy } from "../../../utils/preventPopoverBackdropDismissWhileBusy";
@@ -100,6 +104,10 @@ export class RecipeDetailsPopoverPage {
     required: true,
   })
   recipe!: RecipeSummary;
+  @Input({
+    required: true,
+  })
+  accessLevel!: RecipeAccessLevel;
   @Input({
     required: true,
   })

@@ -45,11 +45,14 @@
         <ion-segment-button value="link">
           {{ "pages.share.byLink" | translate }}
         </ion-segment-button>
-        <ion-segment-button value="text">
-          {{ "pages.share.byText" | translate }}
+        <ion-segment-button value="friends">
+          {{ "pages.share.withFriends" | translate }}
         </ion-segment-button>
         <ion-segment-button value="account">
           {{ "pages.share.byAccount" | translate }}
+        </ion-segment-button>
+        <ion-segment-button value="text">
+          {{ "pages.share.byText" | translate }}
         </ion-segment-button>
         <ion-segment-button value="embed">
           {{ "pages.share.byEmbed" | translate }}
@@ -66,6 +69,17 @@
             [webshareURL]="recipeURL || ''"
             [copyText]="recipeURL || ''"
           ></copy-with-webshare>
+        }
+        @case ("friends") {
+          <div class="ion-padding">
+            <ion-note>
+              {{ "pages.share.withFriends.description" | translate }}
+            </ion-note>
+          </div>
+          <share-with-friends
+            [target]="shareTarget"
+            [recipeLabelIds]="recipeLabelIds"
+          ></share-with-friends>
         }
         @case ("text") {
           <copy-with-webshare

@@ -17,7 +17,10 @@ import {
   convertJobProgress,
   updateJobProgress,
 } from "../../jobs/updateJobProgress";
-import { convertPrismaDateToDatestampNullable } from "../../../db";
+import {
+  convertPrismaDateToDatestampNullable,
+  keepOwnerRecipeLabels,
+} from "../../../db";
 
 const EXPORT_JOB_STEP_COUNT = 1;
 
@@ -64,7 +67,10 @@ export const processExportJob = async (
         batch: Prisma.RecipeGetPayload<typeof recipeSummary>[],
       ) =>
         batch.map((recipe) =>
-          convertPrismaDateToDatestampNullable(recipe, "lastMadeAt"),
+          convertPrismaDateToDatestampNullable(
+            keepOwnerRecipeLabels(recipe),
+            "lastMadeAt",
+          ),
         ),
     },
   );

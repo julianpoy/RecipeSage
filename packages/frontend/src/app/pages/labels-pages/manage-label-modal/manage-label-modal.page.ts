@@ -14,6 +14,7 @@ import { UtilService, RouteMap } from "../../../services/util.service";
 import { TranslateService } from "@ngx-translate/core";
 import type { LabelSummary } from "@recipesage/prisma";
 import { cleanLabelTitle } from "@recipesage/util/shared";
+import { ShareWithFriendsModalPage } from "../../social/share-with-friends-modal/share-with-friends-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
@@ -39,6 +40,7 @@ import {
   folderOpenOutline,
   gitNetworkOutline,
   pricetagOutline,
+  shareSocialOutline,
   trashOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -100,6 +102,7 @@ export class ManageLabelModalPage {
       folderOpenOutline,
       gitNetworkOutline,
       pricetagOutline,
+      shareSocialOutline,
       trashOutline,
     });
     const utilService = this.utilService;
@@ -188,6 +191,17 @@ export class ManageLabelModalPage {
         },
       },
     );
+  }
+
+  async share() {
+    const modal = await this.modalCtrl.create({
+      component: ShareWithFriendsModalPage,
+      componentProps: {
+        target: { type: "LABEL", labelId: this.label.id },
+        title: this.label.title,
+      },
+    });
+    modal.present();
   }
 
   rename() {

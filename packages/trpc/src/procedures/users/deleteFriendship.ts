@@ -5,6 +5,7 @@ import {
   WSBroadcastEventType,
   broadcastWSEventIgnoringErrors,
 } from "@recipesage/util/server/general";
+import { removeRecipeSharesBetweenUsers } from "@recipesage/util/server/db";
 
 export const deleteFriendship = authenticatedProcedure
   .meta({
@@ -24,20 +25,33 @@ export const deleteFriendship = authenticatedProcedure
   )
   .output(z.string())
   .mutation(async ({ input, ctx }): Promise<string> => {
-    await prisma.friendship.deleteMany({
-      where: {
-        OR: [
-          {
-            userId: ctx.session.userId,
-            friendId: input.friendId,
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.friendship.deleteMany({
+          where: {
+            OR: [
+              {
+                userId: ctx.session.userId,
+                friendId: input.friendId,
+              },
+              {
+                userId: input.friendId,
+                friendId: ctx.session.userId,
+              },
+            ],
           },
-          {
-            userId: input.friendId,
-            friendId: ctx.session.userId,
-          },
-        ],
+        });
+
+        await removeRecipeSharesBetweenUsers(
+          ctx.session.userId,
+          input.friendId,
+          tx,
+        );
       },
-    });
+      {
+        timeout: 30000,
+      },
+    );
 
     for (const subscriberId of [ctx.session.userId, input.friendId]) {
       broadcastWSEventIgnoringErrors(

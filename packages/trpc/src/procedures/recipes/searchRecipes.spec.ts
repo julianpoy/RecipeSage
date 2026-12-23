@@ -4,6 +4,7 @@ import {
   labelFactory,
   friendshipFactory,
   profileItemFactory,
+  recipeShareFactory,
 } from "@recipesage/util/server/general";
 import { test, anonymousTrpc, enableProfileForUser } from "../../testutils";
 
@@ -349,11 +350,10 @@ describe("searchRecipes", () => {
       data: friendshipFactory(user.id, user2.id),
     });
     await enableProfileForUser(user2.id);
-    await prisma.profileItem.create({
-      data: profileItemFactory({
-        userId: user2.id,
-        type: "all-recipes",
-        visibility: "friends-only",
+    await prisma.recipeShare.create({
+      data: recipeShareFactory({
+        ownerUserId: user2.id,
+        recipientUserId: user.id,
       }),
     });
     const friendRecipe = await createRecipe(user2.id, {

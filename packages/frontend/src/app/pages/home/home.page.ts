@@ -681,14 +681,6 @@ export class HomePage implements OnDestroy {
       if (!response) return;
 
       this.setLabels(response);
-    } else if (this.isIncludeFriendsEnabled()) {
-      const response =
-        await this.serverActionsService.labels.getAllVisibleLabels({
-          401: () => {},
-        });
-      if (!response) return;
-
-      this.setLabels(response);
     } else {
       const response = await this.serverActionsService.labels.getLabels({
         401: () => {},
@@ -845,9 +837,25 @@ export class HomePage implements OnDestroy {
     return true;
   }
 
+  private async presentNotSharedAlert() {
+    const header = await this.translate
+      .get("pages.home.selectionNotShared.header")
+      .toPromise();
+    const message = await this.translate
+      .get("pages.home.selectionNotShared.message")
+      .toPromise();
+    const okay = await this.translate.get("generic.okay").toPromise();
+
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      buttons: [{ text: okay }],
+    });
+    alert.present();
+  }
+
   async addLabelToSelectedRecipes() {
     if (!this.selectedRecipeIds.length) return;
-    if (await this.blockedBySelectedRecipesFromOtherUsers()) return;
 
     const header = await this.translate
       .get("pages.home.addLabel.header")
@@ -890,10 +898,15 @@ export class HomePage implements OnDestroy {
 
     const labelName = data.values.labelName;
     await this.labelingSelectedRecipes.run(async () => {
-      const response = await this.serverActionsService.labels.upsertLabel({
-        title: labelName.toLowerCase(),
-        addToRecipeIds: this.selectedRecipeIds,
-      });
+      const response = await this.serverActionsService.labels.upsertLabel(
+        {
+          title: labelName.toLowerCase(),
+          addToRecipeIds: this.selectedRecipeIds,
+        },
+        {
+          404: () => this.presentNotSharedAlert(),
+        },
+      );
       if (!response) return;
       await this.resetAndLoadAll();
     });

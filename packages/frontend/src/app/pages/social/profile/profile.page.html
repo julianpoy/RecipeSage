@@ -94,12 +94,14 @@
         </div>
       </div>
       <br />
-      <ion-item lines="none">
-        <ion-icon name="key-outline" slot="start"></ion-icon>
-        <ion-label class="ion-text-wrap">
-          {{ "pages.profile.pinned" | translate }}
-        </ion-label>
-      </ion-item>
+      @if (profileItems.length || !sharedWithMe.length) {
+        <ion-item lines="none">
+          <ion-icon name="key-outline" slot="start"></ion-icon>
+          <ion-label class="ion-text-wrap">
+            {{ "pages.profile.pinned" | translate }}
+          </ion-label>
+        </ion-item>
+      }
       @if (profileItems.length) {
         <ion-list>
           @for (item of profileItems; track item) {
@@ -147,7 +149,56 @@
           }
         </ion-list>
       }
-      @if (!profileItems.length) {
+      @if (sharedWithMe.length) {
+        <br />
+        <ion-item lines="none">
+          <ion-icon name="share-social-outline" slot="start"></ion-icon>
+          <ion-label class="ion-text-wrap">
+            {{ "pages.profile.sharedWithMe" | translate }}
+          </ion-label>
+        </ion-item>
+        <ion-list>
+          @for (recipeShare of sharedWithMe; track recipeShare.id) {
+            <ion-item button (click)="openShared(recipeShare)">
+              @if (recipeShare.recipe) {
+                @if (recipeShare.recipe.recipeImages.length) {
+                  <ion-avatar slot="start">
+                    <img
+                      [src]="
+                        recipeShare.recipe.recipeImages[0].image.location
+                          | resolveStorageLocation
+                      "
+                      alt=""
+                    />
+                  </ion-avatar>
+                }
+                <ion-label class="ion-text-wrap">{{
+                  recipeShare.recipe.title
+                }}</ion-label>
+              } @else if (recipeShare.label) {
+                <ion-icon
+                  class="item-icon"
+                  name="pricetag-outline"
+                  slot="start"
+                ></ion-icon>
+                <ion-label class="ion-text-wrap">{{
+                  recipeShare.label.title
+                }}</ion-label>
+              } @else {
+                <ion-icon
+                  class="item-icon"
+                  name="folder-outline"
+                  slot="start"
+                ></ion-icon>
+                <ion-label class="ion-text-wrap">{{
+                  "pages.sharing.allTheirRecipes" | translate
+                }}</ion-label>
+              }
+            </ion-item>
+          }
+        </ion-list>
+      }
+      @if (!profileItems.length && !sharedWithMe.length) {
         <null-state>
           <ion-icon
             name="bookmarks-outline"
@@ -275,7 +326,7 @@
               @if (incomingFriendship && outgoingFriendship) {
                 <ion-button
                   expand="block"
-                  (click)="deleteFriend()"
+                  (click)="unfriend()"
                   color="danger"
                   [disabled]="addingFriend.busy() || deletingFriend.busy()"
                 >

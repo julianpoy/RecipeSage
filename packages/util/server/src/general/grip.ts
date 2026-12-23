@@ -33,6 +33,7 @@ export enum WSBroadcastEventType {
   JobUpdated = "job:updated",
   MessageReceived = "messages:new",
   FriendshipsUpdated = "friendships:updated",
+  RecipeSharesUpdated = "recipeshares:updated",
 }
 
 type MessageUser = {
@@ -66,6 +67,7 @@ export type WSBroadcastEventData = {
     };
   };
   [WSBroadcastEventType.FriendshipsUpdated]: Record<string, never>;
+  [WSBroadcastEventType.RecipeSharesUpdated]: Record<string, never>;
 };
 
 export const broadcastWSEvent = async function <T extends WSBroadcastEventType>(

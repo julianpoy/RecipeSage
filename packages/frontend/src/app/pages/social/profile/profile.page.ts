@@ -11,6 +11,9 @@ import { TranslateService } from "@ngx-translate/core";
 
 import { IS_SELFHOST } from "../../../../environments/environment";
 
+import type { RecipeShareSummary } from "@recipesage/prisma";
+import { RemoveFriendService } from "../../../services/remove-friend.service";
+import { getRecipeSharePath } from "../../../utils/getRecipeSharePath";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
@@ -104,6 +107,7 @@ export class ProfilePage {
   popoverCtrl = inject(PopoverController);
   blockAndReportUserService = inject(BlockAndReportUserService);
   websocketService = inject(WebsocketService);
+  private removeFriendService = inject(RemoveFriendService);
   events = inject(EventService);
 
   defaultBackHref: string = RouteMap.PeoplePage.getPath();
@@ -114,6 +118,7 @@ export class ProfilePage {
   handle: string = "";
   profile?: RouterOutputs["users"]["getUserProfileByHandle"];
   profileItems: RouterOutputs["users"]["getVisibleUserProfileItems"] = [];
+  sharedWithMe: RecipeShareSummary[] = [];
   publishedRecipes: RouterOutputs["discover"]["getDiscoverRecipesByAuthor"]["recipes"] =
     [];
   incomingFriendship = false;
@@ -186,6 +191,7 @@ export class ProfilePage {
       this.profile = undefined;
       this.publishedRecipes = [];
       this.profileItems = [];
+      this.sharedWithMe = [];
       this.incomingFriendship = false;
       this.outgoingFriendship = false;
       this.isBlockedByMe = false;
@@ -198,6 +204,10 @@ export class ProfilePage {
 
     this.websocketService.on(
       "friendships:updated",
+      this.loadFriendshipStateAndProfileItems,
+    );
+    this.websocketService.on(
+      "recipeshares:updated",
       this.loadFriendshipStateAndProfileItems,
     );
     this.websocketService.on(
@@ -216,6 +226,10 @@ export class ProfilePage {
       this.loadFriendshipStateAndProfileItems,
     );
     this.websocketService.off(
+      "recipeshares:updated",
+      this.loadFriendshipStateAndProfileItems,
+    );
+    this.websocketService.off(
       "connected",
       this.loadFriendshipStateAndProfileItems,
     );
@@ -229,12 +243,13 @@ export class ProfilePage {
     const profileId = this.profile?.id;
     if (!profileId) return;
 
-    const [friends, blockedUsers, items] = await Promise.all([
+    const [friends, blockedUsers, items, recipeShares] = await Promise.all([
       this.serverActionsService.users.getMyFriends(),
       this.serverActionsService.users.getMyBlockedUsers(),
       this.serverActionsService.users.getVisibleUserProfileItems({
         userId: profileId,
       }),
+      this.serverActionsService.recipeShares.getRecipeShares(),
     ]);
     if (this.profile?.id !== profileId) return;
 
@@ -245,7 +260,18 @@ export class ProfilePage {
       );
     }
     if (items) this.profileItems = items;
+    this.applyRecipeShares(recipeShares, profileId);
   };
+
+  private applyRecipeShares(
+    recipeShares: RouterOutputs["recipeShares"]["getRecipeShares"] | undefined,
+    profileId: string,
+  ) {
+    this.sharedWithMe =
+      recipeShares?.sharedWithMe.filter(
+        (recipeShare) => recipeShare.ownerUser.id === profileId,
+      ) ?? [];
+  }
 
   applyFriendshipState(
     friends: RouterOutputs["users"]["getMyFriends"] | undefined,
@@ -276,22 +302,26 @@ export class ProfilePage {
     if (!profileResponse) return;
 
     const loggedIn = this.isLoggedIn();
-    const [items, friends, blockedUsers, publishedRecipes] = await Promise.all([
-      this.serverActionsService.users.getVisibleUserProfileItems({
-        userId: profileResponse.id,
-      }),
-      loggedIn
-        ? this.serverActionsService.users.getMyFriends()
-        : Promise.resolve(undefined),
-      loggedIn
-        ? this.serverActionsService.users.getMyBlockedUsers()
-        : Promise.resolve(undefined),
-      this.enableDiscover
-        ? this.serverActionsService.discover.getDiscoverRecipesByAuthor({
-            authorId: profileResponse.id,
-          })
-        : Promise.resolve(undefined),
-    ]);
+    const [items, friends, blockedUsers, recipeShares, publishedRecipes] =
+      await Promise.all([
+        this.serverActionsService.users.getVisibleUserProfileItems({
+          userId: profileResponse.id,
+        }),
+        loggedIn
+          ? this.serverActionsService.users.getMyFriends()
+          : Promise.resolve(undefined),
+        loggedIn
+          ? this.serverActionsService.users.getMyBlockedUsers()
+          : Promise.resolve(undefined),
+        loggedIn
+          ? this.serverActionsService.recipeShares.getRecipeShares()
+          : Promise.resolve(undefined),
+        this.enableDiscover
+          ? this.serverActionsService.discover.getDiscoverRecipesByAuthor({
+              authorId: profileResponse.id,
+            })
+          : Promise.resolve(undefined),
+      ]);
 
     this.profile = profileResponse;
     this.profileItems = items ?? [];
@@ -301,6 +331,7 @@ export class ProfilePage {
     );
 
     this.applyFriendshipState(friends, profileResponse.id);
+    this.applyRecipeShares(recipeShares, profileResponse.id);
   }
 
   isMyProfile(): boolean {
@@ -337,6 +368,10 @@ export class ProfilePage {
     } else if (item.type === "recipe" && item.recipe) {
       this.navCtrl.navigateForward(RouteMap.RecipePage.getPath(item.recipe.id));
     }
+  }
+
+  openShared(recipeShare: RecipeShareSummary) {
+    this.navCtrl.navigateForward(getRecipeSharePath(recipeShare));
   }
 
   openDiscoverRecipe(
@@ -379,6 +414,16 @@ export class ProfilePage {
     tst.present();
 
     this.load();
+  }
+
+  async unfriend() {
+    if (!this.profile) return;
+    if (
+      !(await this.removeFriendService.confirmRemoveFriend(this.profile.name))
+    ) {
+      return;
+    }
+    await this.deleteFriend();
   }
 
   async deleteFriend() {

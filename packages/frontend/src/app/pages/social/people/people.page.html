@@ -44,6 +44,12 @@
             <ion-badge slot="end">{{ inboxCount }}</ion-badge>
           }
         </ion-item>
+        <ion-item button (click)="goToSharing()">
+          <ion-avatar slot="start" class="icon-avatar">
+            <ion-icon name="share-social-outline"></ion-icon>
+          </ion-avatar>
+          <ion-label>{{ "pages.people.sharing" | translate }}</ion-label>
+        </ion-item>
         @if (showBlockedUsersItem) {
           <ion-item button (click)="goToBlockedUsers()">
             <ion-avatar slot="start" class="icon-avatar">
@@ -144,9 +150,7 @@
                 <ion-button
                   slot="end"
                   color="danger"
-                  (click)="
-                    $event.stopPropagation(); deleteFriend(friendship.id)
-                  "
+                  (click)="$event.stopPropagation(); unfriend(friendship)"
                   [disabled]="isUpdatingFriend(friendship.id)"
                 >
                   @if (removingFriend.isBusy(friendship.id)) {

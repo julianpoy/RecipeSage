@@ -2,7 +2,10 @@ import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { markRecipesForResync } from "@recipesage/util/server/db";
+import {
+  markRecipesForResync,
+  removeLostRecipeAccess,
+} from "@recipesage/util/server/db";
 
 export const mergeLabels = authenticatedProcedure
   .meta({
@@ -109,11 +112,30 @@ export const mergeLabels = authenticatedProcedure
           },
         });
 
+        const recipeShares = await tx.recipeShare.findMany({
+          where: {
+            labelId: input.sourceId,
+          },
+          select: {
+            recipientUserId: true,
+          },
+        });
+
         await tx.label.deleteMany({
           where: {
             id: input.sourceId,
           },
         });
+
+        await removeLostRecipeAccess(
+          {
+            ownerUserId: ctx.session.userId,
+            recipientUserIds: recipeShares.map(
+              (recipeShare) => recipeShare.recipientUserId,
+            ),
+          },
+          tx,
+        );
       },
       {
         timeout: 30000,

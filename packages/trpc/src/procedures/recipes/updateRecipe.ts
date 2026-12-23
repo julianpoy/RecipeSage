@@ -9,13 +9,17 @@ import {
 } from "@recipesage/util/server/capabilities";
 import { Capabilities } from "@recipesage/util/shared";
 import {
+  getAccessToRecipe,
   getFriendshipIds,
+  hasRecipeContentChanged,
   markRecipesForResync,
   enqueueImageDeletionByOwner,
   getRecipeWithImageIds,
   lockRecipe,
+  removeLostRecipeAccess,
   saveRecipeVersionIfChanged,
   shouldSaveRecipeVersion,
+  type RecipeVersionContent,
 } from "@recipesage/util/server/db";
 
 export const updateRecipe = authenticatedProcedure
@@ -70,6 +74,12 @@ export const updateRecipe = authenticatedProcedure
       nutritionIron: z.number().min(0).nullable().optional(),
       nutritionPotassium: z.number().min(0).nullable().optional(),
       nutritionOtherDetails: z.string().nullable().optional(),
+      expectedUpdatedAt: z.iso
+        .datetime()
+        .optional()
+        .describe(
+          "The updatedAt of the recipe when it was loaded for editing. The update is rejected with a conflict if the recipe content was changed since then.",
+        ),
     }),
   )
   .output(
@@ -79,7 +89,8 @@ export const updateRecipe = authenticatedProcedure
   )
   .mutation(async ({ ctx, input }) => {
     const hasPropertyToUpdate = Object.entries(input).some(
-      ([key, value]) => key !== "id" && value !== undefined,
+      ([key, value]) =>
+        key !== "id" && key !== "expectedUpdatedAt" && value !== undefined,
     );
     if (!hasPropertyToUpdate) {
       throw new TRPCError({
@@ -88,19 +99,71 @@ export const updateRecipe = authenticatedProcedure
       });
     }
 
-    const initialRecipe = await prisma.recipe.findUnique({
-      where: {
-        id: input.id,
-        userId: ctx.session.userId,
-      },
-      include: {
-        recipeImages: true,
-      },
-    });
-    if (!initialRecipe) {
+    const [accessLevel, initialRecipe] = await Promise.all([
+      getAccessToRecipe(ctx.session.userId, input.id),
+      prisma.recipe.findUnique({
+        where: {
+          id: input.id,
+        },
+        include: {
+          recipeImages: true,
+        },
+      }),
+    ]);
+    if (!initialRecipe || accessLevel === "none") {
       throw new TRPCError({
         message: "Recipe not found",
         code: "NOT_FOUND",
+      });
+    }
+
+    const isOwner = accessLevel === "owner";
+    const contentChanges = {
+      title: input.title,
+      description: input.description,
+      yield: input.yield,
+      activeTime: input.activeTime,
+      totalTime: input.totalTime,
+      source: input.source,
+      url: input.url,
+      notes: input.notes,
+      ingredients: input.ingredients,
+      instructions: input.instructions,
+      nutritionServingSize: input.nutritionServingSize,
+      nutritionCalories: input.nutritionCalories,
+      nutritionTotalFat: input.nutritionTotalFat,
+      nutritionSaturatedFat: input.nutritionSaturatedFat,
+      nutritionTransFat: input.nutritionTransFat,
+      nutritionPolyunsaturatedFat: input.nutritionPolyunsaturatedFat,
+      nutritionMonounsaturatedFat: input.nutritionMonounsaturatedFat,
+      nutritionCholesterol: input.nutritionCholesterol,
+      nutritionSodium: input.nutritionSodium,
+      nutritionTotalCarbs: input.nutritionTotalCarbs,
+      nutritionDietaryFiber: input.nutritionDietaryFiber,
+      nutritionTotalSugars: input.nutritionTotalSugars,
+      nutritionAddedSugars: input.nutritionAddedSugars,
+      nutritionProtein: input.nutritionProtein,
+      nutritionVitaminD: input.nutritionVitaminD,
+      nutritionCalcium: input.nutritionCalcium,
+      nutritionIron: input.nutritionIron,
+      nutritionPotassium: input.nutritionPotassium,
+      nutritionOtherDetails: input.nutritionOtherDetails,
+    } satisfies Partial<RecipeVersionContent>;
+
+    const hasContentInput =
+      input.imageIds !== undefined ||
+      input.linkedRecipeIds !== undefined ||
+      Object.values(contentChanges).some((value) => value !== undefined);
+    if (accessLevel === "viewer" && hasContentInput) {
+      throw new TRPCError({
+        message: "You can view this recipe, but you can't change it",
+        code: "FORBIDDEN",
+      });
+    }
+    if (!isOwner && input.folder !== undefined) {
+      throw new TRPCError({
+        message: "Only the owner of a recipe can move it",
+        code: "FORBIDDEN",
       });
     }
 
@@ -207,6 +270,10 @@ export const updateRecipe = authenticatedProcedure
       }
     }
 
+    const lastMadeAt = input.lastMadeAt
+      ? new Date(input.lastMadeAt)
+      : input.lastMadeAt;
+
     const shouldSaveVersion = await shouldSaveRecipeVersion({
       editorUserId: ctx.session.userId,
       ownerUserId: initialRecipe.userId,
@@ -215,37 +282,49 @@ export const updateRecipe = authenticatedProcedure
     const { id, possiblyUnusedImageIds } = await prisma.$transaction(
       async (tx) => {
         await lockRecipe(input.id, tx);
-        const previousRecipeImages = await tx.recipeImage.findMany({
-          where: {
-            recipeId: input.id,
-          },
-          select: {
-            imageId: true,
-          },
-        });
+        const previousRecipe = await getRecipeWithImageIds(input.id, tx);
         const removedImageIds = recipeImages
-          ? previousRecipeImages
-              .map((recipeImage) => recipeImage.imageId)
-              .filter(
-                (imageId) =>
-                  !recipeImages.some(
-                    (recipeImage) => recipeImage.imageId === imageId,
-                  ),
-              )
+          ? previousRecipe.imageIds.filter(
+              (imageId) =>
+                !recipeImages.some(
+                  (recipeImage) => recipeImage.imageId === imageId,
+                ),
+            )
           : [];
-        const previousRecipe = shouldSaveVersion
-          ? await getRecipeWithImageIds(input.id, tx)
-          : null;
+
+        const currentLinkedIds =
+          input.linkedRecipeIds ?? Array.from(existingLinkedRecipeIds);
+        const linkedRecipeIdsToRemove = Array.from(
+          existingLinkedRecipeIds,
+        ).filter((id) => !currentLinkedIds.includes(id));
+        const linkedRecipeIdsToAdd = currentLinkedIds.filter(
+          (id) => !existingLinkedRecipeIds.has(id),
+        );
+
+        const isContentChanged =
+          linkedRecipeIdsToRemove.length > 0 ||
+          linkedRecipeIdsToAdd.length > 0 ||
+          hasRecipeContentChanged(
+            previousRecipe,
+            contentChanges,
+            recipeImages?.map((recipeImage) => recipeImage.imageId),
+          );
+        if (
+          isContentChanged &&
+          input.expectedUpdatedAt &&
+          new Date(input.expectedUpdatedAt).getTime() !==
+            previousRecipe.updatedAt.getTime()
+        ) {
+          throw new TRPCError({
+            message:
+              "Someone else changed this recipe while you were editing it",
+            code: "CONFLICT",
+          });
+        }
+        const isMoved =
+          input.folder !== undefined && input.folder !== previousRecipe.folder;
 
         if (input.linkedRecipeIds !== undefined) {
-          const currentLinkedIds = input.linkedRecipeIds;
-          const linkedRecipeIdsToRemove = Array.from(
-            existingLinkedRecipeIds,
-          ).filter((id) => !currentLinkedIds.includes(id));
-          const linkedRecipeIdsToAdd = currentLinkedIds.filter(
-            (id) => !existingLinkedRecipeIds.has(id),
-          );
-
           await tx.recipeLink.deleteMany({
             where: {
               OR: [
@@ -286,10 +365,38 @@ export const updateRecipe = authenticatedProcedure
           }
         }
 
+        const removedSharedLabels = recipeLabels
+          ? await tx.recipeLabel.findMany({
+              where: {
+                recipeId: input.id,
+                label: {
+                  userId: ctx.session.userId,
+                },
+                labelId: {
+                  notIn: recipeLabels.map((recipeLabel) => recipeLabel.labelId),
+                },
+              },
+              select: {
+                label: {
+                  select: {
+                    recipeShares: {
+                      select: {
+                        recipientUserId: true,
+                      },
+                    },
+                  },
+                },
+              },
+            })
+          : [];
+
         if (recipeLabels) {
           await tx.recipeLabel.deleteMany({
             where: {
               recipeId: input.id,
+              label: {
+                userId: ctx.session.userId,
+              },
             },
           });
         }
@@ -307,42 +414,12 @@ export const updateRecipe = authenticatedProcedure
             id: input.id,
           },
           data: {
-            title: input.title,
-            userId: ctx.session.userId,
-            updatedAt: new Date(),
-            description: input.description,
-            yield: input.yield,
-            activeTime: input.activeTime,
-            totalTime: input.totalTime,
-            source: input.source,
-            url: input.url,
-            notes: input.notes,
-            ingredients: input.ingredients,
-            instructions: input.instructions,
-            rating: input.rating,
-            nutritionServingSize: input.nutritionServingSize,
-            nutritionCalories: input.nutritionCalories,
-            nutritionTotalFat: input.nutritionTotalFat,
-            nutritionSaturatedFat: input.nutritionSaturatedFat,
-            nutritionTransFat: input.nutritionTransFat,
-            nutritionPolyunsaturatedFat: input.nutritionPolyunsaturatedFat,
-            nutritionMonounsaturatedFat: input.nutritionMonounsaturatedFat,
-            nutritionCholesterol: input.nutritionCholesterol,
-            nutritionSodium: input.nutritionSodium,
-            nutritionTotalCarbs: input.nutritionTotalCarbs,
-            nutritionDietaryFiber: input.nutritionDietaryFiber,
-            nutritionTotalSugars: input.nutritionTotalSugars,
-            nutritionAddedSugars: input.nutritionAddedSugars,
-            nutritionProtein: input.nutritionProtein,
-            nutritionVitaminD: input.nutritionVitaminD,
-            nutritionCalcium: input.nutritionCalcium,
-            nutritionIron: input.nutritionIron,
-            nutritionPotassium: input.nutritionPotassium,
-            nutritionOtherDetails: input.nutritionOtherDetails,
+            ...contentChanges,
+            updatedAt: isContentChanged || isMoved ? new Date() : undefined,
+            syncUpdatedAt: new Date(),
             folder: input.folder,
-            lastMadeAt: input.lastMadeAt
-              ? new Date(input.lastMadeAt)
-              : input.lastMadeAt,
+            rating: isOwner ? input.rating : undefined,
+            lastMadeAt: isOwner ? lastMadeAt : undefined,
             recipeLabels: recipeLabels
               ? {
                   createMany: {
@@ -360,6 +437,45 @@ export const updateRecipe = authenticatedProcedure
           },
         });
 
+        if (
+          !isOwner &&
+          (input.rating !== undefined || lastMadeAt !== undefined)
+        ) {
+          await tx.recipePersonalDetails.upsert({
+            where: {
+              userId_recipeId: {
+                userId: ctx.session.userId,
+                recipeId: input.id,
+              },
+            },
+            create: {
+              userId: ctx.session.userId,
+              recipeId: input.id,
+              rating: input.rating,
+              lastMadeAt,
+            },
+            update: {
+              rating: input.rating,
+              lastMadeAt,
+            },
+          });
+        }
+
+        if (isOwner && removedSharedLabels.length) {
+          await removeLostRecipeAccess(
+            {
+              ownerUserId: ctx.session.userId,
+              recipientUserIds: removedSharedLabels.flatMap(({ label }) =>
+                label.recipeShares.map(
+                  (recipeShare) => recipeShare.recipientUserId,
+                ),
+              ),
+              recipeIds: [input.id],
+            },
+            tx,
+          );
+        }
+
         await markRecipesForResync(
           {
             id: {
@@ -372,7 +488,7 @@ export const updateRecipe = authenticatedProcedure
           tx,
         );
 
-        const { possiblyUnusedImageIds } = previousRecipe
+        const { possiblyUnusedImageIds } = shouldSaveVersion
           ? await saveRecipeVersionIfChanged(
               { previousRecipe, changedByUserId: ctx.session.userId },
               tx,

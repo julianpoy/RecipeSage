@@ -4,6 +4,7 @@ import {
   convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
   getFriendshipIds,
   findRecipesByIngredients,
+  personalizeRecipeSummaryLites,
 } from "@recipesage/util/server/db";
 import { sortRecipeImages } from "@recipesage/util/server/general";
 import { TRPCError } from "@trpc/server";
@@ -91,10 +92,18 @@ export const searchRecipesByIngredients = publicProcedure
       ...recipeSummaryLite,
     });
 
+    const personalDataUserId = input.userIds ? undefined : ctx.session?.userId;
+    const recipeSummaryLites =
+      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes);
+    const visibleRecipes = personalDataUserId
+      ? await personalizeRecipeSummaryLites(
+          recipeSummaryLites,
+          personalDataUserId,
+          prismaReplica,
+        )
+      : recipeSummaryLites;
     const recipesById = new Map(
-      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes).map(
-        (recipe) => [recipe.id, recipe],
-      ),
+      visibleRecipes.map((recipe) => [recipe.id, recipe]),
     );
 
     const results = matches.flatMap((match) => {

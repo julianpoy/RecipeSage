@@ -8,7 +8,7 @@ import {
   getRecipeWithImageIds,
   lockRecipe,
   markRecipesForResync,
-  recipeVersionAccessWhere,
+  getEditableRecipeWhere,
   saveRecipeVersionIfChanged,
   type RecipeVersionContent,
 } from "@recipesage/util/server/db";
@@ -37,7 +37,7 @@ export const restoreRecipeVersion = authenticatedProcedure
     const version = await prisma.recipeVersion.findUnique({
       where: {
         id: input.id,
-        recipe: recipeVersionAccessWhere(ctx.session.userId),
+        recipe: await getEditableRecipeWhere(ctx.session.userId),
       },
       ...recipeVersionSummary,
     });

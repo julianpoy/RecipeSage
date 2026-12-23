@@ -58,6 +58,7 @@ import {
 } from "../../../modals/scale-recipe/scale-recipe.component";
 import { System } from "@recipesage/unitz-ts";
 import type { RecipeSummary, RecipeSummaryLite } from "@recipesage/prisma";
+import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { Title } from "@angular/platform-browser";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
@@ -187,7 +188,7 @@ export class RecipePage implements OnDestroy {
     },
   );
   recipeStatus = this.recipeQuery.status;
-  recipe: RecipeSummary | null = null;
+  recipe: RouterOutputs["recipes"]["getRecipe"] | null = null;
   private isActive = false;
   deleting = createBusyState();
   cloning = createBusyState();
@@ -296,7 +297,7 @@ export class RecipePage implements OnDestroy {
     ]);
   }
 
-  private processRecipe(recipe: RecipeSummary) {
+  private processRecipe(recipe: RouterOutputs["recipes"]["getRecipe"]) {
     this.recipe = recipe;
     this.linkedRecipes =
       "recipeLinks" in recipe
@@ -347,8 +348,14 @@ export class RecipePage implements OnDestroy {
     return !!this.recipe && this.recipe.userId === this.me()?.id;
   }
 
+  get hasOwnLabels() {
+    return (
+      this.isOwner || (!!this.recipe && this.recipe.accessLevel !== "none")
+    );
+  }
+
   openLabel(labelTitle: string) {
-    if (!this.isOwner) return;
+    if (!this.hasOwnLabels) return;
 
     this.navCtrl.navigateForward(
       RouteMap.HomePage.getPath("main", { selectedLabels: [labelTitle] }),
@@ -391,6 +398,7 @@ export class RecipePage implements OnDestroy {
       component: RecipeDetailsPopoverPage,
       componentProps: {
         recipe: this.recipe,
+        accessLevel: this.recipe.accessLevel,
         me: this.me(),
         isLoggedIn: this.isLoggedIn,
         runAction: (action: RecipeDetailsPopoverStayOpenAction) =>

@@ -10,6 +10,8 @@ import { TranslateService } from "@ngx-translate/core";
 
 import { IS_SELFHOST } from "../../../../environments/environment";
 
+import type { UserPublic } from "@recipesage/prisma";
+import { RemoveFriendService } from "../../../services/remove-friend.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventName, EventService } from "../../../services/event.service";
@@ -50,6 +52,7 @@ import {
   peopleOutline,
   personCircleOutline,
   searchOutline,
+  shareSocialOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
@@ -95,6 +98,7 @@ export class PeoplePage {
       peopleOutline,
       personCircleOutline,
       searchOutline,
+      shareSocialOutline,
     });
 
     if (this.router.currentNavigation()?.extras.state?.showBack) {
@@ -111,6 +115,7 @@ export class PeoplePage {
   utilService = inject(UtilService);
   serverActionsService = inject(ServerActionsService);
   websocketService = inject(WebsocketService);
+  private removeFriendService = inject(RemoveFriendService);
   events = inject(EventService);
 
   isNativeIOS = IS_NATIVE_IOS;
@@ -205,6 +210,10 @@ export class PeoplePage {
     this.navCtrl.navigateForward(RouteMap.HomePage.getPath("inbox"));
   }
 
+  goToSharing() {
+    this.navCtrl.navigateForward(RouteMap.SharingPage.getPath());
+  }
+
   goToBlockedUsers() {
     this.navCtrl.navigateForward(RouteMap.BlockedUsersPage.getPath());
   }
@@ -266,6 +275,13 @@ export class PeoplePage {
       this.serverActionsService.users.createFriendship({ friendId }),
     );
     this.load();
+  }
+
+  async unfriend(friend: UserPublic) {
+    if (!(await this.removeFriendService.confirmRemoveFriend(friend.name))) {
+      return;
+    }
+    await this.deleteFriend(friend.id);
   }
 
   async deleteFriend(friendId: string) {

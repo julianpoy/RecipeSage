@@ -21,7 +21,11 @@ vi.mock("@recipesage/prisma", () => ({
   },
 }));
 
-vi.mock("@recipesage/util/server/db", () => ({}));
+vi.mock("@recipesage/util/server/db", () => ({
+  keepOwnerRecipeLabels: <T>(recipe: T) => recipe,
+  getSharedRecipeIds: async () => new Set(),
+  getRecipePersonalDetailsById: async () => new Map(),
+}));
 
 vi.mock("@recipesage/util/server/general", () => ({
   validateSession: (...args: unknown[]) => validateSessionMock(...args),

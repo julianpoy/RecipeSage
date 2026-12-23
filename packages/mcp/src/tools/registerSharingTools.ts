@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  PROFILE_ITEM_TYPES,
-  PROFILE_ITEM_VISIBILITIES,
-  type UserPublic,
-} from "@recipesage/prisma";
+import { PROFILE_ITEM_TYPES, type UserPublic } from "@recipesage/prisma";
 import type { McpToolContext } from "../McpToolContext";
 import { McpToolError } from "../McpToolError";
 import { runMcpTool } from "../runMcpTool";
@@ -174,7 +170,6 @@ export const registerSharingTools = (context: McpToolContext) => {
           profileItems: profileItems.map((profileItem) => ({
             title: profileItem.title,
             type: profileItem.type,
-            visibility: profileItem.visibility,
             recipeId: profileItem.recipe?.id ?? null,
             labelId: profileItem.label?.id ?? null,
           })),
@@ -208,11 +203,6 @@ export const registerSharingTools = (context: McpToolContext) => {
             z.object({
               title: z.string().trim().min(1).max(254),
               type: z.enum(PROFILE_ITEM_TYPES),
-              visibility: z
-                .enum(PROFILE_ITEM_VISIBILITIES)
-                .describe(
-                  '"public" shows the item to everyone, "friends-only" only to friends',
-                ),
               recipeId: z
                 .uuid()
                 .optional()
@@ -237,7 +227,10 @@ export const registerSharingTools = (context: McpToolContext) => {
           name: args.name,
           handle: args.handle,
           enableProfile: args.enableProfile,
-          profileItems: args.profileItems,
+          profileItems: args.profileItems?.map((profileItem) => ({
+            ...profileItem,
+            visibility: "public",
+          })),
         });
 
         return {

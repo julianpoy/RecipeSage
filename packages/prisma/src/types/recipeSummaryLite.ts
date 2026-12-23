@@ -27,6 +27,7 @@ export const recipeSummaryLite = {
       select: {
         label: {
           select: {
+            userId: true,
             title: true,
           },
         },
@@ -81,6 +82,7 @@ export const recipeSummaryLiteSchema = z.object({
   recipeLabels: z.array(
     z.object({
       label: z.object({
+        userId: z.uuid(),
         title: z.string(),
       }),
     }),

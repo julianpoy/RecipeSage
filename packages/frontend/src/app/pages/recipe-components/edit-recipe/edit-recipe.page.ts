@@ -47,6 +47,7 @@ import type {
   RecipeSummaryLite,
   StandardizedRecipeImportEntryForWeb,
 } from "@recipesage/prisma";
+import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import {
   SelectableItem,
@@ -171,7 +172,7 @@ export class EditRecipePage {
   recipeId?: string;
   originalTitle?: string;
   // TODO: Clean this up
-  fullRecipe?: RecipeSummary;
+  fullRecipe?: RouterOutputs["recipes"]["getRecipe"];
   recipe: Partial<RecipeSummary> = {
     title: "",
     description: "",
@@ -975,63 +976,113 @@ export class EditRecipePage {
     return response;
   }
 
-  async _update(id: string, title: string) {
-    const response = await this.serverActionsService.recipes.updateRecipe({
-      id,
-      title,
-      description: this.recipe.description || "",
-      yield: this.recipe.yield || "",
-      activeTime: this.recipe.activeTime || "",
-      totalTime: this.recipe.totalTime || "",
-      source: this.recipe.source || "",
-      url: this.recipe.url || "",
-      notes: this.recipe.notes || "",
-      ingredients: this.recipe.ingredients || "",
-      instructions: this.recipe.instructions || "",
-      rating: this.recipe.rating || null,
-      folder: "main",
-      imageIds: this.images.map((image) => image.id),
-      labelIds: this.selectedLabels.map((label) => label.id),
-      lastMadeAt: this.recipe.lastMadeAt || null,
-      linkedRecipeIds: this.selectedLinkedRecipes.map((recipe) => recipe.id),
-      nutritionServingSize: this.recipe.nutritionServingSize || null,
-      nutritionCalories: this.toNutritionNumber(this.recipe.nutritionCalories),
-      nutritionTotalFat: this.toNutritionNumber(this.recipe.nutritionTotalFat),
-      nutritionSaturatedFat: this.toNutritionNumber(
-        this.recipe.nutritionSaturatedFat,
-      ),
-      nutritionTransFat: this.toNutritionNumber(this.recipe.nutritionTransFat),
-      nutritionPolyunsaturatedFat: this.toNutritionNumber(
-        this.recipe.nutritionPolyunsaturatedFat,
-      ),
-      nutritionMonounsaturatedFat: this.toNutritionNumber(
-        this.recipe.nutritionMonounsaturatedFat,
-      ),
-      nutritionCholesterol: this.toNutritionNumber(
-        this.recipe.nutritionCholesterol,
-      ),
-      nutritionSodium: this.toNutritionNumber(this.recipe.nutritionSodium),
-      nutritionTotalCarbs: this.toNutritionNumber(
-        this.recipe.nutritionTotalCarbs,
-      ),
-      nutritionDietaryFiber: this.toNutritionNumber(
-        this.recipe.nutritionDietaryFiber,
-      ),
-      nutritionTotalSugars: this.toNutritionNumber(
-        this.recipe.nutritionTotalSugars,
-      ),
-      nutritionAddedSugars: this.toNutritionNumber(
-        this.recipe.nutritionAddedSugars,
-      ),
-      nutritionProtein: this.toNutritionNumber(this.recipe.nutritionProtein),
-      nutritionVitaminD: this.toNutritionNumber(this.recipe.nutritionVitaminD),
-      nutritionCalcium: this.toNutritionNumber(this.recipe.nutritionCalcium),
-      nutritionIron: this.toNutritionNumber(this.recipe.nutritionIron),
-      nutritionPotassium: this.toNutritionNumber(
-        this.recipe.nutritionPotassium,
-      ),
-      nutritionOtherDetails: this.recipe.nutritionOtherDetails || null,
+  get canEditContent() {
+    return this.fullRecipe?.accessLevel !== "viewer";
+  }
+
+  private get isOwner() {
+    return !this.fullRecipe || this.fullRecipe.accessLevel === "owner";
+  }
+
+  private async presentChangedByOthersAlert() {
+    const header = await this.translate
+      .get("pages.editRecipe.changedElsewhere.header")
+      .toPromise();
+    const message = await this.translate
+      .get("pages.editRecipe.changedElsewhere.message")
+      .toPromise();
+    const okay = await this.translate.get("generic.okay").toPromise();
+
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      buttons: [{ text: okay }],
     });
+    alert.present();
+  }
+
+  private _updatePersonalDetails(id: string) {
+    return this.serverActionsService.recipes.updateRecipe({
+      id,
+      rating: this.recipe.rating || null,
+      lastMadeAt: this.recipe.lastMadeAt || null,
+      labelIds: this.selectedLabels.map((label) => label.id),
+    });
+  }
+
+  async _update(id: string, title: string) {
+    if (!this.canEditContent) return this._updatePersonalDetails(id);
+
+    const response = await this.serverActionsService.recipes.updateRecipe(
+      {
+        id,
+        expectedUpdatedAt: this.fullRecipe?.updatedAt.toISOString(),
+        title,
+        description: this.recipe.description || "",
+        yield: this.recipe.yield || "",
+        activeTime: this.recipe.activeTime || "",
+        totalTime: this.recipe.totalTime || "",
+        source: this.recipe.source || "",
+        url: this.recipe.url || "",
+        notes: this.recipe.notes || "",
+        ingredients: this.recipe.ingredients || "",
+        instructions: this.recipe.instructions || "",
+        rating: this.recipe.rating || null,
+        folder: this.isOwner ? "main" : undefined,
+        imageIds: this.images.map((image) => image.id),
+        labelIds: this.selectedLabels.map((label) => label.id),
+        lastMadeAt: this.recipe.lastMadeAt || null,
+        linkedRecipeIds: this.selectedLinkedRecipes.map((recipe) => recipe.id),
+        nutritionServingSize: this.recipe.nutritionServingSize || null,
+        nutritionCalories: this.toNutritionNumber(
+          this.recipe.nutritionCalories,
+        ),
+        nutritionTotalFat: this.toNutritionNumber(
+          this.recipe.nutritionTotalFat,
+        ),
+        nutritionSaturatedFat: this.toNutritionNumber(
+          this.recipe.nutritionSaturatedFat,
+        ),
+        nutritionTransFat: this.toNutritionNumber(
+          this.recipe.nutritionTransFat,
+        ),
+        nutritionPolyunsaturatedFat: this.toNutritionNumber(
+          this.recipe.nutritionPolyunsaturatedFat,
+        ),
+        nutritionMonounsaturatedFat: this.toNutritionNumber(
+          this.recipe.nutritionMonounsaturatedFat,
+        ),
+        nutritionCholesterol: this.toNutritionNumber(
+          this.recipe.nutritionCholesterol,
+        ),
+        nutritionSodium: this.toNutritionNumber(this.recipe.nutritionSodium),
+        nutritionTotalCarbs: this.toNutritionNumber(
+          this.recipe.nutritionTotalCarbs,
+        ),
+        nutritionDietaryFiber: this.toNutritionNumber(
+          this.recipe.nutritionDietaryFiber,
+        ),
+        nutritionTotalSugars: this.toNutritionNumber(
+          this.recipe.nutritionTotalSugars,
+        ),
+        nutritionAddedSugars: this.toNutritionNumber(
+          this.recipe.nutritionAddedSugars,
+        ),
+        nutritionProtein: this.toNutritionNumber(this.recipe.nutritionProtein),
+        nutritionVitaminD: this.toNutritionNumber(
+          this.recipe.nutritionVitaminD,
+        ),
+        nutritionCalcium: this.toNutritionNumber(this.recipe.nutritionCalcium),
+        nutritionIron: this.toNutritionNumber(this.recipe.nutritionIron),
+        nutritionPotassium: this.toNutritionNumber(
+          this.recipe.nutritionPotassium,
+        ),
+        nutritionOtherDetails: this.recipe.nutritionOtherDetails || null,
+      },
+      {
+        409: () => this.presentChangedByOthersAlert(),
+      },
+    );
 
     return response;
   }
@@ -1056,6 +1107,7 @@ export class EditRecipePage {
   async _saveCheckConflict() {
     const title = this.recipe.title;
     if (!title) return;
+    if (!this.isOwner) return this._save();
 
     const recipeId = this.recipe.id;
     const titleCheck = await this.saving.run(async () => {

@@ -6,6 +6,7 @@ import { TRPCError } from "@trpc/server";
 import {
   deleteRecipesAndEnqueueImageDeletion,
   markRecipesForResync,
+  removeLostRecipeAccess,
 } from "@recipesage/util/server/db";
 
 export const deleteLabel = authenticatedProcedure
@@ -65,12 +66,31 @@ export const deleteLabel = authenticatedProcedure
           tx,
         );
 
+        const recipeShares = await tx.recipeShare.findMany({
+          where: {
+            labelId: input.id,
+          },
+          select: {
+            recipientUserId: true,
+          },
+        });
+
         await tx.label.delete({
           where: {
             userId: ctx.session.userId,
             id: input.id,
           },
         });
+
+        await removeLostRecipeAccess(
+          {
+            ownerUserId: ctx.session.userId,
+            recipientUserIds: recipeShares.map(
+              (recipeShare) => recipeShare.recipientUserId,
+            ),
+          },
+          tx,
+        );
 
         await deleteRecipesAndEnqueueImageDeletion(
           ctx.session.userId,

@@ -1,6 +1,7 @@
 import { Prisma, ProfileItem } from "@recipesage/prisma";
 import { prisma } from "@recipesage/prisma";
 import { getFriendshipIds } from "./getFriendshipIds";
+import { getRecipeShareVisibility } from "./getRecipeShareVisibility";
 
 export interface RecipeVisibility {
   allRecipesUserIds: string[];
@@ -44,30 +45,35 @@ export const resolveRecipeVisibility = async (args: {
   const friendUserIds = userIds.filter(
     (userId) => friendIds.has(userId) && userId !== contextUserId,
   );
-  const nonFriendUserIds = userIds.filter(
-    (userId) => !friendIds.has(userId) && userId !== contextUserId,
-  );
 
-  const profileItems = await tx.profileItem.findMany({
-    where: {
-      user: {
-        enableProfile: true,
+  const [profileItems, sharedWithContextUser] = await Promise.all([
+    tx.profileItem.findMany({
+      where: {
+        user: {
+          enableProfile: true,
+        },
+        userId: {
+          in: userIds.filter((userId) => userId !== contextUserId),
+        },
+        visibility: "public",
       },
-      OR: [
-        {
-          userId: {
-            in: friendUserIds,
-          },
-        },
-        {
-          userId: {
-            in: nonFriendUserIds,
-          },
-          visibility: "public",
-        },
-      ],
-    },
-  });
+    }),
+    contextUserId && friendUserIds.length
+      ? getRecipeShareVisibility({
+          tx,
+          recipientUserId: contextUserId,
+          ownerUserIds: friendUserIds,
+        })
+      : { allRecipesUserIds: [], partialShares: [] },
+  ]);
+
+  const sharingAllUserIds = new Set(sharedWithContextUser.allRecipesUserIds);
+  const partialShareByUserId = new Map(
+    sharedWithContextUser.partialShares.map((partialShare) => [
+      partialShare.userId,
+      partialShare,
+    ]),
+  );
 
   const profileItemsByUserId = profileItems.reduce(
     (acc, profileItem) => {
@@ -84,24 +90,34 @@ export const resolveRecipeVisibility = async (args: {
     const isContextUser = contextUserId && userId === contextUserId;
     const profileItemsForUser = profileItemsByUserId[userId] || [];
 
-    const isSharingAll = profileItemsForUser.find(
-      (profileItem) => profileItem.type === "all-recipes",
-    );
+    const isSharingAll =
+      sharingAllUserIds.has(userId) ||
+      profileItemsForUser.some(
+        (profileItem) => profileItem.type === "all-recipes",
+      );
 
     if (isContextUser || isSharingAll) {
       allRecipesUserIds.push(userId);
       continue;
     }
 
-    const labelIds = profileItemsForUser
-      .filter((profileItem) => profileItem.type === "label")
-      .map((profileItem) => profileItem.labelId)
-      .filter((labelId): labelId is string => !!labelId);
+    const partialShare = partialShareByUserId.get(userId);
 
-    const recipeIds = profileItemsForUser
-      .filter((profileItem) => profileItem.type === "recipe")
-      .map((profileItem) => profileItem.recipeId)
-      .filter((recipeId): recipeId is string => !!recipeId);
+    const labelIds = [
+      ...(partialShare?.labelIds ?? []),
+      ...profileItemsForUser
+        .filter((profileItem) => profileItem.type === "label")
+        .map((profileItem) => profileItem.labelId)
+        .filter((labelId): labelId is string => !!labelId),
+    ];
+
+    const recipeIds = [
+      ...(partialShare?.recipeIds ?? []),
+      ...profileItemsForUser
+        .filter((profileItem) => profileItem.type === "recipe")
+        .map((profileItem) => profileItem.recipeId)
+        .filter((recipeId): recipeId is string => !!recipeId),
+    ];
 
     if (labelIds.length || recipeIds.length) {
       partialShares.push({

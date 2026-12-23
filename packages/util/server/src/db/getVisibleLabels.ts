@@ -1,8 +1,7 @@
 import { LabelSummary, labelSummary, prisma } from "@recipesage/prisma";
 import { getFriendshipIds } from "./getFriendshipIds";
 import { Prisma } from "@recipesage/prisma";
-import { getVisibleProfileItems } from "./getVisibleProfileItems";
-import { groupProfileItemsByUserId } from "../general/groupProfileItemsByUserId";
+import { resolveRecipeVisibility } from "./resolveRecipeVisibility";
 
 /**
  * Fetches labels for friends, or for a provided list of userIds
@@ -27,36 +26,17 @@ export const getVisibleLabels = async (
     if (options.includeSelf) includeIds.add(contextUserId);
   }
 
-  const visibleProfileItems = await getVisibleProfileItems(contextUserId, [
-    ...includeIds,
-  ]);
-  const profileItemsByUserId = groupProfileItemsByUserId(visibleProfileItems);
+  const visibility = await resolveRecipeVisibility({
+    userId: contextUserId,
+    userIds: [...includeIds],
+  });
 
-  const allRecipesUserIds: string[] = [];
   const queryFilters: Prisma.LabelWhereInput[] = [];
-  for (const userId of includeIds) {
-    const isContextUser = contextUserId && userId === contextUserId;
-    const profileItemsForUser = profileItemsByUserId[userId] || [];
-
-    const isSharingAll = profileItemsForUser.find(
-      (profileItem) => profileItem.type === "all-recipes",
-    );
-
-    if (isContextUser || isSharingAll) {
-      allRecipesUserIds.push(userId);
-      continue;
-    }
-
-    const sharedLabelIds = profileItemsForUser
-      .filter((profileItem) => profileItem.type === "label")
-      .map((profileItem) => profileItem.labelId)
-      .filter((labelId): labelId is string => !!labelId);
-
-    const sharedRecipeIds = profileItemsForUser
-      .filter((profileItem) => profileItem.type === "recipe")
-      .map((profileItem) => profileItem.recipeId)
-      .filter((recipeId): recipeId is string => !!recipeId);
-
+  for (const {
+    userId,
+    labelIds: sharedLabelIds,
+    recipeIds: sharedRecipeIds,
+  } of visibility.partialShares) {
     const userOrFilters: Prisma.LabelWhereInput[] = [];
 
     if (sharedLabelIds.length) {
@@ -95,8 +75,8 @@ export const getVisibleLabels = async (
     }
   }
 
-  if (allRecipesUserIds.length) {
-    queryFilters.push({ userId: { in: allRecipesUserIds } });
+  if (visibility.allRecipesUserIds.length) {
+    queryFilters.push({ userId: { in: visibility.allRecipesUserIds } });
   }
 
   if (!queryFilters.length) return [];

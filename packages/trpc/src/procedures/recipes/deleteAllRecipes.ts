@@ -1,7 +1,9 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
-import { enqueueImageDeletion } from "@recipesage/util/server/general";
 import {
+  detachRecipesFromOtherUsersItems,
+  enqueueImageDeletionByOwner,
+  getOtherUsersRecipeImageIds,
   hangingImageWhere,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
@@ -34,6 +36,12 @@ export const deleteAllRecipes = authenticatedProcedure
           tx,
         );
 
+        const otherUsersImageIds = await getOtherUsersRecipeImageIds(
+          ctx.session.userId,
+          tx,
+        );
+        await detachRecipesFromOtherUsersItems(ctx.session.userId, {}, tx);
+
         await tx.recipe.deleteMany({
           where: {
             userId: ctx.session.userId,
@@ -50,9 +58,9 @@ export const deleteAllRecipes = authenticatedProcedure
           },
         });
 
-        await enqueueImageDeletion(
-          hangingImages.map((image) => image.id),
-          ctx.session.userId,
+        await enqueueImageDeletionByOwner(
+          [...hangingImages.map((image) => image.id), ...otherUsersImageIds],
+          tx,
         );
       },
       {

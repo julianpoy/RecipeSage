@@ -43,24 +43,10 @@ export const getVisibleUserProfileItems = publicProcedure
       }
     }
 
-    let canSeeFriendsOnlyItems = isOwnProfile;
-    if (contextUserId && !isOwnProfile) {
-      const incomingFriendship = await prisma.friendship.findFirst({
-        where: {
-          userId: input.userId,
-          friendId: contextUserId,
-        },
-        select: {
-          id: true,
-        },
-      });
-      canSeeFriendsOnlyItems = !!incomingFriendship;
-    }
-
     const profileItems = await prisma.profileItem.findMany({
       where: {
         userId: input.userId,
-        ...(canSeeFriendsOnlyItems ? {} : { visibility: "public" }),
+        visibility: "public",
       },
       orderBy: {
         order: "asc",

@@ -2,7 +2,7 @@ import type { Prisma } from "../prisma/generated/client";
 import { z } from "zod";
 
 export const PROFILE_ITEM_TYPES = ["all-recipes", "label", "recipe"] as const;
-export const PROFILE_ITEM_VISIBILITIES = ["public", "friends-only"] as const;
+export const PROFILE_ITEM_VISIBILITIES = ["public"] as const;
 
 export const profileItemTypeSchema = z.enum(PROFILE_ITEM_TYPES);
 export const profileItemVisibilitySchema = z.enum(PROFILE_ITEM_VISIBILITIES);

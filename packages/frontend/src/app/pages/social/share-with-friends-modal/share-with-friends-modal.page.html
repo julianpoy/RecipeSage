@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      @switch (target.type) {
+        @case ("ALL_RECIPES") {
+          {{ "pages.shareWithFriendsModal.title.allRecipes" | translate }}
+        }
+        @case ("LABEL") {
+          {{
+            "pages.shareWithFriendsModal.title.label"
+              | translate: { label: title }
+          }}
+        }
+        @case ("RECIPE") {
+          {{ title }}
+        }
+      }
+    </ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button (click)="close()">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grouped-content">
+  <div class="ion-padding">
+    <ion-note>
+      @switch (target.type) {
+        @case ("ALL_RECIPES") {
+          {{ "pages.shareWithFriendsModal.description.allRecipes" | translate }}
+        }
+        @case ("LABEL") {
+          {{ "pages.shareWithFriendsModal.description.label" | translate }}
+        }
+        @case ("RECIPE") {
+          {{ "pages.share.withFriends.description" | translate }}
+        }
+      }
+    </ion-note>
+  </div>
+  <share-with-friends [target]="target" (saved)="close()"></share-with-friends>
+</ion-content>

@@ -105,6 +105,58 @@ describe("deleteRecipe", () => {
       ]);
       await expectLegacyUpdatedAt(linkedRecipe.id);
     });
+
+    test("keeps another user's meal plan and shopping list items as text", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+      const mealPlan = await prisma.mealPlan.create({
+        data: {
+          title: "plan",
+          userId: user2.id,
+          items: {
+            create: {
+              userId: user2.id,
+              title: "Soup",
+              recipeId: recipe.id,
+              scheduledDate: new Date("2026-01-01"),
+              meal: "dinner",
+            },
+          },
+        },
+        include: { items: true },
+      });
+      const shoppingList = await prisma.shoppingList.create({
+        data: {
+          title: "list",
+          userId: user2.id,
+          items: {
+            create: {
+              userId: user2.id,
+              title: "Carrots",
+              recipeId: recipe.id,
+              completed: false,
+            },
+          },
+        },
+        include: { items: true },
+      });
+
+      await trpc.recipes.deleteRecipe({ id: recipe.id });
+
+      const mealPlanItem = await prisma.mealPlanItem.findUniqueOrThrow({
+        where: { id: mealPlan.items[0].id },
+      });
+      const shoppingListItem = await prisma.shoppingListItem.findUniqueOrThrow({
+        where: { id: shoppingList.items[0].id },
+      });
+      expect(mealPlanItem.recipeId).toBeNull();
+      expect(shoppingListItem.recipeId).toBeNull();
+    });
   });
 
   describe("error", () => {

@@ -4,6 +4,7 @@ import {
   getFriendshipIds,
   getRecipeConstraintsWhere,
   convertPrismaRecipeSummariesToRecipeSummaries,
+  personalizeSharedRecipeSummaries,
 } from "@recipesage/util/server/db";
 import {
   prisma,
@@ -47,5 +48,8 @@ export const getRecipesByIds = authenticatedProcedure
       ...recipeSummary,
     });
 
-    return convertPrismaRecipeSummariesToRecipeSummaries(recipes);
+    return personalizeSharedRecipeSummaries(
+      convertPrismaRecipeSummariesToRecipeSummaries(recipes),
+      ctx.session.userId,
+    );
   });

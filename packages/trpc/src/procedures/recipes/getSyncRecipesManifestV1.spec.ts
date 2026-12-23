@@ -1,7 +1,7 @@
 import { prisma } from "@recipesage/prisma";
 import {
   friendshipFactory,
-  profileItemFactory,
+  recipeShareFactory,
 } from "@recipesage/util/server/general";
 import {
   createLegacyRecipe,
@@ -21,11 +21,10 @@ describe("getSyncRecipesManifestV1", () => {
         data: friendshipFactory(user.id, user2.id),
       });
       await enableProfileForUser(user2.id);
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: user2.id,
-          type: "all-recipes",
-          visibility: "friends-only",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: user2.id,
+          recipientUserId: user.id,
         }),
       });
       const recipe = await createLegacyRecipe(user.id);

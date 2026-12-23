@@ -41,17 +41,21 @@ const passesLabelFilter = (
   recipe: RecipeSummary,
   labels: string[] | undefined,
   labelIntersection: boolean | undefined,
+  labelUserId: string | undefined,
 ): boolean => {
   if (!labels) return true;
 
+  const recipeLabels = recipe.recipeLabels.filter(
+    (recipeLabel) => !labelUserId || recipeLabel.label.userId === labelUserId,
+  );
   const mustBeUnlabeled = labels.includes("unlabeled");
-  if (mustBeUnlabeled && recipe.recipeLabels.length) return false;
+  if (mustBeUnlabeled && recipeLabels.length) return false;
 
   const selectedLabelTitles = labels.filter((label) => label !== "unlabeled");
   if (!selectedLabelTitles.length) return true;
 
   const recipeLabelTitles = new Set(
-    recipe.recipeLabels.map((recipeLabel) => recipeLabel.label.title),
+    recipeLabels.map((recipeLabel) => recipeLabel.label.title),
   );
   if (labelIntersection) {
     return selectedLabelTitles.every((label) => recipeLabelTitles.has(label));
@@ -81,16 +85,27 @@ import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 export class RecipesActionsService extends ActionsBase {
   private events = inject(EventService);
 
+  private async getLocalRecipe(
+    id: string,
+  ): Promise<RouterOutputs["recipes"]["getRecipe"] | undefined> {
+    const localDb = await getLocalDb();
+    const recipe = await localDb.get(ObjectStoreName.Recipes, id);
+    if (!recipe) return undefined;
+
+    const session = await appIdbStorageManager.getSession();
+    return {
+      ...recipe,
+      accessLevel: recipe.userId === session?.userId ? "owner" : "none",
+    };
+  }
+
   getRecipe(
     input: RouterInputs["recipes"]["getRecipe"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["recipes"]["getRecipe"] | undefined> {
     return this.executeQuery(
       () => this.trpc.recipes.getRecipe.query(input),
-      async () => {
-        const localDb = await getLocalDb();
-        return localDb.get(ObjectStoreName.Recipes, input.id);
-      },
+      () => this.getLocalRecipe(input.id),
       errorHandlers,
     );
   }
@@ -101,10 +116,7 @@ export class RecipesActionsService extends ActionsBase {
   ): RefreshableSignal<RouterOutputs["recipes"]["getRecipe"]> {
     return this.executeQueryAsSignal(
       () => this.trpc.recipes.getRecipe.query(input),
-      async () => {
-        const localDb = await getLocalDb();
-        return localDb.get(ObjectStoreName.Recipes, input.id);
-      },
+      () => this.getLocalRecipe(input.id),
       errorHandlers,
     );
   }
@@ -205,7 +217,12 @@ export class RecipesActionsService extends ActionsBase {
         }
 
         recipes = recipes.filter((recipe) =>
-          passesLabelFilter(recipe, labels, labelIntersection),
+          passesLabelFilter(
+            recipe,
+            labels,
+            labelIntersection,
+            userIds ? undefined : session.userId,
+          ),
         );
 
         if (!includeAllFriends) {
@@ -431,7 +448,12 @@ export class RecipesActionsService extends ActionsBase {
         recipes = recipes.filter((recipe) => recipe.folder === folder);
 
         recipes = recipes.filter((recipe) =>
-          passesLabelFilter(recipe, labels, labelIntersection),
+          passesLabelFilter(
+            recipe,
+            labels,
+            labelIntersection,
+            userIds ? undefined : session.userId,
+          ),
         );
 
         if (!includeAllFriends) {

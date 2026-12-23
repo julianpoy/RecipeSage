@@ -26,6 +26,17 @@
                         | translate: { date: formatDate(version.replacedAt) }
                     }}
                   </h2>
+                  @if (
+                    version.changedByUser &&
+                    version.changedByUser.id !== me()?.id
+                  ) {
+                    <p>
+                      {{
+                        "pages.recipeVersions.changedBy"
+                          | translate: { name: version.changedByUser.name }
+                      }}
+                    </p>
+                  }
                   <div class="sections">
                     <p>
                       {{

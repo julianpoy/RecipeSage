@@ -20,6 +20,7 @@ import {
   parseNotes,
 } from "@recipesage/util/shared";
 
+import type { RouterInputs } from "../../services/server-actions/actions-base";
 import { ServerActionsService } from "../../services/server-actions.service";
 import type { UserPublic, RecipeSummary } from "@recipesage/prisma";
 import type { UnitSystem } from "../../modals/scale-recipe/scale-recipe.component";
@@ -32,6 +33,7 @@ import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { SelectUserKnownUserComponent } from "../../components/select-user-knownuser/select-user-knownuser.component";
 import { CopyWithWebshareComponent } from "../../components/copy-with-webshare/copy-with-webshare.component";
 import { RecipePreviewComponent } from "../../components/recipe-preview/recipe-preview.component";
+import { ShareWithFriendsComponent } from "../../components/share-with-friends/share-with-friends.component";
 import { TextInputComponent } from "../../components/forms/text-input/text-input.component";
 import { getShareLinkOrigin } from "../../utils/serverConfig";
 import { createBusyState } from "../../utils/createBusyState";
@@ -84,6 +86,7 @@ import { serverConfig } from "../../utils/serverConfig";
     SelectUserKnownUserComponent,
     CopyWithWebshareComponent,
     RecipePreviewComponent,
+    ShareWithFriendsComponent,
     TextInputComponent,
     IonHeader,
     IonToolbar,
@@ -128,6 +131,8 @@ export class ShareModalPage {
   sendingMessage = createBusyState();
 
   shareMethod = "link";
+  shareTarget!: RouterInputs["recipeShares"]["saveRecipeShares"]["target"];
+  recipeLabelIds: string[] = [];
 
   recipeURL?: string;
   recipeText?: string;
@@ -169,6 +174,10 @@ export class ShareModalPage {
     const origin = getShareLinkOrigin();
 
     setTimeout(() => {
+      this.shareTarget = { type: "RECIPE", recipeId: this.recipe.id };
+      this.recipeLabelIds = this.recipe.recipeLabels.map(
+        (recipeLabel) => recipeLabel.label.id,
+      );
       this.recipeURL = `${origin}/api/share/recipe/${this.recipe.id}`;
 
       this.updateEmbed(true);

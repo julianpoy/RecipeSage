@@ -1,0 +1,104 @@
+@if (loading) {
+  <null-state loading>
+    <ion-spinner virtualSlot="header"></ion-spinner>
+    <ion-label virtualSlot="body">
+      <p>{{ "components.shareWithFriends.loading" | translate }}</p>
+    </ion-label>
+  </null-state>
+} @else if (!friends) {
+  <load-error (retry)="load()"></load-error>
+} @else if (!friends.length) {
+  <null-state>
+    <ion-icon
+      name="people-outline"
+      class="big-icon"
+      virtualSlot="header"
+    ></ion-icon>
+    <ion-label virtualSlot="body">
+      <p>
+        {{ "components.shareWithFriends.noFriends" | translate }}
+        <br />
+        <br />
+        <ion-button (click)="openPeople()">
+          {{ "components.shareWithFriends.openPeople" | translate }}
+        </ion-button>
+      </p>
+    </ion-label>
+  </null-state>
+} @else {
+  <ion-list inset="true">
+    <ion-item-group>
+      @if (friends.length > 1) {
+        <ion-item>
+          <ion-select
+            label="{{ 'components.shareWithFriends.everyone' | translate }}"
+            [value]="commonAccessLevel"
+            (ionChange)="setAccessLevelForEveryone($event)"
+            okText="{{ 'generic.ok' | translate }}"
+            cancelText="{{ 'generic.cancel' | translate }}"
+          >
+            <ion-select-option value="none">{{
+              "components.shareWithFriends.access.none" | translate
+            }}</ion-select-option>
+            <ion-select-option value="viewer">{{
+              "components.shareWithFriends.access.viewer" | translate
+            }}</ion-select-option>
+            <ion-select-option value="editor">{{
+              "components.shareWithFriends.access.editor" | translate
+            }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+      }
+      @for (friend of friends; track friend.id) {
+        <ion-item>
+          <ion-avatar slot="start">
+            <img
+              [src]="
+                friend.profileImages.length
+                  ? (friend.profileImages[0].image.location
+                    | resolveStorageLocation)
+                  : 'assets/avatar.svg'
+              "
+              alt=""
+            />
+          </ion-avatar>
+          <ion-select
+            label="{{ friend.name }}"
+            [value]="accessLevelByUserId[friend.id]"
+            (ionChange)="setAccessLevel(friend.id, $event)"
+            helperText="{{
+              otherAccessByUserId[friend.id]
+                ? (otherAccessByUserId[friend.id].key
+                  | translate: { label: otherAccessByUserId[friend.id].label })
+                : ''
+            }}"
+            okText="{{ 'generic.ok' | translate }}"
+            cancelText="{{ 'generic.cancel' | translate }}"
+          >
+            <ion-select-option value="none">{{
+              "components.shareWithFriends.access.none" | translate
+            }}</ion-select-option>
+            <ion-select-option value="viewer">{{
+              "components.shareWithFriends.access.viewer" | translate
+            }}</ion-select-option>
+            <ion-select-option value="editor">{{
+              "components.shareWithFriends.access.editor" | translate
+            }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+      }
+    </ion-item-group>
+  </ion-list>
+  <div class="ion-padding-horizontal">
+    <ion-button
+      expand="block"
+      (click)="save()"
+      [disabled]="saving.busy() || !changedRecipients.length"
+    >
+      @if (saving.busy()) {
+        <ion-spinner slot="start" name="crescent"></ion-spinner>
+      }
+      {{ "generic.save" | translate }}
+    </ion-button>
+  </div>
+}

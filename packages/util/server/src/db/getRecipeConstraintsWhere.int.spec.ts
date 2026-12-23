@@ -14,7 +14,7 @@ import {
   recipeFactory,
   labelFactory,
   friendshipFactory,
-  profileItemFactory,
+  recipeShareFactory,
 } from "../general/factories";
 
 type CallArgs = Parameters<typeof getRecipeConstraintsWhere>[0] & {
@@ -630,12 +630,11 @@ describe("getRecipeConstraintsWhere", () => {
       const sharedLabel = await prisma.label.create({
         data: { ...labelFactory(friend.id), title: "shared" },
       });
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: friend.id,
-          type: "label",
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friend.id,
+          recipientUserId: owner.id,
           labelId: sharedLabel.id,
-          visibility: "friends-only",
         }),
       });
 

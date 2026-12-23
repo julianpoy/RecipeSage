@@ -6,6 +6,7 @@ import {
   WSBroadcastEventType,
   broadcastWSEventIgnoringErrors,
 } from "@recipesage/util/server/general";
+import { removeRecipeSharesBetweenUsers } from "@recipesage/util/server/db";
 
 export const blockUser = authenticatedProcedure
   .meta({
@@ -82,42 +83,69 @@ export const blockUser = authenticatedProcedure
     } satisfies Prisma.MealPlanCollaboratorWhereInput;
 
     const { shoppingListCollaborators, mealPlanCollaborators } =
-      await prisma.$transaction(async (tx) => {
-        await tx.userBlock.upsert({
-          where: {
-            blockerUserId_blockedUserId: {
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.userBlock.upsert({
+            where: {
+              blockerUserId_blockedUserId: {
+                blockerUserId: ctx.session.userId,
+                blockedUserId: input.userId,
+              },
+            },
+            create: {
               blockerUserId: ctx.session.userId,
               blockedUserId: input.userId,
             },
-          },
-          create: {
-            blockerUserId: ctx.session.userId,
-            blockedUserId: input.userId,
-          },
-          update: {},
-        });
+            update: {},
+          });
 
-        await tx.friendship.deleteMany({
-          where: {
-            OR: [
-              {
-                userId: ctx.session.userId,
-                friendId: input.userId,
-              },
-              {
-                userId: input.userId,
-                friendId: ctx.session.userId,
-              },
-            ],
-          },
-        });
+          await tx.friendship.deleteMany({
+            where: {
+              OR: [
+                {
+                  userId: ctx.session.userId,
+                  friendId: input.userId,
+                },
+                {
+                  userId: input.userId,
+                  friendId: ctx.session.userId,
+                },
+              ],
+            },
+          });
 
-        const shoppingListCollaborators =
-          await tx.shoppingListCollaborator.findMany({
+          await removeRecipeSharesBetweenUsers(
+            ctx.session.userId,
+            input.userId,
+            tx,
+          );
+
+          const shoppingListCollaborators =
+            await tx.shoppingListCollaborator.findMany({
+              where: shoppingListCollaboratorWhere,
+              select: {
+                shoppingListId: true,
+                shoppingList: {
+                  select: {
+                    userId: true,
+                    collaboratorUsers: {
+                      select: {
+                        userId: true,
+                      },
+                    },
+                  },
+                },
+              },
+            });
+          await tx.shoppingListCollaborator.deleteMany({
             where: shoppingListCollaboratorWhere,
+          });
+
+          const mealPlanCollaborators = await tx.mealPlanCollaborator.findMany({
+            where: mealPlanCollaboratorWhere,
             select: {
-              shoppingListId: true,
-              shoppingList: {
+              mealPlanId: true,
+              mealPlan: {
                 select: {
                   userId: true,
                   collaboratorUsers: {
@@ -129,35 +157,19 @@ export const blockUser = authenticatedProcedure
               },
             },
           });
-        await tx.shoppingListCollaborator.deleteMany({
-          where: shoppingListCollaboratorWhere,
-        });
+          await tx.mealPlanCollaborator.deleteMany({
+            where: mealPlanCollaboratorWhere,
+          });
 
-        const mealPlanCollaborators = await tx.mealPlanCollaborator.findMany({
-          where: mealPlanCollaboratorWhere,
-          select: {
-            mealPlanId: true,
-            mealPlan: {
-              select: {
-                userId: true,
-                collaboratorUsers: {
-                  select: {
-                    userId: true,
-                  },
-                },
-              },
-            },
-          },
-        });
-        await tx.mealPlanCollaborator.deleteMany({
-          where: mealPlanCollaboratorWhere,
-        });
-
-        return {
-          shoppingListCollaborators,
-          mealPlanCollaborators,
-        };
-      });
+          return {
+            shoppingListCollaborators,
+            mealPlanCollaborators,
+          };
+        },
+        {
+          timeout: 30000,
+        },
+      );
 
     const reference = crypto.randomUUID();
     for (const { shoppingListId, shoppingList } of shoppingListCollaborators) {

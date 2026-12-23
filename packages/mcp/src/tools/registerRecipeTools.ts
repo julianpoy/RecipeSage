@@ -347,7 +347,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       {
         title: "Update recipe",
         description:
-          "Changes fields of one of the user's recipes. Only the fields you pass are changed. Passing labels replaces all labels on the recipe. Passing linkedRecipeIds replaces all linked recipes. Use imageIds to remove or reorder the current images, and addImageUrls to add new images after them.",
+          "Changes fields of one of the user's recipes, or of a recipe that a friend lets the user edit. Labels, rating and last made date are personal to the user. Only the owner can change the folder. Only the fields you pass are changed. Passing labels replaces all labels on the recipe. Passing linkedRecipeIds replaces all linked recipes. Use imageIds to remove or reorder the current images, and addImageUrls to add new images after them.",
         inputSchema: z.object({
           id: z.uuid().describe("The recipe ID"),
           title: z
@@ -379,8 +379,13 @@ export const registerRecipeTools = (context: McpToolContext) => {
           const existing = await trpc.recipes.getRecipe({
             id: args.id,
           });
-          if (existing.userId !== userId) {
-            throw new McpToolError("You can only change your own recipes");
+          if (
+            existing.accessLevel !== "owner" &&
+            existing.accessLevel !== "editor"
+          ) {
+            throw new McpToolError(
+              "You can only change your own recipes and recipes that a friend lets you edit",
+            );
           }
 
           const existingImageIds = [...existing.recipeImages]
@@ -428,8 +433,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
               args.lastMadeAt === undefined
                 ? existing.lastMadeAt
                 : args.lastMadeAt,
-            folder:
-              args.folder ?? (existing.folder === "inbox" ? "inbox" : "main"),
+            folder: args.folder,
             labelIds,
             imageIds: [...keptImageIds, ...addedImageIds],
             linkedRecipeIds: args.linkedRecipeIds,

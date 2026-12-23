@@ -10,7 +10,6 @@ import type {
   LabelSummary,
   ProfileItemSummary,
   ProfileItemType,
-  ProfileItemVisibility,
   RecipeSummary,
 } from "@recipesage/prisma";
 import { type RadioGroupCustomEvent } from "@ionic/angular";
@@ -33,7 +32,6 @@ import {
 import {
   checkmarkOutline,
   closeOutline,
-  eyeOutline,
   folderOpenOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -70,7 +68,6 @@ export class AddProfileItemModalPage {
     addIcons({
       checkmarkOutline,
       closeOutline,
-      eyeOutline,
       folderOpenOutline,
     });
   }
@@ -81,8 +78,6 @@ export class AddProfileItemModalPage {
 
   itemType: ProfileItemType | null = null;
 
-  itemVisibility: ProfileItemVisibility | null = null;
-
   itemTitle = "";
 
   selectedRecipe?: RecipeSummary;
@@ -92,30 +87,20 @@ export class AddProfileItemModalPage {
     this.itemType = event.detail.value;
   }
 
-  onItemVisibilityChange(event: RadioGroupCustomEvent) {
-    this.itemVisibility = event.detail.value;
-  }
-
   cancel() {
     this.modalCtrl.dismiss();
   }
 
   done() {
-    const {
-      itemType,
-      itemVisibility,
-      itemTitle,
-      selectedRecipe,
-      selectedLabel,
-    } = this;
+    const { itemType, itemTitle, selectedRecipe, selectedLabel } = this;
 
-    if (!itemType || !itemVisibility) return;
+    if (!itemType) return;
 
     this.modalCtrl.dismiss({
       item: {
         title: itemTitle,
         type: itemType,
-        visibility: itemVisibility,
+        visibility: "public",
         label: selectedLabel || null,
         recipe: selectedRecipe
           ? {
@@ -128,7 +113,7 @@ export class AddProfileItemModalPage {
   }
 
   isValid() {
-    return this.itemTitle && this.itemVisibility && this.isItemSelected();
+    return this.itemTitle && this.isItemSelected();
   }
 
   isItemSelected() {
