@@ -7,7 +7,7 @@
     "postinstall": "[ ! -f 'packages/prisma/src/prisma/schema.prisma' ] && echo 'Prisma schema does not exist' || prisma generate"
   },
   "private": true,
-  "packageManager": "pnpm@10.34.10",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": "26.15.x"
   },
