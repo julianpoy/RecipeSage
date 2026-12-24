@@ -1,5 +1,5 @@
 import { prisma } from "@recipesage/prisma";
-import { recipeFactory } from "@recipesage/util/server/general";
+import { labelFactory, recipeFactory } from "@recipesage/util/server/general";
 import { test } from "../../testutils";
 
 describe("updateRecipe", () => {
@@ -25,6 +25,42 @@ describe("updateRecipe", () => {
         where: { id: recipe.id },
       });
       expect(updatedRecipe?.title).toEqual("marmalade");
+    });
+
+    test("replaces only the caller's labels", async ({ trpc, user, user2 }) => {
+      const [oldLabel, newLabel, otherLabel] =
+        await prisma.label.createManyAndReturn({
+          data: [
+            labelFactory(user.id),
+            labelFactory(user.id),
+            labelFactory(user2.id),
+          ],
+        });
+      const recipe = await prisma.recipe.create({
+        data: {
+          ...recipeFactory(user.id),
+          recipeLabels: {
+            createMany: {
+              data: [{ labelId: oldLabel.id }, { labelId: otherLabel.id }],
+            },
+          },
+        },
+      });
+
+      await trpc.recipes.updateRecipe({
+        ...recipeFactory(user.id),
+        id: recipe.id,
+        labelIds: [newLabel.id],
+        imageIds: [],
+        folder: "main",
+      });
+
+      const recipeLabels = await prisma.recipeLabel.findMany({
+        where: { recipeId: recipe.id },
+      });
+      expect(
+        recipeLabels.map((recipeLabel) => recipeLabel.labelId).sort(),
+      ).toEqual([newLabel.id, otherLabel.id].sort());
     });
 
     test("clears a populated nutrition field when set to null", async ({

@@ -19,6 +19,7 @@ import {
   sortRecipeImages,
   translate,
 } from "@recipesage/util/server/general";
+import { keepOwnerRecipeLabels } from "@recipesage/util/server/db";
 import { getLanguageDirection } from "@recipesage/util/shared";
 import { System } from "@recipesage/unitz-ts";
 
@@ -128,7 +129,9 @@ export const printRecipeHandler = defineHandler(
       url: ri.image.location,
     }));
 
-    const labels = isOwner ? sorted.recipeLabels.map((rl) => rl.label) : [];
+    const labels = isOwner
+      ? keepOwnerRecipeLabels(sorted).recipeLabels.map((rl) => rl.label)
+      : [];
 
     const labelsText = labels.map((label) => label.title).join(" · ");
 

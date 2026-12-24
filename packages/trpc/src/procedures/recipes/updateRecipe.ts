@@ -237,6 +237,9 @@ export const updateRecipe = authenticatedProcedure
       await tx.recipeLabel.deleteMany({
         where: {
           recipeId: input.id,
+          label: {
+            userId: ctx.session.userId,
+          },
         },
       });
 

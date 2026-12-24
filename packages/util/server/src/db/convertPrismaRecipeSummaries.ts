@@ -6,6 +6,7 @@ import {
   type RecipeSummaryLite,
 } from "@recipesage/prisma";
 import { convertPrismaDateToDatestampNullable } from "./convertPrismaDateToDatestamp";
+import { keepOwnerRecipeLabels } from "./keepOwnerRecipeLabels";
 import { sanitizeRemoveHtmlFromString } from "../general/sanitizeRemoveHtmlFromString";
 
 type PrismaRecipeSummary = Prisma.RecipeGetPayload<typeof recipeSummary>;
@@ -16,7 +17,10 @@ type PrismaRecipeSummaryLite = Prisma.RecipeGetPayload<
 export const convertPrismaRecipeSummaryToRecipeSummary = (
   recipe: PrismaRecipeSummary,
 ): RecipeSummary => {
-  const converted = convertPrismaDateToDatestampNullable(recipe, "lastMadeAt");
+  const converted = convertPrismaDateToDatestampNullable(
+    keepOwnerRecipeLabels(recipe),
+    "lastMadeAt",
+  );
   return {
     ...converted,
     notes: sanitizeRemoveHtmlFromString(converted.notes),
@@ -34,7 +38,10 @@ export const convertPrismaRecipeSummariesToRecipeSummaries = (
 export const convertPrismaRecipeSummaryLiteToRecipeSummaryLite = (
   recipe: PrismaRecipeSummaryLite,
 ): RecipeSummaryLite => {
-  return convertPrismaDateToDatestampNullable(recipe, "lastMadeAt");
+  return convertPrismaDateToDatestampNullable(
+    keepOwnerRecipeLabels(recipe),
+    "lastMadeAt",
+  );
 };
 
 export const convertPrismaRecipeSummaryLitesToRecipeSummaryLites = (

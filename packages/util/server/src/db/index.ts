@@ -1,5 +1,6 @@
 export * from "./convertPrismaDateToDatestamp";
 export * from "./convertPrismaRecipeSummaries";
+export * from "./keepOwnerRecipeLabels";
 export * from "./convertPrismaAssistantMessageSummaries";
 export * from "./convertPrismaMessages";
 export * from "./convertPrismaProfileItems";
