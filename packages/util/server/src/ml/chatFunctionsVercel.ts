@@ -100,7 +100,10 @@ export const initCreateAssistantRecipeTool = (): Tool<
       // Return the same thing the AI sent us so that it replies to user with what it built
       // If we don't do this, the AI will create a new (different) recipe and reply with that
       return {
-        storedRecipeInfo: convertPrismaRecipeSummaryToRecipeSummary(recipe),
+        storedRecipeInfo: convertPrismaRecipeSummaryToRecipeSummary(
+          recipe,
+          assistantUser.id,
+        ),
       } satisfies CreateAssistantRecipeToolResult as CreateAssistantRecipeToolResult;
     },
   });

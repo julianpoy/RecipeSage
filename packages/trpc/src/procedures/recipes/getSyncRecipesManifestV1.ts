@@ -2,6 +2,7 @@ import { authenticatedProcedure } from "../../trpc";
 import {
   getFriendshipIds,
   getRecipeConstraintsWhere,
+  getRecipeSyncUpdatedAt,
 } from "@recipesage/util/server/db";
 import { prisma } from "@recipesage/prisma";
 import { z } from "zod";
@@ -51,12 +52,13 @@ export const getSyncRecipesManifestV1 = authenticatedProcedure
       },
       select: {
         id: true,
+        updatedAt: true,
         syncUpdatedAt: true,
       },
     });
 
     return manifest.map((recipe) => [
       recipe.id,
-      recipe.syncUpdatedAt.getTime(),
+      getRecipeSyncUpdatedAt(recipe).getTime(),
     ]);
   });

@@ -53,7 +53,9 @@ export const processCookbookJob = async (
   const recipes: RecipeSummary[] = recipeIds
     .map((id) => recipesById.get(id))
     .filter((recipe) => recipe !== undefined)
-    .map(convertPrismaRecipeSummaryToRecipeSummary);
+    .map((recipe) =>
+      convertPrismaRecipeSummaryToRecipeSummary(recipe, job.userId),
+    );
 
   if (recipes.length === 0) {
     throw new Error("Cookbook job resolved no recipes for the caller");

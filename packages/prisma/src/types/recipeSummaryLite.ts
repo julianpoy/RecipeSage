@@ -23,6 +23,13 @@ export const recipeSummaryLite = {
     updatedAt: true,
     lastMadeAt: true,
     rating: true,
+    recipePersonalDetails: {
+      select: {
+        userId: true,
+        rating: true,
+        lastMadeAt: true,
+      },
+    },
     recipeLabels: {
       select: {
         label: {
@@ -58,7 +65,7 @@ type InternalRecipeSummaryLite = Prisma.RecipeGetPayload<
  **/
 export type RecipeSummaryLite = Omit<
   InternalRecipeSummaryLite,
-  "lastMadeAt"
+  "lastMadeAt" | "recipePersonalDetails"
 > & {
   lastMadeAt: string | null;
 };

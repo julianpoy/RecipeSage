@@ -1,6 +1,5 @@
 import { Prisma, prisma } from "@recipesage/prisma";
 import { type NutritionRange } from "@recipesage/prisma";
-import { getUserIdsByLabelTitle } from "./getUserIdsByLabelTitle";
 import { type RecipeConstraints } from "./recipeConstraints";
 import {
   isRecipeVisibilityEmpty,
@@ -15,8 +14,6 @@ export const getRecipeConstraintsSql = async (
 ): Promise<Prisma.Sql | null> => {
   const {
     sessionUserId,
-    personalDataUserId,
-    useOwnerLabels,
     folder,
     recipeIds,
     labels: _labels,
@@ -31,11 +28,7 @@ export const getRecipeConstraintsSql = async (
       : constraints.userIds;
   const labels = _labels?.filter((label) => label !== "unlabeled");
   const mustBeUnlabeled = !!_labels?.includes("unlabeled");
-  const labelUserIds =
-    personalDataUserId && !useOwnerLabels ? [personalDataUserId] : userIds;
-  const includesOtherUsers = userIds.some(
-    (userId) => userId !== personalDataUserId,
-  );
+  const labelUserIds = constraints.labelUserIds ?? userIds;
 
   const visibility = await resolveRecipeVisibility({
     tx,
@@ -57,10 +50,10 @@ export const getRecipeConstraintsSql = async (
   }
 
   if (ratings?.length) {
-    const ratingSql =
-      personalDataUserId && includesOtherUsers
-        ? recipePersonalDetailSql(personalDataUserId, Prisma.sql`rating`)
-        : Prisma.sql`"Recipes".rating`;
+    const ratingSql = recipePersonalDetailSql(
+      sessionUserId,
+      Prisma.sql`rating`,
+    );
     const ors: Prisma.Sql[] = [];
     const numericRatings = ratings.filter(
       (rating): rating is number => rating !== null && Number.isInteger(rating),
@@ -138,14 +131,13 @@ export const getRecipeConstraintsSql = async (
   }
 
   if (labels?.length) {
-    const userIdsByLabelTitle = await getUserIdsByLabelTitle(constraints, tx);
     const labelConditions = labels.map(
       (label) => Prisma.sql`EXISTS (
         SELECT 1
         FROM "Recipe_Labels" rl
         JOIN "Labels" l ON l.id = rl."labelId"
         WHERE rl."recipeId" = "Recipes".id
-          AND l."userId" = ANY(${userIdsByLabelTitle.get(label)}::uuid[])
+          AND l."userId" = ANY(${labelUserIds}::uuid[])
           AND l.title = ${label}
       )`,
     );

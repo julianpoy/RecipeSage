@@ -157,7 +157,7 @@ describe("shared recipes", () => {
       });
     });
 
-    test("shows a friend's recipes with the caller's rating and the friend's labels", async ({
+    test("shows a friend's recipes with the caller's rating and labels, and filters them by the friend's labels", async ({
       trpc2,
       user,
       user2,
@@ -181,9 +181,9 @@ describe("shared recipes", () => {
         ownerUserId: user.id,
         recipientUserId: user2.id,
       });
-      await addPersonalRecipeData(user2.id, recipe.id);
+      const friendLabel = await addPersonalRecipeData(user2.id, recipe.id);
 
-      const list: Parameters<typeof trpc2.recipes.getRecipes>[0] = {
+      const list: Parameters<typeof trpc2.recipes.getRecipesV2>[0] = {
         folder: "main",
         userIds: [user.id],
         orderBy: "title",
@@ -191,22 +191,22 @@ describe("shared recipes", () => {
         offset: 0,
         limit: 10,
       };
-      const all = await trpc2.recipes.getRecipes(list);
+      const all = await trpc2.recipes.getRecipesV2(list);
       expect(all.recipes.map((el) => el.rating)).toEqual([2, null]);
       expect(
         all.recipes.map((el) =>
           el.recipeLabels.map(({ label }) => label.title),
         ),
-      ).toEqual([[ownerLabel.title], [ownerLabel.title]]);
+      ).toEqual([[friendLabel.title], []]);
 
-      const rated = await trpc2.recipes.getRecipes({ ...list, ratings: [2] });
+      const rated = await trpc2.recipes.getRecipesV2({ ...list, ratings: [2] });
       expect(rated.recipes.map((el) => el.id)).toEqual([recipe.id]);
-      const ratedByOwner = await trpc2.recipes.getRecipes({
+      const ratedByOwner = await trpc2.recipes.getRecipesV2({
         ...list,
         ratings: [5],
       });
       expect(ratedByOwner.totalCount).toEqual(0);
-      const labeled = await trpc2.recipes.getRecipes({
+      const labeled = await trpc2.recipes.getRecipesV2({
         ...list,
         labels: [ownerLabel.title],
       });
@@ -247,9 +247,9 @@ describe("shared recipes", () => {
       });
 
       const list = async (
-        args: Partial<Parameters<typeof trpc2.recipes.getRecipes>[0]>,
+        args: Partial<Parameters<typeof trpc2.recipes.getRecipesV2>[0]>,
       ) => {
-        const { recipes, totalCount } = await trpc2.recipes.getRecipes({
+        const { recipes, totalCount } = await trpc2.recipes.getRecipesV2({
           folder: "main",
           orderBy: "lastMadeAt",
           orderDirection: "desc",
@@ -274,9 +274,7 @@ describe("shared recipes", () => {
         expect(await list({ orderBy, labels: [friendLabel.title] })).toEqual([
           shared.id,
         ]);
-        expect(await list({ orderBy, labels: ["ownerlabel"] })).toEqual([
-          shared.id,
-        ]);
+        expect(await list({ orderBy, labels: ["ownerlabel"] })).toEqual([]);
         expect(await list({ orderBy, labels: ["unlabeled"] })).toEqual([
           own.id,
         ]);
@@ -290,6 +288,64 @@ describe("shared recipes", () => {
           ratings: [2],
         }),
       ).toEqual([shared.id]);
+    });
+
+    test("filters by labels of friends and the caller together only in the first version", async ({
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const [shared, own] = await Promise.all(
+        [user.id, user2.id].map(async (userId) => {
+          const label = await prisma.label.create({
+            data: { ...labelFactory(userId), title: "dinner" },
+          });
+          return prisma.recipe.create({
+            data: {
+              ...recipeFactory(userId),
+              title: "Dinner soup",
+              recipeLabels: { create: { labelId: label.id } },
+            },
+          });
+        }),
+      );
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+      });
+
+      const searchInput: Parameters<typeof trpc2.recipes.searchRecipes>[0] = {
+        folder: "main",
+        labels: ["dinner"],
+        includeAllFriends: true,
+        searchTerm: "soup",
+      };
+      const listInput: Parameters<typeof trpc2.recipes.getRecipes>[0] = {
+        folder: "main",
+        labels: ["dinner"],
+        includeAllFriends: true,
+        orderBy: "title",
+        orderDirection: "asc",
+        offset: 0,
+        limit: 10,
+      };
+      const getSortedIds = ({ recipes }: { recipes: { id: string }[] }) =>
+        recipes.map((recipe) => recipe.id).sort();
+      const { recipes } = trpc2;
+
+      const ownAndShared = [shared.id, own.id].sort();
+      expect(getSortedIds(await recipes.getRecipes(listInput))).toEqual(
+        ownAndShared,
+      );
+      expect(getSortedIds(await recipes.searchRecipes(searchInput))).toEqual(
+        ownAndShared,
+      );
+      expect(getSortedIds(await recipes.getRecipesV2(listInput))).toEqual([
+        own.id,
+      ]);
+      expect(getSortedIds(await recipes.searchRecipesV2(searchInput))).toEqual([
+        own.id,
+      ]);
     });
   });
 
@@ -407,19 +463,19 @@ describe("shared recipes", () => {
       });
       const expectedUpdatedAt = legacyRecipeDate.toISOString();
 
-      await trpc.recipes.updateRecipe({
+      await trpc.recipes.updateRecipeV2({
         id: recipe.id,
         rating: 4,
         expectedUpdatedAt,
       });
-      await trpc2.recipes.updateRecipe({
+      await trpc2.recipes.updateRecipeV2({
         id: recipe.id,
         title: "First",
         expectedUpdatedAt,
       });
 
       await expect(
-        trpc.recipes.updateRecipe({
+        trpc.recipes.updateRecipeV2({
           id: recipe.id,
           title: "Second",
           expectedUpdatedAt,
@@ -498,7 +554,7 @@ describe("shared recipes", () => {
   });
 
   describe("losing access", () => {
-    test("leaves hidden recipes out of label counts and restores personal data when shared again", async ({
+    test("leaves recipes that are not shared anymore out of label counts until they are shared again", async ({
       trpc,
       trpc2,
       user,
@@ -526,9 +582,10 @@ describe("shared recipes", () => {
       });
       await trpc.recipeShares.deleteRecipeShares({ ids: [recipeShare.id] });
       expect(await getLabelCounts()).toEqual([0]);
-      expect(
-        (await trpc2.recipes.getRecipe({ id: recipe.id })).recipeLabels,
-      ).toEqual([]);
+      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
+        rating: recipe.rating,
+        recipeLabels: [],
+      });
 
       await share();
       expect(await getLabelCounts()).toEqual([1]);

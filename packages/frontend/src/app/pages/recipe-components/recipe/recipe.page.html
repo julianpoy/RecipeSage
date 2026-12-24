@@ -418,7 +418,7 @@
                     track recipeLabelTrackBy($index, recipeLabel)
                   ) {
                     <ion-chip
-                      [class.clickable]="hasOwnLabels"
+                      class="clickable"
                       (click)="openLabel(recipeLabel.label.title)"
                     >
                       {{ recipeLabel.label.title }}
@@ -438,7 +438,7 @@
                     track recipeLabel
                   ) {
                     <ion-chip
-                      [class.clickable]="hasOwnLabels"
+                      class="clickable"
                       (click)="openLabel(recipeLabel.label.title)"
                     >
                       {{ recipeLabel.label.title }}

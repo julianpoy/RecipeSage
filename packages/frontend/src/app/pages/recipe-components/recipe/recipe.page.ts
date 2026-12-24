@@ -429,10 +429,6 @@ export class RecipePage implements OnDestroy {
     );
   }
 
-  get hasOwnLabels() {
-    return this.isOwner || this.isSharedWithMe;
-  }
-
   openOwner() {
     if (!this.recipe) return;
 
@@ -440,8 +436,6 @@ export class RecipePage implements OnDestroy {
   }
 
   openLabel(labelTitle: string) {
-    if (!this.hasOwnLabels) return;
-
     this.navCtrl.navigateForward(
       RouteMap.HomePage.getPath("main", { selectedLabels: [labelTitle] }),
       {

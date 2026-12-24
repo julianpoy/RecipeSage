@@ -1,6 +1,7 @@
 import { router } from "../../trpc";
 import { blockUser } from "./blockUser";
 import { createFriendship } from "./createFriendship";
+import { createFriendshipV2 } from "./createFriendshipV2";
 import { createPrintToken } from "./createPrintToken";
 import { deleteFriendship } from "./deleteFriendship";
 import { deleteUser } from "./deleteUser";
@@ -49,6 +50,7 @@ export const usersRouter = router({
   getUserProfilesById,
   getIsHandleAvailable,
   createFriendship,
+  createFriendshipV2,
   deleteFriendship,
   getMyBlockedUsers,
   blockUser,

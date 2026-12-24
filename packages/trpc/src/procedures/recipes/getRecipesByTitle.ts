@@ -32,5 +32,8 @@ export const getRecipesByTitle = authenticatedProcedure
       ...recipeSummaryLite,
     });
 
-    return convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes);
+    return convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+      recipes,
+      ctx.session.userId,
+    );
   });

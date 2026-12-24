@@ -90,7 +90,10 @@ describe("getRecipeConstraintsWhere", () => {
     ]);
 
     return {
-      recipes: convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes),
+      recipes: convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+        recipes,
+        owner.id,
+      ),
       totalCount,
     };
   };
@@ -642,7 +645,8 @@ describe("getRecipeConstraintsWhere", () => {
         data: {
           ...recipeFactory(friend.id),
           title: "shared-and-rated",
-          rating: 5,
+          rating: 1,
+          recipePersonalDetails: { create: { userId: owner.id, rating: 5 } },
           recipeLabels: { create: [{ labelId: sharedLabel.id }] },
         },
       });
@@ -650,7 +654,7 @@ describe("getRecipeConstraintsWhere", () => {
         data: {
           ...recipeFactory(friend.id),
           title: "shared-but-unrated",
-          rating: 1,
+          rating: 5,
           recipeLabels: { create: [{ labelId: sharedLabel.id }] },
         },
       });

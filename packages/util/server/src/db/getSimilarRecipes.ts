@@ -50,5 +50,8 @@ export const getSimilarRecipes = async (
     },
   });
 
-  return convertPrismaRecipeSummaryLitesToRecipeSummaryLites(relatedRecipes);
+  return convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+    relatedRecipes,
+    userId,
+  );
 };

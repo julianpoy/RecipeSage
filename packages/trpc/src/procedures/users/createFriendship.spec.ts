@@ -1,5 +1,11 @@
 import { prisma } from "@recipesage/prisma";
-import { test, anonymousTrpc } from "../../testutils";
+import { profileItemFactory } from "@recipesage/util/server/general";
+import {
+  anonymousTrpc,
+  createLegacyRecipe,
+  enableProfileForUser,
+  test,
+} from "../../testutils";
 
 describe("createFriendship", () => {
   describe("success", () => {
@@ -51,6 +57,39 @@ describe("createFriendship", () => {
         },
       });
       expect(friendships).toHaveLength(2);
+    });
+
+    test("shares the caller's friends-only items with a new friend only once", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      await enableProfileForUser(user.id);
+      await prisma.profileItem.create({
+        data: {
+          ...profileItemFactory({
+            userId: user.id,
+            type: "recipe",
+            visibility: "friends-only",
+          }),
+          recipeId: recipe.id,
+        },
+      });
+      const sharesWhere = { ownerUserId: user.id, recipientUserId: user2.id };
+
+      await trpc.users.createFriendship({ friendId: user2.id });
+      expect(
+        await prisma.recipeShare.findMany({ where: sharesWhere }),
+      ).toMatchObject([{ recipeId: recipe.id, canEdit: false }]);
+
+      await prisma.recipeShare.deleteMany({ where: sharesWhere });
+      await trpc.users.createFriendship({ friendId: user2.id });
+      expect(await prisma.recipeShare.count({ where: sharesWhere })).toEqual(0);
+
+      await trpc.users.deleteFriendship({ friendId: user2.id });
+      await trpc.users.createFriendshipV2({ friendId: user2.id });
+      expect(await prisma.recipeShare.count({ where: sharesWhere })).toEqual(0);
     });
   });
 

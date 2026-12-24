@@ -36,7 +36,7 @@ export const shareRecipeHandler = defineHandler(
     }
 
     const sorted = sortRecipeImages(
-      convertPrismaRecipeSummaryToRecipeSummary(recipe),
+      convertPrismaRecipeSummaryToRecipeSummary(recipe, undefined),
     );
     const imageLocation = sorted.recipeImages[0]?.image.location;
     const image = imageLocation

@@ -6,6 +6,7 @@ import {
   uniqueHandle,
   createLabelledRecipe,
   createLegacyRecipe,
+  createUser,
   getRecipeIdsWithChangedSyncUpdatedAt,
   expectLegacyUpdatedAt,
   shareWithFriend,
@@ -117,6 +118,10 @@ describe("updateMyProfile", () => {
         recipeId: editableRecipe.id,
         canEdit: true,
       });
+      const invitedUser = await createUser();
+      await prisma.friendship.create({
+        data: { userId: user.id, friendId: invitedUser.id },
+      });
       const labelItem = {
         title: "Label",
         type: "label" as const,
@@ -129,12 +134,13 @@ describe("updateMyProfile", () => {
             where: { ownerUserId: user.id, type: "LABEL" },
           })
         ).map((recipeShare) => recipeShare.labelId);
+      const labelIdForBoth = [label.id, label.id];
 
       await trpc.users.updateMyProfile({
         enableProfile: true,
         profileItems: [labelItem],
       });
-      expect(await getSharedLabelIds()).toEqual([label.id]);
+      expect(await getSharedLabelIds()).toEqual(labelIdForBoth);
       expect(
         await trpc.users.getVisibleUserProfileItems({ userId: user.id }),
       ).toMatchObject([{ title: "Label", visibility: "friends-only" }]);
@@ -143,13 +149,19 @@ describe("updateMyProfile", () => {
       expect(await getSharedLabelIds()).toEqual([]);
 
       await trpc.users.updateMyProfile({ enableProfile: true });
-      expect(await getSharedLabelIds()).toEqual([label.id]);
+      expect(await getSharedLabelIds()).toEqual(labelIdForBoth);
 
+      await prisma.recipeShare.updateMany({
+        where: { labelId: label.id, recipientUserId: user2.id },
+        data: { canEdit: true },
+      });
       await trpc.users.updateMyProfile({ profileItems: [] });
       expect(await getSharedLabelIds()).toEqual([]);
       expect(
         await prisma.recipeShare.findMany({ where: { ownerUserId: user.id } }),
       ).toMatchObject([{ recipeId: editableRecipe.id, canEdit: true }]);
+
+      await prisma.user.delete({ where: { id: invitedUser.id } });
     });
 
     test("sets a single profile image", async ({ trpc, user }) => {

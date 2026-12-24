@@ -15,7 +15,10 @@ export const convertPrismaAssistantMessageSummaryToAssistantMessageSummary = (
   return {
     ...message,
     recipe: message.recipe
-      ? convertPrismaRecipeSummaryLiteToRecipeSummaryLite(message.recipe)
+      ? convertPrismaRecipeSummaryLiteToRecipeSummaryLite(
+          message.recipe,
+          message.userId,
+        )
       : null,
   };
 };

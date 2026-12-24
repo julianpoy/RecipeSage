@@ -32,7 +32,6 @@ export const updateSharesOfFriendsOnlyItems = async (
     ? await deleteRecipeSharesAndUnlinkItems(
         {
           ownerUserId: userId,
-          canEdit: false,
           OR: removedItems,
         },
         tx,
@@ -40,11 +39,12 @@ export const updateSharesOfFriendsOnlyItems = async (
     : [];
   if (!addedItems.length) return deletedShares;
 
-  const { friends } = await getFriendshipIds(userId, tx);
+  const { friends, outgoingRequests } = await getFriendshipIds(userId, tx);
+  const recipientUserIds = [...friends, ...outgoingRequests];
   await upsertRecipeShares(
     {
       ownerUserId: userId,
-      recipientUserIds: friends,
+      recipientUserIds,
       targets: addedItems,
       canEdit: false,
       keepEditAccess: true,
@@ -54,7 +54,7 @@ export const updateSharesOfFriendsOnlyItems = async (
 
   return [
     ...deletedShares,
-    ...friends.map((recipientUserId) => ({
+    ...recipientUserIds.map((recipientUserId) => ({
       ownerUserId: userId,
       recipientUserId,
     })),

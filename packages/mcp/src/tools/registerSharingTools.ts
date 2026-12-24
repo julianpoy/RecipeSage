@@ -129,7 +129,7 @@ export const registerSharingTools = (context: McpToolContext) => {
     },
     async (args) =>
       runMcpTool(async () => {
-        await trpc.users.createFriendship({
+        await trpc.users.createFriendshipV2({
           friendId: args.friendId,
         });
 

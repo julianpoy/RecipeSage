@@ -3,9 +3,7 @@ import { z } from "zod";
 import {
   convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
   getFriendshipIds,
-  getPersonalDataConstraints,
   findRecipesByIngredients,
-  personalizeRecipeSummaryLites,
 } from "@recipesage/util/server/db";
 import { sortRecipeImages } from "@recipesage/util/server/general";
 import { TRPCError } from "@trpc/server";
@@ -93,22 +91,13 @@ export const searchRecipesByIngredients = publicProcedure
       ...recipeSummaryLite,
     });
 
-    const { personalDataUserId, useOwnerLabels } =
-      await getPersonalDataConstraints({
-        viewerUserId: ctx.session?.userId,
-        requestedUserIds: input.userIds,
-      });
     const recipeSummaryLites =
-      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes);
-    const visibleRecipes = personalDataUserId
-      ? await personalizeRecipeSummaryLites(
-          recipeSummaryLites,
-          personalDataUserId,
-          { tx: prismaReplica, useOwnerLabels },
-        )
-      : recipeSummaryLites;
+      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+        recipes,
+        ctx.session?.userId,
+      );
     const recipesById = new Map(
-      visibleRecipes.map((recipe) => [recipe.id, recipe]),
+      recipeSummaryLites.map((recipe) => [recipe.id, recipe]),
     );
 
     const results = matches.flatMap((match) => {

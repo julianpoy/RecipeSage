@@ -18,8 +18,8 @@ import {
   updateJobProgress,
 } from "../../jobs/updateJobProgress";
 import {
+  applyPersonalRecipeDetails,
   convertPrismaDateToDatestampNullable,
-  keepOwnerRecipeLabels,
 } from "../../../db";
 
 const EXPORT_JOB_STEP_COUNT = 1;
@@ -68,7 +68,7 @@ export const processExportJob = async (
       ) =>
         batch.map((recipe) =>
           convertPrismaDateToDatestampNullable(
-            keepOwnerRecipeLabels(recipe),
+            applyPersonalRecipeDetails(recipe, job.userId),
             "lastMadeAt",
           ),
         ),

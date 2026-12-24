@@ -125,7 +125,9 @@ export const registerRecipeTools = (context: McpToolContext) => {
           labels: z
             .array(z.string())
             .optional()
-            .describe("Only include recipes with these label titles"),
+            .describe(
+              "Only include recipes that have one of the user's own labels with these titles",
+            ),
         }),
         annotations: {
           readOnlyHint: true,
@@ -134,7 +136,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
-          const result = await trpc.recipes.searchRecipes({
+          const result = await trpc.recipes.searchRecipesV2({
             includeAllFriends: args.includeFriends,
             searchTerm: args.query,
             folder: args.folder ?? "main",
@@ -162,7 +164,9 @@ export const registerRecipeTools = (context: McpToolContext) => {
           labels: z
             .array(z.string())
             .optional()
-            .describe("Only include recipes with these label titles"),
+            .describe(
+              "Only include recipes that have one of the user's own labels with these titles",
+            ),
           labelIntersection: z
             .boolean()
             .optional()
@@ -187,7 +191,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
-          const result = await trpc.recipes.getRecipes({
+          const result = await trpc.recipes.getRecipesV2({
             includeAllFriends: args.includeFriends,
             folder: args.folder ?? "main",
             labels: args.labels,
@@ -442,7 +446,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
             keptImageIds.length,
           );
 
-          await trpc.recipes.updateRecipe({
+          await trpc.recipes.updateRecipeV2({
             ...content,
             id,
             rating,
@@ -456,6 +460,9 @@ export const registerRecipeTools = (context: McpToolContext) => {
                 : undefined,
             ...toRecipeNutritionFields(nutrition),
             expectedUpdatedAt: existing.updatedAt.toISOString(),
+            expectedLinkedRecipeIds: existing.recipeLinks.map(
+              (recipeLink) => recipeLink.linkedRecipe.id,
+            ),
           });
 
           const recipe = await trpc.recipes.getRecipe({ id });

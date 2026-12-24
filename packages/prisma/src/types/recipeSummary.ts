@@ -31,6 +31,13 @@ export const recipeSummary = {
     syncUpdatedAt: true,
     lastMadeAt: true,
     rating: true,
+    recipePersonalDetails: {
+      select: {
+        userId: true,
+        rating: true,
+        lastMadeAt: true,
+      },
+    },
     nutritionServingSize: true,
     nutritionCalories: true,
     nutritionTotalFat: true,
@@ -90,8 +97,18 @@ type InternalRecipeSummary = Prisma.RecipeGetPayload<typeof recipeSummary>;
  * Provides fields necessary for displaying a summary about a recipe,
  * not including ingredients, instructions, notes, etc.
  **/
-export type RecipeSummary = Omit<InternalRecipeSummary, "lastMadeAt"> & {
+export type RecipeSummary = Omit<
+  InternalRecipeSummary,
+  "lastMadeAt" | "recipePersonalDetails" | "recipeLinks"
+> & {
   lastMadeAt: string | null;
+  recipeLinks: {
+    id: string;
+    linkedRecipe: Omit<
+      InternalRecipeSummary["recipeLinks"][number]["linkedRecipe"],
+      "recipePersonalDetails"
+    >;
+  }[];
 };
 
 const linkedRecipeSchema = recipeSummaryLiteSchema.extend({

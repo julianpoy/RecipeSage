@@ -23,11 +23,7 @@ import {
   sortRecipeImages,
   translate,
 } from "@recipesage/util/server/general";
-import {
-  getRecipePersonalDetailsById,
-  getSharedRecipeIds,
-  keepOwnerRecipeLabels,
-} from "@recipesage/util/server/db";
+import { applyPersonalRecipeDetails } from "@recipesage/util/server/db";
 import { getLanguageDirection } from "@recipesage/util/shared";
 import { System } from "@recipesage/unitz-ts";
 
@@ -84,25 +80,10 @@ export const printRecipeHandler = defineHandler(
       throw new NotFoundError("Recipe not found");
     }
 
-    const sorted = sortRecipeImages(keepOwnerRecipeLabels(recipe));
-
     const viewerUserId = res.locals.session?.userId;
-    const isOwner = viewerUserId === recipe.userId;
-    const isSharedWithViewer =
-      !!viewerUserId &&
-      !isOwner &&
-      (await getSharedRecipeIds(viewerUserId, [recipe.id])).has(recipe.id);
-    const personalDetails = isSharedWithViewer
-      ? (await getRecipePersonalDetailsById(viewerUserId, [recipe.id])).get(
-          recipe.id,
-        )
-      : {
-          rating: sorted.rating,
-          lastMadeAt: sorted.lastMadeAt
-            ? formatDateUTC(sorted.lastMadeAt)
-            : null,
-        };
-    const rating = personalDetails?.rating ?? null;
+    const sorted = sortRecipeImages(
+      applyPersonalRecipeDetails(recipe, viewerUserId ?? recipe.userId),
+    );
 
     const scale =
       typeof req.query.scale === "string" && req.query.scale.trim()
@@ -156,24 +137,9 @@ export const printRecipeHandler = defineHandler(
       url: ri.image.location,
     }));
 
-    const labels =
-      isOwner || isSharedWithViewer
-        ? await prisma.label.findMany({
-            where: {
-              userId: viewerUserId,
-              recipeLabels: {
-                some: {
-                  recipeId: recipe.id,
-                },
-              },
-            },
-            orderBy: {
-              title: "asc",
-            },
-          })
-        : [];
-
-    const labelsText = labels.map((label) => label.title).join(" · ");
+    const labelsText = viewerUserId
+      ? sorted.recipeLabels.map(({ label }) => label.title).join(" · ")
+      : "";
 
     const linkedRecipes = sorted.recipeLinks.map((link) => ({
       title: link.linkedRecipe.title,
@@ -187,8 +153,8 @@ export const printRecipeHandler = defineHandler(
       !!sorted.nutritionOtherDetails ||
       nutritionFields.length > 0;
 
-    const lastMadeAt = personalDetails?.lastMadeAt
-      ? formatDateUTCLocalized(personalDetails.lastMadeAt, locale)
+    const lastMadeAt = sorted.lastMadeAt
+      ? formatDateUTCLocalized(formatDateUTC(sorted.lastMadeAt), locale)
       : null;
 
     const translations = {
@@ -203,7 +169,7 @@ export const printRecipeHandler = defineHandler(
       notes: await translate(locale, "pages.recipeDetails.notes"),
       rating: await translate(locale, "pages.recipeDetails.rating"),
       ratingLabel: await translate(locale, "components.rating.label", {
-        rating: String(rating ?? 0),
+        rating: String(sorted.rating ?? 0),
       }),
       lastMadeAt: await translate(locale, "pages.recipeDetails.lastMadeAt"),
       nutrition: await translate(locale, "pages.recipeDetails.nutrition"),
@@ -240,7 +206,7 @@ export const printRecipeHandler = defineHandler(
         totalTime: sorted.totalTime,
         source: sorted.source,
         url: sorted.url,
-        rating,
+        rating: sorted.rating,
         lastMadeAt,
         nutritionServingSize: sorted.nutritionServingSize,
         nutritionOtherDetails: sorted.nutritionOtherDetails,

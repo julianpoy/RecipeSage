@@ -5,12 +5,11 @@ import { recipePersonalDetailSql } from "./recipePersonalDetailSql";
 
 export const getRecipeIdsByLastMadeAt = async (args: {
   constraints: RecipeConstraints;
-  userId: string;
   orderDirection: "asc" | "desc";
   offset: number;
   limit: number;
 }): Promise<string[]> => {
-  const { constraints, userId, orderDirection, offset, limit } = args;
+  const { constraints, orderDirection, offset, limit } = args;
 
   const constraintsSql = await getRecipeConstraintsSql(constraints);
   if (!constraintsSql) return [];
@@ -22,7 +21,7 @@ export const getRecipeIdsByLastMadeAt = async (args: {
     SELECT "Recipes".id
     FROM "Recipes"
     WHERE ${constraintsSql}
-    ORDER BY ${recipePersonalDetailSql(userId, Prisma.sql`"lastMadeAt"`)} ${direction} NULLS LAST, "Recipes".id ASC
+    ORDER BY ${recipePersonalDetailSql(constraints.sessionUserId, Prisma.sql`"lastMadeAt"`)} ${direction} NULLS LAST, "Recipes".id ASC
     LIMIT ${limit}
     OFFSET ${offset}
   `;

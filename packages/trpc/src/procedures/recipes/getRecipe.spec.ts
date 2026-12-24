@@ -46,8 +46,8 @@ describe("getRecipe", () => {
     });
   });
 
-  describe("personal data of the owner", () => {
-    test("is not shown to visitors, strangers and friends without a share", async ({
+  describe("labels, rating and last made date of the owner", () => {
+    test("are not shown to visitors, strangers and friends without a share", async ({
       trpc,
       trpc2,
       user,
@@ -74,12 +74,12 @@ describe("getRecipe", () => {
       });
     });
 
-    test("is shown for a recipe on the public profile while the profile is turned on", async ({
+    test("are not shown for a recipe on the public profile", async ({
       trpc2,
       user,
+      user2,
     }) => {
       const recipe = await createRecipeWithPersonalData(user.id);
-      const privateRecipe = await createRecipeWithPersonalData(user.id);
       await prisma.profileItem.create({
         data: {
           ...profileItemFactory({
@@ -90,23 +90,44 @@ describe("getRecipe", () => {
           recipeId: recipe.id,
         },
       });
-
-      expect(await trpc2.recipes.getRecipe({ id: recipe.id })).toMatchObject(
-        NO_PERSONAL_DATA,
-      );
-
       await enableProfileForUser(user.id);
+      const list: Parameters<typeof trpc2.recipes.getRecipes>[0] = {
+        userIds: [user.id],
+        folder: "main",
+        orderBy: "lastMadeAt",
+        orderDirection: "desc",
+        offset: 0,
+        limit: 10,
+      };
+
       for (const caller of [trpc2, anonymousTrpc]) {
-        const visible = await caller.recipes.getRecipe({ id: recipe.id });
-        expect(visible.rating).toEqual(5);
-        expect(visible.recipeLabels).toHaveLength(1);
-        expect(
-          await caller.recipes.getRecipe({ id: privateRecipe.id }),
-        ).toMatchObject(NO_PERSONAL_DATA);
+        expect(await caller.recipes.getRecipe({ id: recipe.id })).toMatchObject(
+          NO_PERSONAL_DATA,
+        );
+        expect((await caller.recipes.getRecipes(list)).recipes).toMatchObject([
+          { id: recipe.id, ...NO_PERSONAL_DATA },
+        ]);
+        for (const [ratings, totalCount] of [
+          [[5], 0],
+          [[null], 1],
+          [[null, 5], 1],
+        ] as const) {
+          const filtered = await caller.recipes.getRecipes({
+            ...list,
+            ratings: [...ratings],
+          });
+          expect(filtered.totalCount).toEqual(totalCount);
+          expect(filtered.recipes).toHaveLength(totalCount);
+        }
       }
+
+      await createFriendship(user.id, user2.id);
+      expect((await trpc2.recipes.getRecipes(list)).recipes).toMatchObject([
+        NO_PERSONAL_DATA,
+      ]);
     });
 
-    test("is not shown for linked recipes", async ({
+    test("are not shown for linked recipes", async ({
       trpc,
       trpc2,
       user,

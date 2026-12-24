@@ -9,7 +9,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
   convertPrismaRecipeSummaryToRecipeSummary,
-  getRecipeSummariesForViewer,
+  getAccessToRecipe,
 } from "@recipesage/util/server/db";
 
 export const getRecipe = publicProcedure
@@ -47,9 +47,11 @@ export const getRecipe = publicProcedure
       });
     }
 
-    const [recipeSummaryForViewer] = await getRecipeSummariesForViewer(
-      [convertPrismaRecipeSummaryToRecipeSummary(recipe)],
-      ctx.session?.userId,
-    );
-    return recipeSummaryForViewer;
+    const viewerUserId = ctx.session?.userId;
+    return {
+      ...convertPrismaRecipeSummaryToRecipeSummary(recipe, viewerUserId),
+      accessLevel: viewerUserId
+        ? await getAccessToRecipe(viewerUserId, recipe.id)
+        : "none",
+    };
   });

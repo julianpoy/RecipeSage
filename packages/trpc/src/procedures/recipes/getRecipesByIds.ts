@@ -4,7 +4,7 @@ import {
   getFriendshipIds,
   getRecipeConstraintsWhere,
   convertPrismaRecipeSummariesToRecipeSummaries,
-  getRecipeSummariesForViewer,
+  getRecipeAccessLevelsById,
 } from "@recipesage/util/server/db";
 import {
   prisma,
@@ -54,8 +54,15 @@ export const getRecipesByIds = authenticatedProcedure
       ...recipeSummary,
     });
 
-    return getRecipeSummariesForViewer(
-      convertPrismaRecipeSummariesToRecipeSummaries(recipes),
+    const accessLevelsById = await getRecipeAccessLevelsById(
       ctx.session.userId,
+      recipes.map((recipe) => recipe.id),
     );
+    return convertPrismaRecipeSummariesToRecipeSummaries(
+      recipes,
+      ctx.session.userId,
+    ).map((recipe) => ({
+      ...recipe,
+      accessLevel: accessLevelsById.get(recipe.id) ?? "none",
+    }));
   });

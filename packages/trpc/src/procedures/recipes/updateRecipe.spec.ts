@@ -321,17 +321,20 @@ describe("updateRecipe", () => {
         await createLegacyRecipe(user.id),
       ];
       await linkRecipesBothWays(recipe.id, linkedMeanwhile.id);
+      const expectedUpdatedAt = legacyRecipeDate.toISOString();
 
       await expect(
-        trpc.recipes.updateRecipe({
+        trpc.recipes.updateRecipeV2({
           id: recipe.id,
           linkedRecipeIds: [added.id],
+          expectedUpdatedAt,
           expectedLinkedRecipeIds: [],
         }),
       ).rejects.toThrow("Someone else changed this recipe");
-      await trpc.recipes.updateRecipe({
+      await trpc.recipes.updateRecipeV2({
         id: recipe.id,
         linkedRecipeIds: [linkedMeanwhile.id, added.id],
+        expectedUpdatedAt,
         expectedLinkedRecipeIds: [linkedMeanwhile.id],
       });
 

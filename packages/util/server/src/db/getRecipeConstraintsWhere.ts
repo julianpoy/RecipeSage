@@ -1,6 +1,6 @@
 import { Prisma, prisma } from "@recipesage/prisma";
 import { type NutritionRange } from "@recipesage/prisma";
-import { getUserIdsByLabelTitle } from "./getUserIdsByLabelTitle";
+import { getRecipeRatingWhere } from "./getRecipeRatingWhere";
 import { type RecipeConstraints } from "./recipeConstraints";
 import {
   isRecipeVisibilityEmpty,
@@ -14,8 +14,6 @@ export const getRecipeConstraintsWhere = async (
 ): Promise<Prisma.RecipeWhereInput | null> => {
   const {
     sessionUserId,
-    personalDataUserId,
-    useOwnerLabels,
     folder,
     recipeIds,
     labels: _labels,
@@ -30,11 +28,7 @@ export const getRecipeConstraintsWhere = async (
       : constraints.userIds;
   const labels = _labels?.filter((label) => label !== "unlabeled");
   const mustBeUnlabeled = !!_labels?.includes("unlabeled");
-  const labelUserIds =
-    personalDataUserId && !useOwnerLabels ? [personalDataUserId] : userIds;
-  const includesOtherUsers = userIds.some(
-    (userId) => userId !== personalDataUserId,
-  );
+  const labelUserIds = constraints.labelUserIds ?? userIds;
 
   const visibility = await resolveRecipeVisibility({
     tx,
@@ -67,56 +61,7 @@ export const getRecipeConstraintsWhere = async (
   }
 
   if (ratings?.length) {
-    const usableRatings = ratings.filter(
-      (rating) => rating === null || Number.isInteger(rating),
-    );
-    const ownerRatingFilter = usableRatings.length
-      ? { OR: usableRatings.map((rating) => ({ rating })) }
-      : { rating: { in: [] } };
-
-    if (personalDataUserId && includesOtherUsers) {
-      const personalRatingFilters: Prisma.RecipeWhereInput[] = [
-        {
-          recipePersonalDetails: {
-            some: {
-              userId: personalDataUserId,
-              rating: {
-                in: usableRatings.filter((rating) => rating !== null),
-              },
-            },
-          },
-        },
-      ];
-      if (usableRatings.includes(null)) {
-        personalRatingFilters.push({
-          recipePersonalDetails: {
-            none: {
-              userId: personalDataUserId,
-              rating: {
-                not: null,
-              },
-            },
-          },
-        });
-      }
-
-      where.AND.push({
-        OR: [
-          {
-            userId: personalDataUserId,
-            ...ownerRatingFilter,
-          },
-          {
-            userId: {
-              not: personalDataUserId,
-            },
-            OR: personalRatingFilters,
-          },
-        ],
-      });
-    } else {
-      where.AND.push(ownerRatingFilter);
-    }
+    where.AND.push(getRecipeRatingWhere(sessionUserId, ratings));
   }
 
   const addNutritionFilter = (
@@ -194,7 +139,6 @@ export const getRecipeConstraintsWhere = async (
   }
 
   if (labels?.length) {
-    const userIdsByLabelTitle = await getUserIdsByLabelTitle(constraints, tx);
     const labelFilters = labels.map(
       (label) =>
         ({
@@ -202,7 +146,7 @@ export const getRecipeConstraintsWhere = async (
             some: {
               label: {
                 userId: {
-                  in: userIdsByLabelTitle.get(label),
+                  in: labelUserIds,
                 },
                 title: label,
               },

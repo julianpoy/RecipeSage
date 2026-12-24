@@ -115,8 +115,8 @@ describe("GET /print/recipe/:recipeId", () => {
   });
 
   describe("personal data", () => {
-    const printForOtherUser = async () => {
-      validatePrintTokenMock.mockResolvedValue({ userId: otherUser.id });
+    const printFor = async (userId?: string) => {
+      validatePrintTokenMock.mockResolvedValue(userId ? { userId } : undefined);
       const app = await buildApp();
       const { text } = await request(app)
         .get(`/print/recipe/${recipe.id}`)
@@ -124,7 +124,7 @@ describe("GET /print/recipe/:recipeId", () => {
           version: "1",
           today: "2026-09-18",
           showLastMade: "true",
-          printToken: "print-token",
+          printToken: userId ? "print-token" : undefined,
         });
       return {
         stars: text.split('class="star-filled"').length - 1,
@@ -157,25 +157,31 @@ describe("GET /print/recipe/:recipeId", () => {
         },
       });
 
-      expect(await printForOtherUser()).toEqual({
+      expect(await printFor(otherUser.id)).toEqual({
         stars: 2,
         lastMadeAt: "2026-05-05",
         hasOwnerLabel: false,
       });
     });
 
-    it("does not show a friend the owner's rating and last made date on a shared recipe", async () => {
-      await shareRecipe();
+    it("does not show other users the owner's rating and last made date", async () => {
+      const nothing = { stars: 0, lastMadeAt: undefined, hasOwnerLabel: false };
 
-      expect(await printForOtherUser()).toEqual({
-        stars: 0,
-        lastMadeAt: undefined,
-        hasOwnerLabel: false,
+      expect(await printFor(otherUser.id)).toEqual(nothing);
+      await shareRecipe();
+      expect(await printFor(otherUser.id)).toEqual(nothing);
+    });
+
+    it("shows the owner their own rating, last made date and labels", async () => {
+      expect(await printFor(owner.id)).toEqual({
+        stars: 5,
+        lastMadeAt: "2026-09-10",
+        hasOwnerLabel: true,
       });
     });
 
-    it("keeps the owner's rating and last made date in a print link that others open", async () => {
-      expect(await printForOtherUser()).toEqual({
+    it("keeps the owner's rating and last made date on websites that embed the recipe", async () => {
+      expect(await printFor()).toEqual({
         stars: 5,
         lastMadeAt: "2026-09-10",
         hasOwnerLabel: false,

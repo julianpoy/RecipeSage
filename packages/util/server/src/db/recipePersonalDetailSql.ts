@@ -1,16 +1,16 @@
 import { Prisma } from "@recipesage/prisma";
 
 export const recipePersonalDetailSql = (
-  userId: string,
+  userId: string | undefined,
   column: Prisma.Sql,
 ): Prisma.Sql => Prisma.sql`(
-  CASE WHEN "Recipes"."userId" = ${userId}::uuid
+  CASE WHEN "Recipes"."userId" = ${userId ?? null}::uuid
     THEN "Recipes".${column}
     ELSE (
       SELECT rpd.${column}
       FROM "RecipePersonalDetails" rpd
       WHERE rpd."recipeId" = "Recipes".id
-        AND rpd."userId" = ${userId}::uuid
+        AND rpd."userId" = ${userId ?? null}::uuid
     )
   END
 )`;
