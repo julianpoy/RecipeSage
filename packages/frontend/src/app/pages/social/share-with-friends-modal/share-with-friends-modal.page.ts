@@ -56,7 +56,7 @@ import { UtilService } from "../../../services/util.service";
 import type { CollaborationReference } from "../../../utils/CollaborationReference";
 import type { RecipeShareTarget } from "../../../utils/RecipeShareTarget";
 import type { ShareItem } from "../../../utils/ShareItem";
-import type { SharePerson } from "../../../utils/SharePerson";
+import type { ShareRecipientOption } from "../../../utils/ShareRecipientOption";
 import type { ShareTarget } from "../../../utils/ShareTarget";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
@@ -112,7 +112,7 @@ export class ShareWithFriendsModalPage implements OnInit {
   isSharingAllRecipes = false;
   items: ShareItem[] = [];
 
-  selectedPeople: SharePerson[] = [];
+  selectedPeople: ShareRecipientOption[] = [];
   private allRecipesAccessKeyByUserId: Record<string, string> = {};
   private itemAccessKeyByUserId: Record<string, string> = {};
 
@@ -341,7 +341,9 @@ export class ShareWithFriendsModalPage implements OnInit {
     toast.present();
   }
 
-  private async saveShares(selectedPeople: SharePerson[]): Promise<boolean> {
+  private async saveShares(
+    selectedPeople: ShareRecipientOption[],
+  ): Promise<boolean> {
     const areRequestsAccepted =
       await this.acceptFriendRequestsService.acceptRequestsFrom(selectedPeople);
     if (!areRequestsAccepted) return false;
@@ -383,9 +385,9 @@ export class ShareWithFriendsModalPage implements OnInit {
   }
 
   private async getSharedMessage(
-    selectedPeople: SharePerson[],
+    selectedPeople: ShareRecipientOption[],
   ): Promise<string> {
-    const formatNames = (people: SharePerson[]) =>
+    const formatNames = (people: ShareRecipientOption[]) =>
       formatNameList(
         people.map((person) => person.user.name),
         this.utilService.getCurrentLocale(),

@@ -1,4 +1,4 @@
-import { prisma, type ProfileItemType } from "@recipesage/prisma";
+import { prisma } from "@recipesage/prisma";
 import { isHandleValid, Capabilities } from "@recipesage/util/shared";
 import { userHasCapability } from "@recipesage/util/server/capabilities";
 import { TRPCError } from "@trpc/server";
@@ -8,26 +8,16 @@ import {
   enqueueImageDeletion,
 } from "@recipesage/util/server/general";
 import * as Sentry from "@sentry/node";
-import { getActiveFriendsOnlyItems } from "./getActiveFriendsOnlyItems";
+import type { z } from "zod";
+import { getShareTargetsOfFriendsOnlyItems } from "./getShareTargetsOfFriendsOnlyItems";
+import type { updateMyProfileInputSchema } from "./updateMyProfileInputSchema";
 import { updateSharesOfFriendsOnlyItems } from "./updateSharesOfFriendsOnlyItems";
 
 const MAX_PROFILE_IMAGES = 10;
 
 export const saveProfile = async (
   userId: string,
-  input: {
-    name?: string;
-    handle?: string;
-    enableProfile?: boolean;
-    profileItems?: {
-      title: string;
-      type: ProfileItemType;
-      recipeId?: string | null;
-      labelId?: string | null;
-      visibility: "public" | "friends-only";
-    }[];
-    profileImageIds?: string[];
-  },
+  input: z.infer<typeof updateMyProfileInputSchema>,
   // TODO(old-apps): Remove this option together with updateMyProfile
   { savesFriendsOnlyItems }: { savesFriendsOnlyItems: boolean },
 ): Promise<string> => {
@@ -111,8 +101,8 @@ export const saveProfile = async (
   const changedShares = await prisma.$transaction(
     async (tx) => {
       await lockUsers([userId], tx);
-      const previousFriendsOnlyItems = savesFriendsOnlyItems
-        ? await getActiveFriendsOnlyItems(userId, tx)
+      const previousShareTargets = savesFriendsOnlyItems
+        ? await getShareTargetsOfFriendsOnlyItems(userId, tx)
         : [];
 
       if (handle !== undefined) {
@@ -236,8 +226,8 @@ export const saveProfile = async (
       return updateSharesOfFriendsOnlyItems(
         {
           userId,
-          previousItems: previousFriendsOnlyItems,
-          currentItems: await getActiveFriendsOnlyItems(userId, tx),
+          previousTargets: previousShareTargets,
+          currentTargets: await getShareTargetsOfFriendsOnlyItems(userId, tx),
         },
         tx,
       );

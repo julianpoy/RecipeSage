@@ -1,10 +1,12 @@
 import "./sentry-init.js";
+import { prisma } from "@recipesage/prisma";
 import { program } from "commander";
 
 import { activateBonusFeatures } from "./activateBonusFeatures";
 import { categorizeShoppingListItems } from "./categorizeShoppingListItems";
 import { decryptDebugStore } from "./decryptDebugStore";
 import { indexRecipes } from "./indexRecipes";
+import { migrateRemainingRatingsAndFriendsOnlyItems } from "./migrateRemainingRatingsAndFriendsOnlyItems";
 import { recomputeDiscoverRankScores } from "./recomputeDiscoverRankScores";
 import { remoderateStuckDiscoverRecipes } from "./remoderateStuckDiscoverRecipes";
 import { seed } from "./seeders/seed";
@@ -94,6 +96,19 @@ program
       await activateBonusFeatures({
         email: options.email,
         subscriptionName: options.subscriptionName,
+      });
+    }),
+  );
+
+program
+  .command("migrateRemainingRatingsAndFriendsOnlyItems")
+  .description(
+    "Copy the ratings, last made dates and friends-only profile items that a v4.1.x server saved after the migrations. Run this once after the last v4.1.x server stopped, and before anyone uses the newer frontend.",
+  )
+  .action(
+    runAction(async () => {
+      await prisma.$transaction(migrateRemainingRatingsAndFriendsOnlyItems, {
+        timeout: 60 * 60 * 1000,
       });
     }),
   );

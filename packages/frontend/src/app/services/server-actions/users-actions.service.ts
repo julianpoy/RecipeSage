@@ -296,7 +296,7 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  getVisibleUserProfileItemsV2(
+  getVisibleUserProfileItems(
     input: RouterInputs["users"]["getVisibleUserProfileItemsV2"],
     errorHandlers?: ErrorHandlers,
   ): Promise<
@@ -318,7 +318,7 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  updateMyProfileV2(
+  updateMyProfile(
     input: RouterInputs["users"]["updateMyProfileV2"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["updateMyProfileV2"] | undefined> {

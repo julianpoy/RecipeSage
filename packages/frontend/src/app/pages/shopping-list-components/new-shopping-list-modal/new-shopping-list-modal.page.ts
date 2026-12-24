@@ -17,7 +17,7 @@ import { SelectShareRecipientsComponent } from "../../../components/select-share
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { AcceptFriendRequestsService } from "../../../services/accept-friend-requests.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { SharePerson } from "../../../utils/SharePerson";
+import type { ShareRecipientOption } from "../../../utils/ShareRecipientOption";
 import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
@@ -74,7 +74,7 @@ export class NewShoppingListModalPage {
   saving = createBusyState();
   listTitle = "";
 
-  selectedPeople: SharePerson[] = [];
+  selectedPeople: ShareRecipientOption[] = [];
 
   async save() {
     const response = await this.saving.run(async () => {

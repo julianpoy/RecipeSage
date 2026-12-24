@@ -124,7 +124,7 @@ export const registerLabelTools = (context: McpToolContext) => {
       {
         title: "Add label to recipes",
         description:
-          "Adds a label to one or more of the user's recipes. The label is created if it does not exist yet.",
+          "Adds a label to one or more of the user's recipes. The label is created if it does not exist yet. If the user shares the label with friends, those friends also get access to the user's own recipes in it.",
         inputSchema: z.object({
           label: labelTitleSchema,
           recipeIds: z.array(z.uuid()).min(1).max(200),

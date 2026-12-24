@@ -10,7 +10,7 @@ import { TRPCError } from "@trpc/server";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { assertRecipesOwnedOrShared } from "@recipesage/util/server/trpc";
 import {
-  countOnlyAccessibleRecipes,
+  getLabelsWithAccessibleRecipeCounts,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
 
@@ -139,7 +139,7 @@ export const upsertLabel = authenticatedProcedure
           ...labelSummary,
         });
 
-        const [labelOfCaller] = await countOnlyAccessibleRecipes(
+        const [labelOfCaller] = await getLabelsWithAccessibleRecipeCounts(
           [label],
           ctx.session.userId,
           tx,

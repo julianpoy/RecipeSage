@@ -1,10 +1,7 @@
-import {
-  profileItemTypeSchema,
-  profileItemVisibilitySchema,
-} from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { saveProfile } from "./saveProfile";
+import { updateMyProfileV2InputSchema } from "./updateMyProfileV2InputSchema";
 
 export const updateMyProfileV2 = authenticatedProcedure
   .meta({
@@ -17,25 +14,7 @@ export const updateMyProfileV2 = authenticatedProcedure
       protect: true,
     },
   })
-  .input(
-    z.object({
-      name: z.string().min(1).max(254).optional(),
-      handle: z.string().min(1).max(255).optional(),
-      enableProfile: z.boolean().optional(),
-      profileItems: z
-        .array(
-          z.object({
-            title: z.string(),
-            type: profileItemTypeSchema,
-            recipeId: z.uuid().nullable().optional(),
-            labelId: z.uuid().nullable().optional(),
-            visibility: profileItemVisibilitySchema,
-          }),
-        )
-        .optional(),
-      profileImageIds: z.array(z.uuid()).optional(),
-    }),
-  )
+  .input(updateMyProfileV2InputSchema)
   .output(z.string())
   .mutation(({ input, ctx }) =>
     saveProfile(ctx.session.userId, input, { savesFriendsOnlyItems: false }),

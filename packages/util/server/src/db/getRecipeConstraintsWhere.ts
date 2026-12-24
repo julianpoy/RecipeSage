@@ -28,6 +28,7 @@ export const getRecipeConstraintsWhere = async (
       : constraints.userIds;
   const labels = _labels?.filter((label) => label !== "unlabeled");
   const mustBeUnlabeled = !!_labels?.includes("unlabeled");
+  // TODO(old-apps): Remove this fallback together with getRecipes and searchRecipes, which don't pass labelUserIds
   const labelUserIds = constraints.labelUserIds ?? userIds;
 
   const visibility = await resolveRecipeVisibility({
@@ -139,25 +140,24 @@ export const getRecipeConstraintsWhere = async (
   }
 
   if (labels?.length) {
-    const labelFilters = labels.map(
-      (label) =>
-        ({
-          recipeLabels: {
-            some: {
-              label: {
-                userId: {
-                  in: labelUserIds,
-                },
-                title: label,
+    const labelTitleGroups = labelIntersection
+      ? labels.map((label) => [label])
+      : [labels];
+    for (const labelTitles of labelTitleGroups) {
+      where.AND.push({
+        recipeLabels: {
+          some: {
+            label: {
+              userId: {
+                in: labelUserIds,
+              },
+              title: {
+                in: labelTitles,
               },
             },
           },
-        }) satisfies Prisma.RecipeWhereInput,
-    );
-    if (labelIntersection) {
-      where.AND.push(...labelFilters);
-    } else {
-      where.AND.push({ OR: labelFilters });
+        },
+      });
     }
   }
 

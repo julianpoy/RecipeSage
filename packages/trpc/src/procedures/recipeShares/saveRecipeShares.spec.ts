@@ -240,7 +240,7 @@ describe("saveRecipeShares", () => {
       user,
       user2,
     }) => {
-      const [publicRecipe] = await Promise.all([
+      const [publicRecipe, otherRecipe] = await Promise.all([
         createLegacyRecipe(user.id),
         createLegacyRecipe(user.id),
       ]);
@@ -266,6 +266,16 @@ describe("saveRecipeShares", () => {
       expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([
         publicRecipe.id,
       ]);
+
+      await trpc.recipeShares.saveRecipeShares({
+        recipientUserIds: [user2.id],
+        targets: [allRecipes],
+        canEdit: true,
+      });
+
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual(
+        [publicRecipe.id, otherRecipe.id].sort(),
+      );
     });
 
     test("marks the recipes whose rights change", async ({

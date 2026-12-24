@@ -272,8 +272,7 @@ export class ManageLabelModalPage {
     const names = this.formatRecipientNames(
       recipients.filter(
         (recipient) =>
-          !recipient.hasNotAcceptedFriendRequest &&
-          this.isOnlySharedThroughLabel(recipient),
+          recipient.isFriend && this.isOnlySharedThroughLabel(recipient),
       ),
     );
     const header = await this.translate
@@ -298,7 +297,7 @@ export class ManageLabelModalPage {
     if (!recipients) return;
 
     const names = this.formatRecipientNames(
-      recipients.filter((recipient) => !recipient.hasNotAcceptedFriendRequest),
+      recipients.filter((recipient) => recipient.isFriend),
     );
     const header = await this.translate
       .get("pages.manageLabelModal.deleteWithRecipes.header", {
@@ -361,7 +360,7 @@ export class ManageLabelModalPage {
     const losingNames = this.formatRecipientNames(
       sourceRecipients.filter(
         (recipient) =>
-          !recipient.hasNotAcceptedFriendRequest &&
+          recipient.isFriend &&
           (!targetUserIds.has(recipient.user.id) ||
             (recipient.canEdit && !targetEditorUserIds.has(recipient.user.id))),
       ),

@@ -3,7 +3,10 @@ import {
   deleteRecipeSharesAndUnlinkItems,
   lockRecipesAndGetAccess,
 } from "@recipesage/util/server/db";
-import { recipeShareFactory } from "@recipesage/util/server/general";
+import {
+  profileItemFactory,
+  recipeShareFactory,
+} from "@recipesage/util/server/general";
 import {
   addPersonalRecipeData,
   countPersonalRecipeData,
@@ -66,6 +69,56 @@ describe("deleteRecipeShares", () => {
       expect(await getMealPlanItemRecipeId(mealPlanItem.id)).toEqual(
         neverShared.id,
       );
+    });
+
+    test("removes an older app's friends-only item when its owner ends the last share", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const user3 = await createUser();
+      const recipe = await createLegacyRecipe(user.id);
+      const createItem = () =>
+        prisma.profileItem.create({
+          data: {
+            ...profileItemFactory({
+              userId: user.id,
+              type: "recipe",
+              visibility: "friends-only",
+            }),
+            recipeId: recipe.id,
+          },
+        });
+      const shareWith = (recipientUserId: string) =>
+        shareWithFriend({
+          ownerUserId: user.id,
+          recipientUserId,
+          recipeId: recipe.id,
+        });
+      const countItems = () =>
+        prisma.profileItem.count({ where: { userId: user.id } });
+      await createItem();
+      const first = await shareWith(user2.id);
+      const second = await shareWith(user3.id);
+
+      await trpc.recipeShares.deleteRecipeShares({ ids: [first.id] });
+      expect(await countItems()).toEqual(1);
+      await trpc.recipeShares.deleteRecipeShares({ ids: [second.id] });
+      expect(await countItems()).toEqual(0);
+
+      await createItem();
+      const third = await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: user.id,
+          recipientUserId: user2.id,
+          recipeId: recipe.id,
+        }),
+      });
+      await trpc2.recipeShares.deleteRecipeShares({ ids: [third.id] });
+      expect(await countItems()).toEqual(1);
+
+      await prisma.user.delete({ where: { id: user3.id } });
     });
 
     test("ends all recipes and a smaller share at once", async ({

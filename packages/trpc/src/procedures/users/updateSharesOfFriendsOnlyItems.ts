@@ -11,34 +11,35 @@ import {
 export const updateSharesOfFriendsOnlyItems = async (
   {
     userId,
-    previousItems,
-    currentItems,
+    previousTargets,
+    currentTargets,
   }: {
     userId: string;
-    previousItems: RecipeShareTargetColumns[];
-    currentItems: RecipeShareTargetColumns[];
+    previousTargets: RecipeShareTargetColumns[];
+    currentTargets: RecipeShareTargetColumns[];
   },
   tx: PrismaTransactionClient,
 ): Promise<{ ownerUserId: string; recipientUserId: string }[]> => {
-  const previousKeys = new Set(previousItems.map(getRecipeShareTargetKey));
-  const currentKeys = new Set(currentItems.map(getRecipeShareTargetKey));
-  const addedItems = currentItems.filter(
-    (item) => !previousKeys.has(getRecipeShareTargetKey(item)),
+  const previousKeys = new Set(previousTargets.map(getRecipeShareTargetKey));
+  const currentKeys = new Set(currentTargets.map(getRecipeShareTargetKey));
+  const addedTargets = currentTargets.filter(
+    (target) => !previousKeys.has(getRecipeShareTargetKey(target)),
   );
-  const removedItems = previousItems.filter(
-    (item) => !currentKeys.has(getRecipeShareTargetKey(item)),
+  const removedTargets = previousTargets.filter(
+    (target) => !currentKeys.has(getRecipeShareTargetKey(target)),
   );
 
-  const deletedShares = removedItems.length
+  const deletedShares = removedTargets.length
     ? await deleteRecipeSharesAndUnlinkItems(
         {
           ownerUserId: userId,
-          OR: removedItems,
+          canEdit: false,
+          OR: removedTargets,
         },
         tx,
       )
     : [];
-  if (!addedItems.length) return deletedShares;
+  if (!addedTargets.length) return deletedShares;
 
   const { friends, outgoingRequests } = await getFriendshipIds(userId, tx);
   const recipientUserIds = [...friends, ...outgoingRequests];
@@ -46,7 +47,7 @@ export const updateSharesOfFriendsOnlyItems = async (
     {
       ownerUserId: userId,
       recipientUserIds,
-      targets: addedItems,
+      targets: addedTargets,
       canEdit: false,
       keepEditAccess: true,
     },

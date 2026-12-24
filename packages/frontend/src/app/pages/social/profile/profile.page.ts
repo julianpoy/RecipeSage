@@ -291,7 +291,7 @@ export class ProfilePage {
     const [friends, blockedUsers, items, recipeShares] = await Promise.all([
       this.serverActionsService.users.getMyFriends(),
       this.serverActionsService.users.getMyBlockedUsers(),
-      this.serverActionsService.users.getVisibleUserProfileItemsV2({
+      this.serverActionsService.users.getVisibleUserProfileItems({
         userId: profileId,
       }),
       this.serverActionsService.recipeShares.getRecipeShares({
@@ -422,7 +422,7 @@ export class ProfilePage {
       collaborations,
       publishedRecipes,
     ] = await Promise.all([
-      this.serverActionsService.users.getVisibleUserProfileItemsV2({
+      this.serverActionsService.users.getVisibleUserProfileItems({
         userId: profileResponse.id,
       }),
       loggedIn
@@ -637,10 +637,19 @@ export class ProfilePage {
   }
 
   async cancelFriendRequest() {
-    if (!this.profile) return;
+    const profile = this.profile;
+    if (!profile) return;
+
+    const recipeShares =
+      await this.serverActionsService.recipeShares.getRecipeShares({
+        userId: profile.id,
+      });
+    if (!recipeShares) return;
+
+    this.applyRecipeShares(recipeShares);
     if (
       this.sharedByMe.length &&
-      !(await this.removeFriendService.confirmCancelRequest(this.profile.name))
+      !(await this.removeFriendService.confirmCancelRequest(profile.name))
     ) {
       return;
     }

@@ -114,6 +114,24 @@ export class PreferencesService {
     this.load();
   }
 
+  get includesFriendsRecipesWhenBrowsing(): boolean {
+    const includeFriends =
+      this.preferences[MyRecipesPreferenceKey.IncludeFriends];
+    return (
+      includeFriends === MyRecipesIncludeFriendsOptions.Yes ||
+      includeFriends === MyRecipesIncludeFriendsOptions.Browse
+    );
+  }
+
+  get includesFriendsRecipesWhenSearching(): boolean {
+    const includeFriends =
+      this.preferences[MyRecipesPreferenceKey.IncludeFriends];
+    return (
+      includeFriends === MyRecipesIncludeFriendsOptions.Yes ||
+      includeFriends === MyRecipesIncludeFriendsOptions.Search
+    );
+  }
+
   save(localOnly?: boolean) {
     try {
       const serialized = JSON.stringify(this.preferences);

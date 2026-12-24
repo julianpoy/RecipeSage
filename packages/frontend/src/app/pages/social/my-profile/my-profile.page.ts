@@ -179,7 +179,7 @@ export class MyProfilePage {
     }
 
     const profileItems =
-      await this.serverActionsService.users.getVisibleUserProfileItemsV2({
+      await this.serverActionsService.users.getVisibleUserProfileItems({
         userId: me.id,
       });
     if (this.myProfile) {
@@ -319,7 +319,7 @@ export class MyProfilePage {
     }
 
     const updated = await this.saving.run(() =>
-      this.serverActionsService.users.updateMyProfileV2(update),
+      this.serverActionsService.users.updateMyProfile(update),
     );
     if (updated) {
       this.updatedProfileFields = {};

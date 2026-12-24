@@ -1,20 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import { authenticatedProcedure } from "../../trpc";
-import {
-  updateRecipeV2InputSchema,
-  updateRecipeOutputSchema,
-} from "./recipeUpdateSchemas";
+import { z } from "zod";
+import { updateRecipeV2InputSchema } from "./updateRecipeV2InputSchema";
+import { hasRecipeContentInput } from "./hasRecipeContentInput";
 import { saveRecipeChanges } from "./saveRecipeChanges";
-
-const NON_CONTENT_KEYS = new Set([
-  "id",
-  "rating",
-  "lastMadeAt",
-  "labelIds",
-  "folder",
-  "expectedUpdatedAt",
-  "expectedLinkedRecipeIds",
-]);
 
 export const updateRecipeV2 = authenticatedProcedure
   .meta({
@@ -28,12 +17,13 @@ export const updateRecipeV2 = authenticatedProcedure
     },
   })
   .input(updateRecipeV2InputSchema)
-  .output(updateRecipeOutputSchema)
+  .output(
+    z.object({
+      id: z.uuid(),
+    }),
+  )
   .mutation(({ ctx, input }) => {
-    const hasContentInput = Object.entries(input).some(
-      ([key, value]) => !NON_CONTENT_KEYS.has(key) && value !== undefined,
-    );
-    if (hasContentInput && !input.expectedUpdatedAt) {
+    if (hasRecipeContentInput(input) && !input.expectedUpdatedAt) {
       throw new TRPCError({
         message: "expectedUpdatedAt is required to change a recipe's content",
         code: "BAD_REQUEST",

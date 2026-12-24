@@ -384,6 +384,18 @@ export const registerRecipeTools = (context: McpToolContext) => {
               "IDs of the recipe's current images (from get_recipe) to keep, in the order to show them. Images not in this list are removed. Leave this out to keep all current images.",
             ),
           addImageUrls: imageUrlsSchema.optional(),
+          expectedUpdatedAt: z.iso
+            .datetime()
+            .optional()
+            .describe(
+              "The updatedAt from get_recipe. Required for all changes except folder, labels, rating and last made date. The update is rejected if somebody changed the recipe since then.",
+            ),
+          expectedLinkedRecipeIds: z
+            .array(z.uuid())
+            .optional()
+            .describe(
+              "The IDs of the linkedRecipes from get_recipe. Required if you pass linkedRecipeIds. The update is rejected if the linked recipes were changed since then.",
+            ),
         }),
         annotations: {
           destructiveHint: true,
@@ -401,6 +413,9 @@ export const registerRecipeTools = (context: McpToolContext) => {
             imageIds,
             addImageUrls,
             nutrition,
+            folder,
+            expectedUpdatedAt,
+            expectedLinkedRecipeIds,
             ...content
           } = args;
 
@@ -419,6 +434,16 @@ export const registerRecipeTools = (context: McpToolContext) => {
           if (existing.accessLevel === "viewer" && hasContentChange) {
             throw new McpToolError(
               "You can only change your own labels, rating and last made date on this recipe",
+            );
+          }
+          if (hasContentChange && !expectedUpdatedAt) {
+            throw new McpToolError(
+              "Read the recipe with get_recipe, and pass its updatedAt as expectedUpdatedAt",
+            );
+          }
+          if (content.linkedRecipeIds && !expectedLinkedRecipeIds) {
+            throw new McpToolError(
+              "Pass the IDs of the linkedRecipes from get_recipe as expectedLinkedRecipeIds",
             );
           }
 
@@ -449,6 +474,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
           await trpc.recipes.updateRecipeV2({
             ...content,
             id,
+            folder,
             rating,
             lastMadeAt,
             labelIds: labels
@@ -459,10 +485,8 @@ export const registerRecipeTools = (context: McpToolContext) => {
                 ? [...keptImageIds, ...addedImageIds]
                 : undefined,
             ...toRecipeNutritionFields(nutrition),
-            expectedUpdatedAt: existing.updatedAt.toISOString(),
-            expectedLinkedRecipeIds: existing.recipeLinks.map(
-              (recipeLink) => recipeLink.linkedRecipe.id,
-            ),
+            expectedUpdatedAt,
+            expectedLinkedRecipeIds,
           });
 
           const recipe = await trpc.recipes.getRecipe({ id });
@@ -480,7 +504,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       {
         title: "Delete recipe",
         description:
-          "Permanently deletes one of the user's recipes. This cannot be undone. Confirm with the user before you call this.",
+          "Permanently deletes one of the user's recipes. This cannot be undone. Friends who can see the recipe lose it too. Confirm with the user before you call this.",
         inputSchema: z.object({
           id: z.uuid().describe("The recipe ID"),
         }),
@@ -506,7 +530,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       {
         title: "Delete recipes",
         description:
-          "Permanently deletes several of the user's recipes at once. This cannot be undone. Confirm with the user before you call this. IDs of recipes that do not exist or that belong to another user are ignored.",
+          "Permanently deletes several of the user's recipes at once. This cannot be undone. Friends who can see the recipes lose them too. Confirm with the user before you call this. IDs of recipes that do not exist or that belong to another user are ignored.",
         inputSchema: z.object({
           ids: z.array(z.uuid()).min(1).max(MAX_RECIPE_IDS),
         }),

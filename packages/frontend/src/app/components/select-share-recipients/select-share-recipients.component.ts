@@ -28,7 +28,7 @@ import { personAddOutline } from "ionicons/icons";
 import { AddFriendModalPage } from "../../pages/social/add-friend-modal/add-friend-modal.page";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../services/server-actions.service";
-import type { SharePerson } from "../../utils/SharePerson";
+import type { ShareRecipientOption } from "../../utils/ShareRecipientOption";
 import { LoadErrorComponent } from "../load-error/load-error.component";
 
 @Component({
@@ -58,10 +58,10 @@ export class SelectShareRecipientsComponent implements OnInit {
 
   @Input() initialUserIds: string[] = [];
   @Input() getAccessTextKey?: (userId: string) => string | undefined;
-  @Output() selectedPeopleChange = new EventEmitter<SharePerson[]>();
+  @Output() selectedPeopleChange = new EventEmitter<ShareRecipientOption[]>();
 
   loading = true;
-  people?: SharePerson[];
+  people?: ShareRecipientOption[];
   selectedUserIds = new Set<string>();
 
   constructor() {
@@ -79,14 +79,17 @@ export class SelectShareRecipientsComponent implements OnInit {
     this.loading = false;
     if (!friendships) return;
 
-    const toPeople = (users: UserPublic[], status: SharePerson["status"]) =>
+    const toPeople = (
+      users: UserPublic[],
+      status: ShareRecipientOption["status"],
+    ) =>
       users
         .map((user) => ({ user, status }))
         .sort((a, b) => a.user.name.localeCompare(b.user.name));
 
     this.people = [
       ...toPeople(friendships.friends, "friend"),
-      ...toPeople(friendships.incomingRequests, "incoming"),
+      ...toPeople(friendships.incomingRequests, "requestReceived"),
       ...toPeople(friendships.outgoingRequests, "requestSent"),
     ];
     this.emitSelectedPeople();

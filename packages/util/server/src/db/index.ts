@@ -13,7 +13,7 @@ export * from "./findRecipesByIngredients";
 export * from "./getUniqueRecipeTitle";
 export * from "./getSimilarRecipes";
 export * from "./getVisibleLabels";
-export * from "./countOnlyAccessibleRecipes";
+export * from "./getLabelsWithAccessibleRecipeCounts";
 export * from "./getAccessToMealPlan";
 export * from "./getAccessToShoppingList";
 export * from "./mealPlanHistoryWindow";

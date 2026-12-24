@@ -10,7 +10,11 @@ import {
   type RecipeSummary,
 } from "@recipesage/prisma";
 import { JOB_RESULT_CODES } from "@recipesage/util/shared";
-import { convertPrismaRecipeSummaryToRecipeSummary } from "../../../db";
+import {
+  convertPrismaRecipeSummaryToRecipeSummary,
+  getFriendshipIds,
+  getRecipeConstraintsWhere,
+} from "../../../db";
 import { throttleDropPromise } from "../../throttleDropPromise";
 import {
   convertJobProgress,
@@ -38,11 +42,19 @@ export const processCookbookJob = async (
     throw new Error("Cookbook job has no recipes");
   }
 
+  const { friends } = await getFriendshipIds(job.userId);
+  const where = await getRecipeConstraintsWhere({
+    sessionUserId: job.userId,
+    userIds: [job.userId, ...friends],
+    friendIds: new Set(friends),
+    recipeIds,
+  });
+  if (!where) {
+    throw new Error("Cookbook job resolved no recipes for the caller");
+  }
+
   const unorderedRecipes = await prisma.recipe.findMany({
-    where: {
-      userId: job.userId,
-      id: { in: recipeIds },
-    },
+    where,
     ...recipeSummary,
   });
 

@@ -53,8 +53,6 @@ export class SelectUserComponent implements OnInit {
   private serverActionsService = inject(ServerActionsService);
 
   @Input() selectedUser?: UserPublic;
-  @Input() enableSelectedMode = true;
-  @Input() excludeUserIds: string[] = [];
   @Output() selectedUserChange = new EventEmitter<UserPublic | undefined>();
   @Output() searchInputChange = new EventEmitter<string>();
 
@@ -137,7 +135,6 @@ export class SelectUserComponent implements OnInit {
 
     if (userResponse) results.push(userResponse);
 
-    let merged = results;
     const query = handle.toLowerCase();
     const knownUserMatches = this.knownUsers.filter(
       (knownUser) =>
@@ -147,24 +144,14 @@ export class SelectUserComponent implements OnInit {
     const knownUserIds = new Set(
       knownUserMatches.map((knownUser) => knownUser.id),
     );
-    merged = [
+    this.results = [
       ...knownUserMatches,
       ...results.filter((result) => !knownUserIds.has(result.id)),
     ];
-
-    this.results = merged.filter(
-      (user) => !this.excludeUserIds.includes(user.id),
-    );
   }
 
   selectUser(user: UserPublic) {
-    if (this.enableSelectedMode) {
-      this.selectedUser = user;
-    } else {
-      this.results = [];
-      this.searchText = "";
-      this.searching = false;
-    }
+    this.selectedUser = user;
     this.selectedUserChange.emit(user);
   }
 

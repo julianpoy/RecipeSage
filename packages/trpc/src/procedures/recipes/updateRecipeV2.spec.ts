@@ -2,7 +2,7 @@ import { prisma } from "@recipesage/prisma";
 import {
   createLegacyRecipe,
   legacyRecipeDate,
-  shareWithFriend,
+  linkRecipesBothWays,
   test,
 } from "../../testutils";
 
@@ -29,6 +29,38 @@ describe("updateRecipeV2", () => {
   });
 
   describe("error", () => {
+    test("rejects changed links when the links were changed since the recipe was loaded", async ({
+      trpc,
+      user,
+    }) => {
+      const [recipe, linkedMeanwhile, added] = [
+        await createLegacyRecipe(user.id),
+        await createLegacyRecipe(user.id),
+        await createLegacyRecipe(user.id),
+      ];
+      await linkRecipesBothWays(recipe.id, linkedMeanwhile.id);
+      const expectedUpdatedAt = legacyRecipeDate.toISOString();
+
+      await expect(
+        trpc.recipes.updateRecipeV2({
+          id: recipe.id,
+          linkedRecipeIds: [added.id],
+          expectedUpdatedAt,
+          expectedLinkedRecipeIds: [],
+        }),
+      ).rejects.toThrow("Someone else changed this recipe");
+      await trpc.recipes.updateRecipeV2({
+        id: recipe.id,
+        linkedRecipeIds: [linkedMeanwhile.id, added.id],
+        expectedUpdatedAt,
+        expectedLinkedRecipeIds: [linkedMeanwhile.id],
+      });
+
+      expect(
+        await prisma.recipeLink.count({ where: { recipeId: recipe.id } }),
+      ).toEqual(2);
+    });
+
     test("throws when the content is changed without expected values", async ({
       trpc,
       user,
@@ -49,52 +81,6 @@ describe("updateRecipeV2", () => {
       expect(
         await prisma.recipe.findUniqueOrThrow({ where: { id: recipe.id } }),
       ).toMatchObject({ title: recipe.title });
-    });
-  });
-});
-
-describe("updateRecipe in older apps", () => {
-  test("keeps a friend's edit when the owner marks the recipe as made today", async ({
-    trpc,
-    trpc2,
-    user,
-    user2,
-  }) => {
-    const recipe = await createLegacyRecipe(user.id);
-    const markAsMadeToday = (title: string) =>
-      trpc.recipes.updateRecipe({
-        id: recipe.id,
-        title,
-        ingredients: recipe.ingredients,
-        folder: "main",
-        lastMadeAt: "2026-05-05",
-      });
-
-    await markAsMadeToday("Changed by the owner");
-    expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
-      title: "Changed by the owner",
-      lastMadeAt: "2026-05-05",
-    });
-
-    await shareWithFriend({
-      ownerUserId: user.id,
-      recipientUserId: user2.id,
-      canEdit: true,
-    });
-    await trpc2.recipes.updateRecipe({
-      id: recipe.id,
-      title: "Changed by a friend",
-      lastMadeAt: "2026-06-06",
-      linkedRecipeIds: [],
-    });
-    await markAsMadeToday("Changed by the owner");
-
-    expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
-      title: "Changed by a friend",
-      lastMadeAt: "2026-05-05",
-    });
-    expect(await trpc2.recipes.getRecipe({ id: recipe.id })).toMatchObject({
-      lastMadeAt: "2026-06-06",
     });
   });
 });

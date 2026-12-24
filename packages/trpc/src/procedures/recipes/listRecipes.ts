@@ -8,10 +8,8 @@ import {
 } from "@recipesage/util/server/db";
 import { TRPCError } from "@trpc/server";
 import { prisma, recipeSummaryLite } from "@recipesage/prisma";
-import type {
-  getRecipesInputSchema,
-  recipeListOutputSchema,
-} from "./recipeListSchemas";
+import type { getRecipesInputSchema } from "./getRecipesInputSchema";
+import type { recipeListOutputSchema } from "./recipeListOutputSchema";
 
 export const listRecipes = async (
   input: z.infer<typeof getRecipesInputSchema>,

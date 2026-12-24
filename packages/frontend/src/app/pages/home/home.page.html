@@ -448,6 +448,19 @@
               ></ion-icon>
               <ion-label virtualSlot="body">
                 <p>{{ "pages.home.errors.noResultsFilters" | translate }}</p>
+                @if (isMissingFriendsRecipes) {
+                  <br />
+                  <p>
+                    {{ "pages.home.errors.noRecipes.friendsShare" | translate }}
+                    <br /><br />
+                    <ion-button (click)="showFriendsRecipes()">
+                      {{
+                        "pages.home.errors.noRecipes.showFriendsRecipes"
+                          | translate
+                      }}
+                    </ion-button>
+                  </p>
+                }
               </ion-label>
             </null-state>
           }

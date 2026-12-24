@@ -218,7 +218,7 @@ export class LabelsPage {
           (sharedLabel) =>
             labelIds.includes(sharedLabel.labelId) &&
             !sharedLabel.hasAllRecipes &&
-            !sharedLabel.hasNotAcceptedFriendRequest,
+            sharedLabel.isFriend,
         )
         .map(({ user }) => [user.id, user.name]),
     );

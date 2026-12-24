@@ -25,7 +25,6 @@ import {
   SessionType,
   userFactory,
 } from "@recipesage/util/server/general";
-import { lockRecipes } from "@recipesage/util/server/db";
 import type { OAuthScope } from "@recipesage/util/shared";
 
 config.api.publicUrl = "http://mcp.test/api";
@@ -271,6 +270,8 @@ describe("mcpRouter", () => {
     const { recipe: unlinked } = await callTool(token, "update_recipe", {
       id: pasta.id,
       linkedRecipeIds: [],
+      expectedUpdatedAt: pasta.updatedAt,
+      expectedLinkedRecipeIds: [sauce.id],
     });
     expect(unlinked.linkedRecipes).toEqual([]);
   });
@@ -682,9 +683,16 @@ describe("mcpRouter", () => {
         where: { id: recipeShare.id },
         data: { canEdit: true },
       });
+      expect(
+        await callToolError(friendToken, "update_recipe", {
+          id: recipe.id,
+          title: "Yes",
+        }),
+      ).toContain("pass its updatedAt as expectedUpdatedAt");
       await callTool(friendToken, "update_recipe", {
         id: recipe.id,
         title: "Yes",
+        expectedUpdatedAt: recipe.updatedAt.toISOString(),
       });
 
       expect(
@@ -707,21 +715,21 @@ describe("mcpRouter", () => {
         data: recipeFactory(user.id),
       });
 
-      const { waitingUpdate } = await prisma.$transaction(async (tx) => {
-        await lockRecipes({ id: recipe.id }, tx);
-        const waitingUpdate = callToolError(token, "update_recipe", {
-          id: recipe.id,
-          title: "Second",
-        });
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        await tx.recipe.update({
-          where: { id: recipe.id },
-          data: { title: "First", updatedAt: new Date() },
-        });
-        return { waitingUpdate };
+      const { recipe: readRecipe } = await callTool(token, "get_recipe", {
+        id: recipe.id,
+      });
+      await prisma.recipe.update({
+        where: { id: recipe.id },
+        data: { title: "First", updatedAt: new Date() },
       });
 
-      expect(await waitingUpdate).toContain("Someone else changed this recipe");
+      expect(
+        await callToolError(token, "update_recipe", {
+          id: recipe.id,
+          title: "Second",
+          expectedUpdatedAt: readRecipe.updatedAt,
+        }),
+      ).toContain("Someone else changed this recipe");
     });
 
     it("does not publish a profile item that is not public", async () => {

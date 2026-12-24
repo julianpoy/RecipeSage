@@ -1,4 +1,4 @@
-import { countOnlyAccessibleRecipes } from "./countOnlyAccessibleRecipes";
+import { getLabelsWithAccessibleRecipeCounts } from "./getLabelsWithAccessibleRecipeCounts";
 import { LabelSummary, labelSummary, prisma } from "@recipesage/prisma";
 import { getFriendshipIds } from "./getFriendshipIds";
 import { Prisma } from "@recipesage/prisma";
@@ -93,6 +93,6 @@ export const getVisibleLabels = async (
   });
 
   return contextUserId
-    ? countOnlyAccessibleRecipes(labels, contextUserId)
+    ? getLabelsWithAccessibleRecipeCounts(labels, contextUserId)
     : labels;
 };

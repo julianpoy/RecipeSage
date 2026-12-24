@@ -1,4 +1,7 @@
-import type { PrismaTransactionClient } from "@recipesage/prisma";
+import {
+  RecipeShareType,
+  type PrismaTransactionClient,
+} from "@recipesage/prisma";
 import type { RecipeShareTargetColumns } from "./RecipeShareTargetColumns";
 import { getRecipeShareTargetKey } from "./getRecipeShareTargetKey";
 import { getRecipesOfSharesWhere } from "./getRecipesOfSharesWhere";
@@ -75,25 +78,26 @@ export const upsertRecipeShares = async (
   });
   if (!changedShares.length && !createdCount) return;
 
-  const publiclyVisibleFilters = recipeVisibilityToPrismaWhere(
-    await resolveRecipeVisibility({
-      tx,
-      userIds: [ownerUserId],
-    }),
+  const wasSharingAllRecipes = existingShares.some(
+    ({ type }) => type === RecipeShareType.ALL_RECIPES,
   );
+  const alreadyVisibleFilters = [
+    ...(existingShares.length ? [getRecipesOfSharesWhere(existingShares)] : []),
+    ...recipeVisibilityToPrismaWhere(
+      await resolveRecipeVisibility({
+        tx,
+        userIds: [ownerUserId],
+      }),
+    ),
+  ];
+  if (!alreadyVisibleFilters.length) return;
+
   await markRecipesForResync(
     {
       userId: ownerUserId,
       AND: [
         getRecipesOfSharesWhere(targets),
-        {
-          OR: [
-            ...(existingShares.length
-              ? [getRecipesOfSharesWhere(existingShares)]
-              : []),
-            ...publiclyVisibleFilters,
-          ],
-        },
+        wasSharingAllRecipes ? {} : { OR: alreadyVisibleFilters },
       ],
     },
     tx,

@@ -1,9 +1,7 @@
 import { publicProcedure } from "../../trpc";
 import { listRecipesBySearchTerm } from "./listRecipesBySearchTerm";
-import {
-  searchRecipesInputSchema,
-  recipeListOutputSchema,
-} from "./recipeListSchemas";
+import { searchRecipesInputSchema } from "./searchRecipesInputSchema";
+import { recipeListOutputSchema } from "./recipeListOutputSchema";
 
 export const searchRecipesV2 = publicProcedure
   .meta({

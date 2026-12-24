@@ -20,7 +20,7 @@ const createRecipeWithPersonalData = async (userId: string) => {
       ...recipeFactory(userId),
       recipePersonalDetails: {
         create: {
-          userId: userId,
+          userId,
           rating: 5,
           lastMadeAt: new Date("2026-03-01"),
         },

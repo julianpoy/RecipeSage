@@ -55,6 +55,7 @@ export const resolveRecipeVisibility = async (args: {
         userId: {
           in: userIds.filter((userId) => userId !== contextUserId),
         },
+        // TODO(old-apps): Remove this filter when the friends-only items are deleted
         visibility: "public",
       },
     }),

@@ -23,7 +23,7 @@ export class RemoveFriendService {
     const confirm = await this.translate
       .get("services.removeFriend.confirm")
       .toPromise();
-    return this.confirm(header, message, confirm);
+    return this.presentConfirmAlert(header, message, confirm);
   }
 
   private getMessageKey({
@@ -44,7 +44,7 @@ export class RemoveFriendService {
   }
 
   async confirmCancelRequest(name: string): Promise<boolean> {
-    return this.confirm(
+    return this.presentConfirmAlert(
       await this.translate
         .get("services.removeFriend.cancelRequest.header")
         .toPromise(),
@@ -60,11 +60,11 @@ export class RemoveFriendService {
     );
   }
 
-  private async confirm(
+  private async presentConfirmAlert(
     header: string,
     message: string | undefined,
-    confirm: string,
-    keep?: string,
+    confirmButtonText: string,
+    cancelButtonText?: string,
   ): Promise<boolean> {
     const cancel = await this.translate.get("generic.cancel").toPromise();
 
@@ -73,11 +73,11 @@ export class RemoveFriendService {
       message,
       buttons: [
         {
-          text: keep ?? cancel,
+          text: cancelButtonText ?? cancel,
           role: "cancel",
         },
         {
-          text: confirm,
+          text: confirmButtonText,
           role: "destructive",
           cssClass: "alertDanger",
         },

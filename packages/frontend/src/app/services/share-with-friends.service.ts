@@ -15,11 +15,11 @@ interface ShareWithFriendsOptions {
 })
 export class ShareWithFriendsService {
   private modalCtrl = inject(ModalController);
-  private openingModal = createBusyState();
+  private showingModal = createBusyState();
 
   async open(options: ShareWithFriendsOptions = {}): Promise<boolean> {
     return (
-      (await this.openingModal.run(() => this.presentModal(options))) ?? false
+      (await this.showingModal.run(() => this.presentModal(options))) ?? false
     );
   }
 

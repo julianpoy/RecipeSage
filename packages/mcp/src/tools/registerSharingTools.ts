@@ -404,7 +404,7 @@ export const registerSharingTools = (context: McpToolContext) => {
       {
         title: "Stop sharing recipes",
         description:
-          "Ends shares from get_recipe_shares. This works for recipes the user shares with a friend, and for recipes a friend shares with the user. The labels, ratings and last made dates that the friend, or the user, added to the recipes that they can no longer see are deleted. Confirm with the user before you call this.",
+          "Ends shares from get_recipe_shares. This works for recipes the user shares with a friend, and for recipes a friend shares with the user. The friend, or the user, loses access to the recipes that are not shared in another way. Their own labels, ratings and last made dates come back if the recipes are shared again. Confirm with the user before you call this.",
         inputSchema: z.object({
           shareIds: z
             .array(z.uuid())

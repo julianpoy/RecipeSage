@@ -10,7 +10,7 @@ import {
   broadcastRecipeSharesUpdated,
   broadcastWSEventIgnoringErrors,
 } from "@recipesage/util/server/general";
-import { getActiveFriendsOnlyItems } from "./getActiveFriendsOnlyItems";
+import { getShareTargetsOfFriendsOnlyItems } from "./getShareTargetsOfFriendsOnlyItems";
 
 export const saveFriendship = async (
   {
@@ -48,7 +48,7 @@ export const saveFriendship = async (
     });
   }
 
-  const friendsOnlyItems = await prisma.$transaction(
+  const shareTargets = await prisma.$transaction(
     async (tx) => {
       await lockUsers([userId], tx);
       const { count: createdCount } = await tx.friendship.createMany({
@@ -57,25 +57,25 @@ export const saveFriendship = async (
       });
       if (!createdCount || !sharesFriendsOnlyItems) return [];
 
-      const friendsOnlyItems = await getActiveFriendsOnlyItems(userId, tx);
+      const shareTargets = await getShareTargetsOfFriendsOnlyItems(userId, tx);
       await upsertRecipeShares(
         {
           ownerUserId: userId,
           recipientUserIds: [friendId],
-          targets: friendsOnlyItems,
+          targets: shareTargets,
           canEdit: false,
           keepEditAccess: true,
         },
         tx,
       );
-      return friendsOnlyItems;
+      return shareTargets;
     },
     {
       timeout: 30000,
     },
   );
 
-  if (friendsOnlyItems.length) {
+  if (shareTargets.length) {
     broadcastRecipeSharesUpdated([
       { ownerUserId: userId, recipientUserId: friendId },
     ]);

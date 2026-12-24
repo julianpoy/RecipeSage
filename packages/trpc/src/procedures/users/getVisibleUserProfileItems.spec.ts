@@ -230,6 +230,7 @@ describe("getVisibleUserProfileItems", () => {
         }),
       ).toEqual([]);
     });
+
     test("returns no items for a disabled profile viewed anonymously", async ({
       user,
     }) => {

@@ -86,6 +86,7 @@ export class AccountPage {
   contributePath: string = RouteMap.ContributePage.getPath();
 
   me = signal<RouterOutputs["users"]["getMe"] | undefined>(undefined);
+  // TODO(old-apps): Remove together with config.passwordReset.useLegacyLinks
   private resetToken = getQueryParam("token");
   private openedFromResetLink = !!this.resetToken;
 

@@ -30,7 +30,7 @@ export class ShareRecipientsService {
     return collaboratorUsers?.map((user) => ({
       user,
       canEdit: true,
-      hasNotAcceptedFriendRequest: false,
+      isFriend: true,
       shares: [],
     }));
   }

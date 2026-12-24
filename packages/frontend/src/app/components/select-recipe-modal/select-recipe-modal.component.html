@@ -14,6 +14,7 @@
 <ion-content [fullscreen]="true" class="ion-padding grouped-content">
   <select-recipe
     [enableSelectedState]="false"
+    [includeAllFriends]="includeAllFriends"
     (selectedRecipeChange)="onSelect($event)"
   ></select-recipe>
 </ion-content>

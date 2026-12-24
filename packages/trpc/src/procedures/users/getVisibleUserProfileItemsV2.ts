@@ -45,6 +45,7 @@ export const getVisibleUserProfileItemsV2 = publicProcedure
     const profileItems = await prisma.profileItem.findMany({
       where: {
         userId: input.userId,
+        // TODO(old-apps): Remove this filter when the friends-only items are deleted
         visibility: "public",
       },
       orderBy: {

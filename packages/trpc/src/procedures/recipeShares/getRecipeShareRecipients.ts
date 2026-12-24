@@ -35,9 +35,11 @@ export const getRecipeShareRecipients = authenticatedProcedure
       z.object({
         user: userPublicSchema,
         canEdit: z.boolean(),
-        hasNotAcceptedFriendRequest: z
+        isFriend: z
           .boolean()
-          .describe("The user did not accept the caller's friend request yet"),
+          .describe(
+            "False if the user did not accept the caller's friend request yet",
+          ),
         shares: z.array(
           z.object({
             id: z.uuid(),
@@ -145,7 +147,7 @@ export const getRecipeShareRecipients = authenticatedProcedure
       .map(([userId, shares]) => ({
         user: shares[0].recipientUser,
         canEdit: shares.some((share) => share.canEdit),
-        hasNotAcceptedFriendRequest: !friendIds.has(userId),
+        isFriend: friendIds.has(userId),
         shares: shares.map(({ id, type, canEdit, label }) => ({
           id,
           type,

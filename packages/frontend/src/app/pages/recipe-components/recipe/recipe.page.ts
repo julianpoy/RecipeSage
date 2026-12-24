@@ -345,7 +345,7 @@ export class RecipePage implements OnDestroy {
 
     return formatNameList(
       recipients
-        .filter((recipient) => !recipient.hasNotAcceptedFriendRequest)
+        .filter((recipient) => recipient.isFriend)
         .map((recipient) => recipient.user.name),
       this.utilService.getCurrentLocale(),
     );
@@ -896,6 +896,7 @@ export class RecipePage implements OnDestroy {
     const recipe = this.recipe;
     const myUserId = this.me()?.id;
     const labelIds = recipe.recipeLabels
+      // TODO(old-apps): Remove this filter when devices no longer have recipes that v4.1.x apps saved
       .filter((recipeLabel) => recipeLabel.label.userId === myUserId)
       .map((recipeLabel) => recipeLabel.label.id);
 

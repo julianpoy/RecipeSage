@@ -1,9 +1,7 @@
 import { publicProcedure } from "../../trpc";
 import { listRecipes } from "./listRecipes";
-import {
-  getRecipesInputSchema,
-  recipeListOutputSchema,
-} from "./recipeListSchemas";
+import { getRecipesInputSchema } from "./getRecipesInputSchema";
+import { recipeListOutputSchema } from "./recipeListOutputSchema";
 
 // TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use getRecipesV2
 export const getRecipes = publicProcedure

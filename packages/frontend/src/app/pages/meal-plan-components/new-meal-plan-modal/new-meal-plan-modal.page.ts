@@ -4,7 +4,7 @@ import { NavController, ModalController } from "@ionic/angular";
 import { RouteMap } from "../../../services/util.service";
 import { AcceptFriendRequestsService } from "../../../services/accept-friend-requests.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { SharePerson } from "../../../utils/SharePerson";
+import type { ShareRecipientOption } from "../../../utils/ShareRecipientOption";
 import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { SelectShareRecipientsComponent } from "../../../components/select-share-recipients/select-share-recipients.component";
@@ -66,7 +66,7 @@ export class NewMealPlanModalPage {
   mealPlanTitle = "";
   saving = createBusyState();
   customMealOptions: string | null = null;
-  selectedPeople: SharePerson[] = [];
+  selectedPeople: ShareRecipientOption[] = [];
 
   async openCustomMealOptions() {
     const modal = await this.modalCtrl.create({

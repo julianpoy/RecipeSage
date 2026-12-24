@@ -156,10 +156,16 @@ describe("updateMyProfile", () => {
         data: { canEdit: true },
       });
       await trpc.users.updateMyProfile({ profileItems: [] });
-      expect(await getSharedLabelIds()).toEqual([]);
-      expect(
-        await prisma.recipeShare.findMany({ where: { ownerUserId: user.id } }),
-      ).toMatchObject([{ recipeId: editableRecipe.id, canEdit: true }]);
+      const remainingShares = await prisma.recipeShare.findMany({
+        where: { ownerUserId: user.id },
+      });
+      expect(remainingShares).toHaveLength(2);
+      for (const { recipientUserId, canEdit } of remainingShares) {
+        expect({ recipientUserId, canEdit }).toEqual({
+          recipientUserId: user2.id,
+          canEdit: true,
+        });
+      }
 
       await prisma.user.delete({ where: { id: invitedUser.id } });
     });

@@ -22,7 +22,8 @@ import {
   type RecipeVersionContent,
 } from "@recipesage/util/server/db";
 import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
-import type { updateRecipeV2InputSchema } from "./recipeUpdateSchemas";
+import { hasRecipeContentInput } from "./hasRecipeContentInput";
+import type { updateRecipeV2InputSchema } from "./updateRecipeV2InputSchema";
 
 export const saveRecipeChanges = async (
   userId: string,
@@ -85,10 +86,7 @@ export const saveRecipeChanges = async (
     nutritionOtherDetails: input.nutritionOtherDetails,
   } satisfies Partial<RecipeVersionContent>;
 
-  const hasContentInput =
-    input.imageIds !== undefined ||
-    input.linkedRecipeIds !== undefined ||
-    Object.values(contentChanges).some((value) => value !== undefined);
+  const hasContentInput = hasRecipeContentInput(input);
   const assertCanUpdate = (accessLevel: RecipeAccessLevel = "none") => {
     if (accessLevel === "none") {
       throw new TRPCError({
@@ -180,7 +178,7 @@ export const saveRecipeChanges = async (
       async (tx) => {
         const accessLevelsById = await lockRecipesAndGetAccess(
           {
-            userId: userId,
+            userId,
             recipeIds: [input.id],
             alsoLockWhere: {
               OR: [
@@ -360,7 +358,7 @@ export const saveRecipeChanges = async (
               where: {
                 recipeId: input.id,
                 label: {
-                  userId: userId,
+                  userId,
                 },
                 labelId: {
                   notIn: recipeLabels.map((recipeLabel) => recipeLabel.labelId),
@@ -386,7 +384,7 @@ export const saveRecipeChanges = async (
             where: {
               recipeId: input.id,
               label: {
-                userId: userId,
+                userId,
               },
             },
           });
@@ -430,12 +428,12 @@ export const saveRecipeChanges = async (
           await tx.recipePersonalDetails.upsert({
             where: {
               userId_recipeId: {
-                userId: userId,
+                userId,
                 recipeId: input.id,
               },
             },
             create: {
-              userId: userId,
+              userId,
               recipeId: input.id,
               rating: input.rating,
               lastMadeAt,

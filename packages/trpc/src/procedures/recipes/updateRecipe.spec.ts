@@ -18,6 +18,7 @@ import {
   linkRecipesBothWays,
   getRecipeIdsWithChangedSyncUpdatedAt,
   expectLegacyUpdatedAt,
+  shareWithFriend,
 } from "../../testutils";
 
 const { addBulkMock } = vi.hoisted(() => ({
@@ -312,36 +313,55 @@ describe("updateRecipe", () => {
       );
     });
 
-    test("rejects changed links when the links were changed since the recipe was loaded", async ({
+    test("keeps a friend's edit when the owner marks the recipe as made today", async ({
       trpc,
+      trpc2,
       user,
+      user2,
     }) => {
-      const [recipe, linkedMeanwhile, added] = [
-        await createLegacyRecipe(user.id),
-        await createLegacyRecipe(user.id),
-        await createLegacyRecipe(user.id),
-      ];
-      await linkRecipesBothWays(recipe.id, linkedMeanwhile.id);
-      const expectedUpdatedAt = legacyRecipeDate.toISOString();
-
-      await expect(
-        trpc.recipes.updateRecipeV2({
+      const recipe = await createLegacyRecipe(user.id);
+      const today = new Date().toISOString().slice(0, 10);
+      const saveAsOwner = (title: string, lastMadeAt: string) =>
+        trpc.recipes.updateRecipe({
           id: recipe.id,
-          linkedRecipeIds: [added.id],
-          expectedUpdatedAt,
-          expectedLinkedRecipeIds: [],
-        }),
-      ).rejects.toThrow("Someone else changed this recipe");
-      await trpc.recipes.updateRecipeV2({
-        id: recipe.id,
-        linkedRecipeIds: [linkedMeanwhile.id, added.id],
-        expectedUpdatedAt,
-        expectedLinkedRecipeIds: [linkedMeanwhile.id],
+          title,
+          ingredients: recipe.ingredients,
+          folder: "main",
+          lastMadeAt,
+        });
+
+      await saveAsOwner("Changed by the owner", today);
+      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
+        title: "Changed by the owner",
+        lastMadeAt: today,
       });
 
-      expect(
-        await prisma.recipeLink.count({ where: { recipeId: recipe.id } }),
-      ).toEqual(2);
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+        canEdit: true,
+      });
+      await trpc2.recipes.updateRecipe({
+        id: recipe.id,
+        title: "Changed by a friend",
+        lastMadeAt: "2026-06-06",
+        linkedRecipeIds: [],
+      });
+      await saveAsOwner("Changed by the owner", today);
+
+      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
+        title: "Changed by a friend",
+        lastMadeAt: today,
+      });
+      expect(await trpc2.recipes.getRecipe({ id: recipe.id })).toMatchObject({
+        lastMadeAt: "2026-06-06",
+      });
+
+      await saveAsOwner("Changed on another day", "2026-01-01");
+      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
+        title: "Changed on another day",
+        lastMadeAt: "2026-01-01",
+      });
     });
 
     test("shows the link on the other recipe only when the caller can edit it", async ({

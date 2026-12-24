@@ -14,10 +14,10 @@ export class ManageSharingService {
   private modalCtrl = inject(ModalController);
   private shareRecipientsService = inject(ShareRecipientsService);
   private shareWithFriendsService = inject(ShareWithFriendsService);
-  private openingModal = createBusyState();
+  private showingModal = createBusyState();
 
   open(target: ShareItem): Promise<void> {
-    return this.openingModal.run(() => this.present(target));
+    return this.showingModal.run(() => this.present(target));
   }
 
   private async present(target: ShareItem): Promise<void> {

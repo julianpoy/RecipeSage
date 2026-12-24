@@ -52,7 +52,7 @@
                 @if (person.status === "requestSent") {
                   <p>{{ "pages.shareWithFriends.waiting" | translate }}</p>
                 }
-                @if (person.status === "incoming") {
+                @if (person.status === "requestReceived") {
                   <p>{{ "pages.shareWithFriends.incoming" | translate }}</p>
                 }
                 @if (getAccessTextKey?.(person.user.id); as accessKey) {

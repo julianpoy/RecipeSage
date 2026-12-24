@@ -7,10 +7,8 @@ import { sortRecipeImages } from "@recipesage/util/server/general";
 import { searchRecipeIds } from "@recipesage/util/server/search";
 import { TRPCError } from "@trpc/server";
 import { prismaReplica, recipeSummaryLite } from "@recipesage/prisma";
-import type {
-  searchRecipesInputSchema,
-  recipeListOutputSchema,
-} from "./recipeListSchemas";
+import type { searchRecipesInputSchema } from "./searchRecipesInputSchema";
+import type { recipeListOutputSchema } from "./recipeListOutputSchema";
 
 export const listRecipesBySearchTerm = async (
   input: z.infer<typeof searchRecipesInputSchema>,

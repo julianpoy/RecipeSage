@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 
-import type { SharePerson } from "../utils/SharePerson";
+import type { ShareRecipientOption } from "../utils/ShareRecipientOption";
 import { ServerActionsService } from "./server-actions.service";
 
 @Injectable({
@@ -9,9 +9,9 @@ import { ServerActionsService } from "./server-actions.service";
 export class AcceptFriendRequestsService {
   private serverActionsService = inject(ServerActionsService);
 
-  async acceptRequestsFrom(people: SharePerson[]): Promise<boolean> {
+  async acceptRequestsFrom(people: ShareRecipientOption[]): Promise<boolean> {
     for (const { user, status } of people) {
-      if (status !== "incoming") continue;
+      if (status !== "requestReceived") continue;
 
       const accepted = await this.serverActionsService.users.createFriendship({
         friendId: user.id,

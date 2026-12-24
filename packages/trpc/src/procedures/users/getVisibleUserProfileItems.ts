@@ -6,23 +6,15 @@ import {
   profileItemVisibilityV1Schema,
   recipeShareSummary,
   RecipeShareType,
-  type ProfileItemType,
 } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
 import {
   getFriendOfUserWhere,
   getRecipeShareTargetKey,
 } from "@recipesage/util/server/db";
+import { translate } from "@recipesage/util/server/general";
 import { z } from "zod";
-
-const PROFILE_ITEM_TYPE_BY_SHARE_TYPE: Record<
-  RecipeShareType,
-  ProfileItemType
-> = {
-  [RecipeShareType.ALL_RECIPES]: "all-recipes",
-  [RecipeShareType.LABEL]: "label",
-  [RecipeShareType.RECIPE]: "recipe",
-};
+import { PROFILE_ITEM_TYPE_BY_SHARE_TYPE } from "./PROFILE_ITEM_TYPE_BY_SHARE_TYPE";
 
 // TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use getVisibleUserProfileItemsV2
 export const getVisibleUserProfileItems = publicProcedure
@@ -83,6 +75,10 @@ export const getVisibleUserProfileItems = publicProcedure
       ...recipeShareSummary,
       orderBy: [{ type: "asc" }, { createdAt: "asc" }],
     });
+    const allRecipesTitle = await translate(
+      ctx.language,
+      "pages.addProfileItem.type.allRecipes",
+    );
     const friendsOnlyTitleByTarget = new Map(
       profileItems
         .filter((item) => item.visibility === "friends-only")
@@ -107,7 +103,7 @@ export const getVisibleUserProfileItems = publicProcedure
           ) ??
           recipeShare.recipe?.title ??
           recipeShare.label?.title ??
-          "All Recipes",
+          allRecipesTitle,
         type: PROFILE_ITEM_TYPE_BY_SHARE_TYPE[recipeShare.type],
         visibility: "friends-only" as const,
         order: visibleItems.length + idx,

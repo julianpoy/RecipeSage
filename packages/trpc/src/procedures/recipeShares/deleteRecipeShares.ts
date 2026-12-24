@@ -3,6 +3,7 @@ import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { deleteRecipeSharesAndUnlinkItems } from "@recipesage/util/server/db";
+import { deleteFriendsOnlyItemsWithoutShares } from "../users/deleteFriendsOnlyItemsWithoutShares";
 import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 
 export const deleteRecipeShares = authenticatedProcedure
@@ -24,8 +25,8 @@ export const deleteRecipeShares = authenticatedProcedure
   .output(z.string())
   .mutation(async ({ ctx, input }): Promise<string> => {
     const deletedShares = await prisma.$transaction(
-      (tx) =>
-        deleteRecipeSharesAndUnlinkItems(
+      async (tx) => {
+        const deletedShares = await deleteRecipeSharesAndUnlinkItems(
           {
             id: {
               in: input.ids,
@@ -40,7 +41,18 @@ export const deleteRecipeShares = authenticatedProcedure
             ],
           },
           tx,
-        ),
+        );
+        await deleteFriendsOnlyItemsWithoutShares(
+          {
+            userId: ctx.session.userId,
+            targets: deletedShares.filter(
+              ({ ownerUserId }) => ownerUserId === ctx.session.userId,
+            ),
+          },
+          tx,
+        );
+        return deletedShares;
+      },
       {
         timeout: 30000,
       },
