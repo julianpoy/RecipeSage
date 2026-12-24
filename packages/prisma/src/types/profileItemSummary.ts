@@ -3,6 +3,7 @@ import { z } from "zod";
 
 export const PROFILE_ITEM_TYPES = ["all-recipes", "label", "recipe"] as const;
 export const PROFILE_ITEM_VISIBILITIES = ["public"] as const;
+// TODO(old-apps): Remove together with updateMyProfile and getVisibleUserProfileItems
 export const PROFILE_ITEM_VISIBILITIES_V1 = [
   ...PROFILE_ITEM_VISIBILITIES,
   "friends-only",
@@ -10,6 +11,7 @@ export const PROFILE_ITEM_VISIBILITIES_V1 = [
 
 export const profileItemTypeSchema = z.enum(PROFILE_ITEM_TYPES);
 export const profileItemVisibilitySchema = z.enum(PROFILE_ITEM_VISIBILITIES);
+// TODO(old-apps): Remove together with updateMyProfile and getVisibleUserProfileItems
 export const profileItemVisibilityV1Schema = z.enum(
   PROFILE_ITEM_VISIBILITIES_V1,
 );
@@ -113,6 +115,7 @@ const _checkTypeSatisfiesSchema = {} as ProfileItemSummary satisfies z.infer<
   typeof profileItemSummarySchema
 >;
 
+// TODO(old-apps): Remove together with getVisibleUserProfileItems
 export const profileItemSummaryV1Schema = profileItemSummarySchema.extend({
   visibility: profileItemVisibilityV1Schema,
 });

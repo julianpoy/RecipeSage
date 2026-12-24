@@ -74,6 +74,7 @@ export const config = {
     baseUrl: getEnvString("APP_UI_BASE_URL", Environment.All),
   },
   passwordReset: {
+    // TODO(old-apps): Remove when v4.1.x apps are no longer in use, they can't open the newer links
     useLegacyLinks: getEnvString("PASSWORD_RESET_LEGACY_LINKS", []) === "true",
   },
   oauth: {

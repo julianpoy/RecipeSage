@@ -20,6 +20,7 @@ export const listRecipes = async (
     labelUserIds,
   }: {
     viewerUserId: string | undefined;
+    // TODO(old-apps): Make this required when getRecipes is removed, because only getRecipesV2 passes it
     labelUserIds?: string[];
   },
 ): Promise<z.infer<typeof recipeListOutputSchema>> => {
@@ -58,6 +59,7 @@ export const listRecipes = async (
 
   if (!where) return { recipes: [], totalCount: 0 };
 
+  // TODO(ratings-move): Use this for all lists sorted by lastMadeAt when the owner's lastMadeAt is in RecipePersonalDetails
   const includesOtherUsers = userIds.some((userId) => userId !== viewerUserId);
   if (input.orderBy === "lastMadeAt" && includesOtherUsers) {
     const [totalCount, recipeIds] = await Promise.all([

@@ -1,5 +1,6 @@
 import { Prisma } from "@recipesage/prisma";
 
+// TODO(ratings-move): Simplify when the owner's rating and lastMadeAt are in RecipePersonalDetails
 export const recipePersonalDetailSql = (
   userId: string | undefined,
   column: Prisma.Sql,

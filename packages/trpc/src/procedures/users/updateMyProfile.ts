@@ -6,6 +6,7 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { saveProfile } from "./saveProfile";
 
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use updateMyProfileV2
 export const updateMyProfile = authenticatedProcedure
   .meta({
     openapi: {

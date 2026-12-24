@@ -2,6 +2,7 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { saveFriendship } from "./saveFriendship";
 
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use createFriendshipV2
 export const createFriendship = authenticatedProcedure
   .meta({
     openapi: {

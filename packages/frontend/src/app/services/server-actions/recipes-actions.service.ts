@@ -45,6 +45,7 @@ const passesLabelFilter = (
 ): boolean => {
   if (!labels) return true;
 
+  // TODO(old-apps): Remove this filter when devices no longer have recipes that v4.1.x apps saved, because the server only sends the user's own labels
   const recipeLabels = recipe.recipeLabels.filter(
     (recipeLabel) => recipeLabel.label.userId === labelUserId,
   );

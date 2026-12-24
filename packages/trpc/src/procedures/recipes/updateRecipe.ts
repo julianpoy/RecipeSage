@@ -6,6 +6,7 @@ import {
 } from "./recipeUpdateSchemas";
 import { saveRecipeChanges } from "./saveRecipeChanges";
 
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use updateRecipeV2
 export const updateRecipe = authenticatedProcedure
   .meta({
     openapi: {

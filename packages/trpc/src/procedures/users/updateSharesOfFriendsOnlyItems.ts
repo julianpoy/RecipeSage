@@ -7,6 +7,7 @@ import {
   type RecipeShareTargetColumns,
 } from "@recipesage/util/server/db";
 
+// TODO(old-apps): Remove together with updateMyProfile
 export const updateSharesOfFriendsOnlyItems = async (
   {
     userId,

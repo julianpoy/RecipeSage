@@ -62,4 +62,3 @@ export * from "./deleteRecipeSharesBetweenUsers";
 export * from "./detachRecipesFromItems";
 export * from "./applyPersonalRecipeDetails";
 export * from "./getCanFriendsEditRecipe";
-export * from "./getRecipeSyncUpdatedAt";

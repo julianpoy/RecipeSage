@@ -7,7 +7,6 @@ import {
 } from "@recipesage/prisma";
 import { convertPrismaDateToDatestampNullable } from "./convertPrismaDateToDatestamp";
 import { applyPersonalRecipeDetails } from "./applyPersonalRecipeDetails";
-import { getRecipeSyncUpdatedAt } from "./getRecipeSyncUpdatedAt";
 import { sanitizeRemoveHtmlFromString } from "../general/sanitizeRemoveHtmlFromString";
 
 type PrismaRecipeSummary = Prisma.RecipeGetPayload<typeof recipeSummary>;
@@ -25,7 +24,6 @@ export const convertPrismaRecipeSummaryToRecipeSummary = (
   );
   return {
     ...converted,
-    syncUpdatedAt: getRecipeSyncUpdatedAt(converted),
     recipeLinks: converted.recipeLinks.map((recipeLink) => ({
       ...recipeLink,
       linkedRecipe: applyPersonalRecipeDetails(

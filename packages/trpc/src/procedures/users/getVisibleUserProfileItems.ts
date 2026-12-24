@@ -24,6 +24,7 @@ const PROFILE_ITEM_TYPE_BY_SHARE_TYPE: Record<
   [RecipeShareType.RECIPE]: "recipe",
 };
 
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use getVisibleUserProfileItemsV2
 export const getVisibleUserProfileItems = publicProcedure
   .meta({
     openapi: {

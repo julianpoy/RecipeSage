@@ -42,24 +42,6 @@ describe("getSyncRecipesManifestV1", () => {
       );
     });
 
-    test("returns the time of a change that did not set syncUpdatedAt", async ({
-      trpc,
-      user,
-    }) => {
-      const recipe = await createLegacyRecipe(user.id);
-      const updatedAt = new Date("2026-02-02");
-      await prisma.recipe.update({
-        where: { id: recipe.id },
-        data: { updatedAt, syncUpdatedAt: legacyRecipeDate },
-      });
-
-      expect(await trpc.recipes.getSyncRecipesManifestV1()).toEqual([
-        [recipe.id, updatedAt.getTime()],
-      ]);
-      const [synced] = await trpc.recipes.getRecipesByIds({ ids: [recipe.id] });
-      expect(synced.syncUpdatedAt).toEqual(updatedAt);
-    });
-
     test("does not return the inbox of friends", async ({
       trpc,
       user,

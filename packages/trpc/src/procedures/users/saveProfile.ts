@@ -28,6 +28,7 @@ export const saveProfile = async (
     }[];
     profileImageIds?: string[];
   },
+  // TODO(old-apps): Remove this option together with updateMyProfile
   { savesFriendsOnlyItems }: { savesFriendsOnlyItems: boolean },
 ): Promise<string> => {
   if (input.handle !== undefined && !isHandleValid(input.handle)) {

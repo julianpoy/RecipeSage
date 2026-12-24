@@ -160,6 +160,7 @@ export const importStandardizedRecipes = async (
           instructions: stripBlankLines(
             removeNullChars(entry.recipe.instructions) || "",
           ),
+          // TODO(ratings-move): Save rating and lastMadeAt in RecipePersonalDetails instead
           rating: normalizeRating(entry.recipe.rating),
           lastMadeAt: entry.recipe.lastMadeAt
             ? new Date(entry.recipe.lastMadeAt)

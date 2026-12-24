@@ -19,6 +19,7 @@ export const listRecipesBySearchTerm = async (
     labelUserIds,
   }: {
     viewerUserId: string | undefined;
+    // TODO(old-apps): Make this required when searchRecipes is removed, because only searchRecipesV2 passes it
     labelUserIds?: string[];
   },
 ): Promise<z.infer<typeof recipeListOutputSchema>> => {

@@ -36,7 +36,7 @@ export const recipesJsonLdHandler = defineHandler(
     }
 
     const sorted = sortRecipeImages(
-      convertPrismaRecipeSummaryToRecipeSummary(recipe, recipe.userId),
+      convertPrismaRecipeSummaryToRecipeSummary(recipe, undefined),
     );
 
     return {

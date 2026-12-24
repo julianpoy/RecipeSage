@@ -1,5 +1,6 @@
 import type { Prisma } from "@recipesage/prisma";
 
+// TODO(ratings-move): Simplify when the owner's rating and lastMadeAt are in RecipePersonalDetails
 export const getRecipeRatingWhere = (
   userId: string | undefined,
   ratings: (number | null)[],

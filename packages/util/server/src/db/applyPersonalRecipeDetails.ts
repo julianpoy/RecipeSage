@@ -14,6 +14,7 @@ interface RecipeWithPersonalDetails {
   }[];
 }
 
+// TODO(ratings-move): Simplify when the owner's rating and lastMadeAt are in RecipePersonalDetails
 export const applyPersonalRecipeDetails = <T extends RecipeWithPersonalDetails>(
   { recipePersonalDetails, ...recipe }: T,
   userId: string | undefined,

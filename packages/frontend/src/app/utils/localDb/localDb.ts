@@ -113,6 +113,7 @@ export interface RSLocalDB extends DBSchema {
   [ObjectStoreName.Recipes]: {
     key: string;
     value: RecipeSummary & {
+      // TODO(old-apps): Make this required when devices no longer have recipes that v4.1.x apps saved
       accessLevel?: RecipeAccessLevel;
     };
     indexes: {

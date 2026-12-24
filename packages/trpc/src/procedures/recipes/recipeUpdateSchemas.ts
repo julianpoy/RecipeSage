@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+// TODO(old-apps): Merge into updateRecipeV2InputSchema when updateRecipe is removed
 export const updateRecipeInputSchema = z.object({
   id: z.uuid(),
   title: z.string().trim().min(1).max(254).optional(),

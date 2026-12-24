@@ -20,6 +20,7 @@ export const saveFriendship = async (
     userId: string;
     friendId: string;
   },
+  // TODO(old-apps): Remove this option together with createFriendship
   { sharesFriendsOnlyItems }: { sharesFriendsOnlyItems: boolean },
 ): Promise<string> => {
   if (friendId === userId) {

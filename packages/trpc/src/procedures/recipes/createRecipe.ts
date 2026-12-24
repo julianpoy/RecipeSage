@@ -165,6 +165,7 @@ export const createRecipe = authenticatedProcedure
             notes: input.notes,
             ingredients: input.ingredients,
             instructions: input.instructions,
+            // TODO(ratings-move): Save rating and lastMadeAt in RecipePersonalDetails instead
             rating: input.rating,
             nutritionServingSize: input.nutritionServingSize ?? undefined,
             nutritionCalories: input.nutritionCalories ?? undefined,

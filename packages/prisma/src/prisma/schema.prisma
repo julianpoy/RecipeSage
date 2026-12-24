@@ -302,6 +302,7 @@ model ProfileItem {
   labelId    String?  @db.Uuid
   title      String   @db.VarChar(255)
   type       String   @db.VarChar(255)
+  // TODO(old-apps): Delete the friends-only items and drop this column when v4.1.x apps are no longer in use
   visibility String   @db.VarChar(255)
   order      Int
   createdAt  DateTime @default(now()) @db.Timestamptz(6)
@@ -379,6 +380,7 @@ model Recipe {
   updatedAt                   DateTime                 @default(now()) @db.Timestamptz(6)
   syncUpdatedAt               DateTime                 @default(now()) @updatedAt @db.Timestamptz(6)
   indexedAt                   DateTime?                @db.Timestamptz(6)
+  // TODO(ratings-move): Move the owner's rating and lastMadeAt to RecipePersonalDetails and drop these columns
   lastMadeAt                  DateTime?                @db.Date
   rating                      Int?
   nutritionServingSize        String?

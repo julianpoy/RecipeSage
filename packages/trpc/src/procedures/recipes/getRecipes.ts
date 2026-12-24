@@ -5,6 +5,7 @@ import {
   recipeListOutputSchema,
 } from "./recipeListSchemas";
 
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use getRecipesV2
 export const getRecipes = publicProcedure
   .meta({
     openapi: {

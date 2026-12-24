@@ -5,6 +5,7 @@ import request from "supertest";
 
 const recipeFindUniqueMock = vi.fn();
 const recipeToJSONLDMock = vi.fn();
+const convertRecipeMock = vi.fn((recipe: unknown) => recipe);
 
 vi.mock("@recipesage/prisma", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -23,7 +24,7 @@ vi.mock("@recipesage/util/server/general", () => ({
 }));
 
 vi.mock("@recipesage/util/server/db", () => ({
-  convertPrismaRecipeSummaryToRecipeSummary: (recipe: unknown) => recipe,
+  convertPrismaRecipeSummaryToRecipeSummary: convertRecipeMock,
 }));
 
 const RECIPE_ID = "b0a4c6d2-9d9e-4a2f-8b6a-2f1f4b3c9d10";
@@ -59,6 +60,16 @@ describe("GET /recipes/:recipeId/json-ld", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual(jsonLd);
     expect(recipeToJSONLDMock).toHaveBeenCalledWith(RECIPE);
+  });
+
+  it("does not include the labels and the rating of the owner", async () => {
+    recipeFindUniqueMock.mockResolvedValue(RECIPE);
+    recipeToJSONLDMock.mockReturnValue({});
+
+    const app = await buildApp();
+    await request(app).get(`/recipes/${RECIPE_ID}/json-ld`);
+
+    expect(convertRecipeMock).toHaveBeenLastCalledWith(RECIPE, undefined);
   });
 
   it("decodes html entities in the recipe text", async () => {
