@@ -258,7 +258,7 @@
     "vite": "8.4.4",
     "vite-plugin-dts": "~5.1.2",
     "vitest": "5.1.2",
-    "webpack": "^5.113.0",
+    "webpack": "^5.114.1",
     "webpack-cli": "^7.3.3",
     "workbox-cli": "^7.4.1"
   },
