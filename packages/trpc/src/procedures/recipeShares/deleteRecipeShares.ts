@@ -2,7 +2,7 @@ import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { deleteRecipeSharesAndLostAccess } from "@recipesage/util/server/db";
+import { deleteRecipeSharesAndUnlinkItems } from "@recipesage/util/server/db";
 import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 
 export const deleteRecipeShares = authenticatedProcedure
@@ -25,7 +25,7 @@ export const deleteRecipeShares = authenticatedProcedure
   .mutation(async ({ ctx, input }): Promise<string> => {
     const deletedShares = await prisma.$transaction(
       (tx) =>
-        deleteRecipeSharesAndLostAccess(
+        deleteRecipeSharesAndUnlinkItems(
           {
             id: {
               in: input.ids,

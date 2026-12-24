@@ -4,6 +4,7 @@ import {
   recipeSummaryLite,
   type RecipeSummaryLite,
 } from "@recipesage/prisma";
+import { getSharedRecipeIds } from "./getSharedRecipeIds";
 import { getRecipePersonalDetailsById } from "./getRecipePersonalDetailsById";
 
 export const personalizeRecipeSummaryLites = async (
@@ -16,10 +17,13 @@ export const personalizeRecipeSummaryLites = async (
 ): Promise<RecipeSummaryLite[]> => {
   const { tx = prisma, useOwnerLabels } = options;
 
-  const recipeIds = recipes
-    .filter((recipe) => recipe.userId !== userId)
-    .map((recipe) => recipe.id);
-  if (!recipeIds.length) return recipes;
+  const sharedRecipeIds = await getSharedRecipeIds(
+    userId,
+    recipes.map((recipe) => recipe.id),
+    tx,
+  );
+  if (!sharedRecipeIds.size) return recipes;
+  const recipeIds = [...sharedRecipeIds];
 
   const [personalDetailsById, personalRecipeLabels] = await Promise.all([
     getRecipePersonalDetailsById(userId, recipeIds, tx),
@@ -40,7 +44,7 @@ export const personalizeRecipeSummaryLites = async (
   ]);
 
   return recipes.map((recipe) => {
-    if (recipe.userId === userId) return recipe;
+    if (!sharedRecipeIds.has(recipe.id)) return recipe;
 
     const personalDetails = personalDetailsById.get(recipe.id);
     return {

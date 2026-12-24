@@ -20,30 +20,10 @@ export class RemoveFriendService {
     const message = messageKey
       ? await this.translate.get(messageKey, { name }).toPromise()
       : undefined;
-    const cancel = await this.translate.get("generic.cancel").toPromise();
     const confirm = await this.translate
       .get("services.removeFriend.confirm")
       .toPromise();
-
-    const alert = await this.alertCtrl.create({
-      header,
-      message,
-      buttons: [
-        {
-          text: cancel,
-          role: "cancel",
-        },
-        {
-          text: confirm,
-          role: "destructive",
-          cssClass: "alertDanger",
-        },
-      ],
-    });
-    await alert.present();
-
-    const { role } = await alert.onDidDismiss();
-    return role === "destructive";
+    return this.confirm(header, message, confirm);
   }
 
   private getMessageKey({
@@ -61,5 +41,51 @@ export class RemoveFriendService {
       return "services.removeFriend.sharingCollaborationsMessage";
     }
     return undefined;
+  }
+
+  async confirmCancelRequest(name: string): Promise<boolean> {
+    return this.confirm(
+      await this.translate
+        .get("services.removeFriend.cancelRequest.header")
+        .toPromise(),
+      await this.translate
+        .get("services.removeFriend.cancelRequest.message", { name })
+        .toPromise(),
+      await this.translate
+        .get("services.removeFriend.cancelRequest.confirm")
+        .toPromise(),
+      await this.translate
+        .get("services.removeFriend.cancelRequest.keep")
+        .toPromise(),
+    );
+  }
+
+  private async confirm(
+    header: string,
+    message: string | undefined,
+    confirm: string,
+    keep?: string,
+  ): Promise<boolean> {
+    const cancel = await this.translate.get("generic.cancel").toPromise();
+
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      buttons: [
+        {
+          text: keep ?? cancel,
+          role: "cancel",
+        },
+        {
+          text: confirm,
+          role: "destructive",
+          cssClass: "alertDanger",
+        },
+      ],
+    });
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    return role === "destructive";
   }
 }

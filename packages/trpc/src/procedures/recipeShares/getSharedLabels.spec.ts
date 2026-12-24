@@ -24,7 +24,7 @@ describe("getSharedLabels", () => {
     expect(sharedLabel.labelId).toEqual(label.id);
     expect(sharedLabel.user.id).toEqual(user2.id);
     expect(sharedLabel.hasAllRecipes).toEqual(false);
-    expect(sharedLabel.isWaiting).toEqual(false);
+    expect(sharedLabel.hasNotAcceptedFriendRequest).toEqual(false);
 
     await prisma.recipeShare.create({
       data: recipeShareFactory({

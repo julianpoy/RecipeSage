@@ -3,7 +3,7 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
-  deleteRecipeSharesAndLostAccess,
+  deleteRecipeSharesAndUnlinkItems,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
 import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
@@ -98,7 +98,7 @@ export const mergeLabels = authenticatedProcedure
           skipDuplicates: true,
         });
 
-        const endedShares = await deleteRecipeSharesAndLostAccess(
+        const endedShares = await deleteRecipeSharesAndUnlinkItems(
           {
             labelId: input.sourceId,
           },

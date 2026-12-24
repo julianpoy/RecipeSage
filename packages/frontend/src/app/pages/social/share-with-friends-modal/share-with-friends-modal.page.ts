@@ -7,7 +7,6 @@ import {
 } from "@angular/core";
 import {
   AlertController,
-  IonAvatar,
   IonButton,
   IonButtons,
   IonCheckbox,
@@ -23,7 +22,6 @@ import {
   IonRadio,
   IonRadioGroup,
   IonSpinner,
-  IonText,
   IonTitle,
   IonToolbar,
   ModalController,
@@ -32,7 +30,6 @@ import {
   type RadioGroupCustomEvent,
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
-import type { UserPublic } from "@recipesage/prisma";
 import { addIcons } from "ionicons";
 import {
   addOutline,
@@ -40,48 +37,39 @@ import {
   cartOutline,
   closeOutline,
   documentTextOutline,
-  personAddOutline,
   pricetagOutline,
   shareSocialOutline,
 } from "ionicons/icons";
 
-import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import {
   SelectRecipesAndLabelsModalComponent,
   type RecipesAndLabelsSelection,
 } from "../../../components/select-recipes-and-labels-modal/select-recipes-and-labels-modal.component";
-import {
-  SelectCollaborationsModalComponent,
-  type CollaborationItem,
-} from "../../../components/select-collaborations-modal/select-collaborations-modal.component";
+import { SelectCollaborationsModalComponent } from "../../../components/select-collaborations-modal/select-collaborations-modal.component";
+import { SelectShareRecipientsComponent } from "../../../components/select-share-recipients/select-share-recipients.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { AcceptFriendRequestsService } from "../../../services/accept-friend-requests.service";
 import { CollaborationsService } from "../../../services/collaborations.service";
 import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { UtilService } from "../../../services/util.service";
+import type { CollaborationReference } from "../../../utils/CollaborationReference";
 import type { RecipeShareTarget } from "../../../utils/RecipeShareTarget";
 import type { ShareItem } from "../../../utils/ShareItem";
+import type { SharePerson } from "../../../utils/SharePerson";
 import type { ShareTarget } from "../../../utils/ShareTarget";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
 import { getRecipeShareTargetInput } from "../../../utils/getRecipeShareTargetInput";
-import { AddFriendModalPage } from "../add-friend-modal/add-friend-modal.page";
-
-interface Person {
-  user: UserPublic;
-  status: "friend" | "waiting" | "incoming";
-}
 
 @Component({
   standalone: true,
   selector: "page-share-with-friends-modal",
   templateUrl: "share-with-friends-modal.page.html",
-  styleUrls: ["share-with-friends-modal.page.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    LoadErrorComponent,
-    IonAvatar,
+    SelectShareRecipientsComponent,
     IonButton,
     IonButtons,
     IonCheckbox,
@@ -97,7 +85,6 @@ interface Person {
     IonRadio,
     IonRadioGroup,
     IonSpinner,
-    IonText,
     IonTitle,
     IonToolbar,
   ],
@@ -110,6 +97,7 @@ export class ShareWithFriendsModalPage implements OnInit {
   private utilService = inject(UtilService);
   private serverActionsService = inject(ServerActionsService);
   private collaborationsService = inject(CollaborationsService);
+  private acceptFriendRequestsService = inject(AcceptFriendRequestsService);
 
   @Input() initialRecipientUserIds: string[] = [];
   @Input() initialTargets: ShareTarget[] = [];
@@ -124,9 +112,7 @@ export class ShareWithFriendsModalPage implements OnInit {
   isSharingAllRecipes = false;
   items: ShareItem[] = [];
 
-  loading = true;
-  people?: Person[];
-  selectedUserIds = new Set<string>();
+  selectedPeople: SharePerson[] = [];
   private allRecipesAccessKeyByUserId: Record<string, string> = {};
   private itemAccessKeyByUserId: Record<string, string> = {};
 
@@ -145,7 +131,6 @@ export class ShareWithFriendsModalPage implements OnInit {
       cartOutline,
       closeOutline,
       documentTextOutline,
-      personAddOutline,
       pricetagOutline,
       shareSocialOutline,
     });
@@ -159,9 +144,7 @@ export class ShareWithFriendsModalPage implements OnInit {
         this.items.push(target);
       }
     }
-    this.selectedUserIds = new Set(this.initialRecipientUserIds);
-
-    this.loadPeople();
+    this.loadExistingAccess();
   }
 
   async ionViewDidEnter() {
@@ -173,27 +156,6 @@ export class ShareWithFriendsModalPage implements OnInit {
       this.close();
       return false;
     };
-  }
-
-  async loadPeople() {
-    this.loading = true;
-    const [friendships] = await Promise.all([
-      this.serverActionsService.users.getMyFriends(),
-      this.loadExistingAccess(),
-    ]);
-    this.loading = false;
-    if (!friendships) return;
-
-    const toPeople = (users: UserPublic[], status: Person["status"]) =>
-      users
-        .map((user) => ({ user, status }))
-        .sort((a, b) => a.user.name.localeCompare(b.user.name));
-
-    this.people = [
-      ...toPeople(friendships.friends, "friend"),
-      ...toPeople(friendships.incomingRequests, "incoming"),
-      ...toPeople(friendships.outgoingRequests, "waiting"),
-    ];
   }
 
   private async loadExistingAccess() {
@@ -278,7 +240,7 @@ export class ShareWithFriendsModalPage implements OnInit {
     return this.isSharingAllRecipes || this.recipeItems.length > 0;
   }
 
-  getExistingAccessKey(userId: string): string | undefined {
+  getExistingAccessKey = (userId: string): string | undefined => {
     const allRecipesAccessKey = this.hasChosenRecipes
       ? this.allRecipesAccessKeyByUserId[userId]
       : undefined;
@@ -286,7 +248,7 @@ export class ShareWithFriendsModalPage implements OnInit {
       allRecipesAccessKey ??
       (this.hasOnlyInitialItem ? this.itemAccessKeyByUserId[userId] : undefined)
     );
-  }
+  };
 
   private get hasOnlyInitialItem() {
     return (
@@ -296,28 +258,10 @@ export class ShareWithFriendsModalPage implements OnInit {
     );
   }
 
-  private get selectedPeople() {
-    return (
-      this.people?.filter((person) =>
-        this.selectedUserIds.has(person.user.id),
-      ) ?? []
-    );
-  }
-
   get canShare() {
     return (
       this.selectedPeople.length > 0 &&
       (this.isSharingAllRecipes || this.items.length > 0)
-    );
-  }
-
-  get friends() {
-    return this.people?.filter((person) => person.status === "friend") ?? [];
-  }
-
-  get areAllFriendsSelected() {
-    return this.friends.every((person) =>
-      this.selectedUserIds.has(person.user.id),
     );
   }
 
@@ -373,41 +317,10 @@ export class ShareWithFriendsModalPage implements OnInit {
     });
     await modal.present();
 
-    const { data } = await modal.onDidDismiss<CollaborationItem[]>();
+    const { data } = await modal.onDidDismiss<CollaborationReference[]>();
     if (!data) return;
 
     this.items = [...this.recipeItems, ...data];
-  }
-
-  togglePerson(userId: string, event: CheckboxCustomEvent) {
-    if (event.detail.checked) {
-      this.selectedUserIds.add(userId);
-    } else {
-      this.selectedUserIds.delete(userId);
-    }
-  }
-
-  toggleAllFriends(event: CheckboxCustomEvent) {
-    for (const { user } of this.friends) {
-      if (event.detail.checked) {
-        this.selectedUserIds.add(user.id);
-      } else {
-        this.selectedUserIds.delete(user.id);
-      }
-    }
-  }
-
-  async addPerson() {
-    const modal = await this.modalCtrl.create({
-      component: AddFriendModalPage,
-    });
-    await modal.present();
-
-    const { data: addedUser } = await modal.onDidDismiss<UserPublic>();
-    if (!addedUser) return;
-
-    this.selectedUserIds.add(addedUser.id);
-    await this.loadPeople();
   }
 
   async share() {
@@ -428,14 +341,10 @@ export class ShareWithFriendsModalPage implements OnInit {
     toast.present();
   }
 
-  private async saveShares(selectedPeople: Person[]): Promise<boolean> {
-    for (const { user, status } of selectedPeople) {
-      if (status !== "incoming") continue;
-      const accepted = await this.serverActionsService.users.createFriendship({
-        friendId: user.id,
-      });
-      if (!accepted) return false;
-    }
+  private async saveShares(selectedPeople: SharePerson[]): Promise<boolean> {
+    const areRequestsAccepted =
+      await this.acceptFriendRequestsService.acceptRequestsFrom(selectedPeople);
+    if (!areRequestsAccepted) return false;
 
     const recipientUserIds = selectedPeople.map((person) => person.user.id);
     const recipeTargets: RecipeShareTarget[] = this.isSharingAllRecipes
@@ -473,14 +382,16 @@ export class ShareWithFriendsModalPage implements OnInit {
     return false;
   }
 
-  private async getSharedMessage(selectedPeople: Person[]): Promise<string> {
-    const formatNames = (people: Person[]) =>
+  private async getSharedMessage(
+    selectedPeople: SharePerson[],
+  ): Promise<string> {
+    const formatNames = (people: SharePerson[]) =>
       formatNameList(
         people.map((person) => person.user.name),
         this.utilService.getCurrentLocale(),
       );
     const waitingPeople = this.hasChosenRecipes
-      ? selectedPeople.filter((person) => person.status === "waiting")
+      ? selectedPeople.filter((person) => person.status === "requestSent")
       : [];
 
     return waitingPeople.length

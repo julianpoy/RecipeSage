@@ -7,7 +7,7 @@ import {
 } from "@recipesage/util/server/general";
 import {
   lockUsers,
-  removeRecipeSharesBetweenUsers,
+  deleteRecipeSharesBetweenUsers,
 } from "@recipesage/util/server/db";
 
 export const deleteFriendship = authenticatedProcedure
@@ -31,6 +31,12 @@ export const deleteFriendship = authenticatedProcedure
     await prisma.$transaction(
       async (tx) => {
         await lockUsers([ctx.session.userId, input.friendId], tx);
+        await deleteRecipeSharesBetweenUsers(
+          ctx.session.userId,
+          input.friendId,
+          tx,
+        );
+
         await tx.friendship.deleteMany({
           where: {
             OR: [
@@ -45,12 +51,6 @@ export const deleteFriendship = authenticatedProcedure
             ],
           },
         });
-
-        await removeRecipeSharesBetweenUsers(
-          ctx.session.userId,
-          input.friendId,
-          tx,
-        );
       },
       {
         timeout: 30000,

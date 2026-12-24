@@ -37,13 +37,14 @@ model FCMToken {
 }
 
 model Friendship {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @db.Uuid
-  friendId  String   @db.Uuid
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-  friend    User     @relation("Friendships_friendIdToUsers", fields: [friendId], references: [id], onDelete: Cascade)
-  user      User     @relation("Friendships_userIdToUsers", fields: [userId], references: [id], onDelete: Cascade)
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @db.Uuid
+  friendId     String        @db.Uuid
+  createdAt    DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(6)
+  friend       User          @relation("Friendships_friendIdToUsers", fields: [friendId], references: [id], onDelete: Cascade)
+  user         User          @relation("Friendships_userIdToUsers", fields: [userId], references: [id], onDelete: Cascade)
+  recipeShares RecipeShare[]
 
   @@unique([userId, friendId], map: "Friendships_userId_friendId_uk")
   @@index([friendId], map: "friendships_friend_id")
@@ -441,6 +442,7 @@ model RecipeShare {
   recipientUser   User            @relation("RecipeShares_recipientUserIdToUsers", fields: [recipientUserId], references: [id], onDelete: Cascade)
   recipe          Recipe?         @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   label           Label?          @relation(fields: [labelId], references: [id], onDelete: Cascade)
+  friendship      Friendship      @relation(fields: [ownerUserId, recipientUserId], references: [userId, friendId], onDelete: Cascade)
 
   @@unique([recipientUserId, recipeId])
   @@unique([recipientUserId, labelId])

@@ -245,7 +245,7 @@ h2.recipeTitle {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 
-  &.three-columns {
+  &.shared-recipe-actions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 
     @media only screen and (min-width: $desktop-breakpoint) {

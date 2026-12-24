@@ -310,11 +310,19 @@ export class AccountPage {
   }
 
   async deleteAccount() {
+    const sharingSummary =
+      await this.serverActionsService.recipeShares.getFriendSharingSummary();
+    if (!sharingSummary) return;
+
     const header = await this.translate
       .get("pages.account.deleteAccount.header")
       .toPromise();
     const message = await this.translate
-      .get("pages.account.deleteAccount.message")
+      .get(
+        sharingSummary.sharedByMeUserIds.length
+          ? "pages.account.deleteAccount.messageShared"
+          : "pages.account.deleteAccount.message",
+      )
       .toPromise();
     const confirm = await this.translate.get("generic.delete").toPromise();
     const cancel = await this.translate.get("generic.cancel").toPromise();
@@ -351,11 +359,19 @@ export class AccountPage {
   }
 
   async deleteAllRecipes() {
+    const sharingSummary =
+      await this.serverActionsService.recipeShares.getFriendSharingSummary();
+    if (!sharingSummary) return;
+
     const header = await this.translate
       .get("pages.account.deleteAllRecipes.header")
       .toPromise();
     const message = await this.translate
-      .get("pages.account.deleteAllRecipes.message")
+      .get(
+        sharingSummary.sharedByMeUserIds.length
+          ? "pages.account.deleteAllRecipes.messageShared"
+          : "pages.account.deleteAllRecipes.message",
+      )
       .toPromise();
     const confirm = await this.translate
       .get("pages.account.deleteAllRecipes.confirm")

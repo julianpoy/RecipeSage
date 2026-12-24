@@ -1,6 +1,7 @@
 import { labelSummary, labelSummarySchema, prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
+import { countOnlyAccessibleRecipes } from "@recipesage/util/server/db";
 
 export const getLabels = authenticatedProcedure
   .meta({
@@ -24,5 +25,5 @@ export const getLabels = authenticatedProcedure
       },
     });
 
-    return labels;
+    return countOnlyAccessibleRecipes(labels, ctx.session.userId);
   });

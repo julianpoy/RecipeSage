@@ -30,10 +30,9 @@ import { closeOutline } from "ionicons/icons";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { CollaborationsService } from "../../services/collaborations.service";
 import type { Collaboration } from "../../utils/Collaboration";
+import type { CollaborationReference } from "../../utils/CollaborationReference";
 import { LoadErrorComponent } from "../load-error/load-error.component";
 import { NullStateComponent } from "../null-state/null-state.component";
-
-export type CollaborationItem = Pick<Collaboration, "type" | "id" | "title">;
 
 @Component({
   standalone: true,
@@ -66,13 +65,13 @@ export class SelectCollaborationsModalComponent implements OnInit {
 
   private collaborationsService = inject(CollaborationsService);
 
-  @Input() initialSelection: CollaborationItem[] = [];
+  @Input() initialSelection: CollaborationReference[] = [];
 
   loading = true;
   collaborations?: Collaboration[];
   shoppingLists: Collaboration[] = [];
   mealPlans: Collaboration[] = [];
-  selectedById = new Map<string, CollaborationItem>();
+  selectedById = new Map<string, CollaborationReference>();
 
   constructor() {
     addIcons({ closeOutline });

@@ -133,9 +133,7 @@ export class SelectRecipesAndLabelsModalComponent implements OnInit {
     const labels = await this.serverActionsService.labels.getLabels();
     if (!labels) return;
 
-    this.labels = labels
-      .filter((label) => label._count.recipeLabels > 0)
-      .sort((a, b) => a.title.localeCompare(b.title));
+    this.labels = labels.sort((a, b) => a.title.localeCompare(b.title));
   }
 
   onSearchInput(event: SearchbarCustomEvent) {

@@ -181,7 +181,7 @@ export const registerSharingTools = (context: McpToolContext) => {
       runMcpTool(async () => {
         const [me, profileItems] = await Promise.all([
           trpc.users.getMe(),
-          trpc.users.getVisibleUserProfileItems({ userId }),
+          trpc.users.getVisibleUserProfileItemsV2({ userId }),
         ]);
 
         return {
@@ -250,7 +250,7 @@ export const registerSharingTools = (context: McpToolContext) => {
     },
     async (args) =>
       runMcpTool(async () => {
-        await trpc.users.updateMyProfile({
+        await trpc.users.updateMyProfileV2({
           name: args.name,
           handle: args.handle,
           enableProfile: args.enableProfile,

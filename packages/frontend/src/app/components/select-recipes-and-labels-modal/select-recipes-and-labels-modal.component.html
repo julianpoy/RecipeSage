@@ -43,12 +43,6 @@
             >
               <div class="ion-text-wrap ion-checkbox-label">
                 {{ label.title }}
-                <p>
-                  {{
-                    "components.selectRecipesAndLabels.recipeCount"
-                      | translate: { count: label._count.recipeLabels }
-                  }}
-                </p>
               </div>
             </ion-checkbox>
           </ion-item>
@@ -113,7 +107,7 @@
           | translate: { count: selectedCount }
       }}
     } @else {
-      {{ "components.selectRecipesAndLabels.done" | translate }}
+      {{ "generic.done" | translate }}
     }
   </ion-button>
 </ion-footer>

@@ -54,7 +54,7 @@
                 </p>
               }
             }
-            @if (recipient.isWaiting) {
+            @if (recipient.hasNotAcceptedFriendRequest) {
               <p>{{ "pages.shareWithFriends.waiting" | translate }}</p>
             }
           </ion-label>

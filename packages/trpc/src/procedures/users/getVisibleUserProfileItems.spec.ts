@@ -3,7 +3,7 @@ import {
   profileItemFactory,
   recipeFactory,
 } from "@recipesage/util/server/general";
-import { test, anonymousTrpc, createFriendship } from "../../testutils";
+import { test, anonymousTrpc, shareWithFriend } from "../../testutils";
 
 describe("getVisibleUserProfileItems", () => {
   describe("success", () => {
@@ -196,37 +196,40 @@ describe("getVisibleUserProfileItems", () => {
       expect(items).toEqual([]);
     });
 
-    test("never returns an old friends-only item, also when the profile is turned on again", async ({
-      trpc,
+    test("lists what a friend shares as friends-only items, only for that friend", async ({
       trpc2,
       user,
       user2,
     }) => {
-      await prisma.profileItem.create({
-        data: profileItemFactory({
-          userId: user.id,
-          type: "all-recipes",
-          visibility: "friends-only",
-        }),
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { enableProfile: true },
       });
-      await prisma.recipe.create({ data: recipeFactory(user.id) });
-      await createFriendship(user.id, user2.id);
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+        recipeId: recipe.id,
+      });
 
-      for (const enableProfile of [false, true]) {
-        await trpc.users.updateMyProfile({ enableProfile });
-
-        for (const caller of [trpc, trpc2, anonymousTrpc]) {
-          expect(
-            await caller.users.getVisibleUserProfileItems({ userId: user.id }),
-          ).toEqual([]);
-        }
-        expect(await trpc2.recipes.getSyncRecipesManifestV1()).toEqual([]);
-      }
       expect(
-        await prisma.profileItem.count({ where: { userId: user.id } }),
-      ).toEqual(1);
+        await trpc2.users.getVisibleUserProfileItems({ userId: user.id }),
+      ).toMatchObject([
+        {
+          title: recipe.title,
+          type: "recipe",
+          visibility: "friends-only",
+          recipe: { id: recipe.id },
+        },
+      ]);
+      expect(
+        await anonymousTrpc.users.getVisibleUserProfileItems({
+          userId: user.id,
+        }),
+      ).toEqual([]);
     });
-
     test("returns no items for a disabled profile viewed anonymously", async ({
       user,
     }) => {

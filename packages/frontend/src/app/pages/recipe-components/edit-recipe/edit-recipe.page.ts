@@ -1189,7 +1189,8 @@ export class EditRecipePage {
     if (this.isOwner || !ownerName) return {};
 
     return {
-      403: () => this.presentNotSavedAlert("pages.editRecipe.viewOnly.message"),
+      403: () =>
+        this.presentNotSavedAlert("pages.editRecipe.accessLowered.message"),
       404: () => this.leaveUnsharedRecipe(ownerName),
     };
   }
@@ -1243,6 +1244,9 @@ export class EditRecipePage {
         labelIds: this.selectedLabels.map((label) => label.id),
         lastMadeAt: this.recipe.lastMadeAt || null,
         linkedRecipeIds: this.getChangedLinkedRecipeIds(),
+        expectedLinkedRecipeIds: this.fullRecipe?.recipeLinks.map(
+          (link) => link.linkedRecipe.id,
+        ),
         nutritionServingSize: this.recipe.nutritionServingSize || null,
         nutritionCalories: this.toNutritionNumber(
           this.recipe.nutritionCalories,

@@ -1,12 +1,12 @@
 import { PrismaTransactionClient } from "@recipesage/prisma";
-import { deleteRecipeSharesAndLostAccess } from "./deleteRecipeSharesAndLostAccess";
+import { deleteRecipeSharesAndUnlinkItems } from "./deleteRecipeSharesAndUnlinkItems";
 
-export const removeRecipeSharesBetweenUsers = async (
+export const deleteRecipeSharesBetweenUsers = async (
   userIdA: string,
   userIdB: string,
   tx: PrismaTransactionClient,
 ) => {
-  await deleteRecipeSharesAndLostAccess(
+  await deleteRecipeSharesAndUnlinkItems(
     {
       OR: [
         {

@@ -30,10 +30,9 @@
     </ion-item-group>
   </ion-list>
 
-  <select-collaborators
-    [selectedCollaboratorIds]="selectedCollaboratorIds"
-    (selectedCollaboratorIdsChanged)="selectedCollaboratorIds = $event"
-  ></select-collaborators>
+  <select-share-recipients
+    (selectedPeopleChange)="selectedPeople = $event"
+  ></select-share-recipients>
 </ion-content>
 
 <ion-footer class="ion-padding">
@@ -47,12 +46,12 @@
     } @else {
       <ion-icon name="list-outline" slot="start"></ion-icon>
     }
-    @if (selectedCollaboratorIds.length > 0) {
+    @if (selectedPeople.length > 0) {
       <ion-label>
         {{ "pages.newMealPlanModal.createAndShare" | translate }}
       </ion-label>
     }
-    @if (selectedCollaboratorIds.length === 0) {
+    @if (selectedPeople.length === 0) {
       <ion-label> {{ "pages.newMealPlanModal.create" | translate }} </ion-label>
     }
   </ion-button>

@@ -179,7 +179,7 @@ export class MyProfilePage {
     }
 
     const profileItems =
-      await this.serverActionsService.users.getVisibleUserProfileItems({
+      await this.serverActionsService.users.getVisibleUserProfileItemsV2({
         userId: me.id,
       });
     if (this.myProfile) {
@@ -294,7 +294,7 @@ export class MyProfilePage {
   }
 
   async save() {
-    const update: RouterInputs["users"]["updateMyProfile"] = {
+    const update: RouterInputs["users"]["updateMyProfileV2"] = {
       name: this.updatedProfileFields.name,
       handle: this.updatedProfileFields.handle ?? undefined,
       enableProfile: this.updatedProfileFields.enableProfile,
@@ -319,7 +319,7 @@ export class MyProfilePage {
     }
 
     const updated = await this.saving.run(() =>
-      this.serverActionsService.users.updateMyProfile(update),
+      this.serverActionsService.users.updateMyProfileV2(update),
     );
     if (updated) {
       this.updatedProfileFields = {};

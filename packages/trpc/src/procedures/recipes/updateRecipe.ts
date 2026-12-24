@@ -10,13 +10,14 @@ import {
 import { Capabilities } from "@recipesage/util/shared";
 import {
   getAccessToRecipe,
+  getEditableRecipeIds,
   getFriendshipIds,
   hasRecipeContentChanged,
   markRecipesForResync,
   enqueueImageDeletionByOwner,
   getRecipeWithImageIds,
   lockRecipesAndGetAccess,
-  removeLostRecipeAccess,
+  unlinkItemsFromUnsharedRecipes,
   saveRecipeVersionIfChanged,
   shouldSaveRecipeVersion,
   type RecipeVersionContent,
@@ -81,6 +82,12 @@ export const updateRecipe = authenticatedProcedure
         .describe(
           "The updatedAt of the recipe when it was loaded for editing. The update is rejected with a conflict if the recipe content was changed since then.",
         ),
+      expectedLinkedRecipeIds: z
+        .array(z.uuid())
+        .optional()
+        .describe(
+          "The linked recipes when the recipe was loaded for editing. Changing linkedRecipeIds is rejected with a conflict if they were changed since then.",
+        ),
     }),
   )
   .output(
@@ -91,7 +98,10 @@ export const updateRecipe = authenticatedProcedure
   .mutation(async ({ ctx, input }) => {
     const hasPropertyToUpdate = Object.entries(input).some(
       ([key, value]) =>
-        key !== "id" && key !== "expectedUpdatedAt" && value !== undefined,
+        key !== "id" &&
+        key !== "expectedUpdatedAt" &&
+        key !== "expectedLinkedRecipeIds" &&
+        value !== undefined,
     );
     if (!hasPropertyToUpdate) {
       throw new TRPCError({
@@ -344,11 +354,21 @@ export const updateRecipe = authenticatedProcedure
               contentChanges,
               recipeImages?.map((recipeImage) => recipeImage.imageId),
             );
+          const isRecipeChangedElsewhere =
+            !!input.expectedUpdatedAt &&
+            new Date(input.expectedUpdatedAt).getTime() !==
+              previousRecipe.updatedAt.getTime();
+          const areLinksChangedElsewhere =
+            input.linkedRecipeIds !== undefined &&
+            input.expectedLinkedRecipeIds !== undefined &&
+            (input.expectedLinkedRecipeIds.length !==
+              existingLinkedRecipeIds.size ||
+              input.expectedLinkedRecipeIds.some(
+                (id) => !existingLinkedRecipeIds.has(id),
+              ));
           if (
             isContentChanged &&
-            input.expectedUpdatedAt &&
-            new Date(input.expectedUpdatedAt).getTime() !==
-              previousRecipe.updatedAt.getTime()
+            (isRecipeChangedElsewhere || areLinksChangedElsewhere)
           ) {
             throw new TRPCError({
               message:
@@ -361,6 +381,11 @@ export const updateRecipe = authenticatedProcedure
             input.folder !== previousRecipe.folder;
 
           if (input.linkedRecipeIds !== undefined) {
+            const editableLinkedRecipeIds = await getEditableRecipeIds(
+              ctx.session.userId,
+              [...linkedRecipeIdsToRemove, ...linkedRecipeIdsToAdd],
+              tx,
+            );
             await tx.recipeLink.deleteMany({
               where: {
                 OR: [
@@ -372,7 +397,9 @@ export const updateRecipe = authenticatedProcedure
                   },
                   {
                     recipeId: {
-                      in: linkedRecipeIdsToRemove,
+                      in: linkedRecipeIdsToRemove.filter((id) =>
+                        editableLinkedRecipeIds.includes(id),
+                      ),
                     },
                     linkedRecipeId: input.id,
                   },
@@ -380,28 +407,30 @@ export const updateRecipe = authenticatedProcedure
               },
             });
 
-            const bidirectionalLinks = linkedRecipeIdsToAdd.flatMap(
-              (linkedId) => [
-                {
-                  recipeId: input.id,
-                  linkedRecipeId: linkedId,
-                },
-                {
-                  recipeId: linkedId,
-                  linkedRecipeId: input.id,
-                },
-              ],
-            );
+            const recipeLinks = linkedRecipeIdsToAdd.flatMap((linkedId) => [
+              {
+                recipeId: input.id,
+                linkedRecipeId: linkedId,
+              },
+              ...(editableLinkedRecipeIds.includes(linkedId)
+                ? [
+                    {
+                      recipeId: linkedId,
+                      linkedRecipeId: input.id,
+                    },
+                  ]
+                : []),
+            ]);
 
-            if (bidirectionalLinks.length > 0) {
+            if (recipeLinks.length > 0) {
               await tx.recipeLink.createMany({
-                data: bidirectionalLinks,
+                data: recipeLinks,
                 skipDuplicates: true,
               });
             }
           }
 
-          const removedSharedLabels = recipeLabels
+          const removedRecipeLabels = recipeLabels
             ? await tx.recipeLabel.findMany({
                 where: {
                   recipeId: input.id,
@@ -501,10 +530,10 @@ export const updateRecipe = authenticatedProcedure
           }
 
           const affectedShares = isOwner
-            ? removedSharedLabels.flatMap(({ label }) => label.recipeShares)
+            ? removedRecipeLabels.flatMap(({ label }) => label.recipeShares)
             : [];
           if (affectedShares.length) {
-            await removeLostRecipeAccess(
+            await unlinkItemsFromUnsharedRecipes(
               {
                 ownerUserId: ctx.session.userId,
                 recipientUserIds: affectedShares.map(

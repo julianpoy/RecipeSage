@@ -9,7 +9,10 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { assertRecipesOwnedOrShared } from "@recipesage/util/server/trpc";
-import { markRecipesForResync } from "@recipesage/util/server/db";
+import {
+  countOnlyAccessibleRecipes,
+  markRecipesForResync,
+} from "@recipesage/util/server/db";
 
 export const upsertLabel = authenticatedProcedure
   .meta({
@@ -136,7 +139,12 @@ export const upsertLabel = authenticatedProcedure
           ...labelSummary,
         });
 
-        return label;
+        const [labelOfCaller] = await countOnlyAccessibleRecipes(
+          [label],
+          ctx.session.userId,
+          tx,
+        );
+        return labelOfCaller;
       },
       {
         timeout: 30000,

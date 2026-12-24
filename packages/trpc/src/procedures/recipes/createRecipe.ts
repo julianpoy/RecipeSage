@@ -8,6 +8,7 @@ import { Capabilities } from "@recipesage/util/shared";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
+  getEditableRecipeIds,
   getFriendshipIds,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
@@ -202,21 +203,28 @@ export const createRecipe = authenticatedProcedure
         });
 
         if (input.linkedRecipeIds && input.linkedRecipeIds.length > 0) {
-          const bidirectionalLinks = input.linkedRecipeIds.flatMap(
-            (linkedId) => [
-              {
-                recipeId: recipe.id,
-                linkedRecipeId: linkedId,
-              },
-              {
-                recipeId: linkedId,
-                linkedRecipeId: recipe.id,
-              },
-            ],
+          const editableLinkedRecipeIds = await getEditableRecipeIds(
+            ctx.session.userId,
+            input.linkedRecipeIds,
+            tx,
           );
+          const recipeLinks = input.linkedRecipeIds.flatMap((linkedId) => [
+            {
+              recipeId: recipe.id,
+              linkedRecipeId: linkedId,
+            },
+            ...(editableLinkedRecipeIds.includes(linkedId)
+              ? [
+                  {
+                    recipeId: linkedId,
+                    linkedRecipeId: recipe.id,
+                  },
+                ]
+              : []),
+          ]);
 
           await tx.recipeLink.createMany({
-            data: bidirectionalLinks,
+            data: recipeLinks,
             skipDuplicates: true,
           });
 

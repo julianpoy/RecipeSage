@@ -2,10 +2,12 @@ import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { NavController, ModalController } from "@ionic/angular";
 
 import { RouteMap } from "../../../services/util.service";
+import { AcceptFriendRequestsService } from "../../../services/accept-friend-requests.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import type { SharePerson } from "../../../utils/SharePerson";
 import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectCollaboratorsComponent } from "../../../components/select-collaborators/select-collaborators.component";
+import { SelectShareRecipientsComponent } from "../../../components/select-share-recipients/select-share-recipients.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { MealPlanMealOrderModalPage } from "../meal-plan-meal-order-modal/meal-plan-meal-order-modal.page";
 import {
@@ -34,7 +36,7 @@ import { addIcons } from "ionicons";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    SelectCollaboratorsComponent,
+    SelectShareRecipientsComponent,
     TextInputComponent,
     IonHeader,
     IonToolbar,
@@ -58,12 +60,13 @@ export class NewMealPlanModalPage {
 
   private navCtrl = inject(NavController);
   private modalCtrl = inject(ModalController);
+  private acceptFriendRequestsService = inject(AcceptFriendRequestsService);
   private serverActionsService = inject(ServerActionsService);
 
   mealPlanTitle = "";
   saving = createBusyState();
   customMealOptions: string | null = null;
-  selectedCollaboratorIds: any = [];
+  selectedPeople: SharePerson[] = [];
 
   async openCustomMealOptions() {
     const modal = await this.modalCtrl.create({
@@ -82,13 +85,19 @@ export class NewMealPlanModalPage {
   }
 
   async save() {
-    const result = await this.saving.run(() =>
-      this.serverActionsService.mealPlans.createMealPlan({
+    const result = await this.saving.run(async () => {
+      const areRequestsAccepted =
+        await this.acceptFriendRequestsService.acceptRequestsFrom(
+          this.selectedPeople,
+        );
+      if (!areRequestsAccepted) return;
+
+      return this.serverActionsService.mealPlans.createMealPlan({
         title: this.mealPlanTitle,
-        collaboratorUserIds: this.selectedCollaboratorIds,
+        collaboratorUserIds: this.selectedPeople.map(({ user }) => user.id),
         customMealOptions: this.customMealOptions,
-      }),
-    );
+      });
+    });
     if (!result) return;
 
     this.modalCtrl.dismiss({

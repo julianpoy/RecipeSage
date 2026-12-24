@@ -45,7 +45,7 @@ describe("getRecipeShareRecipients", () => {
       expect(forRecipe[0]).toMatchObject({
         user: { id: user2.id },
         canEdit: true,
-        isWaiting: false,
+        hasNotAcceptedFriendRequest: false,
         shares: [
           { id: allShare.id, type: RecipeShareType.ALL_RECIPES, label: null },
           { id: labelShare.id, label: { id: label.id, title: label.title } },
@@ -80,7 +80,7 @@ describe("getRecipeShareRecipients", () => {
         recipeId: recipe.id,
       });
 
-      expect(recipient.isWaiting).toEqual(true);
+      expect(recipient.hasNotAcceptedFriendRequest).toEqual(true);
     });
 
     test("returns nothing for recipes and labels of other people", async ({

@@ -27,7 +27,7 @@ export class ShareOptionsService {
   async confirmStopSharing(
     user: UserPublic,
     targets: RecipeShareTarget[],
-    narrowerTitle?: string,
+    viewedItemTitle?: string,
   ): Promise<boolean> {
     const existing =
       await this.serverActionsService.recipeShares.getRecipeShares({
@@ -36,11 +36,11 @@ export class ShareOptionsService {
     if (!existing) return false;
 
     const { name } = user;
-    const message = narrowerTitle
+    const message = viewedItemTitle
       ? await this.translate
           .get("services.shareOptions.stopSharing.messageBroader", {
             name,
-            title: narrowerTitle,
+            title: viewedItemTitle,
           })
           .toPromise()
       : await this.translate
@@ -84,7 +84,7 @@ export class ShareOptionsService {
   async confirmBroaderChange(
     user: UserPublic,
     targets: RecipeShareTarget[],
-    narrowerTitle: string,
+    viewedItemTitle: string,
   ): Promise<boolean> {
     const { name } = user;
     const confirm = await this.translate
@@ -98,7 +98,7 @@ export class ShareOptionsService {
         await this.translate
           .get("services.shareOptions.broaderChange.messageAllRecipes", {
             name,
-            title: narrowerTitle,
+            title: viewedItemTitle,
           })
           .toPromise(),
         confirm,
@@ -115,7 +115,7 @@ export class ShareOptionsService {
         .get("services.shareOptions.broaderChange.messageLabel", {
           name,
           label,
-          title: narrowerTitle,
+          title: viewedItemTitle,
         })
         .toPromise(),
       confirm,

@@ -296,12 +296,14 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  getVisibleUserProfileItems(
-    input: RouterInputs["users"]["getVisibleUserProfileItems"],
+  getVisibleUserProfileItemsV2(
+    input: RouterInputs["users"]["getVisibleUserProfileItemsV2"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["users"]["getVisibleUserProfileItems"] | undefined> {
+  ): Promise<
+    RouterOutputs["users"]["getVisibleUserProfileItemsV2"] | undefined
+  > {
     return this.passThrough(
-      () => this.trpc.users.getVisibleUserProfileItems.query(input),
+      () => this.trpc.users.getVisibleUserProfileItemsV2.query(input),
       errorHandlers,
     );
   }
@@ -316,12 +318,12 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  updateMyProfile(
-    input: RouterInputs["users"]["updateMyProfile"],
+  updateMyProfileV2(
+    input: RouterInputs["users"]["updateMyProfileV2"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["users"]["updateMyProfile"] | undefined> {
+  ): Promise<RouterOutputs["users"]["updateMyProfileV2"] | undefined> {
     return this.executeMutation(
-      () => this.trpc.users.updateMyProfile.mutate(input),
+      () => this.trpc.users.updateMyProfileV2.mutate(input),
       () => {
         this.syncService.syncMyUserProfile();
       },

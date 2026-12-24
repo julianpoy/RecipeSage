@@ -17,6 +17,13 @@ const MAX_LINKED_RECIPES = 100;
 const MAX_RECIPE_IDS = 100;
 const RECIPE_TITLE_MAX_LENGTH = 254;
 
+const includeFriendsSchema = z
+  .boolean()
+  .optional()
+  .describe(
+    "Also include recipes that friends share with the user, and recipes on friends' public profiles",
+  );
+
 const folderSchema = z
   .enum(["main", "inbox"])
   .describe(
@@ -112,6 +119,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
         description:
           "Full-text search over the user's recipes by title, ingredients, instructions, notes and other fields. Returns recipe summaries without ingredients or instructions. Use get_recipe to read a full recipe.",
         inputSchema: z.object({
+          includeFriends: includeFriendsSchema,
           query: z.string().trim().min(1).max(SEARCH_TERM_LENGTH_LIMIT),
           folder: folderSchema.optional(),
           labels: z
@@ -127,6 +135,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       async (args) =>
         runMcpTool(async () => {
           const result = await trpc.recipes.searchRecipes({
+            includeAllFriends: args.includeFriends,
             searchTerm: args.query,
             folder: args.folder ?? "main",
             labels: args.labels,
@@ -148,6 +157,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
         description:
           "Lists the user's recipes page by page, with optional label and rating filters. Returns recipe summaries without ingredients or instructions. Use get_recipe to read a full recipe.",
         inputSchema: z.object({
+          includeFriends: includeFriendsSchema,
           folder: folderSchema.optional(),
           labels: z
             .array(z.string())
@@ -178,6 +188,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       async (args) =>
         runMcpTool(async () => {
           const result = await trpc.recipes.getRecipes({
+            includeAllFriends: args.includeFriends,
             folder: args.folder ?? "main",
             labels: args.labels,
             labelIntersection: args.labelIntersection,
@@ -258,6 +269,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
         description:
           'Finds the user\'s recipes that use the given ingredients, for example to answer what the user can cook with what they have. Ingredient names are matched as whole words, so use the form most likely written in a recipe (e.g. "carrots" as well as "carrot"). Results are ordered by how many of the ingredients match.',
         inputSchema: z.object({
+          includeFriends: includeFriendsSchema,
           ingredients: z
             .array(z.string().trim().min(1).max(100))
             .min(1)
@@ -271,6 +283,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       async (args) =>
         runMcpTool(async () => {
           const result = await trpc.recipes.searchRecipesByIngredients({
+            includeAllFriends: args.includeFriends,
             ingredients: args.ingredients,
           });
 

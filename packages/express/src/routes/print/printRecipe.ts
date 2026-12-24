@@ -156,7 +156,22 @@ export const printRecipeHandler = defineHandler(
       url: ri.image.location,
     }));
 
-    const labels = isOwner ? sorted.recipeLabels.map((rl) => rl.label) : [];
+    const labels =
+      isOwner || isSharedWithViewer
+        ? await prisma.label.findMany({
+            where: {
+              userId: viewerUserId,
+              recipeLabels: {
+                some: {
+                  recipeId: recipe.id,
+                },
+              },
+            },
+            orderBy: {
+              title: "asc",
+            },
+          })
+        : [];
 
     const labelsText = labels.map((label) => label.title).join(" · ");
 

@@ -345,7 +345,7 @@ export class RecipePage implements OnDestroy {
 
     return formatNameList(
       recipients
-        .filter((recipient) => !recipient.isWaiting)
+        .filter((recipient) => !recipient.hasNotAcceptedFriendRequest)
         .map((recipient) => recipient.user.name),
       this.utilService.getCurrentLocale(),
     );

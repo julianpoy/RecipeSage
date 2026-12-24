@@ -666,7 +666,6 @@ export class HomePage implements OnDestroy {
 
   private isIncludingFriendsRecipes(isSearching: boolean) {
     if (this.userId || this.folder !== "main") return false;
-    if (this.selectedLabels.some((label) => label !== "unlabeled")) return true;
     if (isSearching && this.isSearchingFriendsRecipes) return true;
 
     const includeFriends =

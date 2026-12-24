@@ -67,3 +67,14 @@ ALTER TABLE "RecipePersonalDetails" ADD CONSTRAINT "RecipePersonalDetails_userId
 
 -- AddForeignKey
 ALTER TABLE "RecipePersonalDetails" ADD CONSTRAINT "RecipePersonalDetails_recipeId_fkey" FOREIGN KEY ("recipeId") REFERENCES "Recipes"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "RecipeShares" ADD CONSTRAINT "RecipeShares_ownerUserId_recipientUserId_fkey" FOREIGN KEY ("ownerUserId", "recipientUserId") REFERENCES "Friendships"("userId", "friendId") ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE UNIQUE INDEX "RecipeShares_all_recipes_key" ON "RecipeShares"("ownerUserId", "recipientUserId") WHERE "type" = 'ALL_RECIPES';
+
+ALTER TABLE "RecipeShares" ADD CONSTRAINT "RecipeShares_type_matches_target" CHECK (
+    ("type" = 'ALL_RECIPES' AND "recipeId" IS NULL AND "labelId" IS NULL)
+    OR ("type" = 'LABEL' AND "labelId" IS NOT NULL AND "recipeId" IS NULL)
+    OR ("type" = 'RECIPE' AND "recipeId" IS NOT NULL AND "labelId" IS NULL)
+);

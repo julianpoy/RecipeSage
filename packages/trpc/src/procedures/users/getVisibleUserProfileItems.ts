@@ -1,11 +1,28 @@
 import {
   prisma,
   profileItemSummary,
-  profileItemSummarySchema,
+  profileItemSummaryV1Schema,
+  profileItemTypeSchema,
+  profileItemVisibilityV1Schema,
+  recipeShareSummary,
+  RecipeShareType,
+  type ProfileItemType,
 } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
-import { convertPrismaProfileItemsToProfileItemSummaries } from "@recipesage/util/server/db";
+import {
+  getFriendOfUserWhere,
+  getRecipeShareTargetKey,
+} from "@recipesage/util/server/db";
 import { z } from "zod";
+
+const PROFILE_ITEM_TYPE_BY_SHARE_TYPE: Record<
+  RecipeShareType,
+  ProfileItemType
+> = {
+  [RecipeShareType.ALL_RECIPES]: "all-recipes",
+  [RecipeShareType.LABEL]: "label",
+  [RecipeShareType.RECIPE]: "recipe",
+};
 
 export const getVisibleUserProfileItems = publicProcedure
   .meta({
@@ -14,7 +31,7 @@ export const getVisibleUserProfileItems = publicProcedure
       path: "/users/getVisibleUserProfileItems",
       tags: ["users"],
       summary:
-        "Get the showcased profile items for a user, filtered by what the caller is allowed to see",
+        "Get the items on a user's public profile, and what the user shares with the caller as friends-only items. Older apps use this, use getVisibleUserProfileItemsV2 instead.",
       protect: false,
     },
   })
@@ -23,36 +40,78 @@ export const getVisibleUserProfileItems = publicProcedure
       userId: z.uuid(),
     }),
   )
-  .output(z.array(profileItemSummarySchema))
+  .output(z.array(profileItemSummaryV1Schema))
   .query(async ({ input, ctx }) => {
-    const contextUserId = ctx.session?.userId;
-    const isOwnProfile = contextUserId === input.userId;
+    const callerUserId = ctx.session?.userId;
+    const isOwnProfile = callerUserId === input.userId;
 
-    if (!isOwnProfile) {
-      const profileUser = await prisma.user.findUnique({
-        where: {
-          id: input.userId,
-        },
-        select: {
-          enableProfile: true,
-        },
-      });
-
-      if (!profileUser?.enableProfile) {
-        return [];
-      }
-    }
+    const profileUser = await prisma.user.findUnique({
+      where: {
+        id: input.userId,
+      },
+      select: {
+        enableProfile: true,
+      },
+    });
+    if (!isOwnProfile && !profileUser?.enableProfile) return [];
 
     const profileItems = await prisma.profileItem.findMany({
       where: {
         userId: input.userId,
-        visibility: "public",
       },
       orderBy: {
         order: "asc",
       },
       ...profileItemSummary,
     });
+    const visibleItems = profileItems
+      .filter((item) => isOwnProfile || item.visibility === "public")
+      .map((item) => ({
+        ...item,
+        type: profileItemTypeSchema.parse(item.type),
+        visibility: profileItemVisibilityV1Schema.parse(item.visibility),
+      }));
+    if (isOwnProfile || !callerUserId) return visibleItems;
 
-    return convertPrismaProfileItemsToProfileItemSummaries(profileItems);
+    const recipeShares = await prisma.recipeShare.findMany({
+      where: {
+        ownerUserId: input.userId,
+        recipientUserId: callerUserId,
+        ownerUser: getFriendOfUserWhere(callerUserId),
+      },
+      ...recipeShareSummary,
+      orderBy: [{ type: "asc" }, { createdAt: "asc" }],
+    });
+    const friendsOnlyTitleByTarget = new Map(
+      profileItems
+        .filter((item) => item.visibility === "friends-only")
+        .map((item) => [
+          item.recipe?.id ?? item.label?.id ?? RecipeShareType.ALL_RECIPES,
+          item.title,
+        ]),
+    );
+
+    return [
+      ...visibleItems,
+      ...recipeShares.map((recipeShare, idx) => ({
+        id: recipeShare.id,
+        userId: input.userId,
+        title:
+          friendsOnlyTitleByTarget.get(
+            getRecipeShareTargetKey({
+              type: recipeShare.type,
+              recipeId: recipeShare.recipe?.id ?? null,
+              labelId: recipeShare.label?.id ?? null,
+            }),
+          ) ??
+          recipeShare.recipe?.title ??
+          recipeShare.label?.title ??
+          "All Recipes",
+        type: PROFILE_ITEM_TYPE_BY_SHARE_TYPE[recipeShare.type],
+        visibility: "friends-only" as const,
+        order: visibleItems.length + idx,
+        recipe: recipeShare.recipe,
+        label: recipeShare.label,
+      })),
+    ];
   });

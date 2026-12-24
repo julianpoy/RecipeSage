@@ -622,15 +622,16 @@ describe("mcpRouter", () => {
         allRecipes: true,
         canEdit: true,
       });
-      const { sharedByUser: replaced } = await callTool(
+      const { sharedByUser: allShares } = await callTool(
         token,
         "get_recipe_shares",
         { friendId: friend.id },
       );
-      expect(replaced).toMatchObject([{ allRecipes: true, canEdit: true }]);
+      expect(allShares).toHaveLength(sharedByFriend.length + 1);
+      expect(allShares[0]).toMatchObject({ allRecipes: true, canEdit: true });
 
       await callTool(friendToken, "stop_sharing_recipes", {
-        shareIds: [replaced[0].id],
+        shareIds: allShares.map((share: { id: string }) => share.id),
       });
       expect(
         await prisma.recipeShare.count({ where: { ownerUserId: user.id } }),

@@ -16,6 +16,7 @@ import { getPreferences } from "./getPreferences";
 import { getUserProfileByEmail } from "./getUserProfileByEmail";
 import { getUserProfileByHandle } from "./getUserProfileByHandle";
 import { getVisibleUserProfileItems } from "./getVisibleUserProfileItems";
+import { getVisibleUserProfileItemsV2 } from "./getVisibleUserProfileItemsV2";
 import { getUserProfilesById } from "./getUserProfilesById";
 import { login } from "./login";
 import { logout } from "./logout";
@@ -30,6 +31,7 @@ import { signInWithApple } from "./signInWithApple";
 import { signInWithRedirectApple } from "./signInWithRedirectApple";
 import { unblockUser } from "./unblockUser";
 import { updateMyProfile } from "./updateMyProfile";
+import { updateMyProfileV2 } from "./updateMyProfileV2";
 import { updatePreferences } from "./updatePreferences";
 import { updateUser } from "./updateUser";
 import { validateSession } from "./validateSession";
@@ -43,6 +45,7 @@ export const usersRouter = router({
   getUserProfileByEmail,
   getUserProfileByHandle,
   getVisibleUserProfileItems,
+  getVisibleUserProfileItemsV2,
   getUserProfilesById,
   getIsHandleAvailable,
   createFriendship,
@@ -52,6 +55,7 @@ export const usersRouter = router({
   unblockUser,
   reportUser,
   updateMyProfile,
+  updateMyProfileV2,
   updatePreferences,
   getPreferences,
   signInWithGoogle,

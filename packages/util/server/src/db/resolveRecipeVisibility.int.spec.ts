@@ -610,7 +610,10 @@ describe("resolveRecipeVisibility", () => {
       expect(ids).not.toContain(unmatched.id);
     });
 
-    it("ignores a share from a user who is not a friend", async () => {
+    it("ignores a share from a user whose friend request is not accepted", async () => {
+      await prisma.friendship.create({
+        data: { userId: stranger.id, friendId: owner.id },
+      });
       await prisma.recipeShare.create({
         data: recipeShareFactory({
           ownerUserId: stranger.id,
@@ -677,6 +680,9 @@ describe("resolveRecipeVisibility", () => {
           visibility: "public",
           labelId: pubLabel.id,
         }),
+      });
+      await prisma.friendship.create({
+        data: { userId: stranger.id, friendId: owner.id },
       });
       await prisma.recipeShare.create({
         data: recipeShareFactory({

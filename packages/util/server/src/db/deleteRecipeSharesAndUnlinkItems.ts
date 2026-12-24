@@ -4,9 +4,9 @@ import { lockRecipes } from "./lockRecipes";
 import { lockRecipeShares } from "./lockRecipeShares";
 import { lockUsers } from "./lockUsers";
 import { markRecipesVisibleToUserForResync } from "./markRecipesVisibleToUserForResync";
-import { removeLostRecipeAccess } from "./removeLostRecipeAccess";
+import { unlinkItemsFromUnsharedRecipes } from "./unlinkItemsFromUnsharedRecipes";
 
-export const deleteRecipeSharesAndLostAccess = async (
+export const deleteRecipeSharesAndUnlinkItems = async (
   where: Prisma.RecipeShareWhereInput,
   tx: PrismaTransactionClient,
 ) => {
@@ -59,7 +59,7 @@ export const deleteRecipeSharesAndLostAccess = async (
     const { ownerUserId, recipientUserId } = shares[0];
     const recipesWhere = getRecipesOfSharesWhere(shares);
 
-    await removeLostRecipeAccess(
+    await unlinkItemsFromUnsharedRecipes(
       {
         ownerUserId,
         recipientUserIds: [recipientUserId],

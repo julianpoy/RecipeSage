@@ -1,19 +1,18 @@
-import {
-  RecipeShareType,
-  type PrismaTransactionClient,
-} from "@recipesage/prisma";
+import type { PrismaTransactionClient } from "@recipesage/prisma";
 import type { RecipeShareTargetColumns } from "./RecipeShareTargetColumns";
 import { getRecipeShareTargetKey } from "./getRecipeShareTargetKey";
 import { getRecipesOfSharesWhere } from "./getRecipesOfSharesWhere";
 import { lockRecipes } from "./lockRecipes";
 import { lockRecipeShares } from "./lockRecipeShares";
-import { markRecipesVisibleToUserForResync } from "./markRecipesVisibleToUserForResync";
+import { markRecipesForResync } from "./markRecipesForResync";
+import { recipeVisibilityToPrismaWhere } from "./recipeVisibilityToPrismaWhere";
+import { resolveRecipeVisibility } from "./resolveRecipeVisibility";
 
 export const upsertRecipeShares = async (
   {
     ownerUserId,
     recipientUserIds,
-    targets: allTargets,
+    targets,
     canEdit,
     keepEditAccess,
   }: {
@@ -25,16 +24,7 @@ export const upsertRecipeShares = async (
   },
   tx: PrismaTransactionClient,
 ) => {
-  const allRecipesTarget = allTargets.find(
-    (target) => target.type === RecipeShareType.ALL_RECIPES,
-  );
-  const targets = allRecipesTarget
-    ? [allRecipesTarget]
-    : [
-        ...new Map(
-          allTargets.map((target) => [getRecipeShareTargetKey(target), target]),
-        ).values(),
-      ];
+  if (!recipientUserIds.length || !targets.length) return;
 
   await lockRecipes(
     {
@@ -54,77 +44,58 @@ export const upsertRecipeShares = async (
     where: existingSharesWhere,
   });
 
-  for (const recipientUserId of recipientUserIds) {
-    const sharesByKey = new Map(
-      existingShares
-        .filter((share) => share.recipientUserId === recipientUserId)
-        .map((share) => [getRecipeShareTargetKey(share), share]),
-    );
-
-    const allRecipesShare = sharesByKey.get(RecipeShareType.ALL_RECIPES);
-    const isCoveredByAllRecipes =
-      !allRecipesTarget &&
-      !!allRecipesShare &&
-      (allRecipesShare.canEdit || !canEdit);
-    const changedTargets = targets.filter((target) => {
-      const share = sharesByKey.get(getRecipeShareTargetKey(target));
-      if (share?.canEdit && !canEdit && keepEditAccess) return false;
-      return isCoveredByAllRecipes ? !!share : share?.canEdit !== canEdit;
-    });
-    if (!changedTargets.length && !allRecipesTarget) continue;
-
-    await markRecipesVisibleToUserForResync(
-      {
-        ownerUserId,
-        userId: recipientUserId,
-        recipesWhere: getRecipesOfSharesWhere(changedTargets),
-      },
-      tx,
-    );
-
-    const changedSharesWhere = {
+  const targetKeys = new Set(targets.map(getRecipeShareTargetKey));
+  const changedShares = existingShares.filter(
+    (share) =>
+      targetKeys.has(getRecipeShareTargetKey(share)) &&
+      share.canEdit !== canEdit &&
+      !(share.canEdit && keepEditAccess),
+  );
+  await tx.recipeShare.updateMany({
+    where: {
       id: {
-        in: changedTargets.flatMap(
-          (target) =>
-            sharesByKey.get(getRecipeShareTargetKey(target))?.id ?? [],
-        ),
+        in: changedShares.map((share) => share.id),
       },
-    };
-    if (isCoveredByAllRecipes) {
-      await tx.recipeShare.deleteMany({
-        where: changedSharesWhere,
-      });
-      continue;
-    }
+    },
+    data: {
+      canEdit,
+    },
+  });
 
-    await tx.recipeShare.updateMany({
-      where: changedSharesWhere,
-      data: {
+  const { count: createdCount } = await tx.recipeShare.createMany({
+    data: recipientUserIds.flatMap((recipientUserId) =>
+      targets.map((target) => ({
+        ...target,
+        ownerUserId,
+        recipientUserId,
         canEdit,
-      },
-    });
-    await tx.recipeShare.createMany({
-      data: changedTargets
-        .filter((target) => !sharesByKey.has(getRecipeShareTargetKey(target)))
-        .map((target) => ({
-          ...target,
-          ownerUserId,
-          recipientUserId,
-          canEdit,
-        })),
-    });
+      })),
+    ),
+    skipDuplicates: true,
+  });
+  if (!changedShares.length && !createdCount) return;
 
-    if (allRecipesTarget) {
-      await tx.recipeShare.deleteMany({
-        where: {
-          ownerUserId,
-          recipientUserId,
-          type: {
-            not: RecipeShareType.ALL_RECIPES,
-          },
-          canEdit: canEdit ? undefined : false,
+  const publiclyVisibleFilters = recipeVisibilityToPrismaWhere(
+    await resolveRecipeVisibility({
+      tx,
+      userIds: [ownerUserId],
+    }),
+  );
+  await markRecipesForResync(
+    {
+      userId: ownerUserId,
+      AND: [
+        getRecipesOfSharesWhere(targets),
+        {
+          OR: [
+            ...(existingShares.length
+              ? [getRecipesOfSharesWhere(existingShares)]
+              : []),
+            ...publiclyVisibleFilters,
+          ],
         },
-      });
-    }
-  }
+      ],
+    },
+    tx,
+  );
 };

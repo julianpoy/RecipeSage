@@ -6,6 +6,8 @@ import {
 import {
   test,
   anonymousTrpc,
+  createImage,
+  createMealPlanItem,
   createRecipeWithImage,
   createLegacyRecipe,
   linkRecipesBothWays,
@@ -105,6 +107,43 @@ describe("deleteUser", () => {
         where: { id: user.id },
       });
       expect(deleted).toBeNull();
+    });
+
+    test("keeps other users' meal plan items as text", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      await createMealPlanItem(user2.id, recipe.id);
+
+      await trpc.users.deleteUser();
+
+      expect(
+        await prisma.mealPlanItem.findMany({ where: { userId: user2.id } }),
+      ).toMatchObject([{ title: "Tuesday dinner", recipeId: null }]);
+    });
+
+    test("enqueues a friend's photo on the caller's recipe under the friend", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const image = await createImage(user2.id);
+      await prisma.recipe.create({
+        data: {
+          ...recipeFactory(user.id),
+          recipeImages: { create: { imageId: image.id, order: 0 } },
+        },
+      });
+
+      await trpc.users.deleteUser();
+
+      expect(addBulkMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          data: { imageIds: [image.id], imageOwnerUserId: user2.id },
+        }),
+      ]);
     });
 
     test("deletes the caller's recipes", async ({ trpc, user }) => {

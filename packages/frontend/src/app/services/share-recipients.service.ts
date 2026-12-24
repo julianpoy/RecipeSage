@@ -25,14 +25,13 @@ export class ShareRecipientsService {
       );
     }
 
-    const collaborations = await this.collaborationsService.getCollaborations();
-    return collaborations
-      ?.find((collaboration) => collaboration.id === id)
-      ?.collaboratorUsers.map((user) => ({
-        user,
-        canEdit: true,
-        isWaiting: false,
-        shares: [],
-      }));
+    const collaboratorUsers =
+      await this.collaborationsService.getCollaboratorUsers({ type, id });
+    return collaboratorUsers?.map((user) => ({
+      user,
+      canEdit: true,
+      hasNotAcceptedFriendRequest: false,
+      shares: [],
+    }));
   }
 }

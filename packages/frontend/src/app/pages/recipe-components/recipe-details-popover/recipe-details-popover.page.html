@@ -212,7 +212,7 @@
           </ion-label>
         </ion-item>
       }
-      @if (recipe.userId === me?.id) {
+      @if (accessLevel === "owner") {
         <ion-item
           (click)="closeWithAction('share')"
           button
@@ -290,8 +290,6 @@
             <ion-spinner slot="end" name="crescent"></ion-spinner>
           }
         </ion-item>
-      }
-      @if (accessLevel !== "none") {
         <ion-item
           (click)="runActionAndClose('setLastMadeToday')"
           button

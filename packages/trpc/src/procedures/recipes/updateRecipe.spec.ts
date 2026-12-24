@@ -13,6 +13,7 @@ import {
   createActiveSubscription,
   createImage,
   createRecipeWithImage,
+  createFriendship,
   createLegacyRecipe,
   linkRecipesBothWays,
   getRecipeIdsWithChangedSyncUpdatedAt,
@@ -308,6 +309,67 @@ describe("updateRecipe", () => {
       expect(updatedRecipe.updatedAt.getTime()).toBeGreaterThan(
         legacyRecipeDate.getTime(),
       );
+    });
+
+    test("rejects changed links when the links were changed since the recipe was loaded", async ({
+      trpc,
+      user,
+    }) => {
+      const [recipe, linkedMeanwhile, added] = [
+        await createLegacyRecipe(user.id),
+        await createLegacyRecipe(user.id),
+        await createLegacyRecipe(user.id),
+      ];
+      await linkRecipesBothWays(recipe.id, linkedMeanwhile.id);
+
+      await expect(
+        trpc.recipes.updateRecipe({
+          id: recipe.id,
+          linkedRecipeIds: [added.id],
+          expectedLinkedRecipeIds: [],
+        }),
+      ).rejects.toThrow("Someone else changed this recipe");
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        linkedRecipeIds: [linkedMeanwhile.id, added.id],
+        expectedLinkedRecipeIds: [linkedMeanwhile.id],
+      });
+
+      expect(
+        await prisma.recipeLink.count({ where: { recipeId: recipe.id } }),
+      ).toEqual(2);
+    });
+
+    test("shows the link on the other recipe only when the caller can edit it", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const [viewable, editable] = [
+        await createLegacyRecipe(user2.id),
+        await createLegacyRecipe(user2.id),
+      ];
+      await createFriendship(user.id, user2.id);
+      await prisma.recipeShare.createMany({
+        data: [viewable, editable].map(({ id }) => ({
+          ownerUserId: user2.id,
+          recipientUserId: user.id,
+          type: "RECIPE",
+          recipeId: id,
+          canEdit: id === editable.id,
+        })),
+      });
+
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        linkedRecipeIds: [viewable.id, editable.id],
+      });
+
+      const links = await prisma.recipeLink.findMany({
+        where: { linkedRecipeId: recipe.id },
+      });
+      expect(links.map((link) => link.recipeId)).toEqual([editable.id]);
     });
 
     test("updates syncUpdatedAt of recipes that are linked and unlinked", async ({

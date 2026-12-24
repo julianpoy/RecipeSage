@@ -134,15 +134,15 @@ describe("GET /print/recipe/:recipeId", () => {
     };
 
     const shareRecipe = async () => {
+      await prisma.friendship.createMany({
+        data: friendshipFactory(owner.id, otherUser.id),
+      });
       await prisma.recipeShare.create({
         data: recipeShareFactory({
           ownerUserId: owner.id,
           recipientUserId: otherUser.id,
           recipeId: recipe.id,
         }),
-      });
-      await prisma.friendship.createMany({
-        data: friendshipFactory(owner.id, otherUser.id),
       });
     };
 

@@ -1,10 +1,9 @@
 import { Injectable, inject } from "@angular/core";
 
 import type { Collaboration } from "../utils/Collaboration";
+import type { CollaborationReference } from "../utils/CollaborationReference";
 import type { ErrorHandlers } from "./http-error-handler.service";
 import { ServerActionsService } from "./server-actions.service";
-
-type CollaborationReference = Pick<Collaboration, "type" | "id">;
 
 @Injectable({
   providedIn: "root",
@@ -45,8 +44,19 @@ export class CollaborationsService {
     ];
   }
 
+  async getCollaboratorUsers({
+    type,
+    id,
+  }: Pick<CollaborationReference, "type" | "id">) {
+    const collaboration =
+      type === "SHOPPING_LIST"
+        ? await this.serverActionsService.shoppingLists.getShoppingList({ id })
+        : await this.serverActionsService.mealPlans.getMealPlan({ id });
+    return collaboration?.collaboratorUsers.map(({ user }) => user);
+  }
+
   updateCollaborators(
-    { type, id }: CollaborationReference,
+    { type, id }: Pick<CollaborationReference, "type" | "id">,
     changes: { addUserIds?: string[]; removeUserIds?: string[] },
   ) {
     return type === "SHOPPING_LIST"
@@ -59,7 +69,7 @@ export class CollaborationsService {
         });
   }
 
-  leave({ type, id }: CollaborationReference) {
+  leave({ type, id }: Pick<CollaborationReference, "type" | "id">) {
     return type === "SHOPPING_LIST"
       ? this.serverActionsService.shoppingLists.detachShoppingList({ id })
       : this.serverActionsService.mealPlans.detachMealPlan({ id });

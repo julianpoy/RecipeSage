@@ -126,88 +126,40 @@ describe("saveRecipeShares", () => {
       );
     });
 
-    test("replaces smaller shares that add nothing to all recipes", async ({
+    test("keeps every share as the owner set it, also when all recipes are shared", async ({
       trpc,
       user,
       user2,
     }) => {
-      const recipe = await createLegacyRecipe(user.id);
+      await createFriendship(user.id, user2.id);
       const { label } = await createLabelledRecipe(user.id);
-      await shareWithFriend({
-        ownerUserId: user.id,
-        recipientUserId: user2.id,
-        recipeId: recipe.id,
-      });
-      await trpc.recipeShares.saveRecipeShares({
-        recipientUserIds: [user2.id],
-        targets: [{ type: RecipeShareType.LABEL, labelId: label.id }],
-        canEdit: true,
-      });
-
-      const shareAll = (canEdit: boolean) =>
+      const labelTarget = { type: RecipeShareType.LABEL, labelId: label.id };
+      const share = (
+        targets: Parameters<
+          typeof trpc.recipeShares.saveRecipeShares
+        >[0]["targets"],
+        canEdit: boolean,
+      ) =>
         trpc.recipeShares.saveRecipeShares({
           recipientUserIds: [user2.id],
-          targets: [allRecipes],
+          targets,
           canEdit,
         });
 
-      await shareAll(false);
-      expect(await getShares(user.id, user2.id)).toEqual([
-        { type: "ALL_RECIPES", targetId: null, canEdit: false },
-        { type: "LABEL", targetId: label.id, canEdit: true },
+      await share([allRecipes], true);
+      await share([labelTarget], false);
+
+      const recipeShares = await getShares(user.id, user2.id);
+      expect(recipeShares).toEqual([
+        { type: "ALL_RECIPES", targetId: null, canEdit: true },
+        { type: "LABEL", targetId: label.id, canEdit: false },
       ]);
 
-      await shareAll(true);
+      await share([allRecipes, labelTarget], true);
       expect(await getShares(user.id, user2.id)).toEqual([
         { type: "ALL_RECIPES", targetId: null, canEdit: true },
+        { type: "LABEL", targetId: label.id, canEdit: true },
       ]);
-    });
-
-    test("adds a smaller share under all recipes only when it gives more rights", async ({
-      trpc,
-      trpc2,
-      user,
-      user2,
-    }) => {
-      const recipe = await createLegacyRecipe(user.id);
-      const { label, recipe: labelledRecipe } = await createLabelledRecipe(
-        user.id,
-      );
-      await shareWithFriend({
-        ownerUserId: user.id,
-        recipientUserId: user2.id,
-      });
-      const shareLabel = (canEdit: boolean) =>
-        trpc.recipeShares.saveRecipeShares({
-          recipientUserIds: [user2.id],
-          targets: [{ type: RecipeShareType.LABEL, labelId: label.id }],
-          canEdit,
-        });
-      const getAccessLevels = async () => {
-        const recipes = await trpc2.recipes.getRecipesByIds({
-          ids: [recipe.id, labelledRecipe.id],
-        });
-        return Object.fromEntries(
-          recipes.map(({ id, accessLevel }) => [id, accessLevel]),
-        );
-      };
-
-      await shareLabel(false);
-      expect(await getShares(user.id, user2.id)).toHaveLength(1);
-
-      await shareLabel(true);
-      expect(await getShares(user.id, user2.id)).toHaveLength(2);
-      expect(await getAccessLevels()).toEqual({
-        [recipe.id]: "viewer",
-        [labelledRecipe.id]: "editor",
-      });
-
-      await shareLabel(false);
-      expect(await getShares(user.id, user2.id)).toHaveLength(1);
-      expect(await getAccessLevels()).toEqual({
-        [recipe.id]: "viewer",
-        [labelledRecipe.id]: "viewer",
-      });
     });
 
     test("gives a waiting friend access only after they accept the request", async ({

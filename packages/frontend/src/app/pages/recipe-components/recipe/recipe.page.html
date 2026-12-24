@@ -598,7 +598,10 @@
       </ion-item>
       <br />
       @if (isSharedWithMe || (isOwner && recipe.folder === "main")) {
-        <div class="action-tiles" [class.three-columns]="isSharedWithMe">
+        <div
+          class="action-tiles"
+          [class.shared-recipe-actions]="isSharedWithMe"
+        >
           <button type="button" class="action-tile" (click)="editRecipe()">
             <ion-icon name="create-outline"></ion-icon>
             <span>{{ "pages.recipeDetails.edit" | translate }}</span>

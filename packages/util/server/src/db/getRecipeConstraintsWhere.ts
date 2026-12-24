@@ -1,5 +1,6 @@
 import { Prisma, prisma } from "@recipesage/prisma";
 import { type NutritionRange } from "@recipesage/prisma";
+import { getUserIdsByLabelTitle } from "./getUserIdsByLabelTitle";
 import { type RecipeConstraints } from "./recipeConstraints";
 import {
   isRecipeVisibilityEmpty,
@@ -192,41 +193,28 @@ export const getRecipeConstraintsWhere = async (
     });
   }
 
-  if (labels?.length && labelIntersection) {
-    where.AND.push(
-      ...labels.map(
-        (label) =>
-          ({
-            recipeLabels: {
-              some: {
-                label: {
-                  userId: {
-                    in: labelUserIds,
-                  },
-                  title: label,
+  if (labels?.length) {
+    const userIdsByLabelTitle = await getUserIdsByLabelTitle(constraints, tx);
+    const labelFilters = labels.map(
+      (label) =>
+        ({
+          recipeLabels: {
+            some: {
+              label: {
+                userId: {
+                  in: userIdsByLabelTitle.get(label),
                 },
+                title: label,
               },
             },
-          }) as Prisma.RecipeWhereInput,
-      ),
-    );
-  }
-
-  if (labels?.length && !labelIntersection) {
-    where.AND.push({
-      recipeLabels: {
-        some: {
-          label: {
-            userId: {
-              in: labelUserIds,
-            },
-            title: {
-              in: labels,
-            },
           },
-        },
-      },
-    });
+        }) satisfies Prisma.RecipeWhereInput,
+    );
+    if (labelIntersection) {
+      where.AND.push(...labelFilters);
+    } else {
+      where.AND.push({ OR: labelFilters });
+    }
   }
 
   return where;

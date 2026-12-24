@@ -35,10 +35,7 @@
     @if (blockedUsers?.length) {
       <ion-list>
         @for (blockedUser of blockedUsers; track blockedUser.id) {
-          <ion-item
-            [button]="canOpenProfile(blockedUser)"
-            (click)="openProfile(blockedUser)"
-          >
+          <ion-item button (click)="openProfile(blockedUser)">
             <ion-avatar slot="start">
               @if (!blockedUser.profileImages.length) {
                 <img src="assets/avatar.svg" />

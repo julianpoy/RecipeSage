@@ -18,10 +18,15 @@ import {
 import { addIcons } from "ionicons";
 
 import { RouteMap, UtilService } from "../../../services/util.service";
+import { PreferencesService } from "../../../services/preferences.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { EventName, EventService } from "../../../services/event.service";
 import { TranslateService } from "@ngx-translate/core";
-import { parseQuantity } from "@recipesage/util/shared";
+import {
+  parseQuantity,
+  MyRecipesIncludeFriendsOptions,
+  MyRecipesPreferenceKey,
+} from "@recipesage/util/shared";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { InfoBlockComponent } from "../../../components/info-block/info-block.component";
 import { SelectRecipeModalComponent } from "../../../components/select-recipe-modal/select-recipe-modal.component";
@@ -182,6 +187,7 @@ export class NutritionCalculatorPage implements OnInit, OnDestroy {
   private router = inject(Router);
   private events = inject(EventService);
   private translate = inject(TranslateService);
+  private preferencesService = inject(PreferencesService);
 
   private presetRecipeIds: string[] = [];
   private reloadPending = false;
@@ -336,6 +342,17 @@ export class NutritionCalculatorPage implements OnInit, OnDestroy {
     this.recompute();
   }
 
+  private get isShowingFriendsRecipes() {
+    const includeFriends =
+      this.preferencesService.preferences[
+        MyRecipesPreferenceKey.IncludeFriends
+      ];
+    return (
+      includeFriends === MyRecipesIncludeFriendsOptions.Yes ||
+      includeFriends === MyRecipesIncludeFriendsOptions.Browse
+    );
+  }
+
   async addLabel() {
     const modal = await this.modalCtrl.create({
       component: SelectLabelModalComponent,
@@ -359,6 +376,7 @@ export class NutritionCalculatorPage implements OnInit, OnDestroy {
         offset,
         limit: RECIPE_PAGE_SIZE,
         labels: [labelTitle],
+        includeAllFriends: this.isShowingFriendsRecipes,
       });
       if (!response) break;
 

@@ -3,9 +3,16 @@ import { z } from "zod";
 
 export const PROFILE_ITEM_TYPES = ["all-recipes", "label", "recipe"] as const;
 export const PROFILE_ITEM_VISIBILITIES = ["public"] as const;
+export const PROFILE_ITEM_VISIBILITIES_V1 = [
+  ...PROFILE_ITEM_VISIBILITIES,
+  "friends-only",
+] as const;
 
 export const profileItemTypeSchema = z.enum(PROFILE_ITEM_TYPES);
 export const profileItemVisibilitySchema = z.enum(PROFILE_ITEM_VISIBILITIES);
+export const profileItemVisibilityV1Schema = z.enum(
+  PROFILE_ITEM_VISIBILITIES_V1,
+);
 
 export type ProfileItemType = (typeof PROFILE_ITEM_TYPES)[number];
 export type ProfileItemVisibility = (typeof PROFILE_ITEM_VISIBILITIES)[number];
@@ -105,3 +112,7 @@ const _checkSchemaSatisfiesType = {} as z.infer<
 const _checkTypeSatisfiesSchema = {} as ProfileItemSummary satisfies z.infer<
   typeof profileItemSummarySchema
 >;
+
+export const profileItemSummaryV1Schema = profileItemSummarySchema.extend({
+  visibility: profileItemVisibilityV1Schema,
+});

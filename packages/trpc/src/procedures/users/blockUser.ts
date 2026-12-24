@@ -8,7 +8,7 @@ import {
 } from "@recipesage/util/server/general";
 import {
   lockUsers,
-  removeRecipeSharesBetweenUsers,
+  deleteRecipeSharesBetweenUsers,
 } from "@recipesage/util/server/db";
 
 export const blockUser = authenticatedProcedure
@@ -103,6 +103,12 @@ export const blockUser = authenticatedProcedure
             update: {},
           });
 
+          await deleteRecipeSharesBetweenUsers(
+            ctx.session.userId,
+            input.userId,
+            tx,
+          );
+
           await tx.friendship.deleteMany({
             where: {
               OR: [
@@ -117,12 +123,6 @@ export const blockUser = authenticatedProcedure
               ],
             },
           });
-
-          await removeRecipeSharesBetweenUsers(
-            ctx.session.userId,
-            input.userId,
-            tx,
-          );
 
           const shoppingListCollaborators =
             await tx.shoppingListCollaborator.findMany({

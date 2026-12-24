@@ -26,7 +26,7 @@ export const getSharedLabels = authenticatedProcedure
         hasAllRecipes: z
           .boolean()
           .describe("The caller also shares all recipes with this user"),
-        isWaiting: z
+        hasNotAcceptedFriendRequest: z
           .boolean()
           .describe("The user did not accept the caller's friend request yet"),
       }),
@@ -66,7 +66,7 @@ export const getSharedLabels = authenticatedProcedure
             labelId,
             user: recipientUser,
             hasAllRecipes: allRecipesUserIds.has(recipientUser.id),
-            isWaiting: !friendIds.has(recipientUser.id),
+            hasNotAcceptedFriendRequest: !friendIds.has(recipientUser.id),
           }
         : [],
     );

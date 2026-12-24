@@ -100,6 +100,16 @@ export class MealPlansActionsService extends ActionsBase {
     );
   }
 
+  getMealPlan(
+    input: RouterInputs["mealPlans"]["getMealPlan"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["mealPlans"]["getMealPlan"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.mealPlans.getMealPlan.query(input),
+      errorHandlers,
+    );
+  }
+
   getMealPlans(
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["mealPlans"]["getMealPlans"] | undefined> {

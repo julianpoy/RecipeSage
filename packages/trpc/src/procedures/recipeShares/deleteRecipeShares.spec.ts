@@ -1,6 +1,6 @@
 import { prisma } from "@recipesage/prisma";
 import {
-  deleteRecipeSharesAndLostAccess,
+  deleteRecipeSharesAndUnlinkItems,
   lockRecipesAndGetAccess,
 } from "@recipesage/util/server/db";
 import { recipeShareFactory } from "@recipesage/util/server/general";
@@ -23,7 +23,7 @@ const waitForLock = () => new Promise((resolve) => setTimeout(resolve, 500));
 
 describe("deleteRecipeShares", () => {
   describe("success", () => {
-    test("removes the friend's personal data and keeps their meal plan item as text", async ({
+    test("keeps the friend's personal data hidden and their meal plan item as text", async ({
       trpc,
       user,
       user2,
@@ -39,7 +39,7 @@ describe("deleteRecipeShares", () => {
 
       await trpc.recipeShares.deleteRecipeShares({ ids: [id] });
 
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
+      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
       expect(
         await prisma.mealPlanItem.findUniqueOrThrow({
           where: { id: mealPlanItem.id },
@@ -96,10 +96,10 @@ describe("deleteRecipeShares", () => {
         ids: [allShare.id, labelShare.id],
       });
 
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
+      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
       expect(
         await countPersonalRecipeData(user2.id, labelledRecipe.id),
-      ).toEqual(0);
+      ).toEqual(2);
     });
 
     test("keeps personal data and marks the recipe when another share still includes it", async ({
@@ -146,7 +146,7 @@ describe("deleteRecipeShares", () => {
       });
 
       const { saves } = await prisma.$transaction(async (tx) => {
-        await deleteRecipeSharesAndLostAccess({ id }, tx);
+        await deleteRecipeSharesAndUnlinkItems({ id }, tx);
         const saves = Promise.allSettled([
           trpc2.recipes.updateRecipe({ id: recipe.id, rating: 4 }),
           trpc2.labels.upsertLabel({
@@ -165,7 +165,7 @@ describe("deleteRecipeShares", () => {
       expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
     });
 
-    test("removes personal data that a friend saved while the share ended", async ({
+    test("keeps personal data that a friend saved while the share ended", async ({
       trpc,
       user,
       user2,
@@ -190,7 +190,7 @@ describe("deleteRecipeShares", () => {
       });
       await deletion;
 
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
+      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(1);
     });
   });
 

@@ -7,6 +7,7 @@ import {
 } from "@recipesage/util/server/general";
 import {
   addPersonalRecipeData,
+  createFriendship,
   countPersonalRecipeData,
   createActiveSubscription,
   createLabelledRecipe,
@@ -273,7 +274,9 @@ describe("shared recipes", () => {
         expect(await list({ orderBy, labels: [friendLabel.title] })).toEqual([
           shared.id,
         ]);
-        expect(await list({ orderBy, labels: ["ownerlabel"] })).toEqual([]);
+        expect(await list({ orderBy, labels: ["ownerlabel"] })).toEqual([
+          shared.id,
+        ]);
         expect(await list({ orderBy, labels: ["unlabeled"] })).toEqual([
           own.id,
         ]);
@@ -495,6 +498,47 @@ describe("shared recipes", () => {
   });
 
   describe("losing access", () => {
+    test("leaves hidden recipes out of label counts and restores personal data when shared again", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      await createFriendship(user.id, user2.id);
+      const share = () =>
+        trpc.recipeShares.saveRecipeShares({
+          recipientUserIds: [user2.id],
+          targets: [{ type: "RECIPE", recipeId: recipe.id }],
+          canEdit: false,
+        });
+      const getLabelCounts = async () =>
+        (await trpc2.labels.getLabels()).map(
+          (label) => label._count.recipeLabels,
+        );
+
+      await share();
+      const label = await addPersonalRecipeData(user2.id, recipe.id);
+      expect(await getLabelCounts()).toEqual([1]);
+
+      const [recipeShare] = await prisma.recipeShare.findMany({
+        where: { ownerUserId: user.id },
+      });
+      await trpc.recipeShares.deleteRecipeShares({ ids: [recipeShare.id] });
+      expect(await getLabelCounts()).toEqual([0]);
+      expect(
+        (await trpc2.recipes.getRecipe({ id: recipe.id })).recipeLabels,
+      ).toEqual([]);
+
+      await share();
+      expect(await getLabelCounts()).toEqual([1]);
+      expect(
+        (await trpc2.recipes.getRecipe({ id: recipe.id })).recipeLabels.map(
+          (recipeLabel) => recipeLabel.label.id,
+        ),
+      ).toEqual([label.id]);
+    });
+
     const shareLabelledRecipe = async (
       ownerUserId: string,
       recipientUserId: string,
@@ -509,7 +553,7 @@ describe("shared recipes", () => {
       return { label, recipe };
     };
 
-    test("removes personal data when the owner takes the shared label off", async ({
+    test("hides but keeps personal data when the owner takes the shared label off", async ({
       trpc,
       user,
       user2,
@@ -518,7 +562,7 @@ describe("shared recipes", () => {
 
       await trpc.recipes.updateRecipe({ id: recipe.id, labelIds: [] });
 
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
+      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
     });
 
     test("rejects a friend's rating that waited until the shared label was taken off", async ({
@@ -547,7 +591,7 @@ describe("shared recipes", () => {
       expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
     });
 
-    test("removes personal data when the shared label is merged away", async ({
+    test("hides but keeps personal data when the shared label is merged away", async ({
       trpc,
       user,
       user2,
@@ -562,7 +606,7 @@ describe("shared recipes", () => {
         targetId: target.id,
       });
 
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
+      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
       expect(await getMealPlanItemRecipeId(mealPlanItem.id)).toEqual(
         neverShared.id,
       );
@@ -597,7 +641,7 @@ describe("shared recipes", () => {
       expect(accessLevel).toEqual("editor");
     });
 
-    test("removes personal data when a shared label is deleted", async ({
+    test("hides but keeps personal data when a shared label is deleted", async ({
       trpc,
       user,
       user2,
@@ -617,7 +661,7 @@ describe("shared recipes", () => {
 
       await trpc.labels.deleteLabel({ id: first.label.id });
       expect(await countPersonalRecipeData(user2.id, first.recipe.id)).toEqual(
-        0,
+        2,
       );
       expect(await countPersonalRecipeData(user2.id, second.recipe.id)).toEqual(
         2,
@@ -625,14 +669,14 @@ describe("shared recipes", () => {
 
       await trpc.labels.deleteLabels({ ids: [second.label.id] });
       expect(await countPersonalRecipeData(user2.id, second.recipe.id)).toEqual(
-        0,
+        2,
       );
       expect(await getMealPlanItemRecipeId(mealPlanItem.id)).toEqual(
         neverShared.id,
       );
     });
 
-    test("ends shares and removes personal data in both directions when friends part", async ({
+    test("ends shares in both directions and keeps personal data hidden when friends part", async ({
       trpc,
       user,
       user2,
@@ -644,7 +688,7 @@ describe("shared recipes", () => {
       expect(
         await prisma.recipeShare.count({ where: { ownerUserId: user.id } }),
       ).toEqual(0);
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
+      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
     });
 
     test("ends shares when a user is blocked", async ({
@@ -659,7 +703,7 @@ describe("shared recipes", () => {
       expect(
         await prisma.recipeShare.count({ where: { ownerUserId: user.id } }),
       ).toEqual(0);
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
+      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
     });
   });
 

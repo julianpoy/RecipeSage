@@ -1,5 +1,6 @@
 import { Prisma, prisma } from "@recipesage/prisma";
 import { type NutritionRange } from "@recipesage/prisma";
+import { getUserIdsByLabelTitle } from "./getUserIdsByLabelTitle";
 import { type RecipeConstraints } from "./recipeConstraints";
 import {
   isRecipeVisibilityEmpty,
@@ -136,28 +137,23 @@ export const getRecipeConstraintsSql = async (
     )`);
   }
 
-  if (labels?.length && labelIntersection) {
-    for (const label of labels) {
-      conditions.push(Prisma.sql`EXISTS (
+  if (labels?.length) {
+    const userIdsByLabelTitle = await getUserIdsByLabelTitle(constraints, tx);
+    const labelConditions = labels.map(
+      (label) => Prisma.sql`EXISTS (
         SELECT 1
         FROM "Recipe_Labels" rl
         JOIN "Labels" l ON l.id = rl."labelId"
         WHERE rl."recipeId" = "Recipes".id
-          AND l."userId" = ANY(${labelUserIds}::uuid[])
+          AND l."userId" = ANY(${userIdsByLabelTitle.get(label)}::uuid[])
           AND l.title = ${label}
-      )`);
-    }
-  }
-
-  if (labels?.length && !labelIntersection) {
-    conditions.push(Prisma.sql`EXISTS (
-      SELECT 1
-      FROM "Recipe_Labels" rl
-      JOIN "Labels" l ON l.id = rl."labelId"
-      WHERE rl."recipeId" = "Recipes".id
-        AND l."userId" = ANY(${labelUserIds}::uuid[])
-        AND l.title = ANY(${labels}::text[])
-    )`);
+      )`,
+    );
+    conditions.push(
+      labelIntersection
+        ? Prisma.join(labelConditions, " AND ")
+        : Prisma.sql`(${Prisma.join(labelConditions, " OR ")})`,
+    );
   }
 
   return Prisma.sql`(${Prisma.join(conditions, " AND ")})`;

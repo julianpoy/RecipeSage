@@ -389,7 +389,7 @@
               @if (!incomingFriendship && outgoingFriendship) {
                 <ion-button
                   expand="block"
-                  (click)="deleteFriend()"
+                  (click)="cancelFriendRequest()"
                   fill="outline"
                   color="danger"
                   [disabled]="addingFriend.busy() || deletingFriend.busy()"
