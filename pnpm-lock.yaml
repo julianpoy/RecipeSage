@@ -156,8 +156,8 @@ importers:
         specifier: ^0.16.1
         version: 0.16.1
       '@rdlabo/ionic-theme-ios27':
-        specifier: 2.3.1
-        version: 2.3.1(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))
+        specifier: 2.3.2
+        version: 2.3.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))
       '@rdlabo/ionic-theme-md3':
         specifier: ^9.3.1
         version: 9.3.1(@ionic/core@9.1.1)
@@ -5610,8 +5610,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@rdlabo/ionic-theme-ios27@2.3.1':
-    resolution: {integrity: sha512-3ztyV2TeGcPFlFqwBXHL79mw7ZZX7xS9PFul30cIRoJGSpbAfs+7itf5GSTsagjtCjuVyYqL7bHEvs+K1CfTuQ==}
+  '@rdlabo/ionic-theme-ios27@2.3.2':
+    resolution: {integrity: sha512-0UycG77dkXriouXKwh8YAkAs1+C9bwJcR1T/PoTzHZEKLjuURQmavrb8nRtqt65E1vPB/g2Z5x1PtuhHz1CBAA==}
     peerDependencies:
       '@capacitor/core': ^9.0.0
       '@ionic/core': '>=8.8.1 <10'
@@ -19657,7 +19657,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@rdlabo/ionic-theme-ios27@2.3.1(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))':
+  '@rdlabo/ionic-theme-ios27@2.3.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1)(@webview-native-ui/capacitor-plugin@9.0.2(@capacitor/core@8.7.1)(@ionic/core@9.1.1))':
     dependencies:
       '@ionic/core': 9.1.1
       '@rdlabo/ionic-theme-utils': 0.1.6(@ionic/core@9.1.1)
