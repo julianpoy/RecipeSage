@@ -409,9 +409,6 @@ export const saveRecipeChanges = async (
             updatedAt: isContentChanged || isMoved ? new Date() : undefined,
             syncUpdatedAt: new Date(),
             folder: input.folder,
-            // TODO(ratings-move): Save rating and lastMadeAt in RecipePersonalDetails instead
-            rating: isOwner ? input.rating : undefined,
-            lastMadeAt: isOwner ? lastMadeAt : undefined,
             recipeLabels: recipeLabels
               ? {
                   createMany: {
@@ -429,10 +426,7 @@ export const saveRecipeChanges = async (
           },
         });
 
-        if (
-          !isOwner &&
-          (input.rating !== undefined || lastMadeAt !== undefined)
-        ) {
+        if (input.rating !== undefined || lastMadeAt !== undefined) {
           await tx.recipePersonalDetails.upsert({
             where: {
               userId_recipeId: {

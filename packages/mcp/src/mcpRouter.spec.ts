@@ -646,7 +646,10 @@ describe("mcpRouter", () => {
 
     it("lets a friend with view access change only their own labels, rating and last made date", async () => {
       const recipe = await prisma.recipe.create({
-        data: { ...recipeFactory(user.id), rating: 5 },
+        data: {
+          ...recipeFactory(user.id),
+          recipePersonalDetails: { create: { userId: user.id, rating: 5 } },
+        },
       });
       const recipeShare = await prisma.recipeShare.create({
         data: recipeShareFactory({
@@ -685,10 +688,15 @@ describe("mcpRouter", () => {
       });
 
       expect(
-        await prisma.recipe.findUniqueOrThrow({ where: { id: recipe.id } }),
+        await prisma.recipe.findUniqueOrThrow({
+          where: { id: recipe.id },
+          include: {
+            recipePersonalDetails: { where: { userId: user.id } },
+          },
+        }),
       ).toMatchObject({
         title: "Yes",
-        rating: 5,
+        recipePersonalDetails: [{ rating: 5 }],
         ingredients: recipe.ingredients,
       });
     });

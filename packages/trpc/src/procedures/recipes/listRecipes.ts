@@ -7,7 +7,7 @@ import {
   type RecipeConstraints,
 } from "@recipesage/util/server/db";
 import { TRPCError } from "@trpc/server";
-import { prisma, recipeSummaryLite, Prisma } from "@recipesage/prisma";
+import { prisma, recipeSummaryLite } from "@recipesage/prisma";
 import type {
   getRecipesInputSchema,
   recipeListOutputSchema,
@@ -59,9 +59,7 @@ export const listRecipes = async (
 
   if (!where) return { recipes: [], totalCount: 0 };
 
-  // TODO(ratings-move): Use this for all lists sorted by lastMadeAt when the owner's lastMadeAt is in RecipePersonalDetails
-  const includesOtherUsers = userIds.some((userId) => userId !== viewerUserId);
-  if (input.orderBy === "lastMadeAt" && includesOtherUsers) {
+  if (input.orderBy === "lastMadeAt") {
     const [totalCount, recipeIds] = await Promise.all([
       prisma.recipe.count({ where }),
       getRecipeIdsByLastMadeAt({
@@ -90,17 +88,12 @@ export const listRecipes = async (
     };
   }
 
-  const primaryOrderBy: Prisma.RecipeOrderByWithRelationInput =
-    input.orderBy === "lastMadeAt"
-      ? { lastMadeAt: { sort: input.orderDirection, nulls: "last" } }
-      : { [input.orderBy]: input.orderDirection };
-
   const [totalCount, recipes] = await Promise.all([
     prisma.recipe.count({ where }),
     prisma.recipe.findMany({
       where,
       ...recipeSummaryLite,
-      orderBy: [primaryOrderBy, { id: "asc" }],
+      orderBy: [{ [input.orderBy]: input.orderDirection }, { id: "asc" }],
       skip: input.offset,
       take: input.limit,
     }),

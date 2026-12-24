@@ -7,8 +7,6 @@ export type RecipeVersionContent = Omit<
   | "userId"
   | "fromUserId"
   | "folder"
-  | "rating"
-  | "lastMadeAt"
   | "createdAt"
   | "updatedAt"
   | "syncUpdatedAt"

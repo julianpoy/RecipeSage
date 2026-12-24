@@ -160,11 +160,6 @@ export const importStandardizedRecipes = async (
           instructions: stripBlankLines(
             removeNullChars(entry.recipe.instructions) || "",
           ),
-          // TODO(ratings-move): Save rating and lastMadeAt in RecipePersonalDetails instead
-          rating: normalizeRating(entry.recipe.rating),
-          lastMadeAt: entry.recipe.lastMadeAt
-            ? new Date(entry.recipe.lastMadeAt)
-            : undefined,
           nutritionServingSize: removeNullChars(
             entry.recipe.nutritionServingSize,
           ),
@@ -197,6 +192,21 @@ export const importStandardizedRecipes = async (
             : "main",
           userId,
         })),
+      });
+
+      await tx.recipePersonalDetails.createMany({
+        data: entries.flatMap((entry, idx) => {
+          const rating = normalizeRating(entry.recipe.rating);
+          const { lastMadeAt } = entry.recipe;
+          if (!rating && !lastMadeAt) return [];
+
+          return {
+            userId,
+            recipeId: recipeIds[idx],
+            rating,
+            lastMadeAt: lastMadeAt ? new Date(lastMadeAt) : undefined,
+          };
+        }),
       });
 
       const recipeIdsByLabelTitle = new Map<string, string[]>();

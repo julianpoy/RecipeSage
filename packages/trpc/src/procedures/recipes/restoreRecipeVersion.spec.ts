@@ -57,7 +57,11 @@ describe("restoreRecipeVersion", () => {
 
     test("leaves the rating and folder as they are", async ({ trpc, user }) => {
       const recipe = await prisma.recipe.create({
-        data: { ...recipeFactory(user.id), rating: 4, folder: "main" },
+        data: {
+          ...recipeFactory(user.id),
+          recipePersonalDetails: { create: { userId: user.id, rating: 4 } },
+          folder: "main",
+        },
       });
       const version = await prisma.recipeVersion.create({
         data: recipeVersionFactory(recipe.id),

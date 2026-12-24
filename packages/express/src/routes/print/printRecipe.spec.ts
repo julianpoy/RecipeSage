@@ -57,8 +57,13 @@ describe("GET /print/recipe/:recipeId", () => {
       data: {
         ...recipeFactory(owner.id),
         title: "Test Recipe",
-        rating: 5,
-        lastMadeAt: new Date("2026-09-10"),
+        recipePersonalDetails: {
+          create: {
+            userId: owner.id,
+            rating: 5,
+            lastMadeAt: new Date("2026-09-10"),
+          },
+        },
         recipeLabels: { create: { labelId: label.id } },
         recipeLinks: { create: { linkedRecipeId: linkedRecipe.id } },
       },

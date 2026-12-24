@@ -5,7 +5,6 @@ import {
   isRecipeVisibilityEmpty,
   resolveRecipeVisibility,
 } from "./resolveRecipeVisibility";
-import { recipePersonalDetailSql } from "./recipePersonalDetailSql";
 import { recipeVisibilityToSql } from "./recipeVisibilityToSql";
 
 export const getRecipeConstraintsSql = async (
@@ -50,25 +49,22 @@ export const getRecipeConstraintsSql = async (
   }
 
   if (ratings?.length) {
-    const ratingSql = recipePersonalDetailSql(
-      sessionUserId,
-      Prisma.sql`rating`,
-    );
-    const ors: Prisma.Sql[] = [];
+    const viewerRatingSql = Prisma.sql`(
+      SELECT rpd.rating
+      FROM "RecipePersonalDetails" rpd
+      WHERE rpd."recipeId" = "Recipes".id
+        AND rpd."userId" = ${sessionUserId ?? null}::uuid
+    )`;
     const numericRatings = ratings.filter(
       (rating): rating is number => rating !== null && Number.isInteger(rating),
     );
-    if (numericRatings.length) {
-      ors.push(Prisma.sql`${ratingSql} = ANY(${numericRatings}::int[])`);
-    }
+    const ors = [
+      Prisma.sql`${viewerRatingSql} = ANY(${numericRatings}::int[])`,
+    ];
     if (ratings.includes(null)) {
-      ors.push(Prisma.sql`${ratingSql} IS NULL`);
+      ors.push(Prisma.sql`${viewerRatingSql} IS NULL`);
     }
-    conditions.push(
-      ors.length
-        ? Prisma.sql`(${Prisma.join(ors, " OR ")})`
-        : Prisma.sql`false`,
-    );
+    conditions.push(Prisma.sql`(${Prisma.join(ors, " OR ")})`);
   }
 
   const addNutritionFilter = (

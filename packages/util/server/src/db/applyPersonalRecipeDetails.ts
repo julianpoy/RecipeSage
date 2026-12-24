@@ -1,7 +1,4 @@
 interface RecipeWithPersonalDetails {
-  userId: string;
-  rating: number | null;
-  lastMadeAt: Date | null;
   recipePersonalDetails: {
     userId: string;
     rating: number | null;
@@ -14,15 +11,13 @@ interface RecipeWithPersonalDetails {
   }[];
 }
 
-// TODO(ratings-move): Simplify when the owner's rating and lastMadeAt are in RecipePersonalDetails
 export const applyPersonalRecipeDetails = <T extends RecipeWithPersonalDetails>(
   { recipePersonalDetails, ...recipe }: T,
   userId: string | undefined,
 ) => {
-  const personalDetails =
-    recipe.userId === userId
-      ? recipe
-      : recipePersonalDetails.find((details) => details.userId === userId);
+  const personalDetails = recipePersonalDetails.find(
+    (details) => details.userId === userId,
+  );
 
   return {
     ...recipe,

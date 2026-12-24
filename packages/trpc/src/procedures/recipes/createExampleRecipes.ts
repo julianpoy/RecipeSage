@@ -113,8 +113,14 @@ export const createExampleRecipes = authenticatedProcedure
             notes: recipe.notes,
             ingredients: recipe.ingredients,
             instructions: recipe.instructions,
-            // TODO(ratings-move): Save rating in RecipePersonalDetails instead
-            rating: definition.rating,
+            recipePersonalDetails: definition.rating
+              ? {
+                  create: {
+                    userId,
+                    rating: definition.rating,
+                  },
+                }
+              : undefined,
             folder: definition.folder,
             nutritionServingSize: definition.nutrition?.nutritionServingSize,
             nutritionCalories: definition.nutrition?.nutritionCalories,

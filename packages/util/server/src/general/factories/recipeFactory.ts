@@ -14,6 +14,5 @@ export function recipeFactory(userId: string) {
     notes: faker.string.alphanumeric(10),
     ingredients: faker.string.alphanumeric(10),
     instructions: faker.string.alphanumeric(10),
-    rating: faker.number.int({ min: 1, max: 5 }),
   };
 }

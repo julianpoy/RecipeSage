@@ -18,8 +18,13 @@ const createRecipeWithPersonalData = async (userId: string) => {
   return prisma.recipe.create({
     data: {
       ...recipeFactory(userId),
-      rating: 5,
-      lastMadeAt: new Date("2026-03-01"),
+      recipePersonalDetails: {
+        create: {
+          userId: userId,
+          rating: 5,
+          lastMadeAt: new Date("2026-03-01"),
+        },
+      },
       recipeLabels: { create: { labelId: label.id } },
     },
   });

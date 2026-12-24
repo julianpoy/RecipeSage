@@ -100,10 +100,23 @@ describe("getRecipeConstraintsWhere", () => {
 
   const createRecipe = (
     title: string,
-    overrides: Partial<Prisma.RecipeUncheckedCreateInput> = {},
+    {
+      rating,
+      ...overrides
+    }: Partial<Prisma.RecipeUncheckedCreateInput> & {
+      rating?: number | null;
+    } = {},
   ) =>
     prisma.recipe.create({
-      data: { ...recipeFactory(owner.id), title, ...overrides },
+      data: {
+        ...recipeFactory(owner.id),
+        title,
+        recipePersonalDetails:
+          rating === undefined
+            ? undefined
+            : { create: { userId: owner.id, rating } },
+        ...overrides,
+      },
     });
 
   describe("basic listing", () => {
@@ -290,10 +303,11 @@ describe("getRecipeConstraintsWhere", () => {
     it("includes unrated recipes when null is in the ratings array", async () => {
       const rated = await createRecipe("rated", { rating: 4 });
       const unrated = await createRecipe("unrated", { rating: null });
+      const neverRated = await createRecipe("never-rated");
 
       const result = await run({ ratings: [null] });
       const ids = result.recipes.map((r) => r.id);
-      expect(ids).toEqual([unrated.id]);
+      expect(ids).toEqual([neverRated.id, unrated.id]);
       expect(ids).not.toContain(rated.id);
     });
   });
@@ -645,8 +659,12 @@ describe("getRecipeConstraintsWhere", () => {
         data: {
           ...recipeFactory(friend.id),
           title: "shared-and-rated",
-          rating: 1,
-          recipePersonalDetails: { create: { userId: owner.id, rating: 5 } },
+          recipePersonalDetails: {
+            create: [
+              { userId: friend.id, rating: 1 },
+              { userId: owner.id, rating: 5 },
+            ],
+          },
           recipeLabels: { create: [{ labelId: sharedLabel.id }] },
         },
       });
@@ -654,12 +672,16 @@ describe("getRecipeConstraintsWhere", () => {
         data: {
           ...recipeFactory(friend.id),
           title: "shared-but-unrated",
-          rating: 5,
+          recipePersonalDetails: { create: { userId: friend.id, rating: 5 } },
           recipeLabels: { create: [{ labelId: sharedLabel.id }] },
         },
       });
       await prisma.recipe.create({
-        data: { ...recipeFactory(friend.id), title: "unshared", rating: 5 },
+        data: {
+          ...recipeFactory(friend.id),
+          title: "unshared",
+          recipePersonalDetails: { create: { userId: friend.id, rating: 5 } },
+        },
       });
 
       const result = await run({

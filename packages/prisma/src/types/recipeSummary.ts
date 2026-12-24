@@ -29,8 +29,6 @@ export const recipeSummary = {
     createdAt: true,
     updatedAt: true,
     syncUpdatedAt: true,
-    lastMadeAt: true,
-    rating: true,
     recipePersonalDetails: {
       select: {
         userId: true,
@@ -99,15 +97,19 @@ type InternalRecipeSummary = Prisma.RecipeGetPayload<typeof recipeSummary>;
  **/
 export type RecipeSummary = Omit<
   InternalRecipeSummary,
-  "lastMadeAt" | "recipePersonalDetails" | "recipeLinks"
+  "recipePersonalDetails" | "recipeLinks"
 > & {
+  rating: number | null;
   lastMadeAt: string | null;
   recipeLinks: {
     id: string;
     linkedRecipe: Omit<
       InternalRecipeSummary["recipeLinks"][number]["linkedRecipe"],
       "recipePersonalDetails"
-    >;
+    > & {
+      rating: number | null;
+      lastMadeAt: Date | null;
+    };
   }[];
 };
 

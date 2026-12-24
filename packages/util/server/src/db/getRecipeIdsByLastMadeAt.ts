@@ -1,7 +1,6 @@
 import { Prisma, prisma } from "@recipesage/prisma";
 import { getRecipeConstraintsSql } from "./getRecipeConstraintsSql";
 import type { RecipeConstraints } from "./recipeConstraints";
-import { recipePersonalDetailSql } from "./recipePersonalDetailSql";
 
 export const getRecipeIdsByLastMadeAt = async (args: {
   constraints: RecipeConstraints;
@@ -20,8 +19,11 @@ export const getRecipeIdsByLastMadeAt = async (args: {
   const rows = await prisma.$queryRaw<{ id: string }[]>`
     SELECT "Recipes".id
     FROM "Recipes"
+    LEFT JOIN "RecipePersonalDetails" rpd
+      ON rpd."recipeId" = "Recipes".id
+      AND rpd."userId" = ${constraints.sessionUserId ?? null}::uuid
     WHERE ${constraintsSql}
-    ORDER BY ${recipePersonalDetailSql(constraints.sessionUserId, Prisma.sql`"lastMadeAt"`)} ${direction} NULLS LAST, "Recipes".id ASC
+    ORDER BY rpd."lastMadeAt" ${direction} NULLS LAST, "Recipes".id ASC
     LIMIT ${limit}
     OFFSET ${offset}
   `;

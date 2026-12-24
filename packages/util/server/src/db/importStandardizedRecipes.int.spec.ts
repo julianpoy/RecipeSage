@@ -212,9 +212,10 @@ describe("importStandardizedRecipes", () => {
 
     const recipe = await prisma.recipe.findFirst({
       where: { userId: user.id, title: "Unrated" },
+      include: { recipePersonalDetails: true },
     });
 
-    expect(recipe?.rating).toBeNull();
+    expect(recipe?.recipePersonalDetails).toEqual([]);
   });
 
   it("rounds imported ratings and drops those outside of the supported range", async () => {
@@ -253,17 +254,21 @@ describe("importStandardizedRecipes", () => {
           in: ["ValidRating", "ZeroRating", "HighRating", "FractionalRating"],
         },
       },
+      include: { recipePersonalDetails: true },
     });
 
     const ratingsByTitle = Object.fromEntries(
-      recipes.map((recipe) => [recipe.title, recipe.rating]),
+      recipes.map((recipe) => [
+        recipe.title,
+        recipe.recipePersonalDetails.map(({ rating }) => rating),
+      ]),
     );
 
     expect(ratingsByTitle).toEqual({
-      ValidRating: 3,
-      ZeroRating: null,
-      HighRating: null,
-      FractionalRating: 4,
+      ValidRating: [3],
+      ZeroRating: [],
+      HighRating: [],
+      FractionalRating: [4],
     });
   });
 });

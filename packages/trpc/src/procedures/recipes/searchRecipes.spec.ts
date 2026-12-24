@@ -10,10 +10,17 @@ import { test, anonymousTrpc, enableProfileForUser } from "../../testutils";
 
 const createRecipe = (
   userId: string,
-  overrides: Partial<Prisma.RecipeUncheckedCreateInput> = {},
+  {
+    rating,
+    ...overrides
+  }: Partial<Prisma.RecipeUncheckedCreateInput> & { rating?: number } = {},
 ) =>
   prisma.recipe.create({
-    data: { ...recipeFactory(userId), ...overrides },
+    data: {
+      ...recipeFactory(userId),
+      recipePersonalDetails: { create: { userId, rating } },
+      ...overrides,
+    },
   });
 
 describe("searchRecipes", () => {

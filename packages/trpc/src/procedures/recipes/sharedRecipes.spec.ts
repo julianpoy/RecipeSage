@@ -33,7 +33,7 @@ describe("shared recipes", () => {
       const recipe = await prisma.recipe.create({
         data: {
           ...recipeFactory(user.id),
-          rating: 5,
+          recipePersonalDetails: { create: { userId: user.id, rating: 5 } },
           recipeLabels: { create: { labelId: ownerLabel.id } },
         },
       });
@@ -171,7 +171,7 @@ describe("shared recipes", () => {
             data: {
               ...recipeFactory(user.id),
               title,
-              rating: 5,
+              recipePersonalDetails: { create: { userId: user.id, rating: 5 } },
               recipeLabels: { create: { labelId: ownerLabel.id } },
             },
           }),
@@ -224,16 +224,26 @@ describe("shared recipes", () => {
       const shared = await prisma.recipe.create({
         data: {
           ...recipeFactory(user.id),
-          rating: 5,
-          lastMadeAt: new Date("2026-03-01"),
+          recipePersonalDetails: {
+            create: {
+              userId: user.id,
+              rating: 5,
+              lastMadeAt: new Date("2026-03-01"),
+            },
+          },
           recipeLabels: { create: { labelId: ownerLabel.id } },
         },
       });
       const own = await prisma.recipe.create({
         data: {
           ...recipeFactory(user2.id),
-          rating: 4,
-          lastMadeAt: new Date("2026-02-01"),
+          recipePersonalDetails: {
+            create: {
+              userId: user2.id,
+              rating: 4,
+              lastMadeAt: new Date("2026-02-01"),
+            },
+          },
         },
       });
       await shareWithFriend({
@@ -351,6 +361,7 @@ describe("shared recipes", () => {
 
   describe("editing", () => {
     test("lets an editor change the content without changing the owner's data", async ({
+      trpc,
       trpc2,
       user,
       user2,
@@ -359,6 +370,7 @@ describe("shared recipes", () => {
         data: labelFactory(user.id),
       });
       const recipe = await createLegacyRecipe(user.id, [ownerLabel.id]);
+      await trpc.recipes.updateRecipe({ id: recipe.id, rating: 5 });
       await shareWithFriend({
         ownerUserId: user.id,
         recipientUserId: user2.id,
@@ -382,13 +394,15 @@ describe("shared recipes", () => {
       });
       expect(updated.userId).toEqual(user.id);
       expect(updated.title).toEqual("Changed by a friend");
-      expect(updated.rating).toEqual(recipe.rating);
-      expect(updated.lastMadeAt).toBeNull();
       expect(updated.updatedAt).not.toEqual(legacyRecipeDate);
       expect(updated.recipeLabels.map((el) => el.labelId).sort()).toEqual(
         [ownerLabel.id, editorLabel.id].sort(),
       );
 
+      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
+        rating: 5,
+        lastMadeAt: null,
+      });
       const forEditor = await trpc2.recipes.getRecipe({ id: recipe.id });
       expect(forEditor.rating).toEqual(1);
       expect(forEditor.lastMadeAt).toEqual("2026-05-05");
@@ -423,7 +437,14 @@ describe("shared recipes", () => {
       });
       expect(updated.updatedAt).toEqual(legacyRecipeDate);
       expect(updated.syncUpdatedAt).not.toEqual(legacyRecipeDate);
-      expect(updated.rating).toEqual(1);
+      for (const [caller, rating] of [
+        [trpc, 1],
+        [trpc2, 3],
+      ] as const) {
+        expect(await caller.recipes.getRecipe({ id: recipe.id })).toMatchObject(
+          { rating },
+        );
+      }
     });
 
     test("does not treat decoded HTML entities as a change", async ({
@@ -583,7 +604,7 @@ describe("shared recipes", () => {
       await trpc.recipeShares.deleteRecipeShares({ ids: [recipeShare.id] });
       expect(await getLabelCounts()).toEqual([0]);
       expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
-        rating: recipe.rating,
+        rating: null,
         recipeLabels: [],
       });
 

@@ -380,9 +380,9 @@ model Recipe {
   updatedAt                   DateTime                 @default(now()) @db.Timestamptz(6)
   syncUpdatedAt               DateTime                 @default(now()) @updatedAt @db.Timestamptz(6)
   indexedAt                   DateTime?                @db.Timestamptz(6)
-  // TODO(ratings-move): Move the owner's rating and lastMadeAt to RecipePersonalDetails and drop these columns
-  lastMadeAt                  DateTime?                @db.Date
-  rating                      Int?
+  // TODO(ratings-move): Drop these columns when a rollback to v4.1.x is no longer needed, RecipePersonalDetails has replaced them
+  lastMadeAt                  DateTime?                @ignore @db.Date
+  rating                      Int?                     @ignore
   nutritionServingSize        String?
   nutritionCalories           Float?
   nutritionTotalFat           Float?

@@ -133,12 +133,13 @@ describe("updateRecipe", () => {
       const updatedRecipe = await prisma.recipe.findUniqueOrThrow({
         where: { id: recipe.id },
       });
-      expect(updatedRecipe.lastMadeAt).toEqual(new Date("2026-11-27"));
       expect(updatedRecipe).toEqual({
         ...recipe,
-        lastMadeAt: updatedRecipe.lastMadeAt,
         updatedAt: updatedRecipe.updatedAt,
         syncUpdatedAt: updatedRecipe.syncUpdatedAt,
+      });
+      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
+        lastMadeAt: "2026-11-27",
       });
     });
 
@@ -254,7 +255,9 @@ describe("updateRecipe", () => {
       const recipe = await prisma.recipe.create({
         data: {
           ...recipeFactory(user.id),
-          lastMadeAt: new Date("2026-11-27"),
+          recipePersonalDetails: {
+            create: { userId: user.id, lastMadeAt: new Date("2026-11-27") },
+          },
         },
       });
 
@@ -263,17 +266,17 @@ describe("updateRecipe", () => {
         title: "marmalade",
       });
 
-      const updatedRecipe = await prisma.recipe.findUniqueOrThrow({
-        where: { id: recipe.id },
-      });
-      expect(updatedRecipe.lastMadeAt).toEqual(new Date("2026-11-27"));
+      const updatedRecipe = await trpc.recipes.getRecipe({ id: recipe.id });
+      expect(updatedRecipe.lastMadeAt).toEqual("2026-11-27");
     });
 
     test("clears lastMadeAt when set to null", async ({ trpc, user }) => {
       const recipe = await prisma.recipe.create({
         data: {
           ...recipeFactory(user.id),
-          lastMadeAt: new Date("2026-11-27"),
+          recipePersonalDetails: {
+            create: { userId: user.id, lastMadeAt: new Date("2026-11-27") },
+          },
         },
       });
 
@@ -282,9 +285,7 @@ describe("updateRecipe", () => {
         lastMadeAt: null,
       });
 
-      const updatedRecipe = await prisma.recipe.findUniqueOrThrow({
-        where: { id: recipe.id },
-      });
+      const updatedRecipe = await trpc.recipes.getRecipe({ id: recipe.id });
       expect(updatedRecipe.lastMadeAt).toBeNull();
     });
 

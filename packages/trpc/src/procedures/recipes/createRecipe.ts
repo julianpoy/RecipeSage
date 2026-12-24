@@ -165,8 +165,6 @@ export const createRecipe = authenticatedProcedure
             notes: input.notes,
             ingredients: input.ingredients,
             instructions: input.instructions,
-            // TODO(ratings-move): Save rating and lastMadeAt in RecipePersonalDetails instead
-            rating: input.rating,
             nutritionServingSize: input.nutritionServingSize ?? undefined,
             nutritionCalories: input.nutritionCalories ?? undefined,
             nutritionTotalFat: input.nutritionTotalFat ?? undefined,
@@ -189,7 +187,18 @@ export const createRecipe = authenticatedProcedure
             nutritionPotassium: input.nutritionPotassium ?? undefined,
             nutritionOtherDetails: input.nutritionOtherDetails ?? undefined,
             folder: input.folder,
-            lastMadeAt: input.lastMadeAt ? new Date(input.lastMadeAt) : null,
+            recipePersonalDetails:
+              input.rating || input.lastMadeAt
+                ? {
+                    create: {
+                      userId: ctx.session.userId,
+                      rating: input.rating,
+                      lastMadeAt: input.lastMadeAt
+                        ? new Date(input.lastMadeAt)
+                        : null,
+                    },
+                  }
+                : undefined,
             recipeLabels: {
               createMany: {
                 data: recipeLabels,

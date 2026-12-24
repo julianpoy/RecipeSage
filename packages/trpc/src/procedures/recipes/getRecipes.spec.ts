@@ -30,13 +30,13 @@ describe("getRecipes", () => {
       await prisma.recipe.create({
         data: {
           ...recipeFactory(user.id),
-          rating: 1,
+          recipePersonalDetails: { create: { userId: user.id, rating: 1 } },
         },
       });
       await prisma.recipe.create({
         data: {
           ...recipeFactory(user.id),
-          rating: 5,
+          recipePersonalDetails: { create: { userId: user.id, rating: 5 } },
         },
       });
 
@@ -99,13 +99,23 @@ describe("getRecipes", () => {
       user,
     }) => {
       const neverMade = await prisma.recipe.create({
-        data: { ...recipeFactory(user.id), lastMadeAt: null },
+        data: recipeFactory(user.id),
       });
       const madeLongAgo = await prisma.recipe.create({
-        data: { ...recipeFactory(user.id), lastMadeAt: new Date("2020-01-01") },
+        data: {
+          ...recipeFactory(user.id),
+          recipePersonalDetails: {
+            create: { userId: user.id, lastMadeAt: new Date("2020-01-01") },
+          },
+        },
       });
       const madeRecently = await prisma.recipe.create({
-        data: { ...recipeFactory(user.id), lastMadeAt: new Date("2024-01-01") },
+        data: {
+          ...recipeFactory(user.id),
+          recipePersonalDetails: {
+            create: { userId: user.id, lastMadeAt: new Date("2024-01-01") },
+          },
+        },
       });
 
       const descending = await trpc.recipes.getRecipes({
