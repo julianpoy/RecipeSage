@@ -96,8 +96,8 @@ importers:
         specifier: ^8.1.1
         version: 8.1.1(@capacitor/core@8.7.1)
       '@capgo/capacitor-native-navigation':
-        specifier: ^8.16.7
-        version: 8.16.7(@capacitor/core@8.7.1)
+        specifier: ^9.2.2
+        version: 9.2.3(@capacitor/core@8.7.1)
       '@capgo/native-purchases':
         specifier: ^9.0.1
         version: 9.0.1(@capacitor/core@8.7.1)
@@ -2891,11 +2891,11 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capgo/capacitor-native-navigation@8.16.7':
-    resolution: {integrity: sha512-S571FvJYPllQyt7uKWa+SXm1aY8lETd4f5IkAk7W78T8xY7u9RzUMXUWza6+eLVxHoVLtJJORY/CAgIcVtI9zA==}
+  '@capgo/capacitor-native-navigation@9.2.3':
+    resolution: {integrity: sha512-It3sjCFHVREG9Yf4gwiFG0XWtYqnFdpuagpNqgH4V6avmOVDv4ibp2uyrf90kUe/OaGtbXth4HdtDj9YkM/DDw==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': ^9.0.0
 
   '@capgo/native-purchases@9.0.1':
     resolution: {integrity: sha512-HeIKMEWVdMyagMvzovCVrSAib6DweRRMdIkznGZWSELpulf/YQ8RzD0LEp7J09FIaOq4NOY/ZuuTs1mQPSgqfA==}
@@ -16782,7 +16782,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.7.1
 
-  '@capgo/capacitor-native-navigation@8.16.7(@capacitor/core@8.7.1)':
+  '@capgo/capacitor-native-navigation@9.2.3(@capacitor/core@8.7.1)':
     dependencies:
       '@capacitor/core': 8.7.1
 

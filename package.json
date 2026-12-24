@@ -63,7 +63,7 @@
     "@capacitor/splash-screen": "8.0.2",
     "@capawesome/capacitor-apple-sign-in": "^0.1.5",
     "@capawesome/capacitor-file-picker": "^8.1.1",
-    "@capgo/capacitor-native-navigation": "^8.16.7",
+    "@capgo/capacitor-native-navigation": "^9.2.2",
     "@capgo/native-purchases": "^9.0.1",
     "@erkamyaman/capacitor-foldable": "^8.6.1",
     "@fanoutio/grip": "^4.5.1",
