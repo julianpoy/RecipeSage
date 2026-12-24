@@ -8,11 +8,9 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   getFriendshipIds,
-  getRecipesOfSharesWhere,
-  lockRecipes,
-  lockRecipeShares,
   lockUsers,
-  markRecipesVisibleToUserForResync,
+  upsertRecipeShares,
+  type RecipeShareTargetColumns,
 } from "@recipesage/util/server/db";
 import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 
@@ -32,19 +30,14 @@ const shareTargetSchema = z.discriminatedUnion("type", [
 
 type ShareTarget = z.infer<typeof shareTargetSchema>;
 
-const getTargetColumns = (target: ShareTarget) => ({
+const getTargetColumns = (target: ShareTarget): RecipeShareTargetColumns => ({
   type: target.type,
   recipeId: target.type === RecipeShareType.RECIPE ? target.recipeId : null,
   labelId: target.type === RecipeShareType.LABEL ? target.labelId : null,
 });
 
-type TargetColumns = ReturnType<typeof getTargetColumns>;
-
-const getTargetKey = (target: TargetColumns) =>
-  target.recipeId ?? target.labelId ?? target.type;
-
 const assertTargetsOwned = async (
-  targets: TargetColumns[],
+  targets: RecipeShareTargetColumns[],
   userId: string,
   tx: PrismaTransactionClient,
 ) => {
@@ -57,7 +50,7 @@ const assertTargetsOwned = async (
       userId,
     },
   });
-  if (ownedLabelCount !== labelIds.length) {
+  if (ownedLabelCount !== new Set(labelIds).size) {
     throw new TRPCError({
       code: "NOT_FOUND",
       message: "Label not found",
@@ -73,7 +66,7 @@ const assertTargetsOwned = async (
       userId,
     },
   });
-  if (ownedRecipeCount !== recipeIds.length) {
+  if (ownedRecipeCount !== new Set(recipeIds).size) {
     throw new TRPCError({
       code: "NOT_FOUND",
       message: "Recipe not found",
@@ -117,17 +110,7 @@ export const saveRecipeShares = authenticatedProcedure
     const ownerUserId = ctx.session.userId;
     const recipientUserIds = [...new Set(input.recipientUserIds)];
 
-    const allTargets = input.targets.map(getTargetColumns);
-    const allRecipesTarget = allTargets.find(
-      (target) => target.type === RecipeShareType.ALL_RECIPES,
-    );
-    const targets = allRecipesTarget
-      ? [allRecipesTarget]
-      : [
-          ...new Map(
-            allTargets.map((target) => [getTargetKey(target), target]),
-          ).values(),
-        ];
+    const targets = input.targets.map(getTargetColumns);
 
     await prisma.$transaction(
       async (tx) => {
@@ -146,96 +129,16 @@ export const saveRecipeShares = authenticatedProcedure
           });
         }
 
-        await lockRecipes(
+        await upsertRecipeShares(
           {
-            userId: ownerUserId,
-            ...getRecipesOfSharesWhere(targets),
+            ownerUserId,
+            recipientUserIds,
+            targets,
+            canEdit,
+            keepEditAccess,
           },
           tx,
         );
-        const existingSharesWhere = {
-          ownerUserId,
-          recipientUserId: {
-            in: recipientUserIds,
-          },
-        };
-        await lockRecipeShares(existingSharesWhere, "update", tx);
-        const existingShares = await tx.recipeShare.findMany({
-          where: existingSharesWhere,
-        });
-
-        for (const recipientUserId of recipientUserIds) {
-          const sharesByKey = new Map(
-            existingShares
-              .filter((share) => share.recipientUserId === recipientUserId)
-              .map((share) => [getTargetKey(share), share]),
-          );
-
-          const allRecipesShare = sharesByKey.get(RecipeShareType.ALL_RECIPES);
-          const isCoveredByAllRecipes =
-            !allRecipesTarget &&
-            !!allRecipesShare &&
-            (allRecipesShare.canEdit || !canEdit);
-          const changedTargets = targets.filter((target) => {
-            const share = sharesByKey.get(getTargetKey(target));
-            if (share?.canEdit && !canEdit && keepEditAccess) return false;
-            return isCoveredByAllRecipes ? !!share : share?.canEdit !== canEdit;
-          });
-          if (!changedTargets.length && !allRecipesTarget) continue;
-
-          await markRecipesVisibleToUserForResync(
-            {
-              ownerUserId,
-              userId: recipientUserId,
-              recipesWhere: getRecipesOfSharesWhere(changedTargets),
-            },
-            tx,
-          );
-
-          const changedSharesWhere = {
-            id: {
-              in: changedTargets.flatMap(
-                (target) => sharesByKey.get(getTargetKey(target))?.id ?? [],
-              ),
-            },
-          };
-          if (isCoveredByAllRecipes) {
-            await tx.recipeShare.deleteMany({
-              where: changedSharesWhere,
-            });
-            continue;
-          }
-
-          await tx.recipeShare.updateMany({
-            where: changedSharesWhere,
-            data: {
-              canEdit,
-            },
-          });
-          await tx.recipeShare.createMany({
-            data: changedTargets
-              .filter((target) => !sharesByKey.has(getTargetKey(target)))
-              .map((target) => ({
-                ...target,
-                ownerUserId,
-                recipientUserId,
-                canEdit,
-              })),
-          });
-
-          if (allRecipesTarget) {
-            await tx.recipeShare.deleteMany({
-              where: {
-                ownerUserId,
-                recipientUserId,
-                type: {
-                  not: RecipeShareType.ALL_RECIPES,
-                },
-                canEdit: canEdit ? undefined : false,
-              },
-            });
-          }
-        }
       },
       {
         timeout: 30000,

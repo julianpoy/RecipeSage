@@ -1,18 +1,36 @@
 import {
   prisma,
+  PROFILE_ITEM_VISIBILITIES,
   profileItemTypeSchema,
-  profileItemVisibilitySchema,
+  RecipeShareType,
+  type ProfileItemType,
 } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { isHandleValid, Capabilities } from "@recipesage/util/shared";
 import { userHasCapability } from "@recipesage/util/server/capabilities";
 import { TRPCError } from "@trpc/server";
-import { markRecipesForResync } from "@recipesage/util/server/db";
-import { enqueueImageDeletion } from "@recipesage/util/server/general";
+import {
+  getFriendshipIds,
+  markRecipesForResync,
+  upsertRecipeShares,
+} from "@recipesage/util/server/db";
+import {
+  broadcastRecipeSharesUpdated,
+  enqueueImageDeletion,
+} from "@recipesage/util/server/general";
 import * as Sentry from "@sentry/node";
 import { z } from "zod";
 
 const MAX_PROFILE_IMAGES = 10;
+
+const SHARE_TYPE_BY_PROFILE_ITEM_TYPE: Record<
+  ProfileItemType,
+  RecipeShareType
+> = {
+  "all-recipes": RecipeShareType.ALL_RECIPES,
+  label: RecipeShareType.LABEL,
+  recipe: RecipeShareType.RECIPE,
+};
 
 export const updateMyProfile = authenticatedProcedure
   .meta({
@@ -37,7 +55,11 @@ export const updateMyProfile = authenticatedProcedure
             type: profileItemTypeSchema,
             recipeId: z.uuid().nullable().optional(),
             labelId: z.uuid().nullable().optional(),
-            visibility: profileItemVisibilitySchema,
+            visibility: z
+              .enum([...PROFILE_ITEM_VISIBILITIES, "friends-only"])
+              .describe(
+                "Older apps send friends-only. Those items are not added to the profile, but shared with the caller's current friends, who can view them.",
+              ),
           }),
         )
         .optional(),
@@ -56,6 +78,23 @@ export const updateMyProfile = authenticatedProcedure
     }
 
     const handle = input.handle?.toLowerCase();
+    const publicItems =
+      input.profileItems?.filter((item) => item.visibility === "public") ?? [];
+    const friendsOnlyItems =
+      input.profileItems?.filter(
+        (item) => item.visibility === "friends-only",
+      ) ?? [];
+    const hasIncompleteItem = friendsOnlyItems.some(
+      (item) =>
+        (item.type === "recipe" && !item.recipeId) ||
+        (item.type === "label" && !item.labelId),
+    );
+    if (hasIncompleteItem) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Recipe and label items need a recipeId or a labelId",
+      });
+    }
 
     let allowedProfileImageIds = input.profileImageIds;
     if (input.profileImageIds && input.profileImageIds.length > 0) {
@@ -114,7 +153,7 @@ export const updateMyProfile = authenticatedProcedure
       },
     });
 
-    await prisma.$transaction(
+    const sharedWithUserIds = await prisma.$transaction(
       async (tx) => {
         if (handle !== undefined) {
           const existingUser = await tx.user.findFirst({
@@ -136,7 +175,7 @@ export const updateMyProfile = authenticatedProcedure
           }
         }
 
-        await tx.user.update({
+        const { enableProfile } = await tx.user.update({
           where: {
             id: userId,
           },
@@ -146,6 +185,9 @@ export const updateMyProfile = authenticatedProcedure
             ...(input.enableProfile !== undefined
               ? { enableProfile: input.enableProfile }
               : {}),
+          },
+          select: {
+            enableProfile: true,
           },
         });
 
@@ -199,17 +241,18 @@ export const updateMyProfile = authenticatedProcedure
           await tx.profileItem.deleteMany({
             where: {
               userId,
+              visibility: "public",
             },
           });
 
           await tx.profileItem.createMany({
-            data: input.profileItems.map((profileItem, idx) => ({
+            data: publicItems.map((profileItem, idx) => ({
               userId,
               title: profileItem.title,
               type: profileItem.type,
               recipeId: profileItem.recipeId ?? null,
               labelId: profileItem.labelId ?? null,
-              visibility: profileItem.visibility,
+              visibility: "public",
               order: idx,
             })),
           });
@@ -230,10 +273,38 @@ export const updateMyProfile = authenticatedProcedure
             })),
           });
         }
+
+        if (!friendsOnlyItems.length || !enableProfile) return [];
+
+        const { friends } = await getFriendshipIds(userId, tx);
+        if (!friends.length) return [];
+
+        await upsertRecipeShares(
+          {
+            ownerUserId: userId,
+            recipientUserIds: friends,
+            targets: friendsOnlyItems.map(({ type, recipeId, labelId }) => ({
+              type: SHARE_TYPE_BY_PROFILE_ITEM_TYPE[type],
+              recipeId: type === "recipe" ? (recipeId ?? null) : null,
+              labelId: type === "label" ? (labelId ?? null) : null,
+            })),
+            canEdit: false,
+            keepEditAccess: true,
+          },
+          tx,
+        );
+        return friends;
       },
       {
         timeout: 30000,
       },
+    );
+
+    broadcastRecipeSharesUpdated(
+      sharedWithUserIds.map((recipientUserId) => ({
+        ownerUserId: userId,
+        recipientUserId,
+      })),
     );
 
     if (allowedProfileImageIds) {
