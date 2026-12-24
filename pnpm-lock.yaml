@@ -297,7 +297,7 @@ importers:
         specifier: ^3.3.2
         version: 3.3.2
       oidc-provider:
-        specifier: ^9.16.1
+        specifier: ^9.16.2
         version: 9.16.2
       p-debounce:
         specifier: ^6.0.0
