@@ -12,16 +12,16 @@ export const removeLostRecipeAccess = async (
   args: {
     ownerUserId: string;
     recipientUserIds: string[];
-    recipeIds?: string[];
+    recipesWhere: Prisma.RecipeWhereInput;
   },
   tx: PrismaTransactionClient,
 ) => {
-  const { ownerUserId, recipientUserIds, recipeIds } = args;
+  const { ownerUserId, recipientUserIds, recipesWhere } = args;
 
   const recipesOutside = (visibility: RecipeVisibility) =>
     ({
       userId: ownerUserId,
-      id: recipeIds ? { in: recipeIds } : undefined,
+      AND: recipesWhere,
       NOT: recipeVisibilityToPrismaWhere(visibility),
     }) satisfies Prisma.RecipeWhereInput;
 

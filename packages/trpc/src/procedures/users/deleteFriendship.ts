@@ -5,7 +5,10 @@ import {
   WSBroadcastEventType,
   broadcastWSEventIgnoringErrors,
 } from "@recipesage/util/server/general";
-import { removeRecipeSharesBetweenUsers } from "@recipesage/util/server/db";
+import {
+  lockUsers,
+  removeRecipeSharesBetweenUsers,
+} from "@recipesage/util/server/db";
 
 export const deleteFriendship = authenticatedProcedure
   .meta({
@@ -27,6 +30,7 @@ export const deleteFriendship = authenticatedProcedure
   .mutation(async ({ input, ctx }): Promise<string> => {
     await prisma.$transaction(
       async (tx) => {
+        await lockUsers([ctx.session.userId, input.friendId], tx);
         await tx.friendship.deleteMany({
           where: {
             OR: [

@@ -1,9 +1,13 @@
-import type { RecipeSummary } from "@recipesage/prisma";
+import type { RecipeAccessLevel, RecipeSummary } from "@recipesage/prisma";
 import { resolveStorageLocationToPublicUrl } from "@recipesage/util/server/general";
 import { formatRecipeSummaryLite } from "./formatRecipeSummaryLite";
 
-export const formatRecipe = (recipe: RecipeSummary, userId: string) => ({
+export const formatRecipe = (
+  recipe: RecipeSummary & { accessLevel: RecipeAccessLevel },
+  userId: string,
+) => ({
   ...formatRecipeSummaryLite(recipe, userId),
+  accessLevel: recipe.accessLevel,
   ingredients: recipe.ingredients,
   instructions: recipe.instructions,
   notes: recipe.notes,

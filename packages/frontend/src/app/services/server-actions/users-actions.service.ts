@@ -8,7 +8,12 @@ import {
   RouterInputs,
   RouterOutputs,
 } from "./actions-base";
-import { getKvStoreEntry, KVStoreKeys } from "../../utils/localDb";
+import {
+  getKvStoreEntry,
+  getLocalDb,
+  KVStoreKeys,
+  ObjectStoreName,
+} from "../../utils/localDb";
 
 @Injectable({
   providedIn: "root",
@@ -253,8 +258,20 @@ export class UsersActionsService extends ActionsBase {
     input: RouterInputs["users"]["getUserProfilesById"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["getUserProfilesById"] | undefined> {
-    return this.passThrough(
+    return this.executeQuery(
       () => this.trpc.users.getUserProfilesById.query(input),
+      async () => {
+        const localDb = await getLocalDb();
+        const userProfiles = await Promise.all(
+          input.ids.map((id) => localDb.get(ObjectStoreName.UserProfiles, id)),
+        );
+        const knownUserProfiles = userProfiles.filter(
+          (userProfile) => userProfile !== undefined,
+        );
+        if (knownUserProfiles.length !== input.ids.length) return undefined;
+
+        return knownUserProfiles;
+      },
       errorHandlers,
     );
   }

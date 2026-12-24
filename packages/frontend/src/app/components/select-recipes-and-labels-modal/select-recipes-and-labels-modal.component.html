@@ -1,0 +1,119 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{
+      "components.selectRecipesAndLabels.title" | translate
+    }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        (click)="cancel()"
+        [attr.aria-label]="'generic.close' | translate"
+      >
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      clearIcon="close-outline"
+      placeholder="{{ 'components.selectRecipesAndLabels.search' | translate }}"
+      autocomplete="off"
+      debounce="400"
+      [attr.maxlength]="searchTermMaxLength"
+      (ionInput)="onSearchInput($event)"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grouped-content">
+  @if (matchingLabels.length) {
+    <ion-list inset="true">
+      <ion-list-header>
+        <ion-label>{{
+          "components.selectRecipesAndLabels.labels" | translate
+        }}</ion-label>
+      </ion-list-header>
+      <ion-item-group>
+        @for (label of matchingLabels; track label.id) {
+          <ion-item>
+            <ion-checkbox
+              labelPlacement="end"
+              justify="start"
+              [checked]="selectedLabelsById.has(label.id)"
+              (ionChange)="toggle(selectedLabelsById, label, $event)"
+            >
+              <div class="ion-text-wrap ion-checkbox-label">
+                {{ label.title }}
+                <p>
+                  {{
+                    "components.selectRecipesAndLabels.recipeCount"
+                      | translate: { count: label._count.recipeLabels }
+                  }}
+                </p>
+              </div>
+            </ion-checkbox>
+          </ion-item>
+        }
+      </ion-item-group>
+    </ion-list>
+  }
+
+  @if (recipes.length) {
+    <ion-list inset="true">
+      <ion-list-header>
+        <ion-label>{{
+          "components.selectRecipesAndLabels.recipes" | translate
+        }}</ion-label>
+      </ion-list-header>
+      <ion-item-group>
+        @for (recipe of recipes; track recipe.id) {
+          <ion-item>
+            <ion-checkbox
+              labelPlacement="end"
+              justify="start"
+              [checked]="selectedRecipesById.has(recipe.id)"
+              (ionChange)="toggle(selectedRecipesById, recipe, $event)"
+            >
+              <div class="ion-text-wrap ion-checkbox-label">
+                {{ recipe.title }}
+              </div>
+            </ion-checkbox>
+          </ion-item>
+        }
+      </ion-item-group>
+    </ion-list>
+  }
+
+  @if (loading) {
+    <null-state loading>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+    </null-state>
+  } @else if (loadFailed) {
+    <load-error (retry)="loadRecipes()"></load-error>
+  } @else if (!recipes.length && !matchingLabels.length) {
+    <null-state>
+      <ion-label virtualSlot="body">
+        <p>{{ "components.selectRecipesAndLabels.empty" | translate }}</p>
+      </ion-label>
+    </null-state>
+  }
+
+  <ion-infinite-scroll
+    [disabled]="!hasMoreRecipes"
+    (ionInfinite)="loadMoreRecipes($event)"
+  >
+    <ion-infinite-scroll-content></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>
+
+<ion-footer class="ion-padding">
+  <ion-button expand="block" (click)="done()">
+    @if (selectedCount) {
+      {{
+        "components.selectRecipesAndLabels.addSelected"
+          | translate: { count: selectedCount }
+      }}
+    } @else {
+      {{ "components.selectRecipesAndLabels.done" | translate }}
+    }
+  </ion-button>
+</ion-footer>

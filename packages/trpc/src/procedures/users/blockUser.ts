@@ -6,7 +6,10 @@ import {
   WSBroadcastEventType,
   broadcastWSEventIgnoringErrors,
 } from "@recipesage/util/server/general";
-import { removeRecipeSharesBetweenUsers } from "@recipesage/util/server/db";
+import {
+  lockUsers,
+  removeRecipeSharesBetweenUsers,
+} from "@recipesage/util/server/db";
 
 export const blockUser = authenticatedProcedure
   .meta({
@@ -85,6 +88,7 @@ export const blockUser = authenticatedProcedure
     const { shoppingListCollaborators, mealPlanCollaborators } =
       await prisma.$transaction(
         async (tx) => {
+          await lockUsers([ctx.session.userId, input.userId], tx);
           await tx.userBlock.upsert({
             where: {
               blockerUserId_blockedUserId: {

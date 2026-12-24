@@ -359,13 +359,6 @@ export const appRoutes: Routes = [
     title: "pages.myProfile.tabTitle",
   },
   {
-    path: RouteMap.SharingPage.path,
-    loadComponent: () =>
-      import("./pages/social/sharing/sharing.page").then((m) => m.SharingPage),
-    canDeactivate: [UnsavedChangesGuardService],
-    title: "pages.sharing.tabTitle",
-  },
-  {
     path: RouteMap.BlockedUsersPage.path,
     loadComponent: () =>
       import("./pages/social/blocked-users/blocked-users.page").then(

@@ -28,8 +28,7 @@ export class RecipeListItemComponent {
   @Input() showLabels = true;
   @Input() showRating = false;
   @Input() selected = false;
-  @Input() badgeHandle?: string;
-  @Input() fromSharedCollection = false;
+  @Input() ownerName?: string;
 
   @Output() recipeClick = new EventEmitter<MouseEvent | KeyboardEvent>();
 

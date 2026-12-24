@@ -4,13 +4,7 @@
       <ion-back-button [defaultHref]="defaultBackHref"></ion-back-button>
     </ion-buttons>
     @if (recipeId) {
-      <ion-title>
-        @if (canEditContent) {
-          {{ "pages.editRecipe.title.edit" | translate }}
-        } @else {
-          {{ "pages.recipeDetails.editPersonalDetails" | translate }}
-        }
-      </ion-title>
+      <ion-title>{{ "pages.editRecipe.title.edit" | translate }}</ion-title>
     }
     @if (!recipeId) {
       <ion-title>{{ "pages.editRecipe.title.new" | translate }}</ion-title>
@@ -35,15 +29,55 @@
       </ion-label>
     </null-state>
   }
+  @if (hasLoadFailed) {
+    <load-error (retry)="load()"></load-error>
+  }
+
+  @if (isReady && !isOwner && fullRecipe) {
+    <div class="ion-padding edit-contents-container">
+      @if (canEditContent) {
+        <info-block icon="people-outline">
+          <ng-container virtualSlot="title">{{
+            "pages.editRecipe.sharedRecipe.header"
+              | translate: { name: fullRecipe.user.name }
+          }}</ng-container>
+          <p>
+            {{
+              "pages.editRecipe.sharedRecipe.message"
+                | translate: { name: fullRecipe.user.name }
+            }}
+          </p>
+        </info-block>
+      } @else {
+        <info-block icon="lock-closed-outline">
+          <ng-container virtualSlot="title">{{
+            "pages.editRecipe.viewOnly.header"
+              | translate: { name: fullRecipe.user.name }
+          }}</ng-container>
+          <p>{{ "pages.editRecipe.viewOnly.message" | translate }}</p>
+          <p>
+            {{
+              "pages.editRecipe.viewOnly.moreAccess"
+                | translate: { name: fullRecipe.user.name }
+            }}
+          </p>
+        </info-block>
+      }
+    </div>
+  }
 
   <multi-image-upload
-    [hidden]="loading || !canEditContent"
+    [hidden]="!isReady || !canEditContent"
     [images]="images"
     (imageUpdate)="markAsDirty()"
     (uploadingChange)="imageUploading = $event"
   ></multi-image-upload>
 
-  <div class="ion-padding edit-contents-container" [hidden]="loading">
+  <div
+    class="ion-padding edit-contents-container"
+    [class.view-only]="!canEditContent"
+    [hidden]="!isReady"
+  >
     @if (!recipe.id) {
       <ion-button id="autoclip-popover-trigger">
         <ion-icon name="cut-outline" slot="start"></ion-icon>
@@ -192,16 +226,16 @@
         autocorrect="on"
       ></text-area>
     } @else {
-      <ion-item lines="none">
-        <ion-label class="ion-text-wrap">
-          <h2>{{ recipe.title }}</h2>
-          <p>{{ "pages.editRecipe.personalDetailsOnly" | translate }}</p>
-        </ion-label>
-      </ion-item>
+      <text-input
+        class="recipe-input"
+        label="{{ 'pages.editRecipe.input.title' | translate }}"
+        [ngModel]="recipe.title"
+        [disabled]="true"
+      ></text-input>
     }
 
-    <div class="miniflex">
-      @if (canEditContent) {
+    @if (canEditContent) {
+      <div class="miniflex">
         <text-input
           class="recipe-input"
           label="{{ 'pages.editRecipe.input.yield' | translate }}"
@@ -251,48 +285,12 @@
           autocapitalize="on"
           autocorrect="on"
         ></text-input>
-      }
-      <div class="rating-lastMadeAt recipe-input">
-        <div class="rating">
-          <div class="rating-title">
-            {{ "pages.editRecipe.input.rating" | translate }}
-          </div>
-          <rating
-            [rating]="recipe.rating"
-            (ratingChanged)="recipe.rating = $event; markAsDirty()"
-            [enableEdit]="true"
-          ></rating>
-        </div>
 
-        @if (recipe.lastMadeAt) {
-          <text-input
-            label="{{ 'pages.editRecipe.input.lastMadeAt' | translate }}"
-            type="date"
-            [(ngModel)]="recipe.lastMadeAt"
-            (ngModelChange)="markAsDirty()"
-          ></text-input>
-        }
-        @if (!recipe.lastMadeAt) {
-          <div class="lastMadeAt">
-            <div class="lastMadeAt-title">
-              {{ "pages.editRecipe.input.lastMadeAt" | translate }}
-            </div>
-            <div>
-              <ion-button
-                (click)="setLastMadeAtToday()"
-                fill="clear"
-                size="small"
-                mode="ios"
-              >
-                {{ "pages.editRecipe.input.lastMadeAt.never" | translate }}
-              </ion-button>
-            </div>
-          </div>
+        @if (isOwner) {
+          <ng-container [ngTemplateOutlet]="ratingAndLastMadeAt"></ng-container>
         }
       </div>
-    </div>
 
-    @if (canEditContent) {
       <text-area
         #ingredientsInput
         class="recipe-input"
@@ -657,6 +655,18 @@
       <br />
     }
 
+    @if (!isOwner) {
+      @if (canEditContent) {
+        <info-block icon="person-outline" class="recipe-input">
+          <ng-container virtualSlot="title">{{
+            "pages.editRecipe.personalDetails.header" | translate
+          }}</ng-container>
+          <p>{{ "pages.editRecipe.personalDetails.message" | translate }}</p>
+        </info-block>
+      }
+      <ng-container [ngTemplateOutlet]="ratingAndLastMadeAt"></ng-container>
+    }
+
     <ion-item lines="none">
       <ion-label>
         <h2>{{ "pages.editRecipe.input.labels" | translate }}</h2>
@@ -760,3 +770,44 @@
     </div>
   </div>
 </ion-content>
+
+<ng-template #ratingAndLastMadeAt>
+  <div class="rating-lastMadeAt recipe-input">
+    <div class="rating">
+      <div class="rating-title">
+        {{ "pages.editRecipe.input.rating" | translate }}
+      </div>
+      <rating
+        [rating]="recipe.rating"
+        (ratingChanged)="recipe.rating = $event; markAsDirty()"
+        [enableEdit]="true"
+      ></rating>
+    </div>
+
+    @if (recipe.lastMadeAt) {
+      <text-input
+        label="{{ 'pages.editRecipe.input.lastMadeAt' | translate }}"
+        type="date"
+        [(ngModel)]="recipe.lastMadeAt"
+        (ngModelChange)="markAsDirty()"
+      ></text-input>
+    }
+    @if (!recipe.lastMadeAt) {
+      <div class="lastMadeAt">
+        <div class="lastMadeAt-title">
+          {{ "pages.editRecipe.input.lastMadeAt" | translate }}
+        </div>
+        <div>
+          <ion-button
+            (click)="setLastMadeAtToday()"
+            fill="clear"
+            size="small"
+            mode="ios"
+          >
+            {{ "pages.editRecipe.input.lastMadeAt.never" | translate }}
+          </ion-button>
+        </div>
+      </div>
+    }
+  </div>
+</ng-template>

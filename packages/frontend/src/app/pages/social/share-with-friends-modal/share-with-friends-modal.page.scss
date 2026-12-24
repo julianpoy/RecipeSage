@@ -1,0 +1,11 @@
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  ion-avatar {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+  }
+}

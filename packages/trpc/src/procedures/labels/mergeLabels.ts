@@ -3,9 +3,10 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
+  deleteRecipeSharesAndLostAccess,
   markRecipesForResync,
-  removeLostRecipeAccess,
 } from "@recipesage/util/server/db";
+import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 
 export const mergeLabels = authenticatedProcedure
   .meta({
@@ -32,7 +33,7 @@ export const mergeLabels = authenticatedProcedure
       });
     }
 
-    await prisma.$transaction(
+    const endedShares = await prisma.$transaction(
       async (tx) => {
         const sourceLabel = await tx.label.findUnique({
           where: {
@@ -89,6 +90,21 @@ export const mergeLabels = authenticatedProcedure
           (recipeId) => !targetLabelRecipeIds.includes(recipeId),
         );
 
+        await tx.recipeLabel.createMany({
+          data: recipeIdsToUpdate.map((recipeId) => ({
+            recipeId,
+            labelId: input.targetId,
+          })),
+          skipDuplicates: true,
+        });
+
+        const endedShares = await deleteRecipeSharesAndLostAccess(
+          {
+            labelId: input.sourceId,
+          },
+          tx,
+        );
+
         await markRecipesForResync(
           {
             recipeLabels: {
@@ -100,47 +116,20 @@ export const mergeLabels = authenticatedProcedure
           tx,
         );
 
-        await tx.recipeLabel.updateMany({
-          data: {
-            labelId: input.targetId,
-          },
-          where: {
-            labelId: input.sourceId,
-            recipeId: {
-              in: recipeIdsToUpdate,
-            },
-          },
-        });
-
-        const recipeShares = await tx.recipeShare.findMany({
-          where: {
-            labelId: input.sourceId,
-          },
-          select: {
-            recipientUserId: true,
-          },
-        });
-
         await tx.label.deleteMany({
           where: {
             id: input.sourceId,
           },
         });
 
-        await removeLostRecipeAccess(
-          {
-            ownerUserId: ctx.session.userId,
-            recipientUserIds: recipeShares.map(
-              (recipeShare) => recipeShare.recipientUserId,
-            ),
-          },
-          tx,
-        );
+        return endedShares;
       },
       {
         timeout: 30000,
       },
     );
+
+    broadcastRecipeSharesUpdated(endedShares);
 
     return "ok";
   });

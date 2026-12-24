@@ -1,4 +1,5 @@
 import { Prisma, prisma, RecipeShareType } from "@recipesage/prisma";
+import { getFriendOfUserWhere } from "./getFriendOfUserWhere";
 import type { RecipeVisibility } from "./resolveRecipeVisibility";
 
 export const getRecipeShareVisibility = async (args: {
@@ -13,6 +14,7 @@ export const getRecipeShareVisibility = async (args: {
     where: {
       recipientUserId,
       ownerUserId: ownerUserIds ? { in: ownerUserIds } : undefined,
+      ownerUser: getFriendOfUserWhere(recipientUserId),
       canEdit: onlyEditable ? true : undefined,
     },
     select: {

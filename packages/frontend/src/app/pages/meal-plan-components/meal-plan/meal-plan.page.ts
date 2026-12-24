@@ -40,6 +40,7 @@ import { MealPlanItemDetailsModalPage } from "../meal-plan-item-details-modal/me
 import { MealPlanBulkPinModalPage } from "@recipesage/frontend/src/app/pages/meal-plan-components/meal-plan-bulk-pin-modal/meal-plan-bulk-pin-modal.page";
 import { AddRecipeToShoppingListModalPage } from "../../recipe-components/add-recipe-to-shopping-list-modal/add-recipe-to-shopping-list-modal.page";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { UpdateMealPlanModalPage } from "../update-meal-plan-modal/update-meal-plan-modal.page";
 import type { MealPlanItemSummary } from "@recipesage/prisma";
 import { Title } from "@angular/platform-browser";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
@@ -424,6 +425,18 @@ export class MealPlanPage {
 
     const { data } = await popover.onDidDismiss();
 
+    const mealPlan = this.mealPlan();
+    if (data?.manage && mealPlan) {
+      const modal = await this.modalCtrl.create({
+        component: UpdateMealPlanModalPage,
+        componentProps: {
+          mealPlan,
+        },
+      });
+      await modal.present();
+      await modal.onDidDismiss();
+      this.loadWithProgress();
+    }
     if (data?.reload) {
       const viewTypeAfter = this.preferences[MealPlanPreferenceKey.ViewType];
       if (

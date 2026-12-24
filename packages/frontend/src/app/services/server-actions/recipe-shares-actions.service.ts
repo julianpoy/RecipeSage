@@ -8,10 +8,43 @@ import { ActionsBase, RouterInputs, RouterOutputs } from "./actions-base";
 })
 export class RecipeSharesActionsService extends ActionsBase {
   getRecipeShares(
+    input: RouterInputs["recipeShares"]["getRecipeShares"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["recipeShares"]["getRecipeShares"] | undefined> {
     return this.passThrough(
-      () => this.trpc.recipeShares.getRecipeShares.query(),
+      () => this.trpc.recipeShares.getRecipeShares.query(input),
+      errorHandlers,
+    );
+  }
+
+  getFriendSharingSummary(
+    errorHandlers?: ErrorHandlers,
+  ): Promise<
+    RouterOutputs["recipeShares"]["getFriendSharingSummary"] | undefined
+  > {
+    return this.passThrough(
+      () => this.trpc.recipeShares.getFriendSharingSummary.query(),
+      errorHandlers,
+    );
+  }
+
+  getSharedLabels(
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["recipeShares"]["getSharedLabels"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.recipeShares.getSharedLabels.query(),
+      errorHandlers,
+    );
+  }
+
+  getRecipeShareRecipients(
+    input: RouterInputs["recipeShares"]["getRecipeShareRecipients"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<
+    RouterOutputs["recipeShares"]["getRecipeShareRecipients"] | undefined
+  > {
+    return this.passThrough(
+      () => this.trpc.recipeShares.getRecipeShareRecipients.query(input),
       errorHandlers,
     );
   }
@@ -26,15 +59,12 @@ export class RecipeSharesActionsService extends ActionsBase {
     );
   }
 
-  deleteRecipeShare(
-    input: RouterInputs["recipeShares"]["deleteRecipeShare"],
+  deleteRecipeShares(
+    input: RouterInputs["recipeShares"]["deleteRecipeShares"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["recipeShares"]["deleteRecipeShare"] | undefined> {
-    return this.executeMutation(
-      () => this.trpc.recipeShares.deleteRecipeShare.mutate(input),
-      () => {
-        this.syncService.syncRecipes();
-      },
+  ): Promise<RouterOutputs["recipeShares"]["deleteRecipeShares"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.recipeShares.deleteRecipeShares.mutate(input),
       errorHandlers,
     );
   }

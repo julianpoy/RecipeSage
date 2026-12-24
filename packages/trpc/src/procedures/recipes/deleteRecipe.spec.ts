@@ -6,6 +6,7 @@ import {
 import {
   test,
   createImage,
+  createMealPlanItem,
   createRecipeWithImage,
   createLegacyRecipe,
   linkRecipesBothWays,
@@ -106,7 +107,7 @@ describe("deleteRecipe", () => {
       await expectLegacyUpdatedAt(linkedRecipe.id);
     });
 
-    test("keeps another user's meal plan and shopping list items as text", async ({
+    test("keeps the meal plan and shopping list items of everybody as text", async ({
       trpc,
       user,
       user2,
@@ -114,48 +115,37 @@ describe("deleteRecipe", () => {
       const recipe = await prisma.recipe.create({
         data: recipeFactory(user.id),
       });
-      const mealPlan = await prisma.mealPlan.create({
-        data: {
-          title: "plan",
-          userId: user2.id,
-          items: {
-            create: {
-              userId: user2.id,
-              title: "Soup",
-              recipeId: recipe.id,
-              scheduledDate: new Date("2026-01-01"),
-              meal: "dinner",
+      for (const userId of [user.id, user2.id]) {
+        await createMealPlanItem(userId, recipe.id);
+        await prisma.shoppingList.create({
+          data: {
+            title: "list",
+            userId,
+            items: {
+              create: {
+                userId,
+                title: "Carrots",
+                recipeId: recipe.id,
+                completed: false,
+              },
             },
           },
-        },
-        include: { items: true },
-      });
-      const shoppingList = await prisma.shoppingList.create({
-        data: {
-          title: "list",
-          userId: user2.id,
-          items: {
-            create: {
-              userId: user2.id,
-              title: "Carrots",
-              recipeId: recipe.id,
-              completed: false,
-            },
-          },
-        },
-        include: { items: true },
-      });
+        });
+      }
 
       await trpc.recipes.deleteRecipe({ id: recipe.id });
 
-      const mealPlanItem = await prisma.mealPlanItem.findUniqueOrThrow({
-        where: { id: mealPlan.items[0].id },
-      });
-      const shoppingListItem = await prisma.shoppingListItem.findUniqueOrThrow({
-        where: { id: shoppingList.items[0].id },
-      });
-      expect(mealPlanItem.recipeId).toBeNull();
-      expect(shoppingListItem.recipeId).toBeNull();
+      const where = { userId: { in: [user.id, user2.id] } };
+      const items = [
+        ...(await prisma.mealPlanItem.findMany({ where })),
+        ...(await prisma.shoppingListItem.findMany({ where })),
+      ];
+      expect(items.map(({ title, recipeId }) => [title, recipeId])).toEqual([
+        ["Tuesday dinner", null],
+        ["Tuesday dinner", null],
+        ["Carrots", null],
+        ["Carrots", null],
+      ]);
     });
   });
 

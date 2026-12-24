@@ -12,8 +12,8 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding grouped-content">
-  <ion-list inset="true">
+<ion-content class="grouped-content">
+  <ion-list inset="true" class="manage-summary">
     <ion-item-group>
       <ion-item>
         <ion-icon name="pricetag-outline" slot="start"></ion-icon>
@@ -51,15 +51,15 @@
     </ion-item-group>
   </ion-list>
 
+  <share-recipients
+    [target]="{ type: 'LABEL', id: label.id, title: label.title }"
+  ></share-recipients>
+
   <ion-list inset="true">
     <ion-item-group>
       <ion-item button [detail]="false" (click)="view()">
         <ion-icon name="folder-open-outline" slot="start"></ion-icon>
         <ion-label>{{ "pages.manageLabelModal.view" | translate }}</ion-label>
-      </ion-item>
-      <ion-item button [detail]="false" (click)="share()">
-        <ion-icon name="share-social-outline" slot="start"></ion-icon>
-        <ion-label>{{ "pages.manageLabelModal.share" | translate }}</ion-label>
       </ion-item>
       <ion-item
         button

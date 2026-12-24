@@ -10,15 +10,15 @@
     </ion-buttons>
 
     <ion-title>
-      {{
-        "pages.profile.title"
-          | translate: { name: $safeNavigationMigration(profile?.name) }
-      }}
+      {{ $safeNavigationMigration(profile?.name) }}
     </ion-title>
 
     @if (isLoggedIn() && profile && !isMyProfile()) {
       <ion-buttons slot="end">
-        <ion-button (click)="presentPopover($event)">
+        <ion-button
+          (click)="presentPopover($event)"
+          [attr.aria-label]="'generic.options' | translate"
+        >
           <ion-icon name="options-outline" slot="icon-only"></ion-icon>
         </ion-button>
       </ion-buttons>
@@ -26,7 +26,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="grouped-content">
   @if (!profile) {
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
@@ -38,167 +38,266 @@
 
   @if (profile) {
     <div class="page-wrapper">
-      <br />
       @if (isSelfHost) {
         <selfhost-warning-item></selfhost-warning-item>
       }
-      <br />
-      <div class="profile-details-container">
-        @if (!profile.profileImages || profile.profileImages.length === 0) {
-          <div class="no-image">
-            <img src="assets/imgs/logo_green.png" />
-          </div>
-        }
-        @if (profile.profileImages && profile.profileImages.length > 0) {
-          <ion-thumbnail
-            class="profile-image ion-margin-top"
-            slot="start"
-            (click)="openImageViewer()"
-          >
-            <img
-              src="{{
-                $safeNavigationMigration(
-                  profile.profileImages.at(0)?.image?.location
-                ) | resolveStorageLocation
-              }}"
-            />
-          </ion-thumbnail>
-        }
-        <div class="profile-details">
-          <ion-item lines="none">
-            <h3 class="username">{{ profile.name }}</h3>
-          </ion-item>
-          <ion-item lines="none">
-            <h5 class="handle">&commat;{{ profile.handle }}</h5>
-          </ion-item>
-          <div class="profile-icon-buttons">
-            <ion-item
-              lines="none"
-              (click)="shareProfile()"
-              button
-              [detail]="false"
-            >
-              <ion-icon name="share-social-outline"></ion-icon>
-            </ion-item>
-            @if (isLoggedIn() && !isMyProfile() && !isBlockedByMe) {
-              <ion-item
-                lines="none"
-                (click)="sendMessage()"
-                button
-                [detail]="false"
-              >
-                <ion-icon name="mail-outline"></ion-icon>
-              </ion-item>
-            }
-          </div>
+      <div class="person ion-padding">
+        <ion-avatar
+          [class.clickable]="profile.profileImages.length"
+          (click)="openImageViewer()"
+        >
+          <img
+            [src]="
+              profile.profileImages.length
+                ? (profile.profileImages[0].image.location
+                  | resolveStorageLocation)
+                : 'assets/avatar.svg'
+            "
+            alt=""
+          />
+        </ion-avatar>
+        <div>
+          <h1>{{ profile.name }}</h1>
+          @if (profile.enableProfile && profile.handle) {
+            <p>&commat;{{ profile.handle }}</p>
+          }
+          @if (isLoggedIn() && !isMyProfile() && !isBlockedByMe) {
+            <ion-button size="small" fill="outline" (click)="sendMessage()">
+              <ion-icon name="mail-outline" slot="start"></ion-icon>
+              {{ "pages.profile.message" | translate }}
+            </ion-button>
+          }
         </div>
       </div>
-      <br />
-      @if (profileItems.length || !sharedWithMe.length) {
-        <ion-item lines="none">
-          <ion-icon name="key-outline" slot="start"></ion-icon>
-          <ion-label class="ion-text-wrap">
-            {{ "pages.profile.pinned" | translate }}
-          </ion-label>
-        </ion-item>
+
+      @if (outgoingFriendship && !hasLoadedShares) {
+        <load-error (retry)="load()"></load-error>
       }
-      @if (profileItems.length) {
-        <ion-list>
-          @for (item of profileItems; track item) {
-            <div>
-              @if (item.type === "all-recipes") {
-                <ion-item button (click)="open(item)">
-                  <ion-icon
-                    class="item-icon"
-                    name="folder-outline"
-                    slot="start"
-                  ></ion-icon>
-                  <ion-label class="ion-text-wrap">{{ item.title }}</ion-label>
-                  <!-- <ion-badge slot="end">{{label.recipeCount}} Recipes</ion-badge> -->
-                </ion-item>
-              }
-              @if (item.type === "recipe") {
-                <ion-item button (click)="open(item)">
-                  @if (item?.recipe?.recipeImages?.length) {
-                    <ion-avatar slot="start">
-                      <img
-                        [src]="
-                          $safeNavigationMigration(
-                            item.recipe?.recipeImages?.at(0)?.image?.location
-                          ) | resolveStorageLocation
-                        "
-                      />
-                    </ion-avatar>
+      @if (
+        !isBlockedByMe &&
+        hasLoadedShares &&
+        (outgoingFriendship || collaborationsSharedByMe.length)
+      ) {
+        <ion-list inset="true">
+          <ion-list-header>
+            <ion-label class="ion-text-wrap">
+              {{
+                "pages.profile.sharedByMe" | translate: { name: profile.name }
+              }}
+            </ion-label>
+          </ion-list-header>
+          <ion-item-group>
+            @for (recipeShare of sharedByMe; track recipeShare.id) {
+              <ion-item
+                button
+                [detail]="false"
+                (click)="changeShare(recipeShare)"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="shareContent"
+                  [ngTemplateOutletContext]="{ $implicit: recipeShare }"
+                ></ng-container>
+                <ion-text slot="end" color="primary">
+                  {{ "pages.profile.changeShare" | translate }}
+                </ion-text>
+              </ion-item>
+            }
+            @for (
+              collaboration of collaborationsSharedByMe;
+              track collaboration.id
+            ) {
+              <ion-item
+                button
+                [detail]="false"
+                (click)="changeCollaboration(collaboration)"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="collaborationContent"
+                  [ngTemplateOutletContext]="{ $implicit: collaboration }"
+                ></ng-container>
+                <ion-text slot="end" color="primary">
+                  {{ "pages.profile.changeShare" | translate }}
+                </ion-text>
+              </ion-item>
+            }
+            @if (outgoingFriendship) {
+              <ion-item button [detail]="false" (click)="share()">
+                <ion-icon
+                  name="add-outline"
+                  color="primary"
+                  slot="start"
+                ></ion-icon>
+                <ion-label color="primary" class="ion-text-wrap">
+                  {{
+                    "pages.profile.shareWith"
+                      | translate: { name: profile.name }
+                  }}
+                </ion-label>
+              </ion-item>
+            }
+          </ion-item-group>
+        </ion-list>
+        @if (outgoingFriendship && !incomingFriendship) {
+          <div class="ion-padding-horizontal">
+            <ion-note>
+              {{
+                "pages.profile.waitingForAnswer"
+                  | translate: { name: profile.name }
+              }}
+            </ion-note>
+          </div>
+        }
+      }
+
+      @if (
+        !isBlockedByMe &&
+        hasLoadedShares &&
+        (isFriend || collaborationsSharedWithMe.length)
+      ) {
+        <ion-list inset="true">
+          <ion-list-header>
+            <ion-label class="ion-text-wrap">
+              {{
+                "pages.profile.sharedWithMe" | translate: { name: profile.name }
+              }}
+            </ion-label>
+          </ion-list-header>
+          <ion-item-group>
+            @if (sharedWithMe.length > 1 && !sharesAllRecipesWithMe) {
+              <ion-item button [detail]="true" (click)="openAllShared()">
+                <ion-icon name="folder-outline" slot="start"></ion-icon>
+                <ion-label class="ion-text-wrap">
+                  {{
+                    "pages.profile.everythingShared"
+                      | translate: { name: profile.name }
+                  }}
+                </ion-label>
+              </ion-item>
+            }
+            @for (recipeShare of sharedWithMe; track recipeShare.id) {
+              <ion-item
+                button
+                [detail]="true"
+                (click)="openShared(recipeShare)"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="shareContent"
+                  [ngTemplateOutletContext]="{ $implicit: recipeShare }"
+                ></ng-container>
+                <ion-button
+                  slot="end"
+                  fill="clear"
+                  color="medium"
+                  (click)="
+                    $event.stopPropagation(); presentSharedOptions(recipeShare)
+                  "
+                  [disabled]="updatingShare.isBusy(recipeShare.id)"
+                  [attr.aria-label]="'generic.options' | translate"
+                >
+                  @if (updatingShare.isBusy(recipeShare.id)) {
+                    <ion-spinner name="crescent"></ion-spinner>
+                  } @else {
+                    <ion-icon
+                      name="ellipsis-vertical"
+                      slot="icon-only"
+                    ></ion-icon>
                   }
-                  <ion-label class="ion-text-wrap">{{ item.title }}</ion-label>
-                  <!-- <ion-badge slot="end">{{label.recipeCount}} Recipes</ion-badge> -->
-                </ion-item>
-              }
-              @if (item.type === "label") {
-                <ion-item button (click)="open(item)">
-                  <ion-icon
-                    class="item-icon"
-                    name="pricetag-outline"
-                    slot="start"
-                  ></ion-icon>
-                  <ion-label class="ion-text-wrap">{{ item.title }}</ion-label>
-                  <!-- <ion-badge slot="end">{{label.recipeCount}} Recipes</ion-badge> -->
-                </ion-item>
-              }
-            </div>
-          }
+                </ion-button>
+              </ion-item>
+            }
+            @for (
+              collaboration of collaborationsSharedWithMe;
+              track collaboration.id
+            ) {
+              <ion-item
+                button
+                [detail]="true"
+                (click)="openCollaboration(collaboration)"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="collaborationContent"
+                  [ngTemplateOutletContext]="{ $implicit: collaboration }"
+                ></ng-container>
+                <ion-button
+                  slot="end"
+                  fill="clear"
+                  color="medium"
+                  (click)="
+                    $event.stopPropagation();
+                    presentCollaborationOptions(collaboration)
+                  "
+                  [disabled]="updatingShare.isBusy(collaboration.id)"
+                  [attr.aria-label]="'generic.options' | translate"
+                >
+                  @if (updatingShare.isBusy(collaboration.id)) {
+                    <ion-spinner name="crescent"></ion-spinner>
+                  } @else {
+                    <ion-icon
+                      name="ellipsis-vertical"
+                      slot="icon-only"
+                    ></ion-icon>
+                  }
+                </ion-button>
+              </ion-item>
+            }
+            @if (!sharedWithMe.length && !collaborationsSharedWithMe.length) {
+              <ion-item>
+                <ion-label class="ion-text-wrap">
+                  <p>{{ "pages.profile.nothingShared" | translate }}</p>
+                </ion-label>
+              </ion-item>
+            }
+            @if (sharedWithMe.length) {
+              <ion-item>
+                <ion-toggle
+                  [checked]="isIncludingFriends"
+                  (ionChange)="onIncludeFriendsChange($event)"
+                >
+                  <div class="ion-text-wrap">
+                    {{ "pages.profile.includeFriends" | translate }}
+                  </div>
+                </ion-toggle>
+              </ion-item>
+            }
+          </ion-item-group>
         </ion-list>
       }
-      @if (sharedWithMe.length) {
-        <br />
-        <ion-item lines="none">
-          <ion-icon name="share-social-outline" slot="start"></ion-icon>
-          <ion-label class="ion-text-wrap">
-            {{ "pages.profile.sharedWithMe" | translate }}
-          </ion-label>
-        </ion-item>
-        <ion-list>
-          @for (recipeShare of sharedWithMe; track recipeShare.id) {
-            <ion-item button (click)="openShared(recipeShare)">
-              @if (recipeShare.recipe) {
-                @if (recipeShare.recipe.recipeImages.length) {
+
+      @if (profileItems.length) {
+        <ion-list inset="true">
+          <ion-list-header>
+            <ion-label class="ion-text-wrap">
+              {{
+                "pages.profile.publicItems" | translate: { name: profile.name }
+              }}
+            </ion-label>
+          </ion-list-header>
+          <ion-item-group>
+            @for (item of profileItems; track item.id) {
+              <ion-item button (click)="open(item)">
+                @if (item.recipe?.recipeImages?.length) {
                   <ion-avatar slot="start">
                     <img
                       [src]="
-                        recipeShare.recipe.recipeImages[0].image.location
-                          | resolveStorageLocation
+                        $safeNavigationMigration(
+                          item.recipe?.recipeImages?.at(0)?.image?.location
+                        ) | resolveStorageLocation
                       "
                       alt=""
                     />
                   </ion-avatar>
+                } @else {
+                  <ion-icon
+                    [name]="iconByProfileItemType[item.type]"
+                    slot="start"
+                  ></ion-icon>
                 }
-                <ion-label class="ion-text-wrap">{{
-                  recipeShare.recipe.title
-                }}</ion-label>
-              } @else if (recipeShare.label) {
-                <ion-icon
-                  class="item-icon"
-                  name="pricetag-outline"
-                  slot="start"
-                ></ion-icon>
-                <ion-label class="ion-text-wrap">{{
-                  recipeShare.label.title
-                }}</ion-label>
-              } @else {
-                <ion-icon
-                  class="item-icon"
-                  name="folder-outline"
-                  slot="start"
-                ></ion-icon>
-                <ion-label class="ion-text-wrap">{{
-                  "pages.sharing.allTheirRecipes" | translate
-                }}</ion-label>
-              }
-            </ion-item>
-          }
+                <ion-label class="ion-text-wrap">{{ item.title }}</ion-label>
+              </ion-item>
+            }
+          </ion-item-group>
         </ion-list>
-      }
-      @if (!profileItems.length && !sharedWithMe.length) {
+      } @else if (profile.enableProfile && !outgoingFriendship) {
         <null-state>
           <ion-icon
             name="bookmarks-outline"
@@ -210,45 +309,50 @@
               {{
                 "pages.profile.nullState" | translate: { name: profile.name }
               }}
-              <br />
             </p>
           </ion-label>
         </null-state>
       }
+
       @if (enableDiscover && publishedRecipes.length) {
-        <br />
-        <ion-item lines="none">
-          <ion-icon name="compass-outline" slot="start"></ion-icon>
-          <ion-label class="ion-text-wrap">
-            {{ "pages.profile.publishedRecipes" | translate }}
-          </ion-label>
-        </ion-item>
-        <ion-list>
-          @for (publishedRecipe of publishedRecipes; track publishedRecipe.id) {
-            <ion-item button (click)="openDiscoverRecipe(publishedRecipe)">
-              @if (publishedRecipe.discoverRecipeImages.length) {
-                <ion-avatar slot="start">
-                  <img
-                    [src]="
-                      publishedRecipe.discoverRecipeImages[0].image.location
-                        | resolveStorageLocation
-                    "
-                    alt=""
-                  />
-                </ion-avatar>
-              }
-              <ion-label class="ion-text-wrap">
-                {{ publishedRecipe.title }}
-              </ion-label>
-            </ion-item>
-          }
+        <ion-list inset="true">
+          <ion-list-header>
+            <ion-label class="ion-text-wrap">
+              {{ "pages.profile.publishedRecipes" | translate }}
+            </ion-label>
+          </ion-list-header>
+          <ion-item-group>
+            @for (
+              publishedRecipe of publishedRecipes;
+              track publishedRecipe.id
+            ) {
+              <ion-item button (click)="openDiscoverRecipe(publishedRecipe)">
+                @if (publishedRecipe.discoverRecipeImages.length) {
+                  <ion-avatar slot="start">
+                    <img
+                      [src]="
+                        publishedRecipe.discoverRecipeImages[0].image.location
+                          | resolveStorageLocation
+                      "
+                      alt=""
+                    />
+                  </ion-avatar>
+                } @else {
+                  <ion-icon name="compass-outline" slot="start"></ion-icon>
+                }
+                <ion-label class="ion-text-wrap">
+                  {{ publishedRecipe.title }}
+                </ion-label>
+              </ion-item>
+            }
+          </ion-item-group>
         </ion-list>
       }
     </div>
   }
 </ion-content>
 
-@if (profile && !isMyProfile()) {
+@if (profile && !isMyProfile() && (!isFriend || isBlockedByMe)) {
   <ion-footer class="ion-no-border">
     @if (isLoggedIn()) {
       <ion-toolbar class="ion-padding-horizontal">
@@ -267,7 +371,7 @@
               </ion-button>
             </div>
           }
-          @if (!isBlockedByMe && me()?.enableProfile) {
+          @if (!isBlockedByMe) {
             <div class="action-button-container">
               @if (!incomingFriendship && !outgoingFriendship) {
                 <ion-button
@@ -286,6 +390,7 @@
                 <ion-button
                   expand="block"
                   (click)="deleteFriend()"
+                  fill="outline"
                   color="danger"
                   [disabled]="addingFriend.busy() || deletingFriend.busy()"
                 >
@@ -323,27 +428,6 @@
                   }
                 </ion-button>
               }
-              @if (incomingFriendship && outgoingFriendship) {
-                <ion-button
-                  expand="block"
-                  (click)="unfriend()"
-                  color="danger"
-                  [disabled]="addingFriend.busy() || deletingFriend.busy()"
-                >
-                  @if (deletingFriend.busy()) {
-                    <ion-spinner name="crescent"></ion-spinner>
-                  } @else {
-                    {{ "pages.profile.unfriend" | translate }}
-                  }
-                </ion-button>
-              }
-            </div>
-          }
-          @if (!isBlockedByMe && !me()?.enableProfile) {
-            <div class="action-button-container">
-              <ion-button expand="block" (click)="setupMyProfile()">
-                {{ "pages.profile.setup" | translate }}
-              </ion-button>
             </div>
           }
         </div>
@@ -360,3 +444,60 @@
     }
   </ion-footer>
 }
+
+<ng-template #shareContent let-recipeShare>
+  @if (recipeShare.recipe?.recipeImages?.length) {
+    <ion-avatar slot="start">
+      <img
+        [src]="
+          recipeShare.recipe.recipeImages[0].image.location
+            | resolveStorageLocation
+        "
+        alt=""
+      />
+    </ion-avatar>
+  } @else {
+    <ion-icon [name]="getShareIcon(recipeShare)" slot="start"></ion-icon>
+  }
+  <ion-label class="ion-text-wrap">
+    <h2>
+      @if (recipeShare.type === "ALL_RECIPES") {
+        {{ "pages.profile.allRecipes" | translate }}
+      } @else {
+        {{ recipeShare.label?.title ?? recipeShare.recipe?.title }}
+      }
+    </h2>
+    <p>
+      @if (recipeShare.recipientUser.id === me()?.id) {
+        @if (recipeShare.canEdit) {
+          {{ "pages.profile.youCanEdit" | translate }}
+        } @else {
+          {{ "pages.profile.youCanView" | translate }}
+        }
+      } @else {
+        @if (recipeShare.canEdit) {
+          {{ "pages.shareWithFriends.canEdit" | translate }}
+        } @else {
+          {{ "pages.shareWithFriends.canView" | translate }}
+        }
+      }
+    </p>
+  </ion-label>
+</ng-template>
+
+<ng-template #collaborationContent let-collaboration>
+  <ion-icon
+    [name]="getCollaborationIcon(collaboration)"
+    slot="start"
+  ></ion-icon>
+  <ion-label class="ion-text-wrap">
+    <h2>{{ collaboration.title }}</h2>
+    <p>
+      @if (collaboration.type === "SHOPPING_LIST") {
+        {{ "pages.profile.shoppingList" | translate }}
+      } @else {
+        {{ "pages.profile.mealPlan" | translate }}
+      }
+    </p>
+  </ion-label>
+</ng-template>

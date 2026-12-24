@@ -33,6 +33,7 @@ import {
   checkmarkOutline,
   closeOutline,
   folderOpenOutline,
+  globeOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
@@ -69,6 +70,7 @@ export class AddProfileItemModalPage {
       checkmarkOutline,
       closeOutline,
       folderOpenOutline,
+      globeOutline,
     });
   }
 

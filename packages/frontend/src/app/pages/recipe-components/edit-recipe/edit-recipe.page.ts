@@ -15,6 +15,7 @@ import {
   AlertController,
   PopoverController,
   LoadingController,
+  ToastController,
   type AccordionGroupChangeEventDetail,
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
@@ -65,13 +66,17 @@ import {
   type PendingShare,
 } from "../../../services/pending-share.service";
 import { EventName, EventService } from "../../../services/event.service";
+import { WebsocketService } from "../../../services/websocket.service";
+import { EndedRecipeShareService } from "../../../services/ended-recipe-share.service";
 import { Capacitor } from "@capacitor/core";
 import { SelectRecipeComponent } from "../../../components/select-recipe/select-recipe.component";
 import { RecipeFormatToolbarComponent } from "../../../components/recipe-format-toolbar/recipe-format-toolbar.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { TextAreaComponent } from "../../../components/forms/text-area/text-area.component";
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { InfoBlockComponent } from "../../../components/info-block/info-block.component";
 import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
@@ -99,6 +104,9 @@ import {
   documentTextOutline,
   linkOutline,
   optionsOutline,
+  lockClosedOutline,
+  peopleOutline,
+  personOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
@@ -118,7 +126,9 @@ import { addIcons } from "ionicons";
     TextInputComponent,
     TextAreaComponent,
     AlertModalComponent,
+    LoadErrorComponent,
     NullStateComponent,
+    InfoBlockComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -144,12 +154,15 @@ export class EditRecipePage {
   private navCtrl = inject(NavController);
   private alertCtrl = inject(AlertController);
   private popoverCtrl = inject(PopoverController);
+  private toastCtrl = inject(ToastController);
   private serverActionsService = inject(ServerActionsService);
   private mlService = inject(MlService);
   private thirdPartyAiConsentService = inject(ThirdPartyAiConsentService);
   private pendingShareService = inject(PendingShareService);
   private unsavedChangesService = inject(UnsavedChangesService);
   private events = inject(EventService);
+  private websocketService = inject(WebsocketService);
+  private endedRecipeShareService = inject(EndedRecipeShareService);
   private loadingCtrl = inject(LoadingController);
   private imageService = inject(ImageService);
   private capabilitiesService = inject(CapabilitiesService);
@@ -159,6 +172,9 @@ export class EditRecipePage {
   multiImageUpload!: MultiImageUploadComponent;
 
   loading = false;
+  hasLoadFailed = false;
+  private isLeaving = false;
+  private isActive = false;
   saving = createBusyState();
   imageUploading = false;
   defaultBackHref: string = RouteMap.HomePage.getPath("main");
@@ -168,6 +184,11 @@ export class EditRecipePage {
   ]
     ? "nutrition"
     : null;
+
+  private meQuery = this.serverActionsService.users.getMeAsSignal({
+    401: () => {},
+  });
+  private me = this.meQuery.value;
 
   recipeId?: string;
   originalTitle?: string;
@@ -208,6 +229,9 @@ export class EditRecipePage {
       documentTextOutline,
       linkOutline,
       optionsOutline,
+      lockClosedOutline,
+      peopleOutline,
+      personOutline,
     });
     this.applyRouteParams();
     this.load();
@@ -234,8 +258,11 @@ export class EditRecipePage {
   }
 
   ionViewWillEnter() {
+    this.isActive = true;
     this.events.unsubscribe(EventName.ShareReceived, this.shareReceivedHandler);
     this.events.subscribe(EventName.ShareReceived, this.shareReceivedHandler);
+    this.websocketService.on("recipeshares:updated", this.onSharingUpdated);
+    this.websocketService.on("friendships:updated", this.onSharingUpdated);
 
     const snapshotRecipeId =
       this.route.snapshot.paramMap.get("recipeId") || "new";
@@ -247,18 +274,96 @@ export class EditRecipePage {
   }
 
   ionViewWillLeave() {
+    this.isActive = false;
     this.events.unsubscribe(EventName.ShareReceived, this.shareReceivedHandler);
+    this.websocketService.off("recipeshares:updated", this.onSharingUpdated);
+    this.websocketService.off("friendships:updated", this.onSharingUpdated);
+  }
+
+  private onSharingUpdated = async () => {
+    if (!this.recipeId || !this.fullRecipe || this.isOwner) return;
+
+    const response = await this.serverActionsService.recipes.getRecipe(
+      {
+        id: this.recipeId,
+      },
+      {
+        "*": () => {},
+      },
+    );
+    if (!response || !this.isActive) return;
+
+    if (response.accessLevel === "none") {
+      await this.leaveUnsharedRecipe(this.fullRecipe.user.name);
+      return;
+    }
+
+    const wouldHideUnsavedChanges =
+      response.accessLevel === "viewer" &&
+      this.canEditContent &&
+      this.unsavedChangesService.hasPendingChanges();
+    if (wouldHideUnsavedChanges) return;
+
+    this.fullRecipe = {
+      ...this.fullRecipe,
+      accessLevel: response.accessLevel,
+    };
+  };
+
+  private async leaveUnsharedRecipe(ownerName: string) {
+    if (this.isLeaving) return;
+    this.isLeaving = true;
+
+    if (this.canEditContent && this.unsavedChangesService.hasPendingChanges()) {
+      const { shouldSaveCopy } =
+        await this.endedRecipeShareService.presentAlertWithCopyOption(
+          ownerName,
+        );
+      if (shouldSaveCopy) {
+        const copyId = await this.createCopy();
+        if (copyId) {
+          this.navCtrl.navigateRoot(RouteMap.RecipePage.getPath(copyId), {
+            replaceUrl: true,
+          });
+        } else {
+          this.isLeaving = false;
+        }
+        return;
+      }
+
+      this.markAsClean();
+      this.navCtrl.navigateRoot(RouteMap.HomePage.getPath("main"), {
+        replaceUrl: true,
+      });
+      return;
+    }
+
+    this.markAsClean();
+    this.navCtrl.navigateRoot(RouteMap.HomePage.getPath("main"), {
+      replaceUrl: true,
+    });
+    await this.endedRecipeShareService.presentAlert(ownerName);
   }
 
   async load() {
     this.loading = !!this.recipeId;
+    this.hasLoadFailed = false;
 
     // Important that we load all in parallel so that user isn't left waiting for slow connections
-    await Promise.all([
+    const [recipeStatus, hasLoadedLabels] = await Promise.all([
       this._loadRecipe(),
       this._loadLabels(),
       this._loadLabelGroups(),
     ]);
+    if (recipeStatus === "unavailable") {
+      this.leaveUnavailableRecipe();
+      return;
+    }
+    if (recipeStatus === "failed" || (this.recipeId && !hasLoadedLabels)) {
+      this.loading = false;
+      this.hasLoadFailed = true;
+      return;
+    }
 
     const labelsById = this.labels.reduce(
       (acc, label) => {
@@ -281,33 +386,59 @@ export class EditRecipePage {
     this.loading = false;
   }
 
-  async _loadRecipe() {
-    if (this.recipeId) {
-      const response = await this.serverActionsService.recipes.getRecipe({
-        id: this.recipeId,
-      });
+  private async leaveUnavailableRecipe() {
+    this.navCtrl.navigateRoot(RouteMap.HomePage.getPath("main"), {
+      replaceUrl: true,
+    });
 
-      if (response) {
-        this.fullRecipe = response;
-        this.recipe = {
-          ...response,
-          ingredients: decodeBasicHtmlEntities(response.ingredients),
-          instructions: decodeBasicHtmlEntities(response.instructions),
-          notes: decodeBasicHtmlEntities(response.notes),
-        };
-        this.images = response.recipeImages
-          .sort((a, b) => a.order - b.order)
-          .map((el) => el.image);
-        this.originalTitle = response.title;
-      }
-    }
+    const message = await this.translate
+      .get("pages.recipeDetails.notFound")
+      .toPromise();
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 5000,
+    });
+    toast.present();
   }
 
-  async _loadLabels() {
+  async _loadRecipe(): Promise<"loaded" | "unavailable" | "failed"> {
+    if (!this.recipeId) return "loaded";
+
+    let isUnavailable = false;
+    const response = await this.serverActionsService.recipes.getRecipe(
+      {
+        id: this.recipeId,
+      },
+      {
+        404: () => {
+          isUnavailable = true;
+        },
+      },
+    );
+    if (isUnavailable || response?.accessLevel === "none") return "unavailable";
+    if (!response) return "failed";
+
+    this.fullRecipe = response;
+    this.recipe = {
+      ...response,
+      ingredients: decodeBasicHtmlEntities(response.ingredients),
+      instructions: decodeBasicHtmlEntities(response.instructions),
+      notes: decodeBasicHtmlEntities(response.notes),
+    };
+    this.images = response.recipeImages
+      .sort((a, b) => a.order - b.order)
+      .map((el) => el.image);
+    this.originalTitle = response.title;
+
+    return "loaded";
+  }
+
+  async _loadLabels(): Promise<boolean> {
     const labels = await this.serverActionsService.labels.getLabels();
-    if (labels) {
-      this.labels = labels.sort((a, b) => a.title.localeCompare(b.title));
-    }
+    if (!labels) return false;
+
+    this.labels = labels.sort((a, b) => a.title.localeCompare(b.title));
+    return true;
   }
 
   async _loadLabelGroups() {
@@ -916,7 +1047,7 @@ export class EditRecipePage {
     this.markAsDirty();
   }
 
-  async _create(title: string) {
+  async _create(title: string, linkedRecipeIds: string[]) {
     const response = await this.serverActionsService.recipes.createRecipe({
       title,
       description: this.recipe.description || "",
@@ -933,7 +1064,7 @@ export class EditRecipePage {
       imageIds: this.images.map((image) => image.id),
       labelIds: this.selectedLabels.map((label) => label.id),
       lastMadeAt: this.recipe.lastMadeAt || null,
-      linkedRecipeIds: this.selectedLinkedRecipes.map((recipe) => recipe.id),
+      linkedRecipeIds,
       nutritionServingSize: this.recipe.nutritionServingSize || null,
       nutritionCalories: this.toNutritionNumber(this.recipe.nutritionCalories),
       nutritionTotalFat: this.toNutritionNumber(this.recipe.nutritionTotalFat),
@@ -976,38 +1107,117 @@ export class EditRecipePage {
     return response;
   }
 
+  get isReady() {
+    return !this.loading && !this.hasLoadFailed;
+  }
+
   get canEditContent() {
     return this.fullRecipe?.accessLevel !== "viewer";
   }
 
-  private get isOwner() {
+  get isOwner() {
     return !this.fullRecipe || this.fullRecipe.accessLevel === "owner";
   }
 
-  private async presentChangedByOthersAlert() {
+  private async presentNotSavedAlert(messageKey: string) {
     const header = await this.translate
       .get("pages.editRecipe.changedElsewhere.header")
       .toPromise();
-    const message = await this.translate
-      .get("pages.editRecipe.changedElsewhere.message")
-      .toPromise();
+    const message = await this.translate.get(messageKey).toPromise();
     const okay = await this.translate.get("generic.okay").toPromise();
+    const saveAsCopy = await this.translate
+      .get("pages.editRecipe.saveAsCopy")
+      .toPromise();
 
     const alert = await this.alertCtrl.create({
       header,
       message,
-      buttons: [{ text: okay }],
+      buttons: [
+        { text: okay, role: "cancel" },
+        {
+          text: saveAsCopy,
+          handler: () => {
+            this.saveAsCopy();
+          },
+        },
+      ],
     });
     alert.present();
   }
 
-  private _updatePersonalDetails(id: string) {
-    return this.serverActionsService.recipes.updateRecipe({
-      id,
-      rating: this.recipe.rating || null,
-      lastMadeAt: this.recipe.lastMadeAt || null,
-      labelIds: this.selectedLabels.map((label) => label.id),
+  private async saveAsCopy() {
+    const copyId = await this.createCopy();
+    if (!copyId) return;
+
+    this.navCtrl.navigateForward(RouteMap.RecipePage.getPath(copyId), {
+      replaceUrl: true,
     });
+  }
+
+  private async createCopy(): Promise<string | undefined> {
+    const title = this.recipe.title;
+    if (!title) return;
+
+    const linkedRecipeIds = this.selectedLinkedRecipes
+      .filter((recipe) => recipe.userId === this.me()?.id)
+      .map((recipe) => recipe.id);
+    const response = await this.saving.run(async () => {
+      const uniqueTitle =
+        await this.serverActionsService.recipes.getUniqueRecipeTitle({ title });
+      if (!uniqueTitle) return;
+
+      return this._create(uniqueTitle, linkedRecipeIds);
+    });
+    if (!response) return;
+
+    this.markAsClean();
+
+    const message = await this.translate
+      .get("pages.recipeDetails.cloned")
+      .toPromise();
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 5000,
+    });
+    toast.present();
+
+    return response.id;
+  }
+
+  private getSharedRecipeErrorHandlers(): ErrorHandlers {
+    const ownerName = this.fullRecipe?.user.name;
+    if (this.isOwner || !ownerName) return {};
+
+    return {
+      403: () => this.presentNotSavedAlert("pages.editRecipe.viewOnly.message"),
+      404: () => this.leaveUnsharedRecipe(ownerName),
+    };
+  }
+
+  private _updatePersonalDetails(id: string) {
+    return this.serverActionsService.recipes.updateRecipe(
+      {
+        id,
+        rating: this.recipe.rating || null,
+        lastMadeAt: this.recipe.lastMadeAt || null,
+        labelIds: this.selectedLabels.map((label) => label.id),
+      },
+      this.getSharedRecipeErrorHandlers(),
+    );
+  }
+
+  private getChangedLinkedRecipeIds(): string[] | undefined {
+    const linkedRecipeIds = this.selectedLinkedRecipes.map(
+      (recipe) => recipe.id,
+    );
+    const originalIds = new Set(
+      this.fullRecipe?.recipeLinks.map((link) => link.linkedRecipe.id),
+    );
+    const isUnchanged =
+      linkedRecipeIds.length === originalIds.size &&
+      linkedRecipeIds.every((id) => originalIds.has(id));
+
+    return isUnchanged ? undefined : linkedRecipeIds;
   }
 
   async _update(id: string, title: string) {
@@ -1032,7 +1242,7 @@ export class EditRecipePage {
         imageIds: this.images.map((image) => image.id),
         labelIds: this.selectedLabels.map((label) => label.id),
         lastMadeAt: this.recipe.lastMadeAt || null,
-        linkedRecipeIds: this.selectedLinkedRecipes.map((recipe) => recipe.id),
+        linkedRecipeIds: this.getChangedLinkedRecipeIds(),
         nutritionServingSize: this.recipe.nutritionServingSize || null,
         nutritionCalories: this.toNutritionNumber(
           this.recipe.nutritionCalories,
@@ -1080,7 +1290,11 @@ export class EditRecipePage {
         nutritionOtherDetails: this.recipe.nutritionOtherDetails || null,
       },
       {
-        409: () => this.presentChangedByOthersAlert(),
+        ...this.getSharedRecipeErrorHandlers(),
+        409: () =>
+          this.presentNotSavedAlert(
+            "pages.editRecipe.changedElsewhere.message",
+          ),
       },
     );
 
@@ -1093,7 +1307,12 @@ export class EditRecipePage {
 
     const recipeId = this.recipe.id;
     const response = await this.saving.run(() =>
-      recipeId ? this._update(recipeId, title) : this._create(title),
+      recipeId
+        ? this._update(recipeId, title)
+        : this._create(
+            title,
+            this.selectedLinkedRecipes.map((recipe) => recipe.id),
+          ),
     );
     if (!response) return;
 

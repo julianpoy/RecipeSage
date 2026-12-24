@@ -1,12 +1,14 @@
 import { prisma } from "@recipesage/prisma";
 import {
   friendshipFactory,
+  recipeFactory,
   recipeShareFactory,
 } from "@recipesage/util/server/general";
 import {
   createLegacyRecipe,
   enableProfileForUser,
   legacyRecipeDate,
+  shareWithFriend,
   test,
 } from "../../testutils";
 
@@ -38,6 +40,30 @@ describe("getSyncRecipesManifestV1", () => {
           [friendRecipe.id, legacyRecipeDate.getTime()],
         ]),
       );
+    });
+
+    test("does not return the inbox of friends", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      await shareWithFriend({
+        ownerUserId: user2.id,
+        recipientUserId: user.id,
+      });
+      const [ownInboxRecipe] = await Promise.all(
+        [user.id, user2.id].map((userId) =>
+          prisma.recipe.create({
+            data: { ...recipeFactory(userId), folder: "inbox" },
+          }),
+        ),
+      );
+
+      const manifest = await trpc.recipes.getSyncRecipesManifestV1();
+
+      expect(manifest.map(([recipeId]) => recipeId)).toEqual([
+        ownInboxRecipe.id,
+      ]);
     });
 
     test("does not return recipes of users who are not friends", async ({

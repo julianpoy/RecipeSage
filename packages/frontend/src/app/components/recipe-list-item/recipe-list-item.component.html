@@ -2,6 +2,7 @@
   class="recipe-item"
   [class.list]="viewType === 'list'"
   [class.compact]="viewType === 'compact'"
+  [class.has-owner]="ownerName"
   [ngClass]="{ selected: selected, 'no-image': !showImage }"
   role="button"
   tabindex="0"
@@ -70,12 +71,8 @@
       }
     </div>
   </div>
-  @if (badgeHandle) {
-    <ion-badge>&commat;{{ badgeHandle }}</ion-badge>
-  } @else if (fromSharedCollection) {
-    <ion-badge>
-      {{ "pages.home.recipe.fromSharedCollection" | translate }}
-    </ion-badge>
+  @if (ownerName) {
+    <ion-badge dir="auto">{{ ownerName }}</ion-badge>
   }
   @if (selected) {
     <ion-badge>{{ "pages.home.recipe.selected" | translate }}</ion-badge>

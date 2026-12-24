@@ -347,7 +347,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       {
         title: "Update recipe",
         description:
-          "Changes fields of one of the user's recipes, or of a recipe that a friend lets the user edit. Labels, rating and last made date are personal to the user. Only the owner can change the folder. Only the fields you pass are changed. Passing labels replaces all labels on the recipe. Passing linkedRecipeIds replaces all linked recipes. Use imageIds to remove or reorder the current images, and addImageUrls to add new images after them.",
+          "Changes fields of one of the user's recipes, or of a recipe that a friend shares with the user. The accessLevel from get_recipe says what the user can change: the owner everything, an editor everything except the folder, a viewer only their own labels, rating and last made date. Labels, rating and last made date are personal to each user. Only the fields you pass are changed. Passing labels replaces all labels on the recipe. Passing linkedRecipeIds replaces all linked recipes. Use imageIds to remove or reorder the current images, and addImageUrls to add new images after them.",
         inputSchema: z.object({
           id: z.uuid().describe("The recipe ID"),
           title: z
@@ -376,15 +376,32 @@ export const registerRecipeTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
-          const existing = await trpc.recipes.getRecipe({
-            id: args.id,
-          });
-          if (
-            existing.accessLevel !== "owner" &&
-            existing.accessLevel !== "editor"
-          ) {
+          const {
+            id,
+            labels,
+            rating,
+            lastMadeAt,
+            imageIds,
+            addImageUrls,
+            nutrition,
+            ...content
+          } = args;
+
+          const existing = await trpc.recipes.getRecipe({ id });
+          if (existing.accessLevel === "none") {
             throw new McpToolError(
-              "You can only change your own recipes and recipes that a friend lets you edit",
+              "You can only change your own recipes and recipes that a friend shares with you",
+            );
+          }
+          const hasContentChange = Object.values({
+            ...content,
+            imageIds,
+            addImageUrls,
+            nutrition,
+          }).some((value) => value !== undefined);
+          if (existing.accessLevel === "viewer" && hasContentChange) {
+            throw new McpToolError(
+              "You can only change your own labels, rating and last made date on this recipe",
             );
           }
 
@@ -392,7 +409,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
             .sort((a, b) => a.order - b.order)
             .map((recipeImage) => recipeImage.image.id);
 
-          const keptImageIds = args.imageIds ?? existingImageIds;
+          const keptImageIds = imageIds ?? existingImageIds;
           const unknownImageIds = keptImageIds.filter(
             (imageId) => !existingImageIds.includes(imageId),
           );
@@ -402,47 +419,33 @@ export const registerRecipeTools = (context: McpToolContext) => {
             );
           }
 
-          const labelIds = args.labels
-            ? await getOrCreateLabelIdsByTitle(trpc, args.labels)
-            : existing.recipeLabels.map((recipeLabel) => recipeLabel.label.id);
-
           const {
             imageIds: addedImageIds,
             failedImageUrls,
             skippedImageUrls,
           } = await createRecipeImagesFromUrls(
             trpc,
-            args.addImageUrls ?? [],
+            addImageUrls ?? [],
             keptImageIds.length,
           );
 
           await trpc.recipes.updateRecipe({
-            id: existing.id,
-            title: args.title ?? existing.title,
-            description: args.description ?? existing.description,
-            yield: args.yield ?? existing.yield,
-            activeTime: args.activeTime ?? existing.activeTime,
-            totalTime: args.totalTime ?? existing.totalTime,
-            source: args.source ?? existing.source,
-            url: args.url ?? existing.url,
-            notes: args.notes ?? existing.notes,
-            ingredients: args.ingredients ?? existing.ingredients,
-            instructions: args.instructions ?? existing.instructions,
-            rating: args.rating === undefined ? existing.rating : args.rating,
-            lastMadeAt:
-              args.lastMadeAt === undefined
-                ? existing.lastMadeAt
-                : args.lastMadeAt,
-            folder: args.folder,
-            labelIds,
-            imageIds: [...keptImageIds, ...addedImageIds],
-            linkedRecipeIds: args.linkedRecipeIds,
-            ...toRecipeNutritionFields(args.nutrition),
+            ...content,
+            id,
+            rating,
+            lastMadeAt,
+            labelIds: labels
+              ? await getOrCreateLabelIdsByTitle(trpc, labels)
+              : undefined,
+            imageIds:
+              imageIds || addImageUrls
+                ? [...keptImageIds, ...addedImageIds]
+                : undefined,
+            ...toRecipeNutritionFields(nutrition),
+            expectedUpdatedAt: existing.updatedAt.toISOString(),
           });
 
-          const recipe = await trpc.recipes.getRecipe({
-            id: existing.id,
-          });
+          const recipe = await trpc.recipes.getRecipe({ id });
 
           return {
             recipe: formatRecipe(recipe, userId),

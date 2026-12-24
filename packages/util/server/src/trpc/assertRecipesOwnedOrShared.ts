@@ -1,31 +1,23 @@
-import { prisma, Prisma } from "@recipesage/prisma";
+import { PrismaTransactionClient } from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
-import { getSharedRecipeIds } from "../db/getSharedRecipeIds";
+import { lockRecipesAndGetAccess } from "../db/lockRecipesAndGetAccess";
 
 export const assertRecipesOwnedOrShared = async (
   recipeIds: string[],
   userId: string,
-  tx: Prisma.TransactionClient = prisma,
+  tx: PrismaTransactionClient,
 ) => {
   if (!recipeIds.length) return;
 
-  const ownedRecipes = await tx.recipe.findMany({
-    where: {
-      id: {
-        in: recipeIds,
-      },
+  const accessLevelsById = await lockRecipesAndGetAccess(
+    {
       userId,
+      recipeIds,
     },
-    select: {
-      id: true,
-    },
-  });
-  const ownedRecipeIds = new Set(ownedRecipes.map((recipe) => recipe.id));
+    tx,
+  );
 
-  const otherRecipeIds = recipeIds.filter((id) => !ownedRecipeIds.has(id));
-  const sharedRecipeIds = await getSharedRecipeIds(userId, otherRecipeIds, tx);
-
-  if (otherRecipeIds.some((id) => !sharedRecipeIds.has(id))) {
+  if (recipeIds.some((recipeId) => !accessLevelsById.has(recipeId))) {
     throw new TRPCError({
       code: "NOT_FOUND",
       message: "One or more recipes could not be found",

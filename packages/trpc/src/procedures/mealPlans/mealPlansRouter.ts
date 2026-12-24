@@ -12,6 +12,7 @@ import { getMealPlanItemsByDateRange } from "./getMealPlanItemsByDateRange";
 import { getMealPlans } from "./getMealPlans";
 import { getMealPlansWithItems } from "./getMealPlansWithItems";
 import { updateMealPlan } from "./updateMealPlan";
+import { updateMealPlanCollaborators } from "./updateMealPlanCollaborators";
 import { updateMealPlanItem } from "./updateMealPlanItem";
 import { updateMealPlanItems } from "./updateMealPlanItems";
 import { upsertMealPlanItems } from "./upsertMealPlanItems";
@@ -30,6 +31,7 @@ export const mealPlansRouter = router({
   getMealPlans,
   getMealPlansWithItems,
   updateMealPlan,
+  updateMealPlanCollaborators,
   updateMealPlanItem,
   updateMealPlanItems,
   upsertMealPlanItems,

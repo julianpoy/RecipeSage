@@ -1,6 +1,7 @@
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import {
+  getPersonalDataConstraints,
   getRecipeConstraintsWhere,
   getRecipeIdsByLastMadeAt,
   getFriendshipIds,
@@ -77,11 +78,16 @@ export const getRecipes = publicProcedure
       }
     }
 
-    const personalDataUserId = input.userIds ? undefined : ctx.session?.userId;
+    const { personalDataUserId, useOwnerLabels } =
+      await getPersonalDataConstraints({
+        viewerUserId: ctx.session?.userId,
+        requestedUserIds: input.userIds,
+      });
     const constraints = {
       sessionUserId: ctx.session?.userId,
       userIds,
       personalDataUserId,
+      useOwnerLabels,
       friendIds,
       folder: input.folder,
       recipeIds: input.recipeIds,
@@ -97,7 +103,7 @@ export const getRecipes = publicProcedure
 
     if (
       personalDataUserId &&
-      input.includeAllFriends &&
+      (input.includeAllFriends || input.userIds) &&
       input.orderBy === "lastMadeAt"
     ) {
       const [totalCount, recipeIds] = await Promise.all([
@@ -128,6 +134,7 @@ export const getRecipes = publicProcedure
               .filter((recipe) => recipe !== undefined),
           ),
           personalDataUserId,
+          { useOwnerLabels },
         ),
         totalCount,
       };
@@ -157,6 +164,7 @@ export const getRecipes = publicProcedure
         ? await personalizeRecipeSummaryLites(
             recipeSummaryLites,
             personalDataUserId,
+            { useOwnerLabels },
           )
         : recipeSummaryLites,
       totalCount,

@@ -160,6 +160,13 @@
                       </span>
                     }
                   </p>
+                  @if (sharedWithNamesByLabelId[label.id]; as names) {
+                    <p>
+                      {{
+                        "pages.labels.label.sharedWith" | translate: { names }
+                      }}
+                    </p>
+                  }
                 </ion-label>
                 <ion-button
                   slot="end"

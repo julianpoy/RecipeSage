@@ -233,9 +233,11 @@ ion-icon.section-icon + ion-label.section-title p {
   font-weight: 600;
 }
 
-.grouped-content {
+ion-content.grouped-content:is(.md, .ios) {
   --background: var(--rs-grouped-background-color);
+}
 
+.grouped-content {
   ion-list.list-inset
     > :is(ion-item-group, ion-reorder-group, ion-radio-group) {
     --ion-item-background: var(--rs-grouped-item-background-color);
@@ -272,6 +274,10 @@ ion-icon.section-icon + ion-label.section-title p {
   &.ion-padding ion-list.list-inset,
   .ion-padding ion-list.list-inset {
     margin-inline: 0;
+  }
+
+  ion-list.list-inset.manage-summary {
+    margin-bottom: 0;
   }
 
   ion-label a {

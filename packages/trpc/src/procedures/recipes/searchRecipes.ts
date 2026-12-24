@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
   getFriendshipIds,
+  getPersonalDataConstraints,
   personalizeRecipeSummaryLites,
 } from "@recipesage/util/server/db";
 import { sortRecipeImages } from "@recipesage/util/server/general";
@@ -63,13 +64,18 @@ export const searchRecipes = publicProcedure
       userIds.push(...friendships.friends);
     }
 
-    const personalDataUserId = input.userIds ? undefined : ctx.session?.userId;
+    const { personalDataUserId, useOwnerLabels } =
+      await getPersonalDataConstraints({
+        viewerUserId: ctx.session?.userId,
+        requestedUserIds: input.userIds,
+      });
 
     const rankedIds = await searchRecipeIds({
       constraints: {
         sessionUserId: ctx.session?.userId,
         userIds,
         personalDataUserId,
+        useOwnerLabels,
         friendIds,
         folder: input.folder,
         labels: input.labels,
@@ -95,7 +101,7 @@ export const searchRecipes = publicProcedure
       ? await personalizeRecipeSummaryLites(
           recipeSummaryLites,
           personalDataUserId,
-          prismaReplica,
+          { tx: prismaReplica, useOwnerLabels },
         )
       : recipeSummaryLites;
     const recipesById = new Map(

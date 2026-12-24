@@ -8,12 +8,13 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   getFriendshipIds,
-  removeLostRecipeAccess,
+  getRecipesOfSharesWhere,
+  lockRecipes,
+  lockRecipeShares,
+  lockUsers,
+  markRecipesVisibleToUserForResync,
 } from "@recipesage/util/server/db";
-import {
-  WSBroadcastEventType,
-  broadcastWSEventIgnoringErrors,
-} from "@recipesage/util/server/general";
+import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 
 const shareTargetSchema = z.discriminatedUnion("type", [
   z.object({
@@ -29,45 +30,54 @@ const shareTargetSchema = z.discriminatedUnion("type", [
   }),
 ]);
 
-const assertTargetOwned = async (
-  target: z.infer<typeof shareTargetSchema>,
+type ShareTarget = z.infer<typeof shareTargetSchema>;
+
+const getTargetColumns = (target: ShareTarget) => ({
+  type: target.type,
+  recipeId: target.type === RecipeShareType.RECIPE ? target.recipeId : null,
+  labelId: target.type === RecipeShareType.LABEL ? target.labelId : null,
+});
+
+type TargetColumns = ReturnType<typeof getTargetColumns>;
+
+const getTargetKey = (target: TargetColumns) =>
+  target.recipeId ?? target.labelId ?? target.type;
+
+const assertTargetsOwned = async (
+  targets: TargetColumns[],
   userId: string,
   tx: PrismaTransactionClient,
 ) => {
-  if (target.type === RecipeShareType.LABEL) {
-    const label = await tx.label.findUnique({
-      where: {
-        id: target.labelId,
-        userId,
+  const labelIds = targets.flatMap((target) => target.labelId ?? []);
+  const ownedLabelCount = await tx.label.count({
+    where: {
+      id: {
+        in: labelIds,
       },
-      select: {
-        id: true,
-      },
+      userId,
+    },
+  });
+  if (ownedLabelCount !== labelIds.length) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Label not found",
     });
-    if (!label) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "Label not found",
-      });
-    }
   }
 
-  if (target.type === RecipeShareType.RECIPE) {
-    const recipe = await tx.recipe.findUnique({
-      where: {
-        id: target.recipeId,
-        userId,
+  const recipeIds = targets.flatMap((target) => target.recipeId ?? []);
+  const ownedRecipeCount = await tx.recipe.count({
+    where: {
+      id: {
+        in: recipeIds,
       },
-      select: {
-        id: true,
-      },
+      userId,
+    },
+  });
+  if (ownedRecipeCount !== recipeIds.length) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Recipe not found",
     });
-    if (!recipe) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "Recipe not found",
-      });
-    }
   }
 };
 
@@ -78,121 +88,153 @@ export const saveRecipeShares = authenticatedProcedure
       path: "/recipeShares/saveRecipeShares",
       tags: ["recipeShares"],
       summary:
-        "Set which friends can view or edit a recipe, a label, or all of the caller's recipes",
+        "Share recipes, labels, or all of the caller's recipes with friends, or change whether friends can edit them",
       protect: true,
     },
   })
   .input(
     z.object({
-      target: shareTargetSchema,
-      recipients: z
-        .array(
-          z.object({
-            userId: z.uuid(),
-            accessLevel: z.enum(["none", "viewer", "editor"]),
-          }),
-        )
-        .min(1),
+      recipientUserIds: z
+        .array(z.uuid())
+        .min(1)
+        .max(500)
+        .describe(
+          "Friends of the caller, or users who did not accept the caller's friend request yet. Those users get access when they accept.",
+        ),
+      targets: z.array(shareTargetSchema).min(1).max(500),
+      canEdit: z.boolean(),
+      keepEditAccess: z
+        .boolean()
+        .default(false)
+        .describe(
+          "Leave shares that already allow editing as they are when canEdit is false",
+        ),
     }),
   )
   .output(z.string())
   .mutation(async ({ ctx, input }): Promise<string> => {
-    const { target, recipients } = input;
+    const { canEdit, keepEditAccess } = input;
     const ownerUserId = ctx.session.userId;
+    const recipientUserIds = [...new Set(input.recipientUserIds)];
 
-    const accessLevelByUserId = new Map(
-      recipients.map((recipient) => [recipient.userId, recipient.accessLevel]),
+    const allTargets = input.targets.map(getTargetColumns);
+    const allRecipesTarget = allTargets.find(
+      (target) => target.type === RecipeShareType.ALL_RECIPES,
     );
-    const userIdsWithAccessLevel = (
-      accessLevel: (typeof recipients)[number]["accessLevel"],
-    ) =>
-      [...accessLevelByUserId]
-        .filter(([, level]) => level === accessLevel)
-        .map(([userId]) => userId);
-    const removedUserIds = userIdsWithAccessLevel("none");
-
-    const targetColumns = {
-      type: target.type,
-      recipeId: target.type === RecipeShareType.RECIPE ? target.recipeId : null,
-      labelId: target.type === RecipeShareType.LABEL ? target.labelId : null,
-    };
+    const targets = allRecipesTarget
+      ? [allRecipesTarget]
+      : [
+          ...new Map(
+            allTargets.map((target) => [getTargetKey(target), target]),
+          ).values(),
+        ];
 
     await prisma.$transaction(
       async (tx) => {
-        await tx.$executeRaw`SELECT 1 FROM "Friendships" WHERE "userId" = ${ownerUserId}::uuid OR "friendId" = ${ownerUserId}::uuid FOR SHARE`;
+        await lockUsers([ownerUserId], tx);
+        await assertTargetsOwned(targets, ownerUserId, tx);
 
-        await assertTargetOwned(target, ownerUserId, tx);
-
-        const { friends } = await getFriendshipIds(ownerUserId, tx);
-        const friendIds = new Set(friends);
-
-        for (const accessLevel of ["viewer", "editor"] as const) {
-          const recipientUserIds = userIdsWithAccessLevel(accessLevel);
-          if (recipientUserIds.some((userId) => !friendIds.has(userId))) {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message: "You can only share recipes with your friends",
-            });
-          }
-
-          const existingShares = await tx.recipeShare.findMany({
-            where: {
-              ...targetColumns,
-              ownerUserId,
-              recipientUserId: {
-                in: recipientUserIds,
-              },
-            },
-            select: {
-              recipientUserId: true,
-            },
+        const { friends, outgoingRequests } = await getFriendshipIds(
+          ownerUserId,
+          tx,
+        );
+        const allowedUserIds = new Set([...friends, ...outgoingRequests]);
+        if (recipientUserIds.some((userId) => !allowedUserIds.has(userId))) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "You can only share recipes with your friends",
           });
-          const existingRecipientUserIds = new Set(
-            existingShares.map((recipeShare) => recipeShare.recipientUserId),
+        }
+
+        await lockRecipes(
+          {
+            userId: ownerUserId,
+            ...getRecipesOfSharesWhere(targets),
+          },
+          tx,
+        );
+        const existingSharesWhere = {
+          ownerUserId,
+          recipientUserId: {
+            in: recipientUserIds,
+          },
+        };
+        await lockRecipeShares(existingSharesWhere, "update", tx);
+        const existingShares = await tx.recipeShare.findMany({
+          where: existingSharesWhere,
+        });
+
+        for (const recipientUserId of recipientUserIds) {
+          const sharesByKey = new Map(
+            existingShares
+              .filter((share) => share.recipientUserId === recipientUserId)
+              .map((share) => [getTargetKey(share), share]),
           );
 
-          const canEdit = accessLevel === "editor";
-          await tx.recipeShare.updateMany({
-            where: {
-              ...targetColumns,
+          const allRecipesShare = sharesByKey.get(RecipeShareType.ALL_RECIPES);
+          const isCoveredByAllRecipes =
+            !allRecipesTarget &&
+            !!allRecipesShare &&
+            (allRecipesShare.canEdit || !canEdit);
+          const changedTargets = targets.filter((target) => {
+            const share = sharesByKey.get(getTargetKey(target));
+            if (share?.canEdit && !canEdit && keepEditAccess) return false;
+            return isCoveredByAllRecipes ? !!share : share?.canEdit !== canEdit;
+          });
+          if (!changedTargets.length && !allRecipesTarget) continue;
+
+          await markRecipesVisibleToUserForResync(
+            {
               ownerUserId,
-              recipientUserId: {
-                in: recipientUserIds,
-              },
+              userId: recipientUserId,
+              recipesWhere: getRecipesOfSharesWhere(changedTargets),
             },
+            tx,
+          );
+
+          const changedSharesWhere = {
+            id: {
+              in: changedTargets.flatMap(
+                (target) => sharesByKey.get(getTargetKey(target))?.id ?? [],
+              ),
+            },
+          };
+          if (isCoveredByAllRecipes) {
+            await tx.recipeShare.deleteMany({
+              where: changedSharesWhere,
+            });
+            continue;
+          }
+
+          await tx.recipeShare.updateMany({
+            where: changedSharesWhere,
             data: {
               canEdit,
             },
           });
           await tx.recipeShare.createMany({
-            data: recipientUserIds
-              .filter((userId) => !existingRecipientUserIds.has(userId))
-              .map((recipientUserId) => ({
-                ...targetColumns,
+            data: changedTargets
+              .filter((target) => !sharesByKey.has(getTargetKey(target)))
+              .map((target) => ({
+                ...target,
                 ownerUserId,
                 recipientUserId,
                 canEdit,
               })),
           });
-        }
 
-        const { count: removedCount } = await tx.recipeShare.deleteMany({
-          where: {
-            ...targetColumns,
-            ownerUserId,
-            recipientUserId: {
-              in: removedUserIds,
-            },
-          },
-        });
-        if (removedCount) {
-          await removeLostRecipeAccess(
-            {
-              ownerUserId,
-              recipientUserIds: removedUserIds,
-            },
-            tx,
-          );
+          if (allRecipesTarget) {
+            await tx.recipeShare.deleteMany({
+              where: {
+                ownerUserId,
+                recipientUserId,
+                type: {
+                  not: RecipeShareType.ALL_RECIPES,
+                },
+                canEdit: canEdit ? undefined : false,
+              },
+            });
+          }
         }
       },
       {
@@ -200,13 +242,12 @@ export const saveRecipeShares = authenticatedProcedure
       },
     );
 
-    for (const subscriberId of [ownerUserId, ...accessLevelByUserId.keys()]) {
-      broadcastWSEventIgnoringErrors(
-        subscriberId,
-        WSBroadcastEventType.RecipeSharesUpdated,
-        {},
-      );
-    }
+    broadcastRecipeSharesUpdated(
+      recipientUserIds.map((recipientUserId) => ({
+        ownerUserId,
+        recipientUserId,
+      })),
+    );
 
     return "Saved";
   });

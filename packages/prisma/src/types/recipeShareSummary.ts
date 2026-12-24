@@ -26,6 +26,7 @@ export const recipeShareSummary = {
           orderBy: {
             order: "asc",
           },
+          take: 1,
         },
       },
     },

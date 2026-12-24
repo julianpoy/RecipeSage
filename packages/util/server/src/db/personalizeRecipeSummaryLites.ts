@@ -9,8 +9,13 @@ import { getRecipePersonalDetailsById } from "./getRecipePersonalDetailsById";
 export const personalizeRecipeSummaryLites = async (
   recipes: RecipeSummaryLite[],
   userId: string,
-  tx: Prisma.TransactionClient = prisma,
+  options: {
+    tx?: Prisma.TransactionClient;
+    useOwnerLabels?: boolean;
+  } = {},
 ): Promise<RecipeSummaryLite[]> => {
+  const { tx = prisma, useOwnerLabels } = options;
+
   const recipeIds = recipes
     .filter((recipe) => recipe.userId !== userId)
     .map((recipe) => recipe.id);
@@ -42,9 +47,11 @@ export const personalizeRecipeSummaryLites = async (
       ...recipe,
       rating: personalDetails?.rating ?? null,
       lastMadeAt: personalDetails?.lastMadeAt ?? null,
-      recipeLabels: personalRecipeLabels.filter(
-        (recipeLabel) => recipeLabel.recipeId === recipe.id,
-      ),
+      recipeLabels: useOwnerLabels
+        ? recipe.recipeLabels
+        : personalRecipeLabels.filter(
+            (recipeLabel) => recipeLabel.recipeId === recipe.id,
+          ),
     };
   });
 };

@@ -20,6 +20,8 @@ import { linkifyHtml } from "../../../utils/linkify";
 import { CookingToolbarService } from "../../../services/cooking-toolbar.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { EventName, EventService } from "../../../services/event.service";
+import { WebsocketService } from "../../../services/websocket.service";
+import { EndedRecipeShareService } from "../../../services/ended-recipe-share.service";
 import { WakeLockService } from "../../../services/wakelock.service";
 import { FullscreenService } from "../../../services/fullscreen.service";
 import { PreferencesService } from "../../../services/preferences.service";
@@ -49,7 +51,10 @@ import {
   type RecipeDetailsPopoverActionTypes,
   type RecipeDetailsPopoverStayOpenAction,
 } from "../recipe-details-popover/recipe-details-popover.page";
-import { ShareModalPage } from "../../share-modal/share-modal.page";
+import {
+  ShareModalPage,
+  type ShareMethod,
+} from "../../share-modal/share-modal.page";
 import { AuthPage } from "../../auth/auth.page";
 import { ImageViewerComponent } from "../../../modals/image-viewer/image-viewer.component";
 import {
@@ -59,10 +64,13 @@ import {
 import { System } from "@recipesage/unitz-ts";
 import type { RecipeSummary, RecipeSummaryLite } from "@recipesage/prisma";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
+import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { Title } from "@angular/platform-browser";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyState } from "../../../utils/createBusyState";
+import { formatNameList } from "../../../utils/formatNameList";
+import { getPersonPath } from "../../../utils/getPersonPath";
 import { RatingComponent } from "../../../components/rating/rating.component";
 import { IngredientsInstructionsLayoutComponent } from "../../../components/ingredients-instructions-layout/ingredients-instructions-layout.component";
 import { RecipeNutritionComponent } from "../../../components/recipe-nutrition/recipe-nutrition.component";
@@ -99,6 +107,7 @@ import {
   linkOutline,
   listOutline,
   optionsOutline,
+  peopleOutline,
   pinOutline,
   pricetagOutline,
   printOutline,
@@ -159,6 +168,8 @@ export class RecipePage implements OnDestroy {
   private serverActionsService = inject(ServerActionsService);
   private titleService = inject(Title);
   private events = inject(EventService);
+  private websocketService = inject(WebsocketService);
+  private endedRecipeShareService = inject(EndedRecipeShareService);
   timerService = inject(TimerService);
 
   defaultBackHref: string = RouteMap.HomePage.getPath("main");
@@ -190,6 +201,9 @@ export class RecipePage implements OnDestroy {
   recipeStatus = this.recipeQuery.status;
   recipe: RouterOutputs["recipes"]["getRecipe"] | null = null;
   private isActive = false;
+  private isLeaving = false;
+  private wasSharedWithMe = false;
+  sharedWithNames = "";
   deleting = createBusyState();
   cloning = createBusyState();
   movingToFolder = createBusyState();
@@ -230,6 +244,7 @@ export class RecipePage implements OnDestroy {
       linkOutline,
       listOutline,
       optionsOutline,
+      peopleOutline,
       pinOutline,
       pricetagOutline,
       printOutline,
@@ -246,11 +261,22 @@ export class RecipePage implements OnDestroy {
       this.processRecipe(recipe);
     });
     this.events.subscribe(EventName.RecipeUpdated, this.onRecipeUpdated);
+    this.websocketService.on("recipeshares:updated", this.onSharingUpdated);
+    this.websocketService.on("friendships:updated", this.onSharingUpdated);
   }
 
   ngOnDestroy() {
     this.events.unsubscribe(EventName.RecipeUpdated, this.onRecipeUpdated);
+    this.websocketService.off("recipeshares:updated", this.onSharingUpdated);
+    this.websocketService.off("friendships:updated", this.onSharingUpdated);
   }
+
+  private onSharingUpdated = () => {
+    if (!this.isActive) return;
+
+    this.recipeQuery.refresh();
+    this.loadSharedWithNames();
+  };
 
   private onRecipeUpdated = () => {
     if (this.isActive) {
@@ -294,10 +320,58 @@ export class RecipePage implements OnDestroy {
         }
       }),
       this._loadSimilarRecipes(),
+      this.loadSharedWithNames(),
     ]);
   }
 
+  private async loadSharedWithNames() {
+    if (!this.isLoggedIn) return;
+
+    const sharedWithNames = await this.fetchSharedWithNames({
+      "*": () => {},
+    });
+    if (sharedWithNames !== undefined) this.sharedWithNames = sharedWithNames;
+  }
+
+  private async fetchSharedWithNames(errorHandlers?: ErrorHandlers) {
+    const recipients =
+      await this.serverActionsService.recipeShares.getRecipeShareRecipients(
+        {
+          recipeId: this.recipeId,
+        },
+        errorHandlers,
+      );
+    if (!recipients) return undefined;
+
+    return formatNameList(
+      recipients
+        .filter((recipient) => !recipient.isWaiting)
+        .map((recipient) => recipient.user.name),
+      this.utilService.getCurrentLocale(),
+    );
+  }
+
+  private leaveUnsharedRecipe(ownerName: string) {
+    if (this.isLeaving) return;
+    this.isLeaving = true;
+
+    this.cookingToolbarService.unpinRecipe(this.recipeId);
+    this.navCtrl.navigateRoot(this.defaultBackHref, { replaceUrl: true });
+    this.endedRecipeShareService.presentAlert(ownerName);
+  }
+
   private processRecipe(recipe: RouterOutputs["recipes"]["getRecipe"]) {
+    if (this.wasSharedWithMe && recipe.accessLevel === "none") {
+      if (!this.isActive) {
+        this.recipe = null;
+        return;
+      }
+      this.leaveUnsharedRecipe(recipe.user.name);
+      return;
+    }
+    this.wasSharedWithMe =
+      recipe.accessLevel === "viewer" || recipe.accessLevel === "editor";
+
     this.recipe = recipe;
     this.linkedRecipes =
       "recipeLinks" in recipe
@@ -348,10 +422,21 @@ export class RecipePage implements OnDestroy {
     return !!this.recipe && this.recipe.userId === this.me()?.id;
   }
 
-  get hasOwnLabels() {
+  get isSharedWithMe() {
     return (
-      this.isOwner || (!!this.recipe && this.recipe.accessLevel !== "none")
+      this.recipe?.accessLevel === "viewer" ||
+      this.recipe?.accessLevel === "editor"
     );
+  }
+
+  get hasOwnLabels() {
+    return this.isOwner || this.isSharedWithMe;
+  }
+
+  openOwner() {
+    if (!this.recipe) return;
+
+    this.navCtrl.navigateForward(getPersonPath(this.recipe.user));
   }
 
   openLabel(labelTitle: string) {
@@ -454,8 +539,7 @@ export class RecipePage implements OnDestroy {
   private async runPopoverAction(action: RecipeDetailsPopoverStayOpenAction) {
     switch (action) {
       case "clone":
-        await this.cloneRecipe();
-        return;
+        return this.cloneRecipe();
       case "moveToMain":
         return this.moveToFolder("main");
       case "delete":
@@ -664,13 +748,24 @@ export class RecipePage implements OnDestroy {
     );
   }
 
-  async deleteRecipe() {
+  deleteRecipe() {
+    return this.deleting.run(() => this.confirmAndDeleteRecipe());
+  }
+
+  private async confirmAndDeleteRecipe() {
+    const names = await this.fetchSharedWithNames();
+    if (names === undefined) return;
+
     const header = await this.translate
       .get("pages.recipeDetails.delete.header")
       .toPromise();
-    const message = await this.translate
-      .get("pages.recipeDetails.delete.message")
-      .toPromise();
+    const message = names
+      ? await this.translate
+          .get("pages.recipeDetails.delete.messageShared", { names })
+          .toPromise()
+      : await this.translate
+          .get("pages.recipeDetails.delete.message")
+          .toPromise();
     const cancel = await this.translate.get("generic.cancel").toPromise();
     const del = await this.translate.get("generic.delete").toPromise();
 
@@ -701,12 +796,9 @@ export class RecipePage implements OnDestroy {
   private async _deleteRecipe() {
     if (!this.recipe) return;
 
-    const recipeId = this.recipe.id;
-    const response = await this.deleting.run(() =>
-      this.serverActionsService.recipes.deleteRecipe({
-        id: recipeId,
-      }),
-    );
+    const response = await this.serverActionsService.recipes.deleteRecipe({
+      id: this.recipe.id,
+    });
     if (!response) return;
 
     this.cookingToolbarService.unpinRecipe(this.recipe.id);
@@ -773,16 +865,20 @@ export class RecipePage implements OnDestroy {
     printRecipeModal.present();
   }
 
-  async shareRecipe() {
+  async shareRecipe(shareMethod: ShareMethod = "link") {
     const shareModal = await this.modalCtrl.create({
       component: ShareModalPage,
       componentProps: {
         recipe: this.recipe,
         scale: this.scale,
         unitSystem: this.unitSystem,
+        shareMethod,
       },
     });
-    shareModal.present();
+    await shareModal.present();
+    await shareModal.onDidDismiss();
+
+    this.loadSharedWithNames();
   }
 
   async moveToFolder(folderName: "main" | "inbox") {
@@ -804,10 +900,10 @@ export class RecipePage implements OnDestroy {
     if (!this.recipe) return;
 
     const recipe = this.recipe;
-    const labelIds =
-      recipe.userId === this.me()?.id
-        ? recipe.recipeLabels.map((recipeLabel) => recipeLabel.label.id)
-        : [];
+    const myUserId = this.me()?.id;
+    const labelIds = recipe.recipeLabels
+      .filter((recipeLabel) => recipeLabel.label.userId === myUserId)
+      .map((recipeLabel) => recipeLabel.label.id);
 
     const response = await this.cloning.run(() =>
       this.serverActionsService.recipes.createRecipe({
@@ -822,16 +918,23 @@ export class RecipePage implements OnDestroy {
         ingredients: decodeBasicHtmlEntities(recipe.ingredients),
         instructions: decodeBasicHtmlEntities(recipe.instructions),
         rating: recipe.rating || null,
-        folder: recipe.folder as "main" | "inbox",
+        folder: this.isOwner && recipe.folder === "inbox" ? "inbox" : "main",
         labelIds,
         imageIds: recipe.recipeImages.map((recipeImage) => recipeImage.imageId),
       }),
     );
-    if (!response) return false;
+    if (!response) return;
 
     this.navCtrl.navigateForward(RouteMap.RecipePage.getPath(response.id));
 
-    return true;
+    const message = await this.translate
+      .get("pages.recipeDetails.cloned")
+      .toPromise();
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 5000,
+    });
+    toast.present();
   }
 
   async goToAuth(cb?: () => any) {
@@ -852,19 +955,7 @@ export class RecipePage implements OnDestroy {
     this.goToAuth(() => {
       if (!this.isLoggedIn) return;
 
-      this.cloneRecipe().then(async (success) => {
-        if (!success) return;
-
-        const message = await this.translate
-          .get("pages.recipeDetails.cloned")
-          .toPromise();
-        (
-          await this.toastCtrl.create({
-            message,
-            duration: 5000,
-          })
-        ).present();
-      });
+      this.cloneRecipe();
     });
   }
 

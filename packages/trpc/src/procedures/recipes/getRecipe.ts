@@ -9,8 +9,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
   convertPrismaRecipeSummaryToRecipeSummary,
-  getAccessToRecipe,
-  personalizeRecipeSummaries,
+  getRecipeSummariesForViewer,
 } from "@recipesage/util/server/db";
 
 export const getRecipe = publicProcedure
@@ -48,18 +47,9 @@ export const getRecipe = publicProcedure
       });
     }
 
-    const recipeSummaryForOwner =
-      convertPrismaRecipeSummaryToRecipeSummary(recipe);
-    if (!ctx.session) return { ...recipeSummaryForOwner, accessLevel: "none" };
-
-    const accessLevel = await getAccessToRecipe(ctx.session.userId, recipe.id);
-    if (accessLevel === "none") {
-      return { ...recipeSummaryForOwner, accessLevel };
-    }
-
-    const [personalizedRecipe] = await personalizeRecipeSummaries(
-      [recipeSummaryForOwner],
-      ctx.session.userId,
+    const [recipeSummaryForViewer] = await getRecipeSummariesForViewer(
+      [convertPrismaRecipeSummaryToRecipeSummary(recipe)],
+      ctx.session?.userId,
     );
-    return { ...personalizedRecipe, accessLevel };
+    return recipeSummaryForViewer;
   });

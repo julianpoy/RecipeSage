@@ -1,11 +1,18 @@
 import { prisma } from "@recipesage/prisma";
-import { labelFactory, recipeFactory } from "@recipesage/util/server/general";
+import { lockRecipes } from "@recipesage/util/server/db";
+import {
+  labelFactory,
+  recipeFactory,
+  recipeShareFactory,
+} from "@recipesage/util/server/general";
 import {
   addPersonalRecipeData,
-  anonymousTrpc,
   countPersonalRecipeData,
   createActiveSubscription,
+  createLabelledRecipe,
   createLegacyRecipe,
+  createMealPlanItem,
+  getMealPlanItemRecipeId,
   legacyRecipeDate,
   shareWithFriend,
   test,
@@ -51,19 +58,12 @@ describe("shared recipes", () => {
         ids: [recipe.id],
       });
       expect(synced.rating).toEqual(2);
+      expect(synced.accessLevel).toEqual("viewer");
 
       const forOwner = await trpc.recipes.getRecipe({ id: recipe.id });
       expect(forOwner.accessLevel).toEqual("owner");
       expect(forOwner.rating).toEqual(5);
       expect(forOwner.recipeLabels.map((el) => el.label.id)).toEqual([
-        ownerLabel.id,
-      ]);
-
-      const forVisitor = await anonymousTrpc.recipes.getRecipe({
-        id: recipe.id,
-      });
-      expect(forVisitor.accessLevel).toEqual("none");
-      expect(forVisitor.recipeLabels.map((el) => el.label.id)).toEqual([
         ownerLabel.id,
       ]);
     });
@@ -102,6 +102,114 @@ describe("shared recipes", () => {
       expect(await trpc2.recipes.getSyncRecipesManifestV1()).toEqual([]);
 
       await prisma.user.delete({ where: { id: thirdPerson.id } });
+    });
+
+    test("does not show a friend's inbox in the caller's inbox", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const [, own] = await Promise.all(
+        [user.id, user2.id].map((userId) =>
+          prisma.recipe.create({
+            data: { ...recipeFactory(userId), title: "Inbox", folder: "inbox" },
+          }),
+        ),
+      );
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+      });
+      const folder = "inbox";
+
+      for (const orderBy of ["title", "lastMadeAt"] as const) {
+        const listed = await trpc2.recipes.getRecipes({
+          folder,
+          orderBy,
+          orderDirection: "asc",
+          offset: 0,
+          limit: 10,
+          includeAllFriends: true,
+        });
+        expect(listed.totalCount).toEqual(1);
+        expect(listed.recipes.map((recipe) => recipe.id)).toEqual([own.id]);
+      }
+      const searchTerm = "inbox";
+      const found = await trpc2.recipes.searchRecipes({
+        searchTerm,
+        folder,
+        includeAllFriends: true,
+      });
+      expect(found.recipes.map((recipe) => recipe.id)).toEqual([own.id]);
+      const foundOfOwner = await trpc2.recipes.searchRecipes({
+        searchTerm,
+        folder,
+        userIds: [user.id],
+      });
+      expect(foundOfOwner.recipes).toEqual([]);
+      expect(await trpc2.recipes.getRecipeCount({ folder })).toEqual({
+        count: 1,
+      });
+      expect(await trpc.recipes.getRecipeCount({ folder })).toEqual({
+        count: 1,
+      });
+    });
+
+    test("shows a friend's recipes with the caller's rating and the friend's labels", async ({
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const ownerLabel = await prisma.label.create({
+        data: labelFactory(user.id),
+      });
+      const [recipe] = await Promise.all(
+        ["first", "second"].map((title) =>
+          prisma.recipe.create({
+            data: {
+              ...recipeFactory(user.id),
+              title,
+              rating: 5,
+              recipeLabels: { create: { labelId: ownerLabel.id } },
+            },
+          }),
+        ),
+      );
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+      });
+      await addPersonalRecipeData(user2.id, recipe.id);
+
+      const list: Parameters<typeof trpc2.recipes.getRecipes>[0] = {
+        folder: "main",
+        userIds: [user.id],
+        orderBy: "title",
+        orderDirection: "asc",
+        offset: 0,
+        limit: 10,
+      };
+      const all = await trpc2.recipes.getRecipes(list);
+      expect(all.recipes.map((el) => el.rating)).toEqual([2, null]);
+      expect(
+        all.recipes.map((el) =>
+          el.recipeLabels.map(({ label }) => label.title),
+        ),
+      ).toEqual([[ownerLabel.title], [ownerLabel.title]]);
+
+      const rated = await trpc2.recipes.getRecipes({ ...list, ratings: [2] });
+      expect(rated.recipes.map((el) => el.id)).toEqual([recipe.id]);
+      const ratedByOwner = await trpc2.recipes.getRecipes({
+        ...list,
+        ratings: [5],
+      });
+      expect(ratedByOwner.totalCount).toEqual(0);
+      const labeled = await trpc2.recipes.getRecipes({
+        ...list,
+        labels: [ownerLabel.title],
+      });
+      expect(labeled.totalCount).toEqual(2);
     });
 
     test("filters and sorts My Recipes by the caller's own data", async ({
@@ -176,7 +284,7 @@ describe("shared recipes", () => {
           includeAllFriends: false,
           userIds: [user.id],
           labels: ["ownerlabel"],
-          ratings: [5],
+          ratings: [2],
         }),
       ).toEqual([shared.id]);
     });
@@ -391,15 +499,7 @@ describe("shared recipes", () => {
       ownerUserId: string,
       recipientUserId: string,
     ) => {
-      const label = await prisma.label.create({
-        data: labelFactory(ownerUserId),
-      });
-      const recipe = await prisma.recipe.create({
-        data: {
-          ...recipeFactory(ownerUserId),
-          recipeLabels: { create: { labelId: label.id } },
-        },
-      });
+      const { label, recipe } = await createLabelledRecipe(ownerUserId);
       await shareWithFriend({
         ownerUserId,
         recipientUserId,
@@ -421,6 +521,32 @@ describe("shared recipes", () => {
       expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
     });
 
+    test("rejects a friend's rating that waited until the shared label was taken off", async ({
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const { label, recipe } = await createLabelledRecipe(user.id);
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+        labelId: label.id,
+      });
+
+      const { rating } = await prisma.$transaction(async (tx) => {
+        await lockRecipes({ id: recipe.id }, tx);
+        const rating = Promise.allSettled([
+          trpc2.recipes.updateRecipe({ id: recipe.id, rating: 4 }),
+        ]);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await tx.recipeLabel.deleteMany({ where: { recipeId: recipe.id } });
+        return { rating };
+      });
+
+      expect((await rating)[0].status).toEqual("rejected");
+      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
+    });
+
     test("removes personal data when the shared label is merged away", async ({
       trpc,
       user,
@@ -428,6 +554,8 @@ describe("shared recipes", () => {
     }) => {
       const { label, recipe } = await shareLabelledRecipe(user.id, user2.id);
       const target = await prisma.label.create({ data: labelFactory(user.id) });
+      const neverShared = await createLegacyRecipe(user.id);
+      const mealPlanItem = await createMealPlanItem(user2.id, neverShared.id);
 
       await trpc.labels.mergeLabels({
         sourceId: label.id,
@@ -435,6 +563,73 @@ describe("shared recipes", () => {
       });
 
       expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
+      expect(await getMealPlanItemRecipeId(mealPlanItem.id)).toEqual(
+        neverShared.id,
+      );
+    });
+
+    test("keeps personal data when the shared label is merged into another shared label", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const { label, recipe } = await shareLabelledRecipe(user.id, user2.id);
+      const mealPlanItem = await createMealPlanItem(user2.id, recipe.id);
+      const target = await prisma.label.create({ data: labelFactory(user.id) });
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: user.id,
+          recipientUserId: user2.id,
+          labelId: target.id,
+          canEdit: true,
+        }),
+      });
+
+      await trpc.labels.mergeLabels({
+        sourceId: label.id,
+        targetId: target.id,
+      });
+
+      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
+      expect(await getMealPlanItemRecipeId(mealPlanItem.id)).toEqual(recipe.id);
+      const { accessLevel } = await trpc2.recipes.getRecipe({ id: recipe.id });
+      expect(accessLevel).toEqual("editor");
+    });
+
+    test("removes personal data when a shared label is deleted", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const first = await shareLabelledRecipe(user.id, user2.id);
+      const second = await createLabelledRecipe(user.id);
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: user.id,
+          recipientUserId: user2.id,
+          labelId: second.label.id,
+        }),
+      });
+      await addPersonalRecipeData(user2.id, second.recipe.id);
+      const neverShared = await createLegacyRecipe(user.id);
+      const mealPlanItem = await createMealPlanItem(user2.id, neverShared.id);
+
+      await trpc.labels.deleteLabel({ id: first.label.id });
+      expect(await countPersonalRecipeData(user2.id, first.recipe.id)).toEqual(
+        0,
+      );
+      expect(await countPersonalRecipeData(user2.id, second.recipe.id)).toEqual(
+        2,
+      );
+
+      await trpc.labels.deleteLabels({ ids: [second.label.id] });
+      expect(await countPersonalRecipeData(user2.id, second.recipe.id)).toEqual(
+        0,
+      );
+      expect(await getMealPlanItemRecipeId(mealPlanItem.id)).toEqual(
+        neverShared.id,
+      );
     });
 
     test("ends shares and removes personal data in both directions when friends part", async ({

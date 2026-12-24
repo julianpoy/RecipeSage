@@ -100,7 +100,9 @@ export class BlockAndReportUserService {
       .get("services.blockAndReportUser.block.header", { name: user.name })
       .toPromise();
     const message = await this.translate
-      .get("services.blockAndReportUser.block.message", { name: user.name })
+      .get("services.blockAndReportUser.block.sharingMessage", {
+        name: user.name,
+      })
       .toPromise();
     const cancel = await this.translate.get("generic.cancel").toPromise();
     const confirm = await this.translate

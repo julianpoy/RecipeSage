@@ -4,13 +4,13 @@ import {
   getFriendshipIds,
   getRecipeConstraintsWhere,
   convertPrismaRecipeSummariesToRecipeSummaries,
-  personalizeSharedRecipeSummaries,
+  getRecipeSummariesForViewer,
 } from "@recipesage/util/server/db";
 import {
   prisma,
+  recipeAccessLevelSchema,
   recipeSummary,
   recipeSummarySchema,
-  type RecipeSummary,
 } from "@recipesage/prisma";
 
 export const getRecipesByIds = authenticatedProcedure
@@ -28,8 +28,14 @@ export const getRecipesByIds = authenticatedProcedure
       ids: z.array(z.uuid()).max(100),
     }),
   )
-  .output(z.array(recipeSummarySchema))
-  .query(async ({ ctx, input }): Promise<RecipeSummary[]> => {
+  .output(
+    z.array(
+      recipeSummarySchema.extend({
+        accessLevel: recipeAccessLevelSchema,
+      }),
+    ),
+  )
+  .query(async ({ ctx, input }) => {
     const userIds = [ctx.session.userId];
     const friendships = await getFriendshipIds(ctx.session.userId);
     userIds.push(...friendships.friends);
@@ -48,7 +54,7 @@ export const getRecipesByIds = authenticatedProcedure
       ...recipeSummary,
     });
 
-    return personalizeSharedRecipeSummaries(
+    return getRecipeSummariesForViewer(
       convertPrismaRecipeSummariesToRecipeSummaries(recipes),
       ctx.session.userId,
     );

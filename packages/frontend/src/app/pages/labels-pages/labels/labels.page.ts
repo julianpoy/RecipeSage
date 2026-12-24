@@ -20,12 +20,15 @@ import { LabelsPopoverPage } from "../labels-popover/labels-popover.page";
 import { ManageLabelModalPage } from "../manage-label-modal/manage-label-modal.page";
 import { PreferencesService } from "../../../services/preferences.service";
 import { ManageLabelsPreferenceKey } from "@recipesage/util/shared";
+import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import type { LabelGroupSummary, LabelSummary } from "@recipesage/prisma";
 import { NewLabelItemModalPage } from "../new-label-item-modal/new-label-item-modal.page";
 import { ManageLabelGroupModalPage } from "../manage-label-group-modal/manage-label-group-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyState } from "../../../utils/createBusyState";
+import { formatNameList } from "../../../utils/formatNameList";
 import { IS_NATIVE_IOS } from "../../../utils/isNativeIOS";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
@@ -154,6 +157,8 @@ export class LabelsPage {
   });
   labels: LabelSummary[] = [];
   labelGroups: LabelGroupSummary[] = [];
+  private sharedLabels: RouterOutputs["recipeShares"]["getSharedLabels"] = [];
+  sharedWithNamesByLabelId: Record<string, string> = {};
 
   searchText = "";
   filteredLabels: LabelSummary[] = [];
@@ -172,7 +177,52 @@ export class LabelsPage {
     await Promise.all([
       this.labelsQuery.refresh(),
       this.labelGroupsQuery.refresh(),
+      this.loadShares({
+        "*": () => {},
+      }),
     ]);
+  }
+
+  private async loadShares(errorHandlers?: ErrorHandlers) {
+    const sharedLabels =
+      await this.serverActionsService.recipeShares.getSharedLabels(
+        errorHandlers,
+      );
+    if (!sharedLabels) return false;
+
+    this.sharedLabels = sharedLabels;
+    const namesByLabelId = new Map<string, string[]>();
+    for (const { labelId, user } of sharedLabels) {
+      namesByLabelId.set(labelId, [
+        ...(namesByLabelId.get(labelId) ?? []),
+        user.name,
+      ]);
+    }
+    this.sharedWithNamesByLabelId = Object.fromEntries(
+      Array.from(namesByLabelId, ([labelId, names]) => [
+        labelId,
+        this.formatNames(names),
+      ]),
+    );
+    return true;
+  }
+
+  private formatNames(names: string[]) {
+    return formatNameList(names, this.utilService.getCurrentLocale());
+  }
+
+  private getNamesLosingLabels(labelIds: string[]) {
+    const namesByUserId = new Map(
+      this.sharedLabels
+        .filter(
+          (sharedLabel) =>
+            labelIds.includes(sharedLabel.labelId) &&
+            !sharedLabel.hasAllRecipes &&
+            !sharedLabel.isWaiting,
+        )
+        .map(({ user }) => [user.id, user.name]),
+    );
+    return this.formatNames([...namesByUserId.values()]);
   }
 
   private processLabels(
@@ -294,7 +344,15 @@ export class LabelsPage {
     this.selectedLabelIds = [];
   }
 
-  async deleteSelectedLabels() {
+  deleteSelectedLabels() {
+    return this.deletingSelectedLabels.run(() =>
+      this.confirmAndDeleteSelectedLabels(),
+    );
+  }
+
+  private async confirmAndDeleteSelectedLabels() {
+    if (!(await this.loadShares())) return;
+
     const labelTitles = this.selectedLabelIds
       .map(
         (labelId) => this.labels.find((label) => label.id === labelId)?.title,
@@ -305,9 +363,17 @@ export class LabelsPage {
     const header = await this.translate
       .get("pages.labels.modal.delete.header")
       .toPromise();
-    const message = await this.translate
-      .get("pages.labels.modal.delete.message", { labelTitles })
-      .toPromise();
+    const names = this.getNamesLosingLabels(this.selectedLabelIds);
+    const message = names
+      ? await this.translate
+          .get("pages.labels.modal.delete.messageShared", {
+            labelTitles,
+            names,
+          })
+          .toPromise()
+      : await this.translate
+          .get("pages.labels.modal.delete.message", { labelTitles })
+          .toPromise();
     const cancel = await this.translate.get("generic.cancel").toPromise();
     const del = await this.translate.get("generic.delete").toPromise();
 
@@ -332,12 +398,10 @@ export class LabelsPage {
     const { role } = await alert.onDidDismiss();
     if (role !== "destructive") return;
 
-    const response = await this.deletingSelectedLabels.run(() =>
-      this.serverActionsService.labels.deleteLabels({
-        ids: this.selectedLabelIds,
-        includeAttachedRecipes: false,
-      }),
-    );
+    const response = await this.serverActionsService.labels.deleteLabels({
+      ids: this.selectedLabelIds,
+      includeAttachedRecipes: false,
+    });
     if (!response) return;
 
     this.clearSelectedLabels();

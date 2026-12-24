@@ -32,7 +32,23 @@ export const getSyncRecipesManifestV1 = authenticatedProcedure
     if (!where) return [];
 
     const manifest = await prisma.recipe.findMany({
-      where,
+      where: {
+        AND: [
+          where,
+          {
+            OR: [
+              {
+                userId: ctx.session.userId,
+              },
+              {
+                folder: {
+                  not: "inbox",
+                },
+              },
+            ],
+          },
+        ],
+      },
       select: {
         id: true,
         syncUpdatedAt: true,

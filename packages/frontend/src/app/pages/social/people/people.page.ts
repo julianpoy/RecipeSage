@@ -1,25 +1,21 @@
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { Router } from "@angular/router";
-import {
-  ToastController,
-  AlertController,
-  NavController,
-  ModalController,
-} from "@ionic/angular";
-import { TranslateService } from "@ngx-translate/core";
+import { NavController, ModalController } from "@ionic/angular";
 
 import { IS_SELFHOST } from "../../../../environments/environment";
 
 import type { UserPublic } from "@recipesage/prisma";
-import { RemoveFriendService } from "../../../services/remove-friend.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventName, EventService } from "../../../services/event.service";
-import { UtilService, RouteMap } from "../../../services/util.service";
+import { CollaborationsService } from "../../../services/collaborations.service";
+import { ShareWithFriendsService } from "../../../services/share-with-friends.service";
+import { RouteMap } from "../../../services/util.service";
 import { AddFriendModalPage } from "../add-friend-modal/add-friend-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyStateById } from "../../../utils/createBusyStateById";
-import { IS_NATIVE_IOS } from "../../../utils/isNativeIOS";
+import type { Collaboration } from "../../../utils/Collaboration";
+import { getPersonPath } from "../../../utils/getPersonPath";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import { SelfhostWarningItemComponent } from "../../../components/selfhost-warning-item/selfhost-warning-item.component";
@@ -39,19 +35,15 @@ import {
   IonList,
   IonItemGroup,
   IonListHeader,
-  IonFab,
-  IonFabButton,
   IonSpinner,
   IonBadge,
+  IonText,
 } from "@ionic/angular";
 import {
-  addOutline,
   banOutline,
   chatbubblesOutline,
   mailOutline,
-  peopleOutline,
-  personCircleOutline,
-  searchOutline,
+  personAddOutline,
   shareSocialOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -82,22 +74,18 @@ import { addIcons } from "ionicons";
     IonList,
     IonItemGroup,
     IonListHeader,
-    IonFab,
-    IonFabButton,
     IonSpinner,
     IonBadge,
+    IonText,
   ],
 })
 export class PeoplePage {
   constructor() {
     addIcons({
-      addOutline,
       banOutline,
       chatbubblesOutline,
       mailOutline,
-      peopleOutline,
-      personCircleOutline,
-      searchOutline,
+      personAddOutline,
       shareSocialOutline,
     });
 
@@ -108,17 +96,12 @@ export class PeoplePage {
 
   navCtrl = inject(NavController);
   router = inject(Router);
-  translate = inject(TranslateService);
-  toastCtrl = inject(ToastController);
-  alertCtrl = inject(AlertController);
   modalCtrl = inject(ModalController);
-  utilService = inject(UtilService);
   serverActionsService = inject(ServerActionsService);
   websocketService = inject(WebsocketService);
-  private removeFriendService = inject(RemoveFriendService);
+  private collaborationsService = inject(CollaborationsService);
+  private shareWithFriendsService = inject(ShareWithFriendsService);
   events = inject(EventService);
-
-  isNativeIOS = IS_NATIVE_IOS;
 
   showBack = false;
   defaultBackHref: string = RouteMap.MorePage.getPath();
@@ -135,6 +118,12 @@ export class PeoplePage {
   removingFriend = createBusyStateById();
   inboxCount?: number;
   showBlockedUsersItem = false;
+  private recipesSharedByMeUserIds = new Set<string>();
+  private recipesSharedWithMeUserIds = new Set<string>();
+  private collaborations: Collaboration[] = [];
+  sharedByMeUserIds = new Set<string>();
+  sharedWithMeUserIds = new Set<string>();
+  private collaboratingUsers: UserPublic[] = [];
 
   ionViewWillEnter() {
     this.load();
@@ -143,6 +132,7 @@ export class PeoplePage {
       "friendships:updated",
       this.loadFriendshipsAndBlockedUsersItem,
     );
+    this.websocketService.on("recipeshares:updated", this.loadSharingSummary);
     this.websocketService.on(
       "connected",
       this.loadFriendshipsAndBlockedUsersItem,
@@ -158,6 +148,7 @@ export class PeoplePage {
       "friendships:updated",
       this.loadFriendshipsAndBlockedUsersItem,
     );
+    this.websocketService.off("recipeshares:updated", this.loadSharingSummary);
     this.websocketService.off(
       "connected",
       this.loadFriendshipsAndBlockedUsersItem,
@@ -170,19 +161,80 @@ export class PeoplePage {
 
   loadFriendshipsAndBlockedUsersItem = () => {
     this.loadFriendships();
+    this.loadSharingSummary();
+    this.loadCollaborations();
     this.loadShowBlockedUsersItem();
   };
 
   load() {
     this.meQuery.refresh();
 
-    this.loadFriendships();
-
+    this.loadFriendshipsAndBlockedUsersItem();
     this.loadInboxCount();
-    this.loadShowBlockedUsersItem();
   }
 
   loadFriendships = () => this.friendshipsQuery.refresh();
+
+  loadSharingSummary = async () => {
+    const summary =
+      await this.serverActionsService.recipeShares.getFriendSharingSummary({
+        "*": () => {},
+      });
+    if (!summary) return;
+
+    this.recipesSharedByMeUserIds = new Set(summary.sharedByMeUserIds);
+    this.recipesSharedWithMeUserIds = new Set(summary.sharedWithMeUserIds);
+    this.updateSharingUsers();
+  };
+
+  loadCollaborations = async () => {
+    const collaborations = await this.collaborationsService.getCollaborations({
+      "*": () => {},
+    });
+    if (!collaborations) return;
+
+    this.collaborations = collaborations;
+    this.updateSharingUsers();
+  };
+
+  private updateSharingUsers() {
+    const sharedByMe = this.collaborations
+      .filter((collaboration) => collaboration.isMine)
+      .flatMap((collaboration) => collaboration.collaboratorUsers);
+    const sharedWithMe = this.collaborations
+      .filter((collaboration) => !collaboration.isMine)
+      .map((collaboration) => collaboration.ownerUser);
+
+    this.sharedByMeUserIds = new Set([
+      ...this.recipesSharedByMeUserIds,
+      ...sharedByMe.map((user) => user.id),
+    ]);
+    this.sharedWithMeUserIds = new Set([
+      ...this.recipesSharedWithMeUserIds,
+      ...sharedWithMe.map((user) => user.id),
+    ]);
+    this.collaboratingUsers = [
+      ...new Map(
+        [...sharedByMe, ...sharedWithMe].map((user) => [user.id, user]),
+      ).values(),
+    ].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  get otherSharingUsers() {
+    const friendships = this.friendships();
+    if (!friendships) return [];
+
+    const listedUserIds = new Set(
+      [
+        ...friendships.friends,
+        ...friendships.incomingRequests,
+        ...friendships.outgoingRequests,
+      ].map((user) => user.id),
+    );
+    return this.collaboratingUsers.filter(
+      (user) => !listedUserIds.has(user.id),
+    );
+  }
 
   async loadShowBlockedUsersItem() {
     const blockedUsers =
@@ -210,55 +262,22 @@ export class PeoplePage {
     this.navCtrl.navigateForward(RouteMap.HomePage.getPath("inbox"));
   }
 
-  goToSharing() {
-    this.navCtrl.navigateForward(RouteMap.SharingPage.getPath());
-  }
-
   goToBlockedUsers() {
     this.navCtrl.navigateForward(RouteMap.BlockedUsersPage.getPath());
   }
 
-  async findProfile() {
-    if (!this.me()?.enableProfile) {
-      const header = await this.translate
-        .get("pages.people.setup.header")
-        .toPromise();
-      const message = await this.translate
-        .get("pages.people.setup.message")
-        .toPromise();
-      const cancel = await this.translate.get("generic.cancel").toPromise();
-      const setup = await this.translate
-        .get("pages.people.setup.confirm")
-        .toPromise();
+  async share() {
+    if (await this.shareWithFriendsService.open()) this.load();
+  }
 
-      const alert = await this.alertCtrl.create({
-        header,
-        message,
-        buttons: [
-          {
-            text: cancel,
-            role: "cancel",
-            handler: () => {},
-          },
-          {
-            text: setup,
-            handler: () => {
-              this.editProfile();
-            },
-          },
-        ],
-      });
-      alert.present();
-      return;
-    }
-
+  async addFriend() {
     const modal = await this.modalCtrl.create({
       component: AddFriendModalPage,
     });
-    modal.present();
-    modal.onDidDismiss().then(() => {
-      this.load();
-    });
+    await modal.present();
+
+    const { data: addedUser } = await modal.onDidDismiss<UserPublic>();
+    if (addedUser) this.open(addedUser);
   }
 
   isUpdatingFriend(friendId: string) {
@@ -268,20 +287,13 @@ export class PeoplePage {
     );
   }
 
-  async addFriend(friendId: string) {
-    if (this.isUpdatingFriend(friendId)) return;
+  async acceptFriend(friend: UserPublic) {
+    if (this.isUpdatingFriend(friend.id)) return;
 
-    await this.acceptingFriend.run(friendId, () =>
-      this.serverActionsService.users.createFriendship({ friendId }),
+    const response = await this.acceptingFriend.run(friend.id, () =>
+      this.serverActionsService.users.createFriendship({ friendId: friend.id }),
     );
-    this.load();
-  }
-
-  async unfriend(friend: UserPublic) {
-    if (!(await this.removeFriendService.confirmRemoveFriend(friend.name))) {
-      return;
-    }
-    await this.deleteFriend(friend.id);
+    if (response) this.open(friend);
   }
 
   async deleteFriend(friendId: string) {
@@ -293,12 +305,11 @@ export class PeoplePage {
     this.load();
   }
 
-  async openProfile(handle: string | null) {
-    if (!handle) return;
-    this.navCtrl.navigateForward(RouteMap.ProfilePage.getPath(`@${handle}`));
+  open(user: UserPublic) {
+    this.navCtrl.navigateForward(getPersonPath(user));
   }
 
-  async editProfile() {
+  editProfile() {
     this.navCtrl.navigateForward(RouteMap.MyProfilePage.getPath());
   }
 }

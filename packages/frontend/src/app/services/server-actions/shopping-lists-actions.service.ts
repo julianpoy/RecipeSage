@@ -109,6 +109,15 @@ export class ShoppingListsActionsService extends ActionsBase {
     );
   }
 
+  getShoppingLists(
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["shoppingLists"]["getShoppingLists"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.shoppingLists.getShoppingLists.query(),
+      errorHandlers,
+    );
+  }
+
   getShoppingListsAsSignal(
     errorHandlers?: ErrorHandlers,
   ): RefreshableSignal<RouterOutputs["shoppingLists"]["getShoppingLists"]> {
@@ -338,6 +347,23 @@ export class ShoppingListsActionsService extends ActionsBase {
   ): Promise<RouterOutputs["shoppingLists"]["updateShoppingList"] | undefined> {
     return this.executeMutation(
       () => this.trpc.shoppingLists.updateShoppingList.mutate(input),
+      () => {
+        this.syncService.syncShoppingLists();
+      },
+      errorHandlers,
+    );
+  }
+
+  updateShoppingListCollaborators(
+    input: RouterInputs["shoppingLists"]["updateShoppingListCollaborators"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<
+    | RouterOutputs["shoppingLists"]["updateShoppingListCollaborators"]
+    | undefined
+  > {
+    return this.executeMutation(
+      () =>
+        this.trpc.shoppingLists.updateShoppingListCollaborators.mutate(input),
       () => {
         this.syncService.syncShoppingLists();
       },

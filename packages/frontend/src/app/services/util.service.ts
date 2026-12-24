@@ -278,12 +278,6 @@ export const RouteMap = {
     },
     path: "people",
   },
-  SharingPage: {
-    getPath() {
-      return `/people/sharing`;
-    },
-    path: "people/sharing",
-  },
   BlockedUsersPage: {
     getPath() {
       return `/people/blocked-users`;

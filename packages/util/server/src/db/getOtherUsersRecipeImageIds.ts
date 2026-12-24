@@ -4,51 +4,46 @@ export const getOtherUsersRecipeImageIds = async (
   recipeOwnerUserId: string,
   tx: PrismaTransactionClient,
 ): Promise<string[]> => {
-  const images = await tx.image.findMany({
+  const recipe = {
+    userId: recipeOwnerUserId,
+  };
+  const image = {
+    OR: [
+      {
+        userId: null,
+      },
+      {
+        userId: {
+          not: recipeOwnerUserId,
+        },
+      },
+    ],
+  };
+
+  const recipeImages = await tx.recipeImage.findMany({
     where: {
-      AND: [
-        {
-          OR: [
-            {
-              userId: null,
-            },
-            {
-              userId: {
-                not: recipeOwnerUserId,
-              },
-            },
-          ],
-        },
-        {
-          OR: [
-            {
-              recipeImages: {
-                some: {
-                  recipe: {
-                    userId: recipeOwnerUserId,
-                  },
-                },
-              },
-            },
-            {
-              recipeVersionImages: {
-                some: {
-                  recipeVersion: {
-                    recipe: {
-                      userId: recipeOwnerUserId,
-                    },
-                  },
-                },
-              },
-            },
-          ],
-        },
-      ],
+      recipe,
+      image,
     },
     select: {
-      id: true,
+      imageId: true,
+    },
+  });
+  const recipeVersionImages = await tx.recipeVersionImage.findMany({
+    where: {
+      recipeVersion: {
+        recipe,
+      },
+      image,
+    },
+    select: {
+      imageId: true,
     },
   });
 
-  return images.map((image) => image.id);
+  return [
+    ...new Set(
+      [...recipeImages, ...recipeVersionImages].map(({ imageId }) => imageId),
+    ),
+  ];
 };

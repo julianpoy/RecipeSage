@@ -17,11 +17,11 @@
     @if (!userId && selectionMode) {
       <ion-title
         class="selection-title"
-        [class.has-bulk-actions]="selectedRecipeIds.length > 0"
+        [class.has-bulk-actions]="selectedRecipesById.size > 0"
       >
         {{
           "pages.home.title.selectionMode"
-            | translate: { count: selectedRecipeIds.length }
+            | translate: { count: selectedRecipesById.size }
         }}
       </ion-title>
     }
@@ -61,7 +61,7 @@
     }
 
     <ion-buttons slot="end">
-      @if (selectionMode && selectedRecipeIds.length > 0 && folder === "main") {
+      @if (selectionMode && selectedRecipesById.size > 0 && folder === "main") {
         <ion-button
           (click)="addLabelToSelectedRecipes()"
           [disabled]="labelingSelectedRecipes.busy()"
@@ -73,12 +73,22 @@
           }
         </ion-button>
       }
-      @if (selectionMode && selectedRecipeIds.length > 0) {
+      @if (selectionMode && selectedRecipesById.size > 0 && folder === "main") {
+        <ion-button
+          (click)="shareSelectedRecipes()"
+          [attr.aria-label]="
+            'pages.homepopover.options.shareRecipes' | translate
+          "
+        >
+          <ion-icon slot="icon-only" name="share-social-outline"></ion-icon>
+        </ion-button>
+      }
+      @if (selectionMode && selectedRecipesById.size > 0) {
         <ion-button (click)="exportSelectedRecipes()">
           <ion-icon slot="icon-only" name="download-outline"></ion-icon>
         </ion-button>
       }
-      @if (selectionMode && selectedRecipeIds.length > 0) {
+      @if (selectionMode && selectedRecipesById.size > 0) {
         <ion-button
           (click)="deleteSelectedRecipes()"
           [disabled]="deletingSelectedRecipes.busy()"
@@ -221,23 +231,17 @@
                   <rating [rating]="recipe.rating"></rating>
                 }
               </div>
-              @if (myProfile(); as myProfileValue) {
-                @if (!userId && myProfileValue.id !== recipe.userId) {
-                  <ion-badge
-                    [ngClass]="{
-                      'no-image': !preferences[preferenceKeys.ShowImages],
-                    }"
-                  >
-                    @if (friendsById && friendsById[recipe.userId]) {
-                      &commat;{{ friendsById[recipe.userId].handle }}
-                    }
-                    @if (!friendsById || !friendsById[recipe.userId]) {
-                      {{ "pages.home.recipe.fromSharedCollection" | translate }}
-                    }
-                  </ion-badge>
-                }
+              @if (getOtherOwnerName(recipe); as ownerName) {
+                <ion-badge
+                  dir="auto"
+                  [ngClass]="{
+                    'no-image': !preferences[preferenceKeys.ShowImages],
+                  }"
+                >
+                  {{ ownerName }}
+                </ion-badge>
               }
-              @if (selectedRecipeIds.indexOf(recipe.id) > -1) {
+              @if (selectedRecipesById.has(recipe.id)) {
                 <ion-badge>
                   {{ "pages.home.recipe.selected" | translate }}
                 </ion-badge>
@@ -270,9 +274,8 @@
         [showFromUser]="recipe.folder === 'inbox'"
         [showLabels]="preferences[preferenceKeys.ShowLabels]"
         [showRating]="preferences[preferenceKeys.ShowRating]"
-        [selected]="selectedRecipeIds.indexOf(recipe.id) > -1"
-        [badgeHandle]="getRecipeBadgeHandle(recipe)"
-        [fromSharedCollection]="isFromSharedCollection(recipe)"
+        [selected]="selectedRecipesById.has(recipe.id)"
+        [ownerName]="getOtherOwnerName(recipe)"
         (recipeClick)="
           selectionMode ? selectRecipe(recipe) : openRecipe(recipe, $event)
         "
@@ -290,7 +293,10 @@
           </ion-label>
         </null-state>
       }
-      @if (!loading) {
+      @if (!loading && hasLoadFailed) {
+        <load-error (retry)="resetAndLoadAll()"></load-error>
+      }
+      @if (!loading && !hasLoadFailed) {
         @if (searchText.length) {
           <null-state>
             <ion-icon
@@ -305,6 +311,20 @@
                 {{ "pages.home.errors.noSearchResults.message2" | translate
                 }}<br />
                 {{ "pages.home.errors.noSearchResults.message3" | translate }}
+                @if (isMissingFriendsRecipes) {
+                  <br /><br />
+                  {{
+                    "pages.home.errors.noSearchResults.friendsNotIncluded"
+                      | translate
+                  }}
+                  <br /><br />
+                  <ion-button (click)="searchFriendsRecipes()">
+                    {{
+                      "pages.home.errors.noSearchResults.searchFriends"
+                        | translate
+                    }}
+                  </ion-button>
+                }
               </p>
             </ion-label>
           </null-state>
@@ -320,6 +340,12 @@
               <p>
                 {{ "pages.home.errors.inboxEmpty.message1" | translate }}<br />
                 {{ "pages.home.errors.inboxEmpty.message2" | translate }}
+                <br /><br />
+                {{ "pages.home.errors.inboxEmpty.sharedByFriends" | translate }}
+                <br /><br />
+                <ion-button (click)="openPeople()">
+                  {{ "pages.home.errors.inboxEmpty.openPeople" | translate }}
+                </ion-button>
               </p>
             </ion-label>
           </null-state>
@@ -364,6 +390,19 @@
               <ion-label virtualSlot="body">
                 <h2>{{ "pages.home.errors.noRecipes.title" | translate }}</h2>
                 <br /><br />
+                @if (isMissingFriendsRecipes) {
+                  <p>
+                    {{ "pages.home.errors.noRecipes.friendsShare" | translate }}
+                    <br /><br />
+                    <ion-button (click)="showFriendsRecipes()">
+                      {{
+                        "pages.home.errors.noRecipes.showFriendsRecipes"
+                          | translate
+                      }}
+                    </ion-button>
+                    <br /><br />
+                  </p>
+                }
                 <p>
                   {{ "pages.home.errors.noRecipes.message1" | translate }}<br />
                   {{ "pages.home.errors.noRecipes.message2" | translate }}<br />

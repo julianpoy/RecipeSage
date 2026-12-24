@@ -1,0 +1,89 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{
+      "components.selectCollaborations.title" | translate
+    }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        (click)="cancel()"
+        [attr.aria-label]="'generic.close' | translate"
+      >
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grouped-content">
+  @if (shoppingLists.length) {
+    <ion-list inset="true">
+      <ion-list-header>
+        <ion-label>{{
+          "components.selectCollaborations.shoppingLists" | translate
+        }}</ion-label>
+      </ion-list-header>
+      <ng-container
+        [ngTemplateOutlet]="options"
+        [ngTemplateOutletContext]="{ $implicit: shoppingLists }"
+      ></ng-container>
+    </ion-list>
+  }
+  @if (mealPlans.length) {
+    <ion-list inset="true">
+      <ion-list-header>
+        <ion-label>{{
+          "components.selectCollaborations.mealPlans" | translate
+        }}</ion-label>
+      </ion-list-header>
+      <ng-container
+        [ngTemplateOutlet]="options"
+        [ngTemplateOutletContext]="{ $implicit: mealPlans }"
+      ></ng-container>
+    </ion-list>
+  }
+  @if (loading) {
+    <null-state loading>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+    </null-state>
+  } @else if (!collaborations) {
+    <load-error (retry)="load()"></load-error>
+  } @else if (!collaborations.length) {
+    <null-state>
+      <ion-label virtualSlot="body">
+        <p>{{ "components.selectCollaborations.empty" | translate }}</p>
+      </ion-label>
+    </null-state>
+  }
+</ion-content>
+
+<ion-footer class="ion-padding">
+  <ion-button expand="block" (click)="done()">
+    @if (selectedById.size) {
+      {{
+        "components.selectCollaborations.addSelected"
+          | translate: { count: selectedById.size }
+      }}
+    } @else {
+      {{ "components.selectCollaborations.done" | translate }}
+    }
+  </ion-button>
+</ion-footer>
+
+<ng-template #options let-items>
+  <ion-item-group>
+    @for (collaboration of items; track collaboration.id) {
+      <ion-item>
+        <ion-checkbox
+          labelPlacement="end"
+          justify="start"
+          [checked]="selectedById.has(collaboration.id)"
+          (ionChange)="toggle(collaboration, $event)"
+        >
+          <div class="ion-text-wrap ion-checkbox-label">
+            {{ collaboration.title }}
+          </div>
+        </ion-checkbox>
+      </ion-item>
+    }
+  </ion-item-group>
+</ng-template>

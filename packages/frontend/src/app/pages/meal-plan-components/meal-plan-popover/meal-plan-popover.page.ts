@@ -25,7 +25,6 @@ import { ICalMealPlanModalPage } from "../ical-meal-plan-modal/ical-meal-plan-mo
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
 import { preventPopoverBackdropDismissWhileBusy } from "../../../utils/preventPopoverBackdropDismissWhileBusy";
-import { UpdateMealPlanModalPage } from "../update-meal-plan-modal/update-meal-plan-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import {
   PrintTokenService,
@@ -295,19 +294,9 @@ export class MealPlanPopoverPage implements OnInit {
     this.navCtrl.navigateBack(RouteMap.MealPlansPage.getPath());
   }
 
-  async updateMealPlan(): Promise<void> {
-    const modal = await this.modalCtrl.create({
-      component: UpdateMealPlanModalPage,
-      componentProps: {
-        mealPlan: this.mealPlan,
-      },
-    });
-
-    await modal.present();
-    await modal.onDidDismiss();
-
+  manage() {
     this.popoverCtrl.dismiss({
-      reload: true,
+      manage: true,
     });
   }
 }

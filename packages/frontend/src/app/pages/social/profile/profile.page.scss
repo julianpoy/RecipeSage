@@ -3,49 +3,29 @@
   margin: 0 auto;
 }
 
-.no-image {
-  display: flex;
-  width: 200px;
-  box-shadow: 1px 1px 7px rgba(0, 0, 0, 0.5);
-  margin: 10px;
-
-  img {
-    margin-top: 50px;
-    margin-bottom: 50px;
-    width: 100px;
-    height: 100px;
-    margin-left: auto;
-    margin-right: auto;
-    border-radius: 4px;
-  }
-}
-
-.profile-image {
-  box-shadow: 1px 1px 7px rgba(0, 0, 0, 0.5);
-  margin: 10px;
-}
-
-.profile-details-container {
+.person {
   display: flex;
   align-items: center;
+  gap: 16px;
 
-  ion-thumbnail {
-    align-self: flex-start;
-    img {
-      border-radius: 4px;
+  ion-avatar {
+    flex-shrink: 0;
+    width: 88px;
+    height: 88px;
+
+    &.clickable {
+      cursor: pointer;
     }
   }
 
-  .profile-details {
-    .username {
-      margin-bottom: 0;
-    }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+  }
 
-    .handle {
-      margin-top: 0.5rem;
-      margin-bottom: 2rem;
-      font-size: 0.875rem;
-    }
+  p {
+    margin: 0 0 8px;
+    color: var(--ion-color-medium);
   }
 }
 
@@ -56,19 +36,4 @@
     flex-grow: 1;
     flex-basis: 0;
   }
-}
-
-.profile-icon-buttons {
-  display: flex;
-  text-align: center;
-}
-
-.item-icon {
-  width: 40px;
-  margin-right: 16px;
-}
-
-ion-footer ion-toolbar {
-  --background: var(--ion-background-color);
-  --border-width: 0;
 }

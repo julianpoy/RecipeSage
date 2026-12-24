@@ -12,7 +12,7 @@
 
 <ion-content class="ion-padding grouped-content">
   @if (!itemType) {
-    <h6>{{ "pages.addProfileItem.prompt" | translate }}</h6>
+    <h6>{{ "pages.addProfileItem.publicPrompt" | translate }}</h6>
     <ion-list inset="true">
       <ion-radio-group (ionChange)="onItemTypeChange($event)">
         <ion-item>
@@ -88,6 +88,10 @@
 </ion-content>
 
 <ion-footer class="ion-padding">
+  <p class="public-note">
+    <ion-icon name="globe-outline"></ion-icon>
+    {{ "pages.addProfileItem.publicNote" | translate }}
+  </p>
   <p class="sharing-tos">
     <a
       [routerLink]="legalHref"

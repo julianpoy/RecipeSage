@@ -20,7 +20,6 @@ import {
   GlobalPreferenceKey,
   ShoppingListPreferenceKey,
 } from "@recipesage/util/shared";
-import { UpdateShoppingListModalPage } from "../update-shopping-list-modal/update-shopping-list-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import type {
   ShoppingListItemSummary,
@@ -294,16 +293,10 @@ export class ShoppingListPopoverPage implements OnInit {
     this.navCtrl.navigateBack(RouteMap.ShoppingListsPage.getPath());
   }
 
-  async updateList(): Promise<void> {
-    const modal = await this.modalCtrl.create({
-      component: UpdateShoppingListModalPage,
-      componentProps: {
-        shoppingList: this.shoppingList,
-      },
+  manage() {
+    this.popoverCtrl.dismiss({
+      manage: true,
     });
-
-    this.dismiss();
-    await modal.present();
   }
 
   async showIgnoreModal() {

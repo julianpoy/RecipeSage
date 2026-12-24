@@ -3,7 +3,7 @@ import {
   profileItemFactory,
   recipeFactory,
 } from "@recipesage/util/server/general";
-import { test, anonymousTrpc } from "../../testutils";
+import { test, anonymousTrpc, createFriendship } from "../../testutils";
 
 describe("getVisibleUserProfileItems", () => {
   describe("success", () => {
@@ -194,6 +194,37 @@ describe("getVisibleUserProfileItems", () => {
       });
 
       expect(items).toEqual([]);
+    });
+
+    test("never returns an old friends-only item, also when the profile is turned on again", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      await prisma.profileItem.create({
+        data: profileItemFactory({
+          userId: user.id,
+          type: "all-recipes",
+          visibility: "friends-only",
+        }),
+      });
+      await prisma.recipe.create({ data: recipeFactory(user.id) });
+      await createFriendship(user.id, user2.id);
+
+      for (const enableProfile of [false, true]) {
+        await trpc.users.updateMyProfile({ enableProfile });
+
+        for (const caller of [trpc, trpc2, anonymousTrpc]) {
+          expect(
+            await caller.users.getVisibleUserProfileItems({ userId: user.id }),
+          ).toEqual([]);
+        }
+        expect(await trpc2.recipes.getSyncRecipesManifestV1()).toEqual([]);
+      }
+      expect(
+        await prisma.profileItem.count({ where: { userId: user.id } }),
+      ).toEqual(1);
     });
 
     test("returns no items for a disabled profile viewed anonymously", async ({

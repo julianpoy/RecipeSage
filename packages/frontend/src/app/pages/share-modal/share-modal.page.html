@@ -3,7 +3,10 @@
     <ion-title> {{ "pages.share.title" | translate }} </ion-title>
 
     <ion-buttons slot="end">
-      <ion-button (click)="cancel()">
+      <ion-button
+        (click)="cancel()"
+        [attr.aria-label]="'generic.close' | translate"
+      >
         <ion-icon name="close-outline" slot="icon-only"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -37,11 +40,7 @@
     </ion-list>
 
     <div class="share-method-container">
-      <ion-segment
-        (ionChange)="shareMethodChanged($event)"
-        value="link"
-        scrollable="true"
-      >
+      <ion-segment [(ngModel)]="shareMethod" scrollable="true">
         <ion-segment-button value="link">
           {{ "pages.share.byLink" | translate }}
         </ion-segment-button>
@@ -49,7 +48,7 @@
           {{ "pages.share.withFriends" | translate }}
         </ion-segment-button>
         <ion-segment-button value="account">
-          {{ "pages.share.byAccount" | translate }}
+          {{ "pages.share.sendCopy" | translate }}
         </ion-segment-button>
         <ion-segment-button value="text">
           {{ "pages.share.byText" | translate }}
@@ -76,10 +75,9 @@
               {{ "pages.share.withFriends.description" | translate }}
             </ion-note>
           </div>
-          <share-with-friends
-            [target]="shareTarget"
-            [recipeLabelIds]="recipeLabelIds"
-          ></share-with-friends>
+          <share-recipients
+            [target]="{ type: 'RECIPE', id: recipe.id, title: recipe.title }"
+          ></share-recipients>
         }
         @case ("text") {
           <copy-with-webshare
@@ -272,8 +270,8 @@
   </div>
 </ion-content>
 
-<ion-footer class="ion-padding">
-  @if (shareMethod === "account") {
+@if (shareMethod === "account") {
+  <ion-footer class="ion-padding">
     <ion-button
       expand="block"
       (click)="send()"
@@ -286,10 +284,5 @@
       }
       <ion-label> {{ "pages.share.send" | translate }} </ion-label>
     </ion-button>
-  } @else {
-    <ion-button expand="block" (click)="cancel()">
-      <ion-icon name="close-outline" slot="start"></ion-icon>
-      <ion-label> {{ "pages.share.close" | translate }} </ion-label>
-    </ion-button>
-  }
-</ion-footer>
+  </ion-footer>
+}

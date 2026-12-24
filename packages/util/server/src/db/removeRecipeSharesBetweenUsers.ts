@@ -1,29 +1,24 @@
 import { PrismaTransactionClient } from "@recipesage/prisma";
-import { removeLostRecipeAccess } from "./removeLostRecipeAccess";
+import { deleteRecipeSharesAndLostAccess } from "./deleteRecipeSharesAndLostAccess";
 
 export const removeRecipeSharesBetweenUsers = async (
   userIdA: string,
   userIdB: string,
   tx: PrismaTransactionClient,
 ) => {
-  for (const [ownerUserId, recipientUserId] of [
-    [userIdA, userIdB],
-    [userIdB, userIdA],
-  ]) {
-    const { count } = await tx.recipeShare.deleteMany({
-      where: {
-        ownerUserId,
-        recipientUserId,
-      },
-    });
-    if (!count) continue;
-
-    await removeLostRecipeAccess(
-      {
-        ownerUserId,
-        recipientUserIds: [recipientUserId],
-      },
-      tx,
-    );
-  }
+  await deleteRecipeSharesAndLostAccess(
+    {
+      OR: [
+        {
+          ownerUserId: userIdA,
+          recipientUserId: userIdB,
+        },
+        {
+          ownerUserId: userIdB,
+          recipientUserId: userIdA,
+        },
+      ],
+    },
+    tx,
+  );
 };

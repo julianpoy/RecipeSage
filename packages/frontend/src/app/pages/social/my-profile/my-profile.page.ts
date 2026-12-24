@@ -59,7 +59,7 @@ import {
   arrowForwardOutline,
   bookmarksOutline,
   folderOutline,
-  keyOutline,
+  globeOutline,
   pencilOutline,
   pricetagOutline,
   shareSocialOutline,
@@ -148,7 +148,7 @@ export class MyProfilePage {
       arrowForwardOutline,
       bookmarksOutline,
       folderOutline,
-      keyOutline,
+      globeOutline,
       pencilOutline,
       pricetagOutline,
       shareSocialOutline,
@@ -203,7 +203,7 @@ export class MyProfilePage {
         .get("pages.myProfile.notEnabled.header")
         .toPromise();
       const message = await this.translate
-        .get("pages.myProfile.notEnabled.message")
+        .get("pages.myProfile.notEnabled.publicMessage")
         .toPromise();
       const ignore = await this.translate
         .get("pages.myProfile.ignore")

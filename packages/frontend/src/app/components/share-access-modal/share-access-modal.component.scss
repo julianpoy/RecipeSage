@@ -1,0 +1,27 @@
+.intro {
+  padding: 0 24px;
+}
+
+section {
+  margin-bottom: 32px;
+}
+
+.shared-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 24px 0;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 28px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}

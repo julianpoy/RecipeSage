@@ -4,7 +4,7 @@ import {
   recipeVersionFactory,
 } from "@recipesage/util/server/general";
 import {
-  lockRecipe,
+  lockRecipes,
   MAX_VERSIONS_PER_RECIPE,
 } from "@recipesage/util/server/db";
 import {
@@ -328,6 +328,36 @@ describe("updateRecipe", () => {
         [recipe.id, unlinkedRecipe.id, linkedRecipe.id].sort(),
       );
     });
+
+    test("removes a link that another update added while this update waited", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const linkedRecipe = await createLegacyRecipe(user.id);
+
+      const { waitingUpdate } = await prisma.$transaction(async (tx) => {
+        await lockRecipes({ id: recipe.id }, tx);
+        const waitingUpdate = trpc.recipes.updateRecipe({
+          id: recipe.id,
+          linkedRecipeIds: [],
+        });
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await tx.recipeLink.createMany({
+          data: [
+            { recipeId: recipe.id, linkedRecipeId: linkedRecipe.id },
+            { recipeId: linkedRecipe.id, linkedRecipeId: recipe.id },
+          ],
+        });
+        return { waitingUpdate };
+      });
+      await waitingUpdate;
+
+      const links = await prisma.recipeLink.count({
+        where: { recipeId: { in: [recipe.id, linkedRecipe.id] } },
+      });
+      expect(links).toEqual(0);
+    });
   });
 
   describe("removed images", () => {
@@ -375,7 +405,7 @@ describe("updateRecipe", () => {
       const image = await createImage(user.id);
 
       const { waitingUpdate } = await prisma.$transaction(async (tx) => {
-        await lockRecipe(recipe.id, tx);
+        await lockRecipes({ id: recipe.id }, tx);
         const waitingUpdate = trpc.recipes.updateRecipe({
           id: recipe.id,
           imageIds: [],

@@ -1,28 +1,21 @@
 import { Prisma, PrismaTransactionClient } from "@recipesage/prisma";
 
-export const detachRecipesFromOtherUsersItems = async (
-  ownerUserId: string,
+export const detachRecipesFromItems = async (
   recipesWhere: Prisma.RecipeWhereInput,
   tx: PrismaTransactionClient,
 ) => {
-  const where = {
-    userId: {
-      not: ownerUserId,
-    },
-    recipe: {
-      ...recipesWhere,
-      userId: ownerUserId,
-    },
-  };
-
   await tx.mealPlanItem.updateMany({
-    where,
+    where: {
+      recipe: recipesWhere,
+    },
     data: {
       recipeId: null,
     },
   });
   await tx.shoppingListItem.updateMany({
-    where,
+    where: {
+      recipe: recipesWhere,
+    },
     data: {
       recipeId: null,
     },

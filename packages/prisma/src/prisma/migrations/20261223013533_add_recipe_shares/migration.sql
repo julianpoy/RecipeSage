@@ -84,7 +84,6 @@ FROM (
     FROM "ProfileItems" items
     JOIN "Users" users ON users."id" = items."userId" AND users."enableProfile"
     JOIN "Friendships" outgoing ON outgoing."userId" = items."userId"
-    JOIN "Friendships" incoming ON incoming."userId" = outgoing."friendId" AND incoming."friendId" = outgoing."userId"
     LEFT JOIN "Recipes" recipes ON items."type" = 'recipe' AND recipes."id" = items."recipeId" AND recipes."userId" = items."userId"
     LEFT JOIN "Labels" labels ON items."type" = 'label' AND labels."id" = items."labelId" AND labels."userId" = items."userId"
     WHERE items."visibility" = 'friends-only'
@@ -96,4 +95,8 @@ FROM (
         )
 ) shares;
 
-DELETE FROM "ProfileItems" WHERE "visibility" = 'friends-only';
+DELETE FROM "ProfileItems" items
+USING "Users" users
+WHERE users."id" = items."userId"
+    AND users."enableProfile"
+    AND items."visibility" = 'friends-only';

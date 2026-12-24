@@ -1,108 +1,108 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Input,
   inject,
-  ChangeDetectionStrategy,
+  type OnInit,
 } from "@angular/core";
 import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonItemGroup,
+  IonLabel,
+  IonList,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
   ModalController,
-  ToastController,
-  NavController,
 } from "@ionic/angular";
 import type { ShoppingListSummary } from "@recipesage/prisma";
-
-import { MessagingService } from "../../../services/messaging.service";
-import { UtilService } from "../../../services/util.service";
-import { ServerActionsService } from "../../../services/server-actions.service";
-import { createBusyState } from "../../../utils/createBusyState";
-import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectCollaboratorsComponent } from "../../../components/select-collaborators/select-collaborators.component";
-import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
-import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
-  IonButton,
-  IonIcon,
-  IonContent,
-  IonFooter,
-  IonSpinner,
-  IonLabel,
-} from "@ionic/angular";
-import { closeOutline, listOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
+import { cartOutline, closeOutline, createOutline } from "ionicons/icons";
+
+import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
+import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
+import { ShareRecipientsComponent } from "../../../components/share-recipients/share-recipients.component";
+import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { ServerActionsService } from "../../../services/server-actions.service";
+import { UtilService } from "../../../services/util.service";
+import type { ShareItem } from "../../../utils/ShareItem";
+import { createBusyState } from "../../../utils/createBusyState";
 
 @Component({
   standalone: true,
   selector: "page-update-shopping-list-modal",
   templateUrl: "update-shopping-list-modal.page.html",
-  styleUrls: ["update-shopping-list-modal.page.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    SelectCollaboratorsComponent,
+    AlertModalComponent,
+    ShareRecipientsComponent,
     TextInputComponent,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
     IonButton,
-    IonIcon,
+    IonButtons,
     IonContent,
-    IonFooter,
-    IonSpinner,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonItemGroup,
     IonLabel,
+    IonList,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
   ],
 })
-export class UpdateShoppingListModalPage {
-  constructor() {
-    addIcons({ closeOutline, listOutline });
-  }
-
-  modalCtrl = inject(ModalController);
-  navCtrl = inject(NavController);
-  utilService = inject(UtilService);
-  serverActionsService = inject(ServerActionsService);
-  messagingService = inject(MessagingService);
-  toastCtrl = inject(ToastController);
+export class UpdateShoppingListModalPage implements OnInit {
+  private modalCtrl = inject(ModalController);
+  private serverActionsService = inject(ServerActionsService);
+  private utilService = inject(UtilService);
 
   @Input({
     required: true,
   })
   shoppingList!: Readonly<ShoppingListSummary>;
 
-  loaded = false;
-  saving = createBusyState();
-  listTitle = "";
-  selectedCollaboratorIds: string[] = [];
+  target!: ShareItem;
+  createdAt = "";
+  isRenameModalOpen = false;
+  renameInput = "";
+  renaming = createBusyState();
 
-  ionViewWillEnter() {
-    this.listTitle = this.shoppingList.title;
-    this.selectedCollaboratorIds = this.shoppingList.collaboratorUsers.map(
-      (collaboratorUser) => collaboratorUser.user.id,
-    );
-    this.loaded = true;
+  constructor() {
+    addIcons({ cartOutline, closeOutline, createOutline });
   }
 
-  async save() {
-    const response = await this.saving.run(() =>
+  ngOnInit() {
+    const { id, title, createdAt } = this.shoppingList;
+    this.target = { type: "SHOPPING_LIST", id, title };
+    this.createdAt = this.utilService.formatDate(createdAt);
+  }
+
+  rename() {
+    this.renameInput = this.target.title;
+    this.isRenameModalOpen = true;
+  }
+
+  async submitRename() {
+    this.isRenameModalOpen = false;
+    const title = this.renameInput.trim();
+    if (!title || title === this.target.title) return;
+
+    const response = await this.renaming.run(() =>
       this.serverActionsService.shoppingLists.updateShoppingList({
-        id: this.shoppingList.id,
-        title: this.listTitle,
-        collaboratorUserIds: this.selectedCollaboratorIds,
+        id: this.target.id,
+        title,
       }),
     );
-    if (!response) return;
-
-    this.modalCtrl.dismiss({
-      success: true,
-    });
+    if (response) this.target = { ...this.target, title };
   }
 
-  cancel() {
-    this.modalCtrl.dismiss({
-      success: false,
-    });
+  close() {
+    this.modalCtrl.dismiss();
   }
 }

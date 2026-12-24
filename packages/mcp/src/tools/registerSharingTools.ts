@@ -1,11 +1,19 @@
 import { z } from "zod";
-import { PROFILE_ITEM_TYPES, type UserPublic } from "@recipesage/prisma";
+import {
+  PROFILE_ITEM_TYPES,
+  PROFILE_ITEM_VISIBILITIES,
+  RecipeShareType,
+  type RecipeShareSummary,
+  type UserPublic,
+} from "@recipesage/prisma";
 import type { McpToolContext } from "../McpToolContext";
 import { McpToolError } from "../McpToolError";
 import { runMcpTool } from "../runMcpTool";
 
 const MAX_COLLABORATORS = 100;
 const MAX_PROFILE_ITEMS = 50;
+const MAX_SHARE_RECIPIENTS = 100;
+const MAX_SHARE_TARGETS = 200;
 const MESSAGE_BODY_LENGTH_LIMIT = 10000;
 
 const userIdSchema = z
@@ -23,6 +31,19 @@ const formatPerson = (user: Pick<UserPublic, "id" | "name" | "handle">) => ({
   id: user.id,
   name: user.name,
   handle: user.handle,
+});
+
+const formatRecipeShare = (recipeShare: RecipeShareSummary) => ({
+  id: recipeShare.id,
+  allRecipes: recipeShare.type === RecipeShareType.ALL_RECIPES,
+  label: recipeShare.label,
+  recipe: recipeShare.recipe
+    ? {
+        id: recipeShare.recipe.id,
+        title: recipeShare.recipe.title,
+      }
+    : null,
+  canEdit: recipeShare.canEdit,
 });
 
 export const registerSharingTools = (context: McpToolContext) => {
@@ -123,7 +144,7 @@ export const registerSharingTools = (context: McpToolContext) => {
     {
       title: "Remove friend",
       description:
-        "Removes a friend. This also declines a friend request from that user, or cancels a friend request the user sent. Confirm with the user before you call this.",
+        "Removes a friend. This also declines a friend request from that user, or cancels a friend request the user sent. Recipes that the two share with each other are no longer shared. Confirm with the user before you call this.",
       inputSchema: z.object({
         friendId: userIdSchema,
       }),
@@ -182,7 +203,7 @@ export const registerSharingTools = (context: McpToolContext) => {
     {
       title: "Update my profile",
       description:
-        'Changes the user\'s public profile settings. Only the fields you pass are changed. Passing profileItems replaces all items on the profile. An item of type "all-recipes" shows all of the user\'s recipes, "label" shows the recipes with one label, and "recipe" shows one recipe. Profile photos can only be changed in the RecipeSage app.',
+        'Changes the user\'s public profile settings. Everything on the profile is visible to everyone, also to people without an account. To share recipes only with friends, use share_recipes instead. Only the fields you pass are changed. Passing profileItems replaces all items on the profile. An item of type "all-recipes" shows all of the user\'s recipes, "label" shows the recipes with one label, and "recipe" shows one recipe. Profile photos can only be changed in the RecipeSage app.',
       inputSchema: z.object({
         name: z.string().trim().min(1).max(254).optional(),
         handle: z
@@ -203,6 +224,12 @@ export const registerSharingTools = (context: McpToolContext) => {
             z.object({
               title: z.string().trim().min(1).max(254),
               type: z.enum(PROFILE_ITEM_TYPES),
+              visibility: z
+                .enum(PROFILE_ITEM_VISIBILITIES)
+                .optional()
+                .describe(
+                  'Always "public". An item that only some people can see is not possible.',
+                ),
               recipeId: z
                 .uuid()
                 .optional()
@@ -229,7 +256,7 @@ export const registerSharingTools = (context: McpToolContext) => {
           enableProfile: args.enableProfile,
           profileItems: args.profileItems?.map((profileItem) => ({
             ...profileItem,
-            visibility: "public",
+            visibility: profileItem.visibility ?? "public",
           })),
         });
 
@@ -267,6 +294,137 @@ export const registerSharingTools = (context: McpToolContext) => {
           return {
             sentRecipeId: args.recipeId,
             toUserId: args.toUserId,
+          };
+        }),
+    );
+  }
+
+  if (scopes.includes("recipes:read")) {
+    server.registerTool(
+      "get_recipe_shares",
+      {
+        title: "Get recipe shares",
+        description:
+          "Reads which recipes the user shares with one friend, and which recipes that friend shares with the user. Each share covers all recipes, the recipes with one label, or one recipe.",
+        inputSchema: z.object({
+          friendId: userIdSchema,
+        }),
+        annotations: {
+          readOnlyHint: true,
+          openWorldHint: false,
+        },
+      },
+      async (args) =>
+        runMcpTool(async () => {
+          const { sharedByMe, sharedWithMe } =
+            await trpc.recipeShares.getRecipeShares({
+              userId: args.friendId,
+            });
+
+          return {
+            sharedByUser: sharedByMe.map(formatRecipeShare),
+            sharedByFriend: sharedWithMe.map(formatRecipeShare),
+          };
+        }),
+    );
+  }
+
+  if (scopes.includes("recipes:write")) {
+    server.registerTool(
+      "share_recipes",
+      {
+        title: "Share recipes",
+        description:
+          "Shares recipes with friends, or changes whether friends can edit recipes that are already shared. Friends see the user's recipes themselves and every later change to them. To send a copy, use send_recipe instead. A person who did not accept the user's friend request yet gets access when they accept it.",
+        inputSchema: z.object({
+          friendIds: z.array(userIdSchema).min(1).max(MAX_SHARE_RECIPIENTS),
+          allRecipes: z
+            .boolean()
+            .optional()
+            .describe(
+              "True to share all of the user's recipes, also the ones added later",
+            ),
+          labelIds: z
+            .array(z.uuid())
+            .max(MAX_SHARE_TARGETS)
+            .optional()
+            .describe(
+              "Labels whose recipes to share, also the recipes that get the label later",
+            ),
+          recipeIds: z
+            .array(z.uuid())
+            .max(MAX_SHARE_TARGETS)
+            .optional()
+            .describe("Single recipes to share"),
+          canEdit: z
+            .boolean()
+            .describe(
+              "False lets the friends view the recipes. True also lets them change the recipes.",
+            ),
+        }),
+        annotations: {
+          idempotentHint: true,
+          openWorldHint: false,
+        },
+      },
+      async (args) =>
+        runMcpTool(async () => {
+          const targets = [
+            ...(args.allRecipes ? [{ type: RecipeShareType.ALL_RECIPES }] : []),
+            ...(args.labelIds ?? []).map((labelId) => ({
+              type: RecipeShareType.LABEL,
+              labelId,
+            })),
+            ...(args.recipeIds ?? []).map((recipeId) => ({
+              type: RecipeShareType.RECIPE,
+              recipeId,
+            })),
+          ];
+          if (!targets.length) {
+            throw new McpToolError(
+              "Pass allRecipes, or at least one label or recipe ID",
+            );
+          }
+
+          await trpc.recipeShares.saveRecipeShares({
+            recipientUserIds: args.friendIds,
+            targets,
+            canEdit: args.canEdit,
+          });
+
+          return {
+            friendIds: args.friendIds,
+            canEdit: args.canEdit,
+          };
+        }),
+    );
+
+    server.registerTool(
+      "stop_sharing_recipes",
+      {
+        title: "Stop sharing recipes",
+        description:
+          "Ends shares from get_recipe_shares. This works for recipes the user shares with a friend, and for recipes a friend shares with the user. The labels, ratings and last made dates that the friend, or the user, added to the recipes that they can no longer see are deleted. Confirm with the user before you call this.",
+        inputSchema: z.object({
+          shareIds: z
+            .array(z.uuid())
+            .min(1)
+            .max(MAX_SHARE_TARGETS)
+            .describe("The IDs of the shares to end, from get_recipe_shares"),
+        }),
+        annotations: {
+          destructiveHint: true,
+          openWorldHint: false,
+        },
+      },
+      async (args) =>
+        runMcpTool(async () => {
+          await trpc.recipeShares.deleteRecipeShares({
+            ids: args.shareIds,
+          });
+
+          return {
+            endedShareIds: args.shareIds,
           };
         }),
     );

@@ -25,7 +25,7 @@ import {
   IonLabel,
   IonIcon,
 } from "@ionic/angular";
-import { checkmarkOutline } from "ionicons/icons";
+import { checkmarkOutline, shareSocialOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
 @Component({
@@ -48,7 +48,7 @@ import { addIcons } from "ionicons";
 })
 export class HomePopoverPage {
   constructor() {
-    addIcons({ checkmarkOutline });
+    addIcons({ checkmarkOutline, shareSocialOutline });
   }
 
   translate = inject(TranslateService);
@@ -73,6 +73,12 @@ export class HomePopoverPage {
 
     this.popoverCtrl.dismiss({
       selectionMode: true,
+    });
+  }
+
+  shareRecipes() {
+    this.popoverCtrl.dismiss({
+      shareRecipes: true,
     });
   }
 

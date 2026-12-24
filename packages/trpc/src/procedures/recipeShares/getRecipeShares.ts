@@ -5,6 +5,7 @@ import {
 } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
+import { getFriendOfUserWhere } from "@recipesage/util/server/db";
 
 export const getRecipeShares = authenticatedProcedure
   .meta({
@@ -13,35 +14,39 @@ export const getRecipeShares = authenticatedProcedure
       path: "/recipeShares/getRecipeShares",
       tags: ["recipeShares"],
       summary:
-        "Get the recipes the caller shares with friends, and the recipes friends share with the caller",
+        "Get the recipes the caller shares with one other user, and the recipes that user shares with the caller",
       protect: true,
     },
   })
+  .input(
+    z.object({
+      userId: z.uuid(),
+    }),
+  )
   .output(
     z.object({
       sharedByMe: z.array(recipeShareSummarySchema),
       sharedWithMe: z.array(recipeShareSummarySchema),
     }),
   )
-  .query(async ({ ctx }) => {
+  .query(async ({ ctx, input }) => {
     const [sharedByMe, sharedWithMe] = await Promise.all([
       prisma.recipeShare.findMany({
         where: {
           ownerUserId: ctx.session.userId,
+          recipientUserId: input.userId,
         },
         ...recipeShareSummary,
-        orderBy: {
-          createdAt: "asc",
-        },
+        orderBy: [{ type: "asc" }, { createdAt: "asc" }],
       }),
       prisma.recipeShare.findMany({
         where: {
+          ownerUserId: input.userId,
           recipientUserId: ctx.session.userId,
+          ownerUser: getFriendOfUserWhere(ctx.session.userId),
         },
         ...recipeShareSummary,
-        orderBy: {
-          createdAt: "asc",
-        },
+        orderBy: [{ type: "asc" }, { createdAt: "asc" }],
       }),
     ]);
 

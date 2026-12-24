@@ -4,10 +4,11 @@ import { labelSummary } from "@recipesage/prisma";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
+  deleteRecipeSharesAndLostAccess,
   deleteRecipesAndEnqueueImageDeletion,
   markRecipesForResync,
-  removeLostRecipeAccess,
 } from "@recipesage/util/server/db";
+import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 
 export const deleteLabel = authenticatedProcedure
   .meta({
@@ -42,8 +43,15 @@ export const deleteLabel = authenticatedProcedure
       });
     }
 
-    await prisma.$transaction(
+    const endedShares = await prisma.$transaction(
       async (tx) => {
+        const endedShares = await deleteRecipeSharesAndLostAccess(
+          {
+            labelId: input.id,
+          },
+          tx,
+        );
+
         const recipeLabels = input.includeAttachedRecipes
           ? await tx.recipeLabel.findMany({
               where: {
@@ -66,31 +74,12 @@ export const deleteLabel = authenticatedProcedure
           tx,
         );
 
-        const recipeShares = await tx.recipeShare.findMany({
-          where: {
-            labelId: input.id,
-          },
-          select: {
-            recipientUserId: true,
-          },
-        });
-
         await tx.label.delete({
           where: {
             userId: ctx.session.userId,
             id: input.id,
           },
         });
-
-        await removeLostRecipeAccess(
-          {
-            ownerUserId: ctx.session.userId,
-            recipientUserIds: recipeShares.map(
-              (recipeShare) => recipeShare.recipientUserId,
-            ),
-          },
-          tx,
-        );
 
         await deleteRecipesAndEnqueueImageDeletion(
           ctx.session.userId,
@@ -101,11 +90,15 @@ export const deleteLabel = authenticatedProcedure
           },
           tx,
         );
+
+        return endedShares;
       },
       {
         timeout: 30000,
       },
     );
+
+    broadcastRecipeSharesUpdated(endedShares);
 
     return "Ok";
   });

@@ -38,7 +38,7 @@ export const resolveRecipeVisibility = async (args: {
     ? (args.friendIds ?? new Set())
     : new Set();
   if (contextUserId && !args.friendIds) {
-    const friendships = await getFriendshipIds(contextUserId);
+    const friendships = await getFriendshipIds(contextUserId, tx);
     friendIds = new Set(friendships.friends);
   }
 

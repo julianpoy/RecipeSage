@@ -79,7 +79,7 @@ ion-badge {
   border-radius: 999px;
   padding: 4px 8px;
 
-  max-width: 90px;
+  max-width: calc(100% - 20px);
   text-overflow: ellipsis;
   overflow: hidden;
 

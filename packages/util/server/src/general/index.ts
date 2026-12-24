@@ -67,6 +67,7 @@ export * from "./fileTransformer";
 export * from "./config";
 export * from "./getAppUrl";
 export * from "./grip";
+export * from "./broadcastRecipeSharesUpdated";
 export * from "./firebaseAdmin";
 export * from "./firebase";
 export * from "./dispatchMessageNotification";

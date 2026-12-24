@@ -6,16 +6,30 @@ import {
   NavController,
   ModalController,
   PopoverController,
+  type ToggleCustomEvent,
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 
 import { IS_SELFHOST } from "../../../../environments/environment";
 
 import type { RecipeShareSummary } from "@recipesage/prisma";
+import {
+  MyRecipesIncludeFriendsOptions,
+  MyRecipesPreferenceKey,
+} from "@recipesage/util/shared";
+import { PreferencesService } from "../../../services/preferences.service";
 import { RemoveFriendService } from "../../../services/remove-friend.service";
+import { CollaborationsService } from "../../../services/collaborations.service";
+import { ShareAccessService } from "../../../services/share-access.service";
+import { ShareOptionsService } from "../../../services/share-options.service";
+import { ShareWithFriendsService } from "../../../services/share-with-friends.service";
+import type { Collaboration } from "../../../utils/Collaboration";
+import { getCollaborationPath } from "../../../utils/getCollaborationPath";
 import { getRecipeSharePath } from "../../../utils/getRecipeSharePath";
+import { getRecipeShareTarget } from "../../../utils/getRecipeShareTarget";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
+import { createBusyStateById } from "../../../utils/createBusyStateById";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventName, EventService } from "../../../services/event.service";
@@ -30,6 +44,7 @@ import {
 } from "../user-actions-popover/user-actions-popover.page";
 import { BlockAndReportUserService } from "../../../services/block-and-report-user.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { SelfhostWarningItemComponent } from "../../../components/selfhost-warning-item/selfhost-warning-item.component";
 import {
@@ -44,25 +59,32 @@ import {
   IonBackButton,
   IonTitle,
   IonContent,
-  IonThumbnail,
   IonItem,
+  IonItemGroup,
   IonIcon,
   IonLabel,
   IonList,
+  IonListHeader,
+  IonNote,
   IonAvatar,
   IonFooter,
   IonButton,
   IonSpinner,
+  IonText,
+  IonToggle,
 } from "@ionic/angular";
 import {
+  addOutline,
   bookmarksOutline,
+  calendarOutline,
+  cartOutline,
   compassOutline,
+  documentTextOutline,
+  ellipsisVertical,
   folderOutline,
-  keyOutline,
   mailOutline,
   optionsOutline,
   pricetagOutline,
-  shareSocialOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
@@ -74,6 +96,7 @@ import { addIcons } from "ionicons";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
+    LoadErrorComponent,
     NullStateComponent,
     SelfhostWarningItemComponent,
     IonHeader,
@@ -83,15 +106,19 @@ import { addIcons } from "ionicons";
     IonBackButton,
     IonTitle,
     IonContent,
-    IonThumbnail,
     IonItem,
+    IonItemGroup,
     IonIcon,
     IonLabel,
     IonList,
+    IonListHeader,
+    IonNote,
     IonAvatar,
     IonFooter,
     IonButton,
     IonSpinner,
+    IonText,
+    IonToggle,
   ],
 })
 export class ProfilePage {
@@ -107,7 +134,12 @@ export class ProfilePage {
   popoverCtrl = inject(PopoverController);
   blockAndReportUserService = inject(BlockAndReportUserService);
   websocketService = inject(WebsocketService);
+  private preferencesService = inject(PreferencesService);
   private removeFriendService = inject(RemoveFriendService);
+  private collaborationsService = inject(CollaborationsService);
+  private shareAccessService = inject(ShareAccessService);
+  private shareOptionsService = inject(ShareOptionsService);
+  private shareWithFriendsService = inject(ShareWithFriendsService);
   events = inject(EventService);
 
   defaultBackHref: string = RouteMap.PeoplePage.getPath();
@@ -115,10 +147,32 @@ export class ProfilePage {
   enableDiscover =
     this.featureFlagService.flags[FeatureFlagKeys.EnableDiscover];
 
-  handle: string = "";
+  private iconByShareType: Record<RecipeShareSummary["type"], string> = {
+    ALL_RECIPES: "folder-outline",
+    LABEL: "pricetag-outline",
+    RECIPE: "document-text-outline",
+  };
+  private iconByCollaborationType: Record<Collaboration["type"], string> = {
+    SHOPPING_LIST: "cart-outline",
+    MEAL_PLAN: "calendar-outline",
+  };
+  iconByProfileItemType: Record<
+    RouterOutputs["users"]["getVisibleUserProfileItems"][number]["type"],
+    string
+  > = {
+    "all-recipes": "folder-outline",
+    label: "pricetag-outline",
+    recipe: "document-text-outline",
+  };
+
+  handleOrUserId = "";
   profile?: RouterOutputs["users"]["getUserProfileByHandle"];
   profileItems: RouterOutputs["users"]["getVisibleUserProfileItems"] = [];
+  hasLoadedShares = false;
+  sharedByMe: RecipeShareSummary[] = [];
   sharedWithMe: RecipeShareSummary[] = [];
+  collaborationsSharedByMe: Collaboration[] = [];
+  collaborationsSharedWithMe: Collaboration[] = [];
   publishedRecipes: RouterOutputs["discover"]["getDiscoverRecipesByAuthor"]["recipes"] =
     [];
   incomingFriendship = false;
@@ -127,6 +181,7 @@ export class ProfilePage {
   addingFriend = createBusyState();
   deletingFriend = createBusyState();
   unblocking = createBusyState();
+  updatingShare = createBusyStateById();
 
   private meQuery = this.serverActionsService.users.getMeAsSignal({
     401: () => {},
@@ -135,27 +190,30 @@ export class ProfilePage {
 
   constructor() {
     addIcons({
+      addOutline,
       bookmarksOutline,
+      calendarOutline,
+      cartOutline,
       compassOutline,
+      documentTextOutline,
+      ellipsisVertical,
       folderOutline,
-      keyOutline,
       mailOutline,
       optionsOutline,
       pricetagOutline,
-      shareSocialOutline,
     });
     this.applyRouteParams();
   }
 
   private applyRouteParams() {
-    const handle = this.route.snapshot.paramMap.get("handle")?.substring(1);
+    const handleOrUserId = this.route.snapshot.paramMap.get("handle");
 
-    if (!handle) {
+    if (!handleOrUserId) {
       this.navCtrl.navigateRoot(RouteMap.PeoplePage.getPath());
       return;
     }
 
-    this.handle = handle;
+    this.handleOrUserId = handleOrUserId;
   }
 
   async profileDisabledError() {
@@ -183,21 +241,7 @@ export class ProfilePage {
   }
 
   ionViewWillEnter() {
-    const snapshotHandle = this.route.snapshot.paramMap
-      .get("handle")
-      ?.substring(1);
-    if (snapshotHandle && snapshotHandle !== this.handle) {
-      this.applyRouteParams();
-      this.profile = undefined;
-      this.publishedRecipes = [];
-      this.profileItems = [];
-      this.sharedWithMe = [];
-      this.incomingFriendship = false;
-      this.outgoingFriendship = false;
-      this.isBlockedByMe = false;
-    }
-
-    if (!this.handle) return;
+    if (!this.handleOrUserId) return;
 
     this.meQuery.refresh();
     this.load();
@@ -243,15 +287,17 @@ export class ProfilePage {
     const profileId = this.profile?.id;
     if (!profileId) return;
 
+    this.loadCollaborations();
     const [friends, blockedUsers, items, recipeShares] = await Promise.all([
       this.serverActionsService.users.getMyFriends(),
       this.serverActionsService.users.getMyBlockedUsers(),
       this.serverActionsService.users.getVisibleUserProfileItems({
         userId: profileId,
       }),
-      this.serverActionsService.recipeShares.getRecipeShares(),
+      this.serverActionsService.recipeShares.getRecipeShares({
+        userId: profileId,
+      }),
     ]);
-    if (this.profile?.id !== profileId) return;
 
     if (friends) this.applyFriendshipState(friends, profileId);
     if (blockedUsers) {
@@ -260,17 +306,70 @@ export class ProfilePage {
       );
     }
     if (items) this.profileItems = items;
-    this.applyRecipeShares(recipeShares, profileId);
+    if (recipeShares) this.applyRecipeShares(recipeShares);
   };
 
-  private applyRecipeShares(
-    recipeShares: RouterOutputs["recipeShares"]["getRecipeShares"] | undefined,
+  loadCollaborations = async () => {
+    const profileId = this.profile?.id;
+    if (!profileId || !this.isLoggedIn()) return;
+
+    const collaborations = await this.fetchCollaborations();
+    if (collaborations) this.applyCollaborations(collaborations, profileId);
+  };
+
+  private fetchCollaborations() {
+    return this.collaborationsService.getCollaborations({
+      "*": () => {},
+    });
+  }
+
+  private applyCollaborations(
+    collaborations: Collaboration[],
     profileId: string,
   ) {
-    this.sharedWithMe =
-      recipeShares?.sharedWithMe.filter(
-        (recipeShare) => recipeShare.ownerUser.id === profileId,
-      ) ?? [];
+    this.collaborationsSharedByMe = collaborations.filter(
+      ({ isMine, collaboratorUsers }) =>
+        isMine && collaboratorUsers.some((user) => user.id === profileId),
+    );
+    this.collaborationsSharedWithMe = collaborations.filter(
+      ({ isMine, ownerUser }) => !isMine && ownerUser.id === profileId,
+    );
+  }
+
+  private applyRecipeShares(
+    recipeShares: RouterOutputs["recipeShares"]["getRecipeShares"],
+  ) {
+    this.hasLoadedShares = true;
+    this.sharedByMe = recipeShares.sharedByMe;
+    this.sharedWithMe = recipeShares.sharedWithMe;
+  }
+
+  get isFriend() {
+    return this.incomingFriendship && this.outgoingFriendship;
+  }
+
+  get sharesAllRecipesWithMe() {
+    return this.sharedWithMe.some(
+      (recipeShare) => recipeShare.type === "ALL_RECIPES",
+    );
+  }
+
+  get isIncludingFriends() {
+    return (
+      this.preferencesService.preferences[
+        MyRecipesPreferenceKey.IncludeFriends
+      ] !== MyRecipesIncludeFriendsOptions.No
+    );
+  }
+
+  onIncludeFriendsChange(event: ToggleCustomEvent) {
+    if (event.detail.checked === this.isIncludingFriends) return;
+
+    this.preferencesService.preferences[MyRecipesPreferenceKey.IncludeFriends] =
+      event.detail.checked
+        ? MyRecipesIncludeFriendsOptions.Yes
+        : MyRecipesIncludeFriendsOptions.No;
+    this.preferencesService.save();
   }
 
   applyFriendshipState(
@@ -290,38 +389,60 @@ export class ProfilePage {
       friends.outgoingRequests.some((friend) => friend.id === profileId);
   }
 
-  async load() {
-    const profileResponse =
-      await this.serverActionsService.users.getUserProfileByHandle(
-        { handle: this.handle },
+  private async loadProfile() {
+    if (this.handleOrUserId.startsWith("@")) {
+      return this.serverActionsService.users.getUserProfileByHandle(
+        { handle: this.handleOrUserId.substring(1) },
         {
           404: () => this.profileDisabledError(),
         },
       );
+    }
 
+    const profiles = await this.serverActionsService.users.getUserProfilesById(
+      { ids: [this.handleOrUserId] },
+      {
+        400: () => this.profileDisabledError(),
+      },
+    );
+    if (profiles && !profiles.length) this.profileDisabledError();
+    return profiles?.at(0);
+  }
+
+  async load() {
+    const profileResponse = await this.loadProfile();
     if (!profileResponse) return;
 
     const loggedIn = this.isLoggedIn();
-    const [items, friends, blockedUsers, recipeShares, publishedRecipes] =
-      await Promise.all([
-        this.serverActionsService.users.getVisibleUserProfileItems({
-          userId: profileResponse.id,
-        }),
-        loggedIn
-          ? this.serverActionsService.users.getMyFriends()
-          : Promise.resolve(undefined),
-        loggedIn
-          ? this.serverActionsService.users.getMyBlockedUsers()
-          : Promise.resolve(undefined),
-        loggedIn
-          ? this.serverActionsService.recipeShares.getRecipeShares()
-          : Promise.resolve(undefined),
-        this.enableDiscover
-          ? this.serverActionsService.discover.getDiscoverRecipesByAuthor({
-              authorId: profileResponse.id,
-            })
-          : Promise.resolve(undefined),
-      ]);
+    const [
+      items,
+      friends,
+      blockedUsers,
+      recipeShares,
+      collaborations,
+      publishedRecipes,
+    ] = await Promise.all([
+      this.serverActionsService.users.getVisibleUserProfileItems({
+        userId: profileResponse.id,
+      }),
+      loggedIn
+        ? this.serverActionsService.users.getMyFriends()
+        : Promise.resolve(undefined),
+      loggedIn
+        ? this.serverActionsService.users.getMyBlockedUsers()
+        : Promise.resolve(undefined),
+      loggedIn
+        ? this.serverActionsService.recipeShares.getRecipeShares({
+            userId: profileResponse.id,
+          })
+        : Promise.resolve(undefined),
+      loggedIn ? this.fetchCollaborations() : Promise.resolve(undefined),
+      this.enableDiscover
+        ? this.serverActionsService.discover.getDiscoverRecipesByAuthor({
+            authorId: profileResponse.id,
+          })
+        : Promise.resolve(undefined),
+    ]);
 
     this.profile = profileResponse;
     this.profileItems = items ?? [];
@@ -331,7 +452,10 @@ export class ProfilePage {
     );
 
     this.applyFriendshipState(friends, profileResponse.id);
-    this.applyRecipeShares(recipeShares, profileResponse.id);
+    if (recipeShares) this.applyRecipeShares(recipeShares);
+    if (collaborations) {
+      this.applyCollaborations(collaborations, profileResponse.id);
+    }
   }
 
   isMyProfile(): boolean {
@@ -339,7 +463,7 @@ export class ProfilePage {
   }
 
   async openImageViewer() {
-    if (!this.profile) return;
+    if (!this.profile?.profileImages.length) return;
 
     const imageViewerModal = await this.modalCtrl.create({
       component: ImageViewerComponent,
@@ -372,6 +496,76 @@ export class ProfilePage {
 
   openShared(recipeShare: RecipeShareSummary) {
     this.navCtrl.navigateForward(getRecipeSharePath(recipeShare));
+  }
+
+  openAllShared() {
+    if (!this.profile) return;
+    this.navCtrl.navigateForward(
+      RouteMap.HomePage.getPath("main", { userId: this.profile.id }),
+    );
+  }
+
+  async share() {
+    if (!this.profile) return;
+
+    const isShared = await this.shareWithFriendsService.open({
+      recipientUserIds: [this.profile.id],
+    });
+    if (isShared) this.loadFriendshipStateAndProfileItems();
+  }
+
+  getShareIcon(recipeShare: RecipeShareSummary) {
+    return this.iconByShareType[recipeShare.type];
+  }
+
+  async changeShare(recipeShare: RecipeShareSummary) {
+    await this.shareAccessService.open({
+      user: recipeShare.recipientUser,
+      recipeShares: [
+        {
+          id: recipeShare.id,
+          canEdit: recipeShare.canEdit,
+          target: getRecipeShareTarget(recipeShare),
+        },
+      ],
+    });
+    this.loadFriendshipStateAndProfileItems();
+  }
+
+  async presentSharedOptions(recipeShare: RecipeShareSummary) {
+    const result = await this.updatingShare.run(recipeShare.id, () =>
+      this.shareOptionsService.presentReceivedRecipeShareOptions(recipeShare),
+    );
+    if (result === "open") this.openShared(recipeShare);
+    if (result === "changed") this.loadFriendshipStateAndProfileItems();
+  }
+
+  getCollaborationIcon(collaboration: Collaboration) {
+    return this.iconByCollaborationType[collaboration.type];
+  }
+
+  openCollaboration(collaboration: Collaboration) {
+    this.navCtrl.navigateForward(getCollaborationPath(collaboration));
+  }
+
+  async changeCollaboration(collaboration: Collaboration) {
+    if (!this.profile) return;
+
+    await this.shareAccessService.open({
+      user: this.profile,
+      collaboration,
+    });
+    this.loadCollaborations();
+  }
+
+  async presentCollaborationOptions(collaboration: Collaboration) {
+    const result = await this.updatingShare.run(collaboration.id, () =>
+      this.shareOptionsService.presentReceivedCollaborationOptions(
+        collaboration,
+      ),
+    );
+    if (result === "open") this.openCollaboration(collaboration);
+    if (result === "changed") this.loadCollaborations();
   }
 
   openDiscoverRecipe(
@@ -417,13 +611,29 @@ export class ProfilePage {
   }
 
   async unfriend() {
-    if (!this.profile) return;
-    if (
-      !(await this.removeFriendService.confirmRemoveFriend(this.profile.name))
-    ) {
-      return;
-    }
-    await this.deleteFriend();
+    const profile = this.profile;
+    if (!profile) return;
+
+    const [recipeShares, collaborations] = await Promise.all([
+      this.serverActionsService.recipeShares.getRecipeShares({
+        userId: profile.id,
+      }),
+      this.collaborationsService.getCollaborations(),
+    ]);
+    if (!recipeShares || !collaborations) return;
+
+    this.applyRecipeShares(recipeShares);
+    this.applyCollaborations(collaborations, profile.id);
+    const isConfirmed = await this.removeFriendService.confirmRemoveFriend(
+      profile.name,
+      {
+        hasRecipes: this.sharedByMe.length > 0 || this.sharedWithMe.length > 0,
+        hasCollaborations:
+          this.collaborationsSharedByMe.length > 0 ||
+          this.collaborationsSharedWithMe.length > 0,
+      },
+    );
+    if (isConfirmed) await this.deleteFriend();
   }
 
   async deleteFriend() {
@@ -467,6 +677,8 @@ export class ProfilePage {
       component: UserActionsPopoverPage,
       componentProps: {
         isBlockedByMe: this.isBlockedByMe,
+        isFriend: this.isFriend,
+        canShareProfile: this.profile.enableProfile,
         runAction: (action: UserActionsPopoverAction) =>
           this.runPopoverAction(action),
       },
@@ -480,6 +692,10 @@ export class ProfilePage {
     if (!data || !data.action) return;
 
     switch (data.action) {
+      case "shareProfile":
+        return this.shareProfile();
+      case "removeFriend":
+        return this.unfriend();
       case "report":
         return this.blockAndReportUserService.reportUser(this.profile);
       case "block":
@@ -538,41 +754,6 @@ export class ProfilePage {
     return this.utilService.isLoggedIn();
   }
 
-  setupMyProfile() {
-    this.navCtrl.navigateForward(RouteMap.MyProfilePage.getPath());
-  }
-
-  async setupMyProfileAlert() {
-    const header = await this.translate
-      .get("pages.profile.setup.header")
-      .toPromise();
-    const message = await this.translate
-      .get("pages.profile.setup.message")
-      .toPromise();
-    const cancel = await this.translate.get("generic.cancel").toPromise();
-    const setup = await this.translate
-      .get("pages.profile.setup.confirm")
-      .toPromise();
-
-    const alert = await this.alertCtrl.create({
-      header,
-      message,
-      buttons: [
-        {
-          text: cancel,
-        },
-        {
-          text: setup,
-          handler: () => {
-            this.setupMyProfile();
-          },
-        },
-      ],
-    });
-    await alert.present();
-    await alert.onDidDismiss();
-  }
-
   async auth() {
     const authModal = await this.modalCtrl.create({
       component: AuthPage,
@@ -600,11 +781,6 @@ export class ProfilePage {
         duration: 3000,
       });
       await tst.present();
-      return;
-    }
-
-    if (!this.me()?.enableProfile) {
-      this.setupMyProfileAlert();
       return;
     }
 

@@ -5,7 +5,7 @@ import {
   revokeAppleAuthTokens,
 } from "@recipesage/util/server/general";
 import {
-  detachRecipesFromOtherUsersItems,
+  detachRecipesFromItems,
   enqueueImageDeletionByOwner,
   getOtherUsersRecipeImageIds,
   hangingImageWhere,
@@ -57,7 +57,12 @@ export const deleteUser = authenticatedProcedure
           ctx.session.userId,
           tx,
         );
-        await detachRecipesFromOtherUsersItems(ctx.session.userId, {}, tx);
+        await detachRecipesFromItems(
+          {
+            userId: ctx.session.userId,
+          },
+          tx,
+        );
 
         await tx.recipe.deleteMany({
           where: {

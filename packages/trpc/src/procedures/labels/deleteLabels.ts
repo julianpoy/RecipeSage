@@ -3,10 +3,11 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
+  deleteRecipeSharesAndLostAccess,
   deleteRecipesAndEnqueueImageDeletion,
   markRecipesForResync,
-  removeLostRecipeAccess,
 } from "@recipesage/util/server/db";
+import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 
 export const deleteLabels = authenticatedProcedure
   .meta({
@@ -51,8 +52,17 @@ export const deleteLabels = authenticatedProcedure
       });
     }
 
-    await prisma.$transaction(
+    const endedShares = await prisma.$transaction(
       async (tx) => {
+        const endedShares = await deleteRecipeSharesAndLostAccess(
+          {
+            labelId: {
+              in: input.ids,
+            },
+          },
+          tx,
+        );
+
         const recipeLabels = input.includeAttachedRecipes
           ? await tx.recipeLabel.findMany({
               where: {
@@ -79,17 +89,6 @@ export const deleteLabels = authenticatedProcedure
           tx,
         );
 
-        const recipeShares = await tx.recipeShare.findMany({
-          where: {
-            labelId: {
-              in: input.ids,
-            },
-          },
-          select: {
-            recipientUserId: true,
-          },
-        });
-
         await tx.label.deleteMany({
           where: {
             userId: ctx.session.userId,
@@ -98,16 +97,6 @@ export const deleteLabels = authenticatedProcedure
             },
           },
         });
-
-        await removeLostRecipeAccess(
-          {
-            ownerUserId: ctx.session.userId,
-            recipientUserIds: recipeShares.map(
-              (recipeShare) => recipeShare.recipientUserId,
-            ),
-          },
-          tx,
-        );
 
         await deleteRecipesAndEnqueueImageDeletion(
           ctx.session.userId,
@@ -118,11 +107,15 @@ export const deleteLabels = authenticatedProcedure
           },
           tx,
         );
+
+        return endedShares;
       },
       {
         timeout: 60000,
       },
     );
+
+    broadcastRecipeSharesUpdated(endedShares);
 
     return "Ok";
   });

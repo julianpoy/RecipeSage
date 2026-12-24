@@ -1,87 +1,119 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Input,
   inject,
-  ChangeDetectionStrategy,
+  type OnInit,
 } from "@angular/core";
-import { ModalController } from "@ionic/angular";
-import type { MealPlanSummary } from "@recipesage/prisma";
-
-import { ServerActionsService } from "../../../services/server-actions.service";
-import { createBusyState } from "../../../utils/createBusyState";
-import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectCollaboratorsComponent } from "../../../components/select-collaborators/select-collaborators.component";
-import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
-import { MealPlanMealOrderModalPage } from "../meal-plan-meal-order-modal/meal-plan-meal-order-modal.page";
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
   IonButton,
-  IonIcon,
+  IonButtons,
   IonContent,
+  IonHeader,
+  IonIcon,
   IonItem,
+  IonItemGroup,
   IonLabel,
   IonList,
-  IonItemGroup,
-  IonFooter,
   IonSpinner,
+  IonTitle,
+  IonToolbar,
+  ModalController,
 } from "@ionic/angular";
-import { closeOutline, listOutline, reorderThreeOutline } from "ionicons/icons";
+import type { MealPlanSummary } from "@recipesage/prisma";
 import { addIcons } from "ionicons";
+import {
+  calendarOutline,
+  closeOutline,
+  createOutline,
+  reorderThreeOutline,
+} from "ionicons/icons";
+
+import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
+import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
+import { ShareRecipientsComponent } from "../../../components/share-recipients/share-recipients.component";
+import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { ServerActionsService } from "../../../services/server-actions.service";
+import { UtilService } from "../../../services/util.service";
+import type { ShareItem } from "../../../utils/ShareItem";
+import { createBusyState } from "../../../utils/createBusyState";
+import { MealPlanMealOrderModalPage } from "../meal-plan-meal-order-modal/meal-plan-meal-order-modal.page";
 
 @Component({
   standalone: true,
   selector: "page-update-meal-plan-modal",
   templateUrl: "update-meal-plan-modal.page.html",
-  styleUrls: ["update-meal-plan-modal.page.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    SelectCollaboratorsComponent,
+    AlertModalComponent,
+    ShareRecipientsComponent,
     TextInputComponent,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
     IonButton,
-    IonIcon,
+    IonButtons,
     IonContent,
+    IonHeader,
+    IonIcon,
     IonItem,
+    IonItemGroup,
     IonLabel,
     IonList,
-    IonItemGroup,
-    IonFooter,
     IonSpinner,
+    IonTitle,
+    IonToolbar,
   ],
 })
-export class UpdateMealPlanModalPage {
-  constructor() {
-    addIcons({ closeOutline, listOutline, reorderThreeOutline });
-  }
-
+export class UpdateMealPlanModalPage implements OnInit {
   private modalCtrl = inject(ModalController);
   private serverActionsService = inject(ServerActionsService);
+  private utilService = inject(UtilService);
 
   @Input({
     required: true,
   })
   mealPlan!: Readonly<MealPlanSummary>;
 
-  mealPlanTitle = "";
-  saving = createBusyState();
+  target!: ShareItem;
+  createdAt = "";
+  isRenameModalOpen = false;
+  renameInput = "";
+  renaming = createBusyState();
   customMealOptions: string | null = null;
-  selectedCollaboratorIds: string[] = [];
-  loaded = false;
+  savingMealOptions = createBusyState();
 
-  ionViewWillEnter() {
-    this.mealPlanTitle = this.mealPlan.title;
+  constructor() {
+    addIcons({
+      calendarOutline,
+      closeOutline,
+      createOutline,
+      reorderThreeOutline,
+    });
+  }
+
+  ngOnInit() {
+    const { id, title, createdAt } = this.mealPlan;
+    this.target = { type: "MEAL_PLAN", id, title };
+    this.createdAt = this.utilService.formatDate(createdAt);
     this.customMealOptions = this.mealPlan.customMealOptions;
-    this.selectedCollaboratorIds = this.mealPlan.collaboratorUsers.map(
-      (collaboratorUser) => collaboratorUser.user.id,
+  }
+
+  rename() {
+    this.renameInput = this.target.title;
+    this.isRenameModalOpen = true;
+  }
+
+  async submitRename() {
+    this.isRenameModalOpen = false;
+    const title = this.renameInput.trim();
+    if (!title || title === this.target.title) return;
+
+    const response = await this.renaming.run(() =>
+      this.serverActionsService.mealPlans.updateMealPlan({
+        id: this.target.id,
+        title,
+      }),
     );
-    this.loaded = true;
+    if (response) this.target = { ...this.target, title };
   }
 
   async openCustomMealOptions() {
@@ -91,34 +123,22 @@ export class UpdateMealPlanModalPage {
         customMealOptions: this.customMealOptions || undefined,
       },
     });
-
     await modal.present();
+
     const { data } = await modal.onDidDismiss();
+    if (data?.customMealOptions === undefined) return;
 
-    if (data?.customMealOptions !== undefined) {
-      this.customMealOptions = data.customMealOptions || null;
-    }
-  }
-
-  async save() {
-    const result = await this.saving.run(() =>
+    const customMealOptions = data.customMealOptions || null;
+    const response = await this.savingMealOptions.run(() =>
       this.serverActionsService.mealPlans.updateMealPlan({
         id: this.mealPlan.id,
-        title: this.mealPlanTitle,
-        collaboratorUserIds: this.selectedCollaboratorIds,
-        customMealOptions: this.customMealOptions,
+        customMealOptions,
       }),
     );
-    if (!result) return;
-
-    this.modalCtrl.dismiss({
-      success: true,
-    });
+    if (response) this.customMealOptions = customMealOptions;
   }
 
-  cancel() {
-    this.modalCtrl.dismiss({
-      success: false,
-    });
+  close() {
+    this.modalCtrl.dismiss();
   }
 }

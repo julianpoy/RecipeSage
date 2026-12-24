@@ -69,6 +69,9 @@ export const upsertLabel = authenticatedProcedure
 
     return await prisma.$transaction(
       async (tx) => {
+        const recipeIds = [...new Set(input.addToRecipeIds)];
+        await assertRecipesOwnedOrShared(recipeIds, ctx.session.userId, tx);
+
         let id = "";
         if (existingLabel) {
           await tx.label.update({
@@ -108,15 +111,9 @@ export const upsertLabel = authenticatedProcedure
           id = _label.id;
         }
 
-        if (input.addToRecipeIds?.length) {
-          const recipeIds = new Set(input.addToRecipeIds);
-          await assertRecipesOwnedOrShared(
-            Array.from(recipeIds),
-            ctx.session.userId,
-            tx,
-          );
+        if (recipeIds.length) {
           await tx.recipeLabel.createMany({
-            data: Array.from(recipeIds).map((recipeId) => ({
+            data: recipeIds.map((recipeId) => ({
               recipeId,
               labelId: id,
             })),
@@ -125,7 +122,7 @@ export const upsertLabel = authenticatedProcedure
           await markRecipesForResync(
             {
               id: {
-                in: Array.from(recipeIds),
+                in: recipeIds,
               },
             },
             tx,

@@ -100,6 +100,15 @@ export class MealPlansActionsService extends ActionsBase {
     );
   }
 
+  getMealPlans(
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["mealPlans"]["getMealPlans"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.mealPlans.getMealPlans.query(),
+      errorHandlers,
+    );
+  }
+
   getMealPlansAsSignal(
     errorHandlers?: ErrorHandlers,
   ): RefreshableSignal<RouterOutputs["mealPlans"]["getMealPlans"]> {
@@ -338,6 +347,21 @@ export class MealPlansActionsService extends ActionsBase {
   ): Promise<RouterOutputs["mealPlans"]["updateMealPlan"] | undefined> {
     return this.executeMutation(
       () => this.trpc.mealPlans.updateMealPlan.mutate(input),
+      () => {
+        this.syncService.syncMealPlans();
+      },
+      errorHandlers,
+    );
+  }
+
+  updateMealPlanCollaborators(
+    input: RouterInputs["mealPlans"]["updateMealPlanCollaborators"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<
+    RouterOutputs["mealPlans"]["updateMealPlanCollaborators"] | undefined
+  > {
+    return this.executeMutation(
+      () => this.trpc.mealPlans.updateMealPlanCollaborators.mutate(input),
       () => {
         this.syncService.syncMealPlans();
       },

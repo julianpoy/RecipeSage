@@ -1,160 +1,110 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import {
-  NavController,
-  ModalController,
-  ToastController,
-  AlertController,
-} from "@ionic/angular";
-import { TranslateService } from "@ngx-translate/core";
-
-import { ServerActionsService } from "../../../services/server-actions.service";
-import { RouteMap } from "../../../services/util.service";
-import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectUserComponent } from "../../../components/select-user/select-user.component";
-import { createBusyState } from "../../../utils/createBusyState";
-import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
   IonButton,
-  IonIcon,
+  IonButtons,
   IonContent,
-  IonLabel,
-  IonNote,
   IonFooter,
+  IonHeader,
+  IonIcon,
+  IonLabel,
   IonSpinner,
+  IonText,
+  IonTitle,
+  IonToolbar,
+  ModalController,
 } from "@ionic/angular";
-import { closeOutline, openOutline, sendOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
+import { closeOutline, personAddOutline } from "ionicons/icons";
+
+import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
+import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { ServerActionsService } from "../../../services/server-actions.service";
+import { createBusyState } from "../../../utils/createBusyState";
 
 @Component({
   standalone: true,
   selector: "page-add-friend-modal",
   templateUrl: "add-friend-modal.page.html",
-  styleUrls: ["add-friend-modal.page.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    SelectUserComponent,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
+    TextInputComponent,
     IonButton,
-    IonIcon,
+    IonButtons,
     IonContent,
-    IonLabel,
-    IonNote,
     IonFooter,
+    IonHeader,
+    IonIcon,
+    IonLabel,
     IonSpinner,
+    IonText,
+    IonTitle,
+    IonToolbar,
   ],
 })
 export class AddFriendModalPage {
-  constructor() {
-    addIcons({ closeOutline, openOutline, sendOutline });
-  }
-
-  private navCtrl = inject(NavController);
-  private translate = inject(TranslateService);
-  private toastCtrl = inject(ToastController);
-  private alertCtrl = inject(AlertController);
-  private serverActionsService = inject(ServerActionsService);
   private modalCtrl = inject(ModalController);
+  private serverActionsService = inject(ServerActionsService);
 
-  recipientId?: string;
-  sendingFriendRequest = createBusyState();
-  openingProfile = createBusyState();
+  emailOrHandle = "";
+  problem?: "notFound" | "self";
+  adding = createBusyState();
+
+  constructor() {
+    addIcons({ closeOutline, personAddOutline });
+  }
 
   cancel() {
     this.modalCtrl.dismiss();
   }
 
-  onSelectedUserChange(event: any) {
-    this.recipientId = event ? event.id : null;
+  private findUser() {
+    const emailOrHandle = this.emailOrHandle.trim();
+    const errorHandlers = {
+      404: () => {
+        this.problem = "notFound";
+      },
+    };
+
+    if (emailOrHandle.lastIndexOf("@") > 0) {
+      return this.serverActionsService.users.getUserProfileByEmail(
+        { email: emailOrHandle },
+        errorHandlers,
+      );
+    }
+    return this.serverActionsService.users.getUserProfileByHandle(
+      { handle: emailOrHandle.replace(/^@/, "") },
+      errorHandlers,
+    );
   }
 
-  async profileDisabledError() {
-    const header = await this.translate
-      .get("pages.addFriendModal.profileDisabled.header")
-      .toPromise();
-    const message = await this.translate
-      .get("pages.addFriendModal.profileDisabled.message")
-      .toPromise();
-    const okay = await this.translate.get("generic.okay").toPromise();
+  async add() {
+    if (!this.emailOrHandle.trim()) return;
+    this.problem = undefined;
 
-    const alert = await this.alertCtrl.create({
-      header,
-      message,
-      buttons: [
-        {
-          text: okay,
-          handler: () => {
-            this.navCtrl.navigateRoot(RouteMap.PeoplePage.getPath());
-          },
-        },
-      ],
-    });
-    alert.present();
-  }
-
-  async send() {
-    const recipientId = this.recipientId;
-    if (!recipientId) return;
-    if (this.openingProfile.busy()) return;
-
-    const friendRequest = await this.sendingFriendRequest.run(async () => {
-      const profiles =
-        await this.serverActionsService.users.getUserProfilesById({
-          ids: [recipientId],
-        });
-
-      const profile = profiles?.[0];
-      if (!profile) return;
-      if (!profile.enableProfile) {
-        this.profileDisabledError();
+    const user = await this.adding.run(async () => {
+      const [me, foundUser] = await Promise.all([
+        this.serverActionsService.users.getMe(),
+        this.findUser(),
+      ]);
+      if (!me || !foundUser) return;
+      if (foundUser.id === me.id) {
+        this.problem = "self";
         return;
       }
 
-      return this.serverActionsService.users.createFriendship({
-        friendId: recipientId,
-      });
+      const friendship = await this.serverActionsService.users.createFriendship(
+        {
+          friendId: foundUser.id,
+        },
+        {
+          404: () => {
+            this.problem = "notFound";
+          },
+        },
+      );
+      return friendship ? foundUser : undefined;
     });
-    if (!friendRequest) return;
-
-    const message = await this.translate
-      .get("pages.addFriendModal.success")
-      .toPromise();
-
-    this.modalCtrl.dismiss();
-    const tst = await this.toastCtrl.create({
-      message,
-      duration: 5000,
-    });
-    tst.present();
-  }
-
-  async open() {
-    const recipientId = this.recipientId;
-    if (!recipientId) return;
-    if (this.sendingFriendRequest.busy()) return;
-
-    const profiles = await this.openingProfile.run(() =>
-      this.serverActionsService.users.getUserProfilesById({
-        ids: [recipientId],
-      }),
-    );
-
-    const profile = profiles?.[0];
-    if (!profile) return;
-    if (!profile.enableProfile) {
-      this.profileDisabledError();
-      return;
-    }
-
-    this.navCtrl.navigateForward(
-      RouteMap.ProfilePage.getPath(`@${profile.handle}`),
-    );
-    this.modalCtrl.dismiss();
+    if (user) this.modalCtrl.dismiss(user);
   }
 }

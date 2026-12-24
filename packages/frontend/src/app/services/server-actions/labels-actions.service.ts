@@ -85,19 +85,6 @@ export class LabelsActionsService extends ActionsBase {
     );
   }
 
-  getAllVisibleLabels(
-    errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["labels"]["getAllVisibleLabels"] | undefined> {
-    return this.executeQuery(
-      () => this.trpc.labels.getAllVisibleLabels.query(),
-      async () => {
-        const localDb = await getLocalDb();
-        return localDb.getAll(ObjectStoreName.Labels);
-      },
-      errorHandlers,
-    );
-  }
-
   getLabelByTitle(
     input: RouterInputs["labels"]["getLabelByTitle"],
     errorHandlers?: ErrorHandlers,

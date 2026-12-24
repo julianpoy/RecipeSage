@@ -14,12 +14,14 @@ import { UtilService, RouteMap } from "../../../services/util.service";
 import { TranslateService } from "@ngx-translate/core";
 import type { LabelSummary } from "@recipesage/prisma";
 import { cleanLabelTitle } from "@recipesage/util/shared";
-import { ShareWithFriendsModalPage } from "../../social/share-with-friends-modal/share-with-friends-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
+import { formatNameList } from "../../../utils/formatNameList";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
+import { ShareRecipientsComponent } from "../../../components/share-recipients/share-recipients.component";
 import {
   IonHeader,
   IonToolbar,
@@ -40,10 +42,12 @@ import {
   folderOpenOutline,
   gitNetworkOutline,
   pricetagOutline,
-  shareSocialOutline,
   trashOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
+
+type ShareRecipient =
+  RouterOutputs["recipeShares"]["getRecipeShareRecipients"][number];
 
 @Component({
   standalone: true,
@@ -55,6 +59,7 @@ import { addIcons } from "ionicons";
     ...SHARED_UI_IMPORTS,
     TextInputComponent,
     AlertModalComponent,
+    ShareRecipientsComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -102,7 +107,6 @@ export class ManageLabelModalPage {
       folderOpenOutline,
       gitNetworkOutline,
       pricetagOutline,
-      shareSocialOutline,
       trashOutline,
     });
     const utilService = this.utilService;
@@ -193,15 +197,21 @@ export class ManageLabelModalPage {
     );
   }
 
-  async share() {
-    const modal = await this.modalCtrl.create({
-      component: ShareWithFriendsModalPage,
-      componentProps: {
-        target: { type: "LABEL", labelId: this.label.id },
-        title: this.label.title,
-      },
+  private getShareRecipients(labelId: string) {
+    return this.serverActionsService.recipeShares.getRecipeShareRecipients({
+      labelId,
     });
-    modal.present();
+  }
+
+  private isOnlySharedThroughLabel(recipient: ShareRecipient) {
+    return recipient.shares.every((share) => share.type === "LABEL");
+  }
+
+  private formatRecipientNames(recipients: ShareRecipient[]) {
+    return formatNameList(
+      recipients.map((recipient) => recipient.user.name),
+      this.utilService.getCurrentLocale(),
+    );
   }
 
   rename() {
@@ -215,72 +225,14 @@ export class ManageLabelModalPage {
     this._rename(title);
   }
 
-  async _delete() {
-    const response = await this.deleting.run(() =>
-      this.serverActionsService.labels.deleteLabel({
-        id: this.label.id,
-      }),
-    );
-    if (!response) return;
-
-    this.modalCtrl.dismiss();
-  }
-
-  async _deleteWithRecipes() {
-    const response = await this.deletingWithRecipes.run(() =>
-      this.serverActionsService.labels.deleteLabel({
-        id: this.label.id,
-        includeAttachedRecipes: true,
-      }),
-    );
-    if (!response) return;
-
-    this.modalCtrl.dismiss();
-  }
-
-  async delete() {
-    const header = await this.translate
-      .get("pages.manageLabelModal.delete.header", { name: this.label.title })
-      .toPromise();
+  private async confirmDelete(
+    header: string,
+    message: string,
+  ): Promise<boolean> {
     const cancel = await this.translate.get("generic.cancel").toPromise();
     const del = await this.translate.get("generic.delete").toPromise();
 
-    const deletePrompt = await this.alertCtrl.create({
-      header,
-      buttons: [
-        {
-          text: cancel,
-          role: "cancel",
-          cssClass: "secondary",
-        },
-        {
-          text: del,
-          cssClass: "alertDanger",
-          handler: () => {
-            this._delete();
-          },
-        },
-      ],
-    });
-
-    await deletePrompt.present();
-  }
-
-  async deleteWithRecipes() {
-    const header = await this.translate
-      .get("pages.manageLabelModal.deleteWithRecipes.header", {
-        name: this.label.title,
-      })
-      .toPromise();
-    const message = await this.translate
-      .get("pages.manageLabelModal.deleteWithRecipes.message", {
-        name: this.label.title,
-      })
-      .toPromise();
-    const cancel = await this.translate.get("generic.cancel").toPromise();
-    const del = await this.translate.get("generic.delete").toPromise();
-
-    const deletePrompt = await this.alertCtrl.create({
+    const alert = await this.alertCtrl.create({
       header,
       message,
       buttons: [
@@ -291,15 +243,186 @@ export class ManageLabelModalPage {
         },
         {
           text: del,
+          role: "destructive",
           cssClass: "alertDanger",
-          handler: () => {
-            this._deleteWithRecipes();
-          },
         },
       ],
     });
+    await alert.present();
 
-    await deletePrompt.present();
+    const { role } = await alert.onDidDismiss();
+    return role === "destructive";
+  }
+
+  async delete() {
+    const response = await this.deleting.run(() =>
+      this.confirmAndDeleteLabel(),
+    );
+    if (response) this.modalCtrl.dismiss();
+  }
+
+  async deleteWithRecipes() {
+    const response = await this.deletingWithRecipes.run(() =>
+      this.confirmAndDeleteLabelWithRecipes(),
+    );
+    if (response) this.modalCtrl.dismiss();
+  }
+
+  private async confirmAndDeleteLabel() {
+    const recipients = await this.getShareRecipients(this.label.id);
+    if (!recipients) return;
+
+    const names = this.formatRecipientNames(
+      recipients.filter(
+        (recipient) =>
+          !recipient.isWaiting && this.isOnlySharedThroughLabel(recipient),
+      ),
+    );
+    const header = await this.translate
+      .get("pages.manageLabelModal.delete.header", { name: this.label.title })
+      .toPromise();
+    const message = names
+      ? await this.translate
+          .get("pages.manageLabelModal.delete.messageShared", { names })
+          .toPromise()
+      : await this.translate
+          .get("pages.manageLabelModal.delete.message")
+          .toPromise();
+    if (!(await this.confirmDelete(header, message))) return;
+
+    return this.serverActionsService.labels.deleteLabel({
+      id: this.label.id,
+    });
+  }
+
+  private async confirmAndDeleteLabelWithRecipes() {
+    const recipients = await this.getShareRecipients(this.label.id);
+    if (!recipients) return;
+
+    const names = this.formatRecipientNames(
+      recipients.filter((recipient) => !recipient.isWaiting),
+    );
+    const header = await this.translate
+      .get("pages.manageLabelModal.deleteWithRecipes.header", {
+        name: this.label.title,
+      })
+      .toPromise();
+    const message = names
+      ? await this.translate
+          .get("pages.manageLabelModal.deleteWithRecipes.messageShared", {
+            name: this.label.title,
+            names,
+          })
+          .toPromise()
+      : await this.translate
+          .get("pages.manageLabelModal.deleteWithRecipes.message", {
+            name: this.label.title,
+          })
+          .toPromise();
+    if (!(await this.confirmDelete(header, message))) return;
+
+    return this.serverActionsService.labels.deleteLabel({
+      id: this.label.id,
+      includeAttachedRecipes: true,
+    });
+  }
+
+  private async confirmMerge(targetLabel: LabelSummary): Promise<boolean> {
+    const [sourceRecipients, targetRecipients] = await Promise.all([
+      this.getShareRecipients(this.label.id),
+      this.getShareRecipients(targetLabel.id),
+    ]);
+    if (!sourceRecipients || !targetRecipients) return false;
+
+    const sourceUserIds = new Set(
+      sourceRecipients.map((recipient) => recipient.user.id),
+    );
+    const targetUserIds = new Set(
+      targetRecipients.map((recipient) => recipient.user.id),
+    );
+    const sourceEditorUserIds = new Set(
+      sourceRecipients
+        .filter((recipient) => recipient.canEdit)
+        .map((recipient) => recipient.user.id),
+    );
+    const gainingNames = this.formatRecipientNames(
+      targetRecipients.filter(
+        (recipient) =>
+          !sourceUserIds.has(recipient.user.id) ||
+          (recipient.canEdit && !sourceEditorUserIds.has(recipient.user.id)),
+      ),
+    );
+    const targetEditorUserIds = new Set(
+      targetRecipients
+        .filter((recipient) => recipient.canEdit)
+        .map((recipient) => recipient.user.id),
+    );
+    const losingNames = this.formatRecipientNames(
+      sourceRecipients.filter(
+        (recipient) =>
+          !recipient.isWaiting &&
+          (!targetUserIds.has(recipient.user.id) ||
+            (recipient.canEdit && !targetEditorUserIds.has(recipient.user.id))),
+      ),
+    );
+    if (!gainingNames && !losingNames) return true;
+
+    const titles = {
+      sourceTitle: this.label.title,
+      targetTitle: targetLabel.title,
+    };
+    const header = await this.translate
+      .get("pages.manageLabelModal.confirmMerge.header", titles)
+      .toPromise();
+    const message = await this.getConfirmMergeMessage({
+      ...titles,
+      gainingNames,
+      losingNames,
+    });
+    const cancel = await this.translate.get("generic.cancel").toPromise();
+    const confirm = await this.translate
+      .get("pages.manageLabelModal.confirmMerge.confirm")
+      .toPromise();
+
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      buttons: [
+        {
+          text: cancel,
+          role: "cancel",
+        },
+        {
+          text: confirm,
+          role: "confirm",
+        },
+      ],
+    });
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    return role === "confirm";
+  }
+
+  private getConfirmMergeMessage(params: {
+    sourceTitle: string;
+    targetTitle: string;
+    gainingNames: string;
+    losingNames: string;
+  }): Promise<string> {
+    if (params.gainingNames && params.losingNames) {
+      return this.translate
+        .get("pages.manageLabelModal.confirmMerge.messageGainAndLoss", params)
+        .toPromise();
+    }
+    if (params.gainingNames) {
+      return this.translate
+        .get("pages.manageLabelModal.confirmMerge.messageGain", params)
+        .toPromise();
+    }
+    return this.translate
+      .get("pages.manageLabelModal.confirmMerge.messageLoss", params)
+      .toPromise();
   }
 
   async _merge(targetTitle: string) {
@@ -368,6 +491,8 @@ export class ManageLabelModalPage {
 
         return;
       }
+
+      if (!(await this.confirmMerge(targetLabel))) return;
 
       const mergeResponse = await this.serverActionsService.labels.mergeLabels({
         sourceId: this.label.id,

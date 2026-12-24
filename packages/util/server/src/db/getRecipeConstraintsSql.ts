@@ -13,8 +13,9 @@ export const getRecipeConstraintsSql = async (
   tx: Prisma.TransactionClient = prisma,
 ): Promise<Prisma.Sql | null> => {
   const {
-    userIds,
+    sessionUserId,
     personalDataUserId,
+    useOwnerLabels,
     folder,
     recipeIds,
     labels: _labels,
@@ -23,16 +24,21 @@ export const getRecipeConstraintsSql = async (
     nutritionFilter,
   } = constraints;
 
+  const userIds =
+    folder === "inbox"
+      ? constraints.userIds.filter((userId) => userId === sessionUserId)
+      : constraints.userIds;
   const labels = _labels?.filter((label) => label !== "unlabeled");
   const mustBeUnlabeled = !!_labels?.includes("unlabeled");
-  const labelUserIds = personalDataUserId ? [personalDataUserId] : userIds;
+  const labelUserIds =
+    personalDataUserId && !useOwnerLabels ? [personalDataUserId] : userIds;
   const includesOtherUsers = userIds.some(
     (userId) => userId !== personalDataUserId,
   );
 
   const visibility = await resolveRecipeVisibility({
     tx,
-    userId: constraints.sessionUserId,
+    userId: sessionUserId,
     userIds,
     friendIds: constraints.friendIds,
   });

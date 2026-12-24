@@ -84,8 +84,7 @@
           [showSource]="preferences[preferenceKeys.ShowSource]"
           [showLabels]="preferences[preferenceKeys.ShowLabels]"
           [showRating]="preferences[preferenceKeys.ShowRating]"
-          [badgeHandle]="getRecipeBadgeHandle(result.recipe)"
-          [fromSharedCollection]="isFromSharedCollection(result.recipe)"
+          [ownerName]="getOtherOwnerName(result.recipe)"
           (recipeClick)="openRecipe(result.recipe, $event)"
         >
           <p recipeMeta class="match-line" dir="auto">

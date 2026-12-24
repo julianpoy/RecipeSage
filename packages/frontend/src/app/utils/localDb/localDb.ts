@@ -7,6 +7,7 @@ import type {
   LabelSummary,
   MealPlanItemSummary,
   MealPlanSummaryWithItems,
+  RecipeAccessLevel,
   RecipeSummary,
   SessionDTO,
   ShoppingListItemSummary,
@@ -111,7 +112,9 @@ export type KVStoreValue = {
 export interface RSLocalDB extends DBSchema {
   [ObjectStoreName.Recipes]: {
     key: string;
-    value: RecipeSummary;
+    value: RecipeSummary & {
+      accessLevel?: RecipeAccessLevel;
+    };
     indexes: {
       userId: string;
     };
