@@ -14,3 +14,7 @@ services:
 
 volumes:
   rsdata:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: mode=1777

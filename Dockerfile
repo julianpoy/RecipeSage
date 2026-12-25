@@ -28,6 +28,7 @@ COPY .npmrc .npmrc
 COPY pnpm-lock.yaml pnpm-lock.yaml
 COPY package.json package.json
 
+ENV COREPACK_HOME=/usr/local/share/corepack
 RUN npm install -g corepack@0.37.0 && corepack enable && corepack install
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 
@@ -44,6 +45,10 @@ COPY LICENSE.md LICENSE.md
 
 # Prisma must be regenerated since schema is not present during install stage
 RUN pnpm exec prisma generate
+
+ENV HOME=/home/node
+RUN mkdir -p node_modules/.cache packages/frontend/.angular packages/www/.astro
+RUN chmod 777 . node_modules node_modules/.cache packages/frontend/.angular packages/www/.astro $HOME
 
 ARG VERSION
 ENV VERSION=$VERSION
