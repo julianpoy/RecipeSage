@@ -52,6 +52,7 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
+    user: "${RS_UID:-1000}:${RS_GID:-1000}"
     volumes:
       - ./packages:/app/packages
       - /app/packages/frontend/.angular
@@ -69,6 +70,7 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
+    user: "${RS_UID:-1000}:${RS_GID:-1000}"
     volumes:
       - ./packages:/app/packages
       - /app/packages/www/.astro
@@ -85,6 +87,7 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
+    user: "${RS_UID:-1000}:${RS_GID:-1000}"
     volumes:
       - ./packages:/app/packages
       - ./.credentials:/app/.credentials
@@ -101,6 +104,7 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
+    user: "${RS_UID:-1000}:${RS_GID:-1000}"
     volumes:
       - ./packages:/app/packages
       - ./.credentials:/app/.credentials
