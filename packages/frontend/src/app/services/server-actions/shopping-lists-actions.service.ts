@@ -364,23 +364,6 @@ export class ShoppingListsActionsService extends ActionsBase {
     );
   }
 
-  updateShoppingListCollaborators(
-    input: RouterInputs["shoppingLists"]["updateShoppingListCollaborators"],
-    errorHandlers?: ErrorHandlers,
-  ): Promise<
-    | RouterOutputs["shoppingLists"]["updateShoppingListCollaborators"]
-    | undefined
-  > {
-    return this.executeMutation(
-      () =>
-        this.trpc.shoppingLists.updateShoppingListCollaborators.mutate(input),
-      () => {
-        this.syncService.syncShoppingLists();
-      },
-      errorHandlers,
-    );
-  }
-
   updateShoppingListItems(
     input: RouterInputs["shoppingLists"]["updateShoppingListItems"],
     errorHandlers?: ErrorHandlers,

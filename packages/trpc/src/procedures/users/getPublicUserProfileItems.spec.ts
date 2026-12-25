@@ -5,7 +5,7 @@ import {
 } from "@recipesage/util/server/general";
 import { test, anonymousTrpc, createFriendship } from "../../testutils";
 
-describe("getVisibleUserProfileItemsV2", () => {
+describe("getPublicUserProfileItems", () => {
   describe("success", () => {
     test("returns public items to an anonymous caller", async ({ user }) => {
       await prisma.user.update({
@@ -27,7 +27,7 @@ describe("getVisibleUserProfileItemsV2", () => {
         ],
       });
 
-      const items = await anonymousTrpc.users.getVisibleUserProfileItemsV2({
+      const items = await anonymousTrpc.users.getPublicUserProfileItems({
         userId: user.id,
       });
 
@@ -57,7 +57,7 @@ describe("getVisibleUserProfileItemsV2", () => {
         ],
       });
 
-      const items = await trpc.users.getVisibleUserProfileItemsV2({
+      const items = await trpc.users.getPublicUserProfileItems({
         userId: user2.id,
       });
 
@@ -80,7 +80,7 @@ describe("getVisibleUserProfileItemsV2", () => {
         ],
       });
 
-      const items = await trpc.users.getVisibleUserProfileItemsV2({
+      const items = await trpc.users.getPublicUserProfileItems({
         userId: user.id,
       });
 
@@ -111,7 +111,7 @@ describe("getVisibleUserProfileItemsV2", () => {
         ],
       });
 
-      const items = await trpc.users.getVisibleUserProfileItemsV2({
+      const items = await trpc.users.getPublicUserProfileItems({
         userId: user.id,
       });
 
@@ -145,7 +145,7 @@ describe("getVisibleUserProfileItemsV2", () => {
         }),
       });
 
-      const items = await trpc.users.getVisibleUserProfileItemsV2({
+      const items = await trpc.users.getPublicUserProfileItems({
         userId: user.id,
       });
 
@@ -168,7 +168,7 @@ describe("getVisibleUserProfileItemsV2", () => {
         }),
       });
 
-      const items = await trpc.users.getVisibleUserProfileItemsV2({
+      const items = await trpc.users.getPublicUserProfileItems({
         userId: user.id,
       });
 
@@ -189,7 +189,7 @@ describe("getVisibleUserProfileItemsV2", () => {
         }),
       });
 
-      const items = await trpc.users.getVisibleUserProfileItemsV2({
+      const items = await trpc.users.getPublicUserProfileItems({
         userId: user2.id,
       });
 
@@ -217,7 +217,7 @@ describe("getVisibleUserProfileItemsV2", () => {
 
         for (const caller of [trpc, trpc2, anonymousTrpc]) {
           expect(
-            await caller.users.getVisibleUserProfileItemsV2({
+            await caller.users.getPublicUserProfileItems({
               userId: user.id,
             }),
           ).toEqual([]);
@@ -240,7 +240,7 @@ describe("getVisibleUserProfileItemsV2", () => {
         }),
       });
 
-      const items = await anonymousTrpc.users.getVisibleUserProfileItemsV2({
+      const items = await anonymousTrpc.users.getPublicUserProfileItems({
         userId: user.id,
       });
 

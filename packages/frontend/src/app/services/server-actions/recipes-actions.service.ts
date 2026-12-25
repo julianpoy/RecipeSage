@@ -158,11 +158,11 @@ export class RecipesActionsService extends ActionsBase {
   }
 
   getRecipes(
-    input: RouterInputs["recipes"]["getRecipesV2"],
+    input: RouterInputs["recipes"]["getRecipes"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["recipes"]["getRecipesV2"] | undefined> {
+  ): Promise<RouterOutputs["recipes"]["getRecipes"] | undefined> {
     return this.executeQuery(
-      () => this.trpc.recipes.getRecipesV2.query(input),
+      () => this.trpc.recipes.getRecipes.query(input),
       async () => {
         const {
           userIds,
@@ -407,11 +407,11 @@ export class RecipesActionsService extends ActionsBase {
   }
 
   searchRecipes(
-    input: RouterInputs["recipes"]["searchRecipesV2"],
+    input: RouterInputs["recipes"]["searchRecipes"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["recipes"]["searchRecipesV2"] | undefined> {
+  ): Promise<RouterOutputs["recipes"]["searchRecipes"] | undefined> {
     return this.executeQuery(
-      () => this.trpc.recipes.searchRecipesV2.query(input),
+      () => this.trpc.recipes.searchRecipes.query(input),
       async () => {
         const {
           searchTerm,
@@ -542,11 +542,11 @@ export class RecipesActionsService extends ActionsBase {
   }
 
   updateRecipe(
-    input: RouterInputs["recipes"]["updateRecipeV2"],
+    input: RouterInputs["recipes"]["updateRecipe"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["recipes"]["updateRecipeV2"] | undefined> {
+  ): Promise<RouterOutputs["recipes"]["updateRecipe"] | undefined> {
     return this.executeMutation(
-      () => this.trpc.recipes.updateRecipeV2.mutate(input),
+      () => this.trpc.recipes.updateRecipe.mutate(input),
       (result) => {
         this.syncService.syncRecipe(result.id);
         this.events.publish(EventName.RecipeUpdated);

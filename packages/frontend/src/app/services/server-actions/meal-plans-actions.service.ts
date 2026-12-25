@@ -364,21 +364,6 @@ export class MealPlansActionsService extends ActionsBase {
     );
   }
 
-  updateMealPlanCollaborators(
-    input: RouterInputs["mealPlans"]["updateMealPlanCollaborators"],
-    errorHandlers?: ErrorHandlers,
-  ): Promise<
-    RouterOutputs["mealPlans"]["updateMealPlanCollaborators"] | undefined
-  > {
-    return this.executeMutation(
-      () => this.trpc.mealPlans.updateMealPlanCollaborators.mutate(input),
-      () => {
-        this.syncService.syncMealPlans();
-      },
-      errorHandlers,
-    );
-  }
-
   updateMealPlanItems(
     input: RouterInputs["mealPlans"]["updateMealPlanItems"],
     errorHandlers?: ErrorHandlers,

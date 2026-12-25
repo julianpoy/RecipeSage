@@ -30,7 +30,6 @@ export const updateMealPlan = authenticatedProcedure
     z.object({
       id: z.uuid(),
       title: z.string().min(1).max(MEAL_PLAN_TITLE_LENGTH_LIMIT).optional(),
-      // TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use updateMealPlanCollaborators. Change the MCP tool set_meal_plan_collaborators first.
       collaboratorUserIds: z.array(z.uuid()).optional(),
       customMealOptions: z
         .string()

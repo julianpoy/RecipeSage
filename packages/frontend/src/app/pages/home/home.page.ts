@@ -176,7 +176,6 @@ export class HomePage implements OnDestroy {
   preferences = this.preferencesService.preferences;
   preferenceKeys = MyRecipesPreferenceKey;
 
-  private isActive = false;
   private loadedIncludeFriends?: MyRecipesIncludeFriendsOptions;
   reloadPending = true;
   recipeLoadGeneration = 0;
@@ -257,8 +256,8 @@ export class HomePage implements OnDestroy {
     }
 
     this.websocketService.on("messages:new", this.onWSEvent);
-    this.websocketService.on("recipeshares:updated", this.onSharingUpdated);
-    this.websocketService.on("friendships:updated", this.onSharingUpdated);
+    this.websocketService.on("recipeshares:updated", this.setReloadPending);
+    this.websocketService.on("friendships:updated", this.setReloadPending);
     this.events.subscribe(
       [
         EventName.RecipeCreated,
@@ -279,8 +278,8 @@ export class HomePage implements OnDestroy {
 
   ngOnDestroy() {
     this.websocketService.off("messages:new", this.onWSEvent);
-    this.websocketService.off("recipeshares:updated", this.onSharingUpdated);
-    this.websocketService.off("friendships:updated", this.onSharingUpdated);
+    this.websocketService.off("recipeshares:updated", this.setReloadPending);
+    this.websocketService.off("friendships:updated", this.setReloadPending);
     this.events.unsubscribe(
       [
         EventName.RecipeCreated,
@@ -300,7 +299,6 @@ export class HomePage implements OnDestroy {
   }
 
   ionViewWillEnter() {
-    this.isActive = true;
     window.addEventListener("resize", this.onWindowResize);
     this.events.subscribe(
       [
@@ -343,7 +341,6 @@ export class HomePage implements OnDestroy {
   }
 
   ionViewWillLeave() {
-    this.isActive = false;
     window.removeEventListener("resize", this.onWindowResize);
     this.events.unsubscribe(
       [
@@ -366,19 +363,6 @@ export class HomePage implements OnDestroy {
     if (data.recipe && this.folder === "inbox") {
       this.resetAndLoadRecipes();
     }
-  };
-
-  private onSharingUpdated = () => {
-    const isAffected =
-      !!this.userId ||
-      !this.recipes.length ||
-      this.isIncludingFriendsRecipes(!!this.searchText);
-    if (!this.isActive || this.selectionMode || !isAffected) {
-      this.reloadPending = true;
-      return;
-    }
-
-    this.resetAndLoadAll(true);
   };
 
   onImportComplete = () => {

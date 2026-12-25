@@ -296,14 +296,12 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  getVisibleUserProfileItems(
-    input: RouterInputs["users"]["getVisibleUserProfileItemsV2"],
+  getPublicUserProfileItems(
+    input: RouterInputs["users"]["getPublicUserProfileItems"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<
-    RouterOutputs["users"]["getVisibleUserProfileItemsV2"] | undefined
-  > {
+  ): Promise<RouterOutputs["users"]["getPublicUserProfileItems"] | undefined> {
     return this.passThrough(
-      () => this.trpc.users.getVisibleUserProfileItemsV2.query(input),
+      () => this.trpc.users.getPublicUserProfileItems.query(input),
       errorHandlers,
     );
   }

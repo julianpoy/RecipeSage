@@ -7,11 +7,11 @@ import { publicProcedure } from "../../trpc";
 import { convertPrismaProfileItemsToProfileItemSummaries } from "@recipesage/util/server/db";
 import { z } from "zod";
 
-export const getVisibleUserProfileItemsV2 = publicProcedure
+export const getPublicUserProfileItems = publicProcedure
   .meta({
     openapi: {
       method: "GET",
-      path: "/users/getVisibleUserProfileItemsV2",
+      path: "/users/getPublicUserProfileItems",
       tags: ["users"],
       summary: "Get the items on a user's public profile",
       protect: false,

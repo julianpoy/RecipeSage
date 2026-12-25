@@ -6,7 +6,7 @@ import { TRPCError } from "@trpc/server";
 import {
   enqueueImageDeletionByOwner,
   getRecipeWithImageIds,
-  lockRecipesAndGetAccess,
+  lockRecipe,
   markRecipesForResync,
   getEditableRecipeWhere,
   saveRecipeVersionIfChanged,
@@ -84,29 +84,7 @@ export const restoreRecipeVersion = authenticatedProcedure
 
     const { possiblyUnusedImageIds } = await prisma.$transaction(
       async (tx) => {
-        const linkingRecipesWhere = {
-          recipeLinks: {
-            some: {
-              linkedRecipeId: recipeId,
-            },
-          },
-        };
-        const accessLevelsById = await lockRecipesAndGetAccess(
-          {
-            userId: ctx.session.userId,
-            recipeIds: [recipeId],
-            alsoLockWhere: linkingRecipesWhere,
-          },
-          tx,
-        );
-        const accessLevel = accessLevelsById.get(recipeId);
-        if (accessLevel !== "owner" && accessLevel !== "editor") {
-          throw new TRPCError({
-            message: "Recipe version not found",
-            code: "NOT_FOUND",
-          });
-        }
-
+        await lockRecipe(recipeId, tx);
         const previousRecipe = await getRecipeWithImageIds(recipeId, tx);
 
         await tx.recipeImage.deleteMany({
@@ -133,7 +111,16 @@ export const restoreRecipeVersion = authenticatedProcedure
           },
         });
 
-        await markRecipesForResync(linkingRecipesWhere, tx);
+        await markRecipesForResync(
+          {
+            recipeLinks: {
+              some: {
+                linkedRecipeId: recipeId,
+              },
+            },
+          },
+          tx,
+        );
 
         return saveRecipeVersionIfChanged(
           { previousRecipe, changedByUserId: ctx.session.userId },

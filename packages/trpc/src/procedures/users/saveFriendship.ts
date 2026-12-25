@@ -2,7 +2,6 @@ import { prisma } from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
 import {
   getIsBlockBetweenUsers,
-  lockUsers,
   upsertRecipeShares,
 } from "@recipesage/util/server/db";
 import {
@@ -50,7 +49,6 @@ export const saveFriendship = async (
 
   const shareTargets = await prisma.$transaction(
     async (tx) => {
-      await lockUsers([userId], tx);
       const { count: createdCount } = await tx.friendship.createMany({
         data: [{ userId, friendId }],
         skipDuplicates: true,

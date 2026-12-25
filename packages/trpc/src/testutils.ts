@@ -282,31 +282,6 @@ export async function createLabelledRecipe(userId: string) {
   return { label, recipe };
 }
 
-export async function createMealPlanItem(userId: string, recipeId: string) {
-  const mealPlan = await prisma.mealPlan.create({
-    data: {
-      title: "plan",
-      userId,
-      items: {
-        create: {
-          userId,
-          title: "Tuesday dinner",
-          recipeId,
-          scheduledDate: new Date("2026-01-01"),
-          meal: "dinner",
-        },
-      },
-    },
-    include: { items: true },
-  });
-  return mealPlan.items[0];
-}
-
-export async function getMealPlanItemRecipeId(id: string) {
-  const item = await prisma.mealPlanItem.findUniqueOrThrow({ where: { id } });
-  return item.recipeId;
-}
-
 export async function shareWithFriend(
   args: Parameters<typeof recipeShareFactory>[0],
 ) {

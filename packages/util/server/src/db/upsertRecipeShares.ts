@@ -5,8 +5,6 @@ import {
 import type { RecipeShareTargetColumns } from "./RecipeShareTargetColumns";
 import { getRecipeShareTargetKey } from "./getRecipeShareTargetKey";
 import { getRecipesOfSharesWhere } from "./getRecipesOfSharesWhere";
-import { lockRecipes } from "./lockRecipes";
-import { lockRecipeShares } from "./lockRecipeShares";
 import { markRecipesForResync } from "./markRecipesForResync";
 import { recipeVisibilityToPrismaWhere } from "./recipeVisibilityToPrismaWhere";
 import { resolveRecipeVisibility } from "./resolveRecipeVisibility";
@@ -29,22 +27,13 @@ export const upsertRecipeShares = async (
 ) => {
   if (!recipientUserIds.length || !targets.length) return;
 
-  await lockRecipes(
-    {
-      userId: ownerUserId,
-      ...getRecipesOfSharesWhere(targets),
-    },
-    tx,
-  );
-  const existingSharesWhere = {
-    ownerUserId,
-    recipientUserId: {
-      in: recipientUserIds,
-    },
-  };
-  await lockRecipeShares(existingSharesWhere, "update", tx);
   const existingShares = await tx.recipeShare.findMany({
-    where: existingSharesWhere,
+    where: {
+      ownerUserId,
+      recipientUserId: {
+        in: recipientUserIds,
+      },
+    },
   });
 
   const targetKeys = new Set(targets.map(getRecipeShareTargetKey));

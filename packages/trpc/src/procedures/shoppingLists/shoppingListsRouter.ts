@@ -11,7 +11,6 @@ import { getShoppingListItems } from "./getShoppingListItems";
 import { getShoppingLists } from "./getShoppingLists";
 import { getShoppingListsWithItems } from "./getShoppingListsWithItems";
 import { updateShoppingList } from "./updateShoppingList";
-import { updateShoppingListCollaborators } from "./updateShoppingListCollaborators";
 import { updateShoppingListItem } from "./updateShoppingListItem";
 import { updateShoppingListItems } from "./updateShoppingListItems";
 import { upsertShoppingListItems } from "./upsertShoppingListItems";
@@ -29,7 +28,6 @@ export const shoppingListsRouter = router({
   getShoppingLists,
   getShoppingListsWithItems,
   updateShoppingList,
-  updateShoppingListCollaborators,
   updateShoppingListItem,
   updateShoppingListItems,
   upsertShoppingListItems,

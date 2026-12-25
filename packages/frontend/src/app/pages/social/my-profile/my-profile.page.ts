@@ -179,7 +179,7 @@ export class MyProfilePage {
     }
 
     const profileItems =
-      await this.serverActionsService.users.getVisibleUserProfileItems({
+      await this.serverActionsService.users.getPublicUserProfileItems({
         userId: me.id,
       });
     if (this.myProfile) {

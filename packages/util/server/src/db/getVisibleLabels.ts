@@ -1,35 +1,18 @@
 import { getLabelsWithAccessibleRecipeCounts } from "./getLabelsWithAccessibleRecipeCounts";
 import { LabelSummary, labelSummary, prisma } from "@recipesage/prisma";
-import { getFriendshipIds } from "./getFriendshipIds";
 import { Prisma } from "@recipesage/prisma";
 import { resolveRecipeVisibility } from "./resolveRecipeVisibility";
 
 /**
- * Fetches labels for friends, or for a provided list of userIds
+ * Fetches labels for a provided list of userIds
  */
 export const getVisibleLabels = async (
   contextUserId: string | undefined,
-  options: {
-    userIds?: string[];
-    includeAllFriends?: boolean;
-    includeSelf?: boolean;
-  },
+  userIds: string[],
 ): Promise<LabelSummary[]> => {
-  const includeIds = new Set<string>();
-  if (options.userIds) options.userIds.forEach((el) => includeIds.add(el));
-
-  if (contextUserId) {
-    const friendships = await getFriendshipIds(contextUserId);
-    const friendIds = new Set(friendships.friends);
-
-    if (options.includeAllFriends)
-      friendIds.forEach((el) => includeIds.add(el));
-    if (options.includeSelf) includeIds.add(contextUserId);
-  }
-
   const visibility = await resolveRecipeVisibility({
     userId: contextUserId,
-    userIds: [...includeIds],
+    userIds,
   });
 
   const queryFilters: Prisma.LabelWhereInput[] = [];

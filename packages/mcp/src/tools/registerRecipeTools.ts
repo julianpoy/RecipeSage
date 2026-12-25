@@ -136,7 +136,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
-          const result = await trpc.recipes.searchRecipesV2({
+          const result = await trpc.recipes.searchRecipes({
             includeAllFriends: args.includeFriends,
             searchTerm: args.query,
             folder: args.folder ?? "main",
@@ -191,7 +191,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
-          const result = await trpc.recipes.getRecipesV2({
+          const result = await trpc.recipes.getRecipes({
             includeAllFriends: args.includeFriends,
             folder: args.folder ?? "main",
             labels: args.labels,
@@ -471,7 +471,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
             keptImageIds.length,
           );
 
-          await trpc.recipes.updateRecipeV2({
+          await trpc.recipes.updateRecipe({
             ...content,
             id,
             folder,

@@ -4,7 +4,7 @@ import {
   recipeVersionFactory,
 } from "@recipesage/util/server/general";
 import {
-  lockRecipes,
+  lockRecipe,
   MAX_VERSIONS_PER_RECIPE,
 } from "@recipesage/util/server/db";
 import {
@@ -18,7 +18,6 @@ import {
   linkRecipesBothWays,
   getRecipeIdsWithChangedSyncUpdatedAt,
   expectLegacyUpdatedAt,
-  shareWithFriend,
 } from "../../testutils";
 
 const { addBulkMock } = vi.hoisted(() => ({
@@ -313,57 +312,6 @@ describe("updateRecipe", () => {
       );
     });
 
-    test("keeps a friend's edit when the owner marks the recipe as made today", async ({
-      trpc,
-      trpc2,
-      user,
-      user2,
-    }) => {
-      const recipe = await createLegacyRecipe(user.id);
-      const today = new Date().toISOString().slice(0, 10);
-      const saveAsOwner = (title: string, lastMadeAt: string) =>
-        trpc.recipes.updateRecipe({
-          id: recipe.id,
-          title,
-          ingredients: recipe.ingredients,
-          folder: "main",
-          lastMadeAt,
-        });
-
-      await saveAsOwner("Changed by the owner", today);
-      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
-        title: "Changed by the owner",
-        lastMadeAt: today,
-      });
-
-      await shareWithFriend({
-        ownerUserId: user.id,
-        recipientUserId: user2.id,
-        canEdit: true,
-      });
-      await trpc2.recipes.updateRecipe({
-        id: recipe.id,
-        title: "Changed by a friend",
-        lastMadeAt: "2026-06-06",
-        linkedRecipeIds: [],
-      });
-      await saveAsOwner("Changed by the owner", today);
-
-      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
-        title: "Changed by a friend",
-        lastMadeAt: today,
-      });
-      expect(await trpc2.recipes.getRecipe({ id: recipe.id })).toMatchObject({
-        lastMadeAt: "2026-06-06",
-      });
-
-      await saveAsOwner("Changed on another day", "2026-01-01");
-      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
-        title: "Changed on another day",
-        lastMadeAt: "2026-01-01",
-      });
-    });
-
     test("shows the link on the other recipe only when the caller can edit it", async ({
       trpc,
       user,
@@ -423,7 +371,7 @@ describe("updateRecipe", () => {
       const linkedRecipe = await createLegacyRecipe(user.id);
 
       const { waitingUpdate } = await prisma.$transaction(async (tx) => {
-        await lockRecipes({ id: recipe.id }, tx);
+        await lockRecipe(recipe.id, tx);
         const waitingUpdate = trpc.recipes.updateRecipe({
           id: recipe.id,
           linkedRecipeIds: [],
@@ -491,7 +439,7 @@ describe("updateRecipe", () => {
       const image = await createImage(user.id);
 
       const { waitingUpdate } = await prisma.$transaction(async (tx) => {
-        await lockRecipes({ id: recipe.id }, tx);
+        await lockRecipe(recipe.id, tx);
         const waitingUpdate = trpc.recipes.updateRecipe({
           id: recipe.id,
           imageIds: [],
@@ -640,6 +588,38 @@ describe("updateRecipe", () => {
   });
 
   describe("error", () => {
+    test("rejects changed links when the links were changed since the recipe was loaded", async ({
+      trpc,
+      user,
+    }) => {
+      const [recipe, linkedMeanwhile, added] = [
+        await createLegacyRecipe(user.id),
+        await createLegacyRecipe(user.id),
+        await createLegacyRecipe(user.id),
+      ];
+      await linkRecipesBothWays(recipe.id, linkedMeanwhile.id);
+      const expectedUpdatedAt = legacyRecipeDate.toISOString();
+
+      await expect(
+        trpc.recipes.updateRecipe({
+          id: recipe.id,
+          linkedRecipeIds: [added.id],
+          expectedUpdatedAt,
+          expectedLinkedRecipeIds: [],
+        }),
+      ).rejects.toThrow("Someone else changed this recipe");
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        linkedRecipeIds: [linkedMeanwhile.id, added.id],
+        expectedUpdatedAt,
+        expectedLinkedRecipeIds: [linkedMeanwhile.id],
+      });
+
+      expect(
+        await prisma.recipeLink.count({ where: { recipeId: recipe.id } }),
+      ).toEqual(2);
+    });
+
     test("throws when no property to update is given", async ({
       trpc,
       user,

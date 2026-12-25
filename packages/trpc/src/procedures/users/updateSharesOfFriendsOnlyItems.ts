@@ -1,6 +1,6 @@
 import type { PrismaTransactionClient } from "@recipesage/prisma";
 import {
-  deleteRecipeSharesAndUnlinkItems,
+  deleteRecipeSharesAndMarkForResync,
   getFriendshipIds,
   getRecipeShareTargetKey,
   upsertRecipeShares,
@@ -30,7 +30,7 @@ export const updateSharesOfFriendsOnlyItems = async (
   );
 
   const deletedShares = removedTargets.length
-    ? await deleteRecipeSharesAndUnlinkItems(
+    ? await deleteRecipeSharesAndMarkForResync(
         {
           ownerUserId: userId,
           canEdit: false,

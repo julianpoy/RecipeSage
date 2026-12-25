@@ -3,7 +3,7 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
-  deleteRecipeSharesAndUnlinkItems,
+  deleteRecipeSharesAndMarkForResync,
   deleteRecipesAndEnqueueImageDeletion,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
@@ -54,7 +54,7 @@ export const deleteLabels = authenticatedProcedure
 
     const endedShares = await prisma.$transaction(
       async (tx) => {
-        const endedShares = await deleteRecipeSharesAndUnlinkItems(
+        const endedShares = await deleteRecipeSharesAndMarkForResync(
           {
             labelId: {
               in: input.ids,

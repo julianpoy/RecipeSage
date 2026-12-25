@@ -2,7 +2,7 @@ import { prisma } from "@recipesage/prisma";
 import { isHandleValid, Capabilities } from "@recipesage/util/shared";
 import { userHasCapability } from "@recipesage/util/server/capabilities";
 import { TRPCError } from "@trpc/server";
-import { lockUsers, markRecipesForResync } from "@recipesage/util/server/db";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 import {
   broadcastRecipeSharesUpdated,
   enqueueImageDeletion,
@@ -100,7 +100,6 @@ export const saveProfile = async (
 
   const changedShares = await prisma.$transaction(
     async (tx) => {
-      await lockUsers([userId], tx);
       const previousShareTargets = savesFriendsOnlyItems
         ? await getShareTargetsOfFriendsOnlyItems(userId, tx)
         : [];

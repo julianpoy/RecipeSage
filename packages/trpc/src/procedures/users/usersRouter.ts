@@ -14,10 +14,10 @@ import { getMyCreditUsage } from "./getMyCreditUsage";
 import { getMyFriends } from "./getMyFriends";
 import { getMyStats } from "./getMyStats";
 import { getPreferences } from "./getPreferences";
+import { getPublicUserProfileItems } from "./getPublicUserProfileItems";
 import { getUserProfileByEmail } from "./getUserProfileByEmail";
 import { getUserProfileByHandle } from "./getUserProfileByHandle";
 import { getVisibleUserProfileItems } from "./getVisibleUserProfileItems";
-import { getVisibleUserProfileItemsV2 } from "./getVisibleUserProfileItemsV2";
 import { getUserProfilesById } from "./getUserProfilesById";
 import { login } from "./login";
 import { logout } from "./logout";
@@ -45,8 +45,8 @@ export const usersRouter = router({
   getMyFriends,
   getUserProfileByEmail,
   getUserProfileByHandle,
+  getPublicUserProfileItems,
   getVisibleUserProfileItems,
-  getVisibleUserProfileItemsV2,
   getUserProfilesById,
   getIsHandleAvailable,
   createFriendship,

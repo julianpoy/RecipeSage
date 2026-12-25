@@ -31,7 +31,6 @@ export const updateShoppingList = authenticatedProcedure
     z.object({
       id: z.uuid(),
       title: z.string().min(1).max(SHOPPING_LIST_TITLE_LENGTH_LIMIT).optional(),
-      // TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use updateShoppingListCollaborators. Change the MCP tool set_shopping_list_collaborators first.
       collaboratorUserIds: z.array(z.uuid()).optional(),
       categoryOrder: z
         .string()

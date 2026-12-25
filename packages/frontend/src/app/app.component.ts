@@ -392,15 +392,11 @@ export class AppComponent {
       this.syncService.syncMyFriends();
       this.syncService.syncRecipes();
       this.syncService.syncLabels();
-      this.syncService.syncMealPlans();
-      this.syncService.syncShoppingLists();
     });
 
     this.websocketService.on("recipeshares:updated", () => {
       this.syncService.syncRecipes();
       this.syncService.syncLabels();
-      this.syncService.syncMealPlans();
-      this.syncService.syncShoppingLists();
     });
 
     this.websocketService.on("connected", () => {

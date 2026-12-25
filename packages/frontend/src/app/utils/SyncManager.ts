@@ -288,9 +288,7 @@ export class SyncManager {
   private async syncLabels(abortSignal: AbortSignal) {
     this.syncCheckAbort(abortSignal);
 
-    const allLabels = await throttle(() =>
-      trpc.labels.getAllVisibleLabels.query(),
-    )();
+    const allLabels = await throttle(() => trpc.labels.getLabels.query())();
 
     this.syncCheckAbort(abortSignal);
 

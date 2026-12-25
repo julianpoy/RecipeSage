@@ -22,9 +22,10 @@ export const getLabelsByUserId = publicProcedure
   .query(async ({ ctx, input }) => {
     const session = ctx.session;
 
-    const visibleLabels = await getVisibleLabels(session?.userId, {
-      userIds: input.userIds,
-    });
+    const visibleLabels = await getVisibleLabels(
+      session?.userId,
+      input.userIds,
+    );
 
     return visibleLabels;
   });

@@ -1,9 +1,20 @@
 import { publicProcedure } from "../../trpc";
-import { listRecipesBySearchTerm } from "./listRecipesBySearchTerm";
-import { searchRecipesInputSchema } from "./searchRecipesInputSchema";
-import { recipeListOutputSchema } from "./recipeListOutputSchema";
+import { z } from "zod";
+import {
+  convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
+  getFriendshipIds,
+} from "@recipesage/util/server/db";
+import { sortRecipeImages } from "@recipesage/util/server/general";
+import { searchRecipeIds } from "@recipesage/util/server/search";
+import { TRPCError } from "@trpc/server";
+import {
+  nutritionFilterSchema,
+  prismaReplica,
+  recipeSummaryLite,
+  recipeSummaryLiteSchema,
+} from "@recipesage/prisma";
+import { SEARCH_TERM_LENGTH_LIMIT } from "@recipesage/util/shared";
 
-// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use searchRecipesV2
 export const searchRecipes = publicProcedure
   .meta({
     openapi: {
@@ -11,12 +22,86 @@ export const searchRecipes = publicProcedure
       path: "/recipes/searchRecipes",
       tags: ["recipes"],
       summary:
-        "Full-text search over recipes. Labels of the caller's friends also match if includeAllFriends is set. Older apps use this, use searchRecipesV2 instead.",
+        "Full-text search over recipes. Labels are the caller's own labels, or the labels of userIds if it is provided.",
       protect: false,
     },
   })
-  .input(searchRecipesInputSchema)
-  .output(recipeListOutputSchema)
-  .query(({ ctx, input }) =>
-    listRecipesBySearchTerm(input, { viewerUserId: ctx.session?.userId }),
-  );
+  .input(
+    z.object({
+      searchTerm: z.string().min(1).max(SEARCH_TERM_LENGTH_LIMIT),
+      userIds: z.array(z.uuid()).optional(),
+      folder: z.enum(["main", "inbox"]),
+      labels: z.array(z.string()).optional(),
+      labelIntersection: z.boolean().optional(),
+      includeAllFriends: z.boolean().optional(),
+      ratings: z
+        .array(z.union([z.number().int().min(0).max(5), z.null()]))
+        .optional(),
+      nutritionFilter: nutritionFilterSchema.optional(),
+    }),
+  )
+  .output(
+    z.object({
+      recipes: z.array(recipeSummaryLiteSchema),
+      totalCount: z.number().int(),
+    }),
+  )
+  .query(async ({ ctx, input }) => {
+    const userIds: string[] = [];
+    if (input.userIds) userIds.push(...input.userIds);
+    else if (ctx.session) userIds.push(ctx.session.userId);
+    else
+      throw new TRPCError({
+        message: "Must pass userIds or be logged in",
+        code: "BAD_REQUEST",
+      });
+
+    const labelUserIds = [...userIds];
+    let friendIds: Set<string> | undefined;
+    if (ctx.session?.userId && input.includeAllFriends) {
+      const friendships = await getFriendshipIds(ctx.session.userId);
+      friendIds = new Set(friendships.friends);
+      userIds.push(...friendships.friends);
+    }
+
+    const rankedIds = await searchRecipeIds({
+      constraints: {
+        sessionUserId: ctx.session?.userId,
+        userIds,
+        labelUserIds,
+        friendIds,
+        folder: input.folder,
+        labels: input.labels,
+        labelIntersection: input.labelIntersection,
+        ratings: input.ratings,
+        nutritionFilter: input.nutritionFilter,
+      },
+      queryString: input.searchTerm,
+    });
+
+    if (!rankedIds.length) return { recipes: [], totalCount: 0 };
+
+    const recipes = await prismaReplica.recipe.findMany({
+      where: {
+        id: { in: rankedIds },
+      },
+      ...recipeSummaryLite,
+    });
+
+    const recipesById = new Map(
+      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+        recipes,
+        ctx.session?.userId,
+      ).map((recipe) => [recipe.id, recipe]),
+    );
+
+    const results = rankedIds.flatMap((rankedId) => {
+      const recipe = recipesById.get(rankedId);
+      return recipe ? [sortRecipeImages(recipe)] : [];
+    });
+
+    return {
+      recipes: results,
+      totalCount: results.length,
+    };
+  });

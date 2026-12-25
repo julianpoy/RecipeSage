@@ -29,12 +29,6 @@ export class ShareOptionsService {
     targets: RecipeShareTarget[],
     viewedItemTitle?: string,
   ): Promise<boolean> {
-    const existing =
-      await this.serverActionsService.recipeShares.getRecipeShares({
-        userId: user.id,
-      });
-    if (!existing) return false;
-
     const { name } = user;
     const message = viewedItemTitle
       ? await this.translate
@@ -44,12 +38,7 @@ export class ShareOptionsService {
           })
           .toPromise()
       : await this.translate
-          .get(
-            existing.sharedByMe.length > targets.length
-              ? "services.shareOptions.stopSharing.messageOtherShares"
-              : "services.shareOptions.stopSharing.message",
-            { name },
-          )
+          .get("services.shareOptions.stopSharing.message", { name })
           .toPromise();
     return this.confirm(
       await this.getStopSharingHeader(name, targets),
@@ -157,23 +146,12 @@ export class ShareOptionsService {
     );
     if (option !== "leave") return option;
 
-    const existing =
-      await this.serverActionsService.recipeShares.getRecipeShares({
-        userId: recipeShare.ownerUser.id,
-      });
-    if (!existing) return;
-
     const isConfirmed = await this.confirm(
       await this.translate
         .get("services.shareOptions.leave.header")
         .toPromise(),
       await this.translate
-        .get(
-          existing.sharedWithMe.length > 1
-            ? "services.shareOptions.leave.messageOtherShares"
-            : "services.shareOptions.leave.message",
-          { name },
-        )
+        .get("services.shareOptions.leave.message", { name })
         .toPromise(),
       leave,
     );

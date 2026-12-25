@@ -8,7 +8,6 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   getFriendshipIds,
-  lockUsers,
   upsertRecipeShares,
   type RecipeShareTargetColumns,
 } from "@recipesage/util/server/db";
@@ -114,7 +113,6 @@ export const saveRecipeShares = authenticatedProcedure
 
     await prisma.$transaction(
       async (tx) => {
-        await lockUsers([ownerUserId], tx);
         await assertTargetsOwned(targets, ownerUserId, tx);
 
         const { friends, outgoingRequests } = await getFriendshipIds(

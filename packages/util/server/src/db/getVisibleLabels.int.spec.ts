@@ -40,7 +40,7 @@ describe("getVisibleLabels", () => {
     cleanupIds.length = 0;
   });
 
-  describe("self only (includeSelf)", () => {
+  describe("own labels", () => {
     it("returns only the context user's labels", async () => {
       const ownLabel = await prisma.label.create({
         data: labelFactory(owner.id),
@@ -49,14 +49,8 @@ describe("getVisibleLabels", () => {
         data: labelFactory(stranger.id),
       });
 
-      const labels = await getVisibleLabels(owner.id, { includeSelf: true });
+      const labels = await getVisibleLabels(owner.id, [owner.id]);
       expect(labels.map((l) => l.id)).toEqual([ownLabel.id]);
-    });
-
-    it("returns nothing when neither includeSelf nor includeAllFriends nor userIds is set", async () => {
-      await prisma.label.create({ data: labelFactory(owner.id) });
-      const labels = await getVisibleLabels(owner.id, {});
-      expect(labels).toEqual([]);
     });
 
     it("returns own labels sorted by title asc", async () => {
@@ -70,7 +64,7 @@ describe("getVisibleLabels", () => {
         data: { ...labelFactory(owner.id), title: "Mango" },
       });
 
-      const labels = await getVisibleLabels(owner.id, { includeSelf: true });
+      const labels = await getVisibleLabels(owner.id, [owner.id]);
       expect(labels.map((l) => l.id)).toEqual([lA.id, lM.id, lZ.id]);
     });
   });
@@ -97,10 +91,7 @@ describe("getVisibleLabels", () => {
         data: labelFactory(friendA.id),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        includeSelf: true,
-        includeAllFriends: true,
-      });
+      const labels = await getVisibleLabels(owner.id, [owner.id, friendA.id]);
       expect(new Set(labels.map((l) => l.id))).toEqual(
         new Set([ownL.id, fL1.id, fL2.id]),
       );
@@ -114,9 +105,7 @@ describe("getVisibleLabels", () => {
         data: labelFactory(friendA.id),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        includeAllFriends: true,
-      });
+      const labels = await getVisibleLabels(owner.id, [friendA.id]);
       expect(labels.map((l) => l.id)).not.toContain(fL1.id);
     });
   });
@@ -181,9 +170,7 @@ describe("getVisibleLabels", () => {
         }),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        includeAllFriends: true,
-      });
+      const labels = await getVisibleLabels(owner.id, [friendA.id]);
 
       const ids = new Set(labels.map((l) => l.id));
       expect(ids.has(veg.id)).toBe(true);
@@ -225,9 +212,7 @@ describe("getVisibleLabels", () => {
         }),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        includeAllFriends: true,
-      });
+      const labels = await getVisibleLabels(owner.id, [friendA.id]);
       const ids = labels.map((l) => l.id);
       expect(ids.filter((id) => id === lA.id)).toHaveLength(1);
       expect(ids.filter((id) => id === lB.id)).toHaveLength(1);
@@ -258,9 +243,7 @@ describe("getVisibleLabels", () => {
         }),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        includeAllFriends: true,
-      });
+      const labels = await getVisibleLabels(owner.id, [friendA.id]);
       const ids = new Set(labels.map((l) => l.id));
       expect(ids.has(orphan.id)).toBe(true);
       expect(ids.has(other.id)).toBe(false);
@@ -303,9 +286,7 @@ describe("getVisibleLabels", () => {
         }),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        includeAllFriends: true,
-      });
+      const labels = await getVisibleLabels(owner.id, [friendA.id]);
       const ids = new Set(labels.map((l) => l.id));
       expect(ids.has(lA.id)).toBe(true);
       expect(ids.has(lB.id)).toBe(true);
@@ -369,9 +350,7 @@ describe("getVisibleLabels", () => {
         }),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        includeAllFriends: true,
-      });
+      const labels = await getVisibleLabels(owner.id, [friendA.id]);
       const ids = new Set(labels.map((l) => l.id));
       expect(ids.has(veg.id)).toBe(true);
       expect(ids.has(ital.id)).toBe(true);
@@ -421,9 +400,7 @@ describe("getVisibleLabels", () => {
         }),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        includeAllFriends: true,
-      });
+      const labels = await getVisibleLabels(owner.id, [friendA.id]);
       const ids = labels.map((l) => l.id);
       expect(new Set(ids)).toEqual(new Set([lA.id, lB.id, lC.id]));
       expect(ids.filter((id) => id === lA.id)).toHaveLength(1);
@@ -509,9 +486,11 @@ describe("getVisibleLabels", () => {
         }),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        includeAllFriends: true,
-      });
+      const labels = await getVisibleLabels(owner.id, [
+        friendA.id,
+        friendB.id,
+        friendC.id,
+      ]);
       const ids = new Set(labels.map((l) => l.id));
       expect(ids.has(aL1.id)).toBe(true);
       expect(ids.has(aL2.id)).toBe(true);
@@ -559,9 +538,7 @@ describe("getVisibleLabels", () => {
         }),
       });
 
-      const labels = await getVisibleLabels(owner.id, {
-        userIds: [stranger.id],
-      });
+      const labels = await getVisibleLabels(owner.id, [stranger.id]);
       const ids = new Set(labels.map((l) => l.id));
       expect(ids.has(pubLabel.id)).toBe(true);
       expect(ids.has(coLabel.id)).toBe(true);
@@ -580,9 +557,7 @@ describe("getVisibleLabels", () => {
       });
       await prisma.label.create({ data: labelFactory(stranger.id) });
 
-      const labels = await getVisibleLabels(owner.id, {
-        userIds: [stranger.id],
-      });
+      const labels = await getVisibleLabels(owner.id, [stranger.id]);
       expect(labels).toEqual([]);
     });
 
@@ -598,35 +573,8 @@ describe("getVisibleLabels", () => {
       });
       await prisma.label.create({ data: labelFactory(stranger.id) });
 
-      const labels = await getVisibleLabels(undefined, {
-        userIds: [stranger.id],
-      });
+      const labels = await getVisibleLabels(undefined, [stranger.id]);
       expect(labels).toEqual([]);
-    });
-  });
-
-  describe("includeAllFriends false", () => {
-    it("excludes friend labels when includeAllFriends is not passed", async () => {
-      await prisma.friendship.createMany({
-        data: friendshipFactory(owner.id, friendA.id),
-      });
-      await prisma.recipeShare.create({
-        data: recipeShareFactory({
-          ownerUserId: friendA.id,
-          recipientUserId: owner.id,
-        }),
-      });
-      const ownL = await prisma.label.create({
-        data: labelFactory(owner.id),
-      });
-      const fL = await prisma.label.create({
-        data: labelFactory(friendA.id),
-      });
-
-      const labels = await getVisibleLabels(owner.id, { includeSelf: true });
-      const ids = labels.map((l) => l.id);
-      expect(ids).toContain(ownL.id);
-      expect(ids).not.toContain(fL.id);
     });
   });
 });

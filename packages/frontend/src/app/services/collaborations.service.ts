@@ -52,17 +52,27 @@ export class CollaborationsService {
     return collaboration?.collaboratorUsers.map(({ user }) => user);
   }
 
-  updateCollaborators(
+  async updateCollaborators(
     { type, id }: CollaborationTypeAndId,
-    changes: { addUserIds?: string[]; removeUserIds?: string[] },
+    {
+      addUserIds = [],
+      removeUserIds = [],
+    }: { addUserIds?: string[]; removeUserIds?: string[] },
   ) {
+    const collaboratorUsers = await this.getCollaboratorUsers({ type, id });
+    if (!collaboratorUsers) return undefined;
+
+    const collaboratorUserIds = [
+      ...new Set([...collaboratorUsers.map((user) => user.id), ...addUserIds]),
+    ].filter((userId) => !removeUserIds.includes(userId));
     return type === "SHOPPING_LIST"
-      ? this.serverActionsService.shoppingLists.updateShoppingListCollaborators(
-          { id, ...changes },
-        )
-      : this.serverActionsService.mealPlans.updateMealPlanCollaborators({
+      ? this.serverActionsService.shoppingLists.updateShoppingList({
           id,
-          ...changes,
+          collaboratorUserIds,
+        })
+      : this.serverActionsService.mealPlans.updateMealPlan({
+          id,
+          collaboratorUserIds,
         });
   }
 

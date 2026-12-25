@@ -1,7 +1,6 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import {
-  detachRecipesFromItems,
   enqueueImageDeletionByOwner,
   getOtherUsersRecipeImageIds,
   hangingImageWhere,
@@ -38,12 +37,6 @@ export const deleteAllRecipes = authenticatedProcedure
 
         const otherUsersImageIds = await getOtherUsersRecipeImageIds(
           ctx.session.userId,
-          tx,
-        );
-        await detachRecipesFromItems(
-          {
-            userId: ctx.session.userId,
-          },
           tx,
         );
 

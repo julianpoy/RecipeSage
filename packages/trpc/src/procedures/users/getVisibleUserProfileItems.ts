@@ -16,7 +16,7 @@ import { translate } from "@recipesage/util/server/general";
 import { z } from "zod";
 import { PROFILE_ITEM_TYPE_BY_SHARE_TYPE } from "./PROFILE_ITEM_TYPE_BY_SHARE_TYPE";
 
-// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use getVisibleUserProfileItemsV2
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use getPublicUserProfileItems
 export const getVisibleUserProfileItems = publicProcedure
   .meta({
     openapi: {
@@ -24,7 +24,7 @@ export const getVisibleUserProfileItems = publicProcedure
       path: "/users/getVisibleUserProfileItems",
       tags: ["users"],
       summary:
-        "Get the items on a user's public profile, and what the user shares with the caller as friends-only items. Older apps use this, use getVisibleUserProfileItemsV2 instead.",
+        "Get the items on a user's public profile, and what the user shares with the caller as friends-only items. Older apps use this, use getPublicUserProfileItems instead.",
       protect: false,
     },
   })

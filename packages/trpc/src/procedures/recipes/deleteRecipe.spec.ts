@@ -6,7 +6,6 @@ import {
 import {
   test,
   createImage,
-  createMealPlanItem,
   createRecipeWithImage,
   createLegacyRecipe,
   linkRecipesBothWays,
@@ -105,47 +104,6 @@ describe("deleteRecipe", () => {
         linkedRecipe.id,
       ]);
       await expectLegacyUpdatedAt(linkedRecipe.id);
-    });
-
-    test("keeps the meal plan and shopping list items of everybody as text", async ({
-      trpc,
-      user,
-      user2,
-    }) => {
-      const recipe = await prisma.recipe.create({
-        data: recipeFactory(user.id),
-      });
-      for (const userId of [user.id, user2.id]) {
-        await createMealPlanItem(userId, recipe.id);
-        await prisma.shoppingList.create({
-          data: {
-            title: "list",
-            userId,
-            items: {
-              create: {
-                userId,
-                title: "Carrots",
-                recipeId: recipe.id,
-                completed: false,
-              },
-            },
-          },
-        });
-      }
-
-      await trpc.recipes.deleteRecipe({ id: recipe.id });
-
-      const where = { userId: { in: [user.id, user2.id] } };
-      const items = [
-        ...(await prisma.mealPlanItem.findMany({ where })),
-        ...(await prisma.shoppingListItem.findMany({ where })),
-      ];
-      expect(items.map(({ title, recipeId }) => [title, recipeId])).toEqual([
-        ["Tuesday dinner", null],
-        ["Tuesday dinner", null],
-        ["Carrots", null],
-        ["Carrots", null],
-      ]);
     });
   });
 

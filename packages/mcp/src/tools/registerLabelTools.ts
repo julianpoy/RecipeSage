@@ -217,7 +217,7 @@ export const registerLabelTools = (context: McpToolContext) => {
       {
         title: "Delete label",
         description:
-          "Deletes one of the user's labels. The recipes that had the label are kept. If the label is shared, that share ends, and those friends lose access to its recipes unless they are also shared in another way. Confirm with the user before you call this.",
+          "Deletes one of the user's labels. The recipes that had the label are kept. If the label is shared, this also stops sharing its recipes, unless they are also shared in another way. Confirm with the user before you call this.",
         inputSchema: z.object({
           id: labelIdSchema,
         }),

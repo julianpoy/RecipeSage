@@ -1,6 +1,6 @@
 import { PrismaTransactionClient } from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
-import { lockRecipesAndGetAccess } from "../db/lockRecipesAndGetAccess";
+import { getRecipeAccessLevelsById } from "../db/getRecipeAccessLevelsById";
 
 export const assertRecipesOwnedOrShared = async (
   recipeIds: string[],
@@ -9,11 +9,9 @@ export const assertRecipesOwnedOrShared = async (
 ) => {
   if (!recipeIds.length) return;
 
-  const accessLevelsById = await lockRecipesAndGetAccess(
-    {
-      userId,
-      recipeIds,
-    },
+  const accessLevelsById = await getRecipeAccessLevelsById(
+    userId,
+    recipeIds,
     tx,
   );
 

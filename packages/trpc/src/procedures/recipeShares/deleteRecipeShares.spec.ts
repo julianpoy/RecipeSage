@@ -1,9 +1,5 @@
 import { prisma } from "@recipesage/prisma";
 import {
-  deleteRecipeSharesAndUnlinkItems,
-  lockRecipesAndGetAccess,
-} from "@recipesage/util/server/db";
-import {
   profileItemFactory,
   recipeShareFactory,
 } from "@recipesage/util/server/general";
@@ -13,20 +9,16 @@ import {
   createCaller,
   createLabelledRecipe,
   createLegacyRecipe,
-  createMealPlanItem,
   createSession,
   createUser,
-  getMealPlanItemRecipeId,
   getRecipeIdsWithChangedSyncUpdatedAt,
   shareWithFriend,
   test,
 } from "../../testutils";
 
-const waitForLock = () => new Promise((resolve) => setTimeout(resolve, 500));
-
 describe("deleteRecipeShares", () => {
   describe("success", () => {
-    test("keeps the friend's personal data hidden and their meal plan item as text", async ({
+    test("hides but keeps the friend's personal data", async ({
       trpc,
       user,
       user2,
@@ -38,37 +30,10 @@ describe("deleteRecipeShares", () => {
         recipeId: recipe.id,
       });
       await addPersonalRecipeData(user2.id, recipe.id);
-      const mealPlanItem = await createMealPlanItem(user2.id, recipe.id);
 
       await trpc.recipeShares.deleteRecipeShares({ ids: [id] });
 
       expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
-      expect(
-        await prisma.mealPlanItem.findUniqueOrThrow({
-          where: { id: mealPlanItem.id },
-        }),
-      ).toMatchObject({ recipeId: null, title: "Tuesday dinner" });
-    });
-
-    test("keeps meal plan items of recipes that were never in the share", async ({
-      trpc,
-      user,
-      user2,
-    }) => {
-      const shared = await createLegacyRecipe(user.id);
-      const neverShared = await createLegacyRecipe(user.id);
-      const { id } = await shareWithFriend({
-        ownerUserId: user.id,
-        recipientUserId: user2.id,
-        recipeId: shared.id,
-      });
-      const mealPlanItem = await createMealPlanItem(user2.id, neverShared.id);
-
-      await trpc.recipeShares.deleteRecipeShares({ ids: [id] });
-
-      expect(await getMealPlanItemRecipeId(mealPlanItem.id)).toEqual(
-        neverShared.id,
-      );
     });
 
     test("removes an older app's friends-only item when its owner ends the last share", async ({
@@ -183,67 +148,6 @@ describe("deleteRecipeShares", () => {
       expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([
         recipe.id,
       ]);
-    });
-  });
-
-  describe("at the same time as a friend's save", () => {
-    test("rejects a friend's save that waited until the share ended", async ({
-      trpc2,
-      user,
-      user2,
-    }) => {
-      const recipe = await createLegacyRecipe(user.id);
-      const { id } = await shareWithFriend({
-        ownerUserId: user.id,
-        recipientUserId: user2.id,
-      });
-
-      const { saves } = await prisma.$transaction(async (tx) => {
-        await deleteRecipeSharesAndUnlinkItems({ id }, tx);
-        const saves = Promise.allSettled([
-          trpc2.recipes.updateRecipe({ id: recipe.id, rating: 4 }),
-          trpc2.labels.upsertLabel({
-            title: "mine",
-            addToRecipeIds: [recipe.id],
-          }),
-        ]);
-        await waitForLock();
-        return { saves };
-      });
-
-      expect((await saves).map(({ status }) => status)).toEqual([
-        "rejected",
-        "rejected",
-      ]);
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(0);
-    });
-
-    test("keeps personal data that a friend saved while the share ended", async ({
-      trpc,
-      user,
-      user2,
-    }) => {
-      const recipe = await createLegacyRecipe(user.id);
-      const { id } = await shareWithFriend({
-        ownerUserId: user.id,
-        recipientUserId: user2.id,
-      });
-
-      const { deletion } = await prisma.$transaction(async (tx) => {
-        await lockRecipesAndGetAccess(
-          { userId: user2.id, recipeIds: [recipe.id] },
-          tx,
-        );
-        const deletion = trpc.recipeShares.deleteRecipeShares({ ids: [id] });
-        await waitForLock();
-        await tx.recipePersonalDetails.create({
-          data: { userId: user2.id, recipeId: recipe.id, rating: 4 },
-        });
-        return { deletion };
-      });
-      await deletion;
-
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(1);
     });
   });
 

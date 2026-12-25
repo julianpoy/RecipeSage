@@ -28,7 +28,6 @@ export const getRecipeConstraintsWhere = async (
       : constraints.userIds;
   const labels = _labels?.filter((label) => label !== "unlabeled");
   const mustBeUnlabeled = !!_labels?.includes("unlabeled");
-  // TODO(old-apps): Remove this fallback together with getRecipes and searchRecipes, which don't pass labelUserIds
   const labelUserIds = constraints.labelUserIds ?? userIds;
 
   const visibility = await resolveRecipeVisibility({

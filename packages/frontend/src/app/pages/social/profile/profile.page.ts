@@ -157,7 +157,7 @@ export class ProfilePage {
     MEAL_PLAN: "calendar-outline",
   };
   iconByProfileItemType: Record<
-    RouterOutputs["users"]["getVisibleUserProfileItemsV2"][number]["type"],
+    RouterOutputs["users"]["getPublicUserProfileItems"][number]["type"],
     string
   > = {
     "all-recipes": "folder-outline",
@@ -167,7 +167,7 @@ export class ProfilePage {
 
   handleOrUserId = "";
   profile?: RouterOutputs["users"]["getUserProfileByHandle"];
-  profileItems: RouterOutputs["users"]["getVisibleUserProfileItemsV2"] = [];
+  profileItems: RouterOutputs["users"]["getPublicUserProfileItems"] = [];
   hasLoadedShares = false;
   sharedByMe: RecipeShareSummary[] = [];
   sharedWithMe: RecipeShareSummary[] = [];
@@ -291,7 +291,7 @@ export class ProfilePage {
     const [friends, blockedUsers, items, recipeShares] = await Promise.all([
       this.serverActionsService.users.getMyFriends(),
       this.serverActionsService.users.getMyBlockedUsers(),
-      this.serverActionsService.users.getVisibleUserProfileItems({
+      this.serverActionsService.users.getPublicUserProfileItems({
         userId: profileId,
       }),
       this.serverActionsService.recipeShares.getRecipeShares({
@@ -422,7 +422,7 @@ export class ProfilePage {
       collaborations,
       publishedRecipes,
     ] = await Promise.all([
-      this.serverActionsService.users.getVisibleUserProfileItems({
+      this.serverActionsService.users.getPublicUserProfileItems({
         userId: profileResponse.id,
       }),
       loggedIn
@@ -477,7 +477,7 @@ export class ProfilePage {
     imageViewerModal.present();
   }
 
-  open(item: RouterOutputs["users"]["getVisibleUserProfileItemsV2"][number]) {
+  open(item: RouterOutputs["users"]["getPublicUserProfileItems"][number]) {
     if (item.type === "all-recipes") {
       this.navCtrl.navigateForward(
         RouteMap.HomePage.getPath("main", { userId: item.userId }),

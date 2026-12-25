@@ -20,8 +20,6 @@ import { linkifyHtml } from "../../../utils/linkify";
 import { CookingToolbarService } from "../../../services/cooking-toolbar.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { EventName, EventService } from "../../../services/event.service";
-import { WebsocketService } from "../../../services/websocket.service";
-import { EndedRecipeShareService } from "../../../services/ended-recipe-share.service";
 import { WakeLockService } from "../../../services/wakelock.service";
 import { FullscreenService } from "../../../services/fullscreen.service";
 import { PreferencesService } from "../../../services/preferences.service";
@@ -168,8 +166,6 @@ export class RecipePage implements OnDestroy {
   private serverActionsService = inject(ServerActionsService);
   private titleService = inject(Title);
   private events = inject(EventService);
-  private websocketService = inject(WebsocketService);
-  private endedRecipeShareService = inject(EndedRecipeShareService);
   timerService = inject(TimerService);
 
   defaultBackHref: string = RouteMap.HomePage.getPath("main");
@@ -201,8 +197,6 @@ export class RecipePage implements OnDestroy {
   recipeStatus = this.recipeQuery.status;
   recipe: RouterOutputs["recipes"]["getRecipe"] | null = null;
   private isActive = false;
-  private isLeaving = false;
-  private wasSharedWithMe = false;
   sharedWithNames = "";
   deleting = createBusyState();
   cloning = createBusyState();
@@ -261,22 +255,11 @@ export class RecipePage implements OnDestroy {
       this.processRecipe(recipe);
     });
     this.events.subscribe(EventName.RecipeUpdated, this.onRecipeUpdated);
-    this.websocketService.on("recipeshares:updated", this.onSharingUpdated);
-    this.websocketService.on("friendships:updated", this.onSharingUpdated);
   }
 
   ngOnDestroy() {
     this.events.unsubscribe(EventName.RecipeUpdated, this.onRecipeUpdated);
-    this.websocketService.off("recipeshares:updated", this.onSharingUpdated);
-    this.websocketService.off("friendships:updated", this.onSharingUpdated);
   }
-
-  private onSharingUpdated = () => {
-    if (!this.isActive) return;
-
-    this.recipeQuery.refresh();
-    this.loadSharedWithNames();
-  };
 
   private onRecipeUpdated = () => {
     if (this.isActive) {
@@ -351,27 +334,7 @@ export class RecipePage implements OnDestroy {
     );
   }
 
-  private leaveUnsharedRecipe(ownerName: string) {
-    if (this.isLeaving) return;
-    this.isLeaving = true;
-
-    this.cookingToolbarService.unpinRecipe(this.recipeId);
-    this.navCtrl.navigateRoot(this.defaultBackHref, { replaceUrl: true });
-    this.endedRecipeShareService.presentAlert(ownerName);
-  }
-
   private processRecipe(recipe: RouterOutputs["recipes"]["getRecipe"]) {
-    if (this.wasSharedWithMe && recipe.accessLevel === "none") {
-      if (!this.isActive) {
-        this.recipe = null;
-        return;
-      }
-      this.leaveUnsharedRecipe(recipe.user.name);
-      return;
-    }
-    this.wasSharedWithMe =
-      recipe.accessLevel === "viewer" || recipe.accessLevel === "editor";
-
     this.recipe = recipe;
     this.linkedRecipes =
       "recipeLinks" in recipe
