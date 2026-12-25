@@ -324,7 +324,7 @@ importers:
         specifier: ^3.0.4
         version: 3.0.4
       rate-limiter-flexible:
-        specifier: ^11.8.0
+        specifier: ^11.9.0
         version: 11.9.0
       request-filtering-agent:
         specifier: 3.3.1
