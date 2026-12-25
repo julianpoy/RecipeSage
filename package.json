@@ -65,7 +65,7 @@
     "@capawesome/capacitor-file-picker": "^8.1.1",
     "@capgo/capacitor-native-navigation": "^8.16.7",
     "@capgo/native-purchases": "^9.0.1",
-    "@erkamyaman/capacitor-foldable": "^8.6.1",
+    "@erkamyaman/capacitor-foldable": "^9.1.1",
     "@fanoutio/grip": "^4.5.1",
     "@fanoutio/serve-grip": "^4.4.0",
     "@google-cloud/vision": "^6.3.1",
