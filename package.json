@@ -208,7 +208,7 @@
     "@sentry/cli": "3.8.4",
     "@sentry/esbuild-plugin": "^11.28.0",
     "@swc-node/register": "~1.12.1",
-    "@swc/core": "1.16.31",
+    "@swc/core": "1.16.32",
     "@swc/helpers": "0.5.24",
     "@types/body-parser": "^2.2.0",
     "@types/chrome": "^0.3.10",
