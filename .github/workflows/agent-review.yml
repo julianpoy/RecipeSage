@@ -88,6 +88,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           cp example.env .env
+          printf 'RS_UID=%s\nRS_GID=%s\n' "$(id -u)" "$(id -g)" >> .env
           printf 'AI_API_KEY=%s\n' "$OPENROUTER_API_KEY" >> .env
           docker compose build
           docker compose run --rm --no-deps backend pnpm exec prisma generate
