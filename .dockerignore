@@ -7,6 +7,7 @@ docs
 twa
 .secrets.env
 **/.angular
+**/.astro
 **/Dockerfile
 **/*.Dockerfile
 fonts
