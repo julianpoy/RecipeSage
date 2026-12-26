@@ -105,7 +105,7 @@ importers:
         specifier: ^8.6.1
         version: 8.6.1(@capacitor/core@8.7.1)
       '@fanoutio/grip':
-        specifier: ^4.6.1
+        specifier: ^4.6.2
         version: 4.6.2
       '@fanoutio/serve-grip':
         specifier: ^4.4.0
