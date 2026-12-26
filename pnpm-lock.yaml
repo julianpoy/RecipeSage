@@ -165,16 +165,16 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2
       '@sentry/angular':
-        specifier: ^11.28.0
+        specifier: ^11.29.0
         version: 11.29.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/router@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2))(rxjs@7.8.2)
       '@sentry/browser':
-        specifier: ^11.28.0
+        specifier: ^11.29.0
         version: 11.29.0
       '@sentry/node':
-        specifier: ^11.28.0
+        specifier: ^11.29.0
         version: 11.29.0(rollup@4.65.0)(webpack@5.114.3)
       '@sentry/profiling-node':
-        specifier: ^11.28.0
+        specifier: ^11.29.0
         version: 11.29.0(rollup@4.65.0)(webpack@5.114.3)
       '@trpc/client':
         specifier: ^11.37.2
@@ -520,7 +520,7 @@ importers:
         specifier: 3.8.4
         version: 3.8.4
       '@sentry/esbuild-plugin':
-        specifier: ^11.28.0
+        specifier: ^11.29.0
         version: 11.29.0(rollup@4.65.0)(webpack@5.114.3)
       '@swc-node/register':
         specifier: ~1.12.1
