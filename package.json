@@ -93,7 +93,7 @@
     "@trpc/client": "^11.37.2",
     "@trpc/server": "^11.37.2",
     "accept-language": "^3.0.20",
-    "ai": "^7.1.17",
+    "ai": "^7.1.18",
     "apple-signin-auth": "^2.1.0",
     "axios": "^1.22.0",
     "body-parser": "~2.4.0",
