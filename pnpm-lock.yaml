@@ -63,7 +63,7 @@ importers:
         specifier: ^8.0.6
         version: 8.0.6(@capacitor/core@8.7.1)
       '@capacitor/camera':
-        specifier: ^8.2.9
+        specifier: ^8.2.10
         version: 8.2.10(@capacitor/core@8.7.1)
       '@capacitor/clipboard':
         specifier: 8.0.2
