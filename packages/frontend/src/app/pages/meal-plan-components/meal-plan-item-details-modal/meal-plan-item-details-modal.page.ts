@@ -47,8 +47,8 @@ import {
   copyOutline,
   createOutline,
   documentTextOutline,
-  personOutline,
   pinOutline,
+  timeOutline,
   trashOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -86,8 +86,8 @@ export class MealPlanItemDetailsModalPage {
       copyOutline,
       createOutline,
       documentTextOutline,
-      personOutline,
       pinOutline,
+      timeOutline,
       trashOutline,
     });
   }

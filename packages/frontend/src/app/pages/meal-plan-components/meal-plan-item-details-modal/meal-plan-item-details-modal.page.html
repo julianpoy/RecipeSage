@@ -47,13 +47,12 @@
             </span>
           </p>
           <p class="mealItem-meta">
-            <ion-icon name="person-outline"></ion-icon>
+            <ion-icon name="time-outline"></ion-icon>
             <span>
               {{
                 "pages.mealPlanItemDetailsModal.lastModified"
                   | translate
                     : {
-                        name: mealItem.user.name,
                         date: formatDate(mealItem.updatedAt),
                       }
               }}
