@@ -7,6 +7,7 @@ export const formatRecipe = (
   userId: string,
 ) => ({
   ...formatRecipeSummaryLite(recipe, userId),
+  syncUpdatedAt: recipe.syncUpdatedAt,
   accessLevel: recipe.accessLevel,
   ingredients: recipe.ingredients,
   instructions: recipe.instructions,

@@ -455,44 +455,6 @@ describe("shared recipes", () => {
       expect(updated.updatedAt).toEqual(legacyRecipeDate);
     });
 
-    test("rejects a save when someone else changed the recipe", async ({
-      trpc,
-      trpc2,
-      user,
-      user2,
-    }) => {
-      const recipe = await createLegacyRecipe(user.id);
-      await shareWithFriend({
-        ownerUserId: user.id,
-        recipientUserId: user2.id,
-        canEdit: true,
-      });
-      const expectedUpdatedAt = legacyRecipeDate.toISOString();
-
-      await trpc.recipes.updateRecipe({
-        id: recipe.id,
-        rating: 4,
-        expectedUpdatedAt,
-      });
-      await trpc2.recipes.updateRecipe({
-        id: recipe.id,
-        title: "First",
-        expectedUpdatedAt,
-      });
-
-      await expect(
-        trpc.recipes.updateRecipe({
-          id: recipe.id,
-          title: "Second",
-          expectedUpdatedAt,
-        }),
-      ).rejects.toThrow("Someone else changed this recipe");
-      const updated = await prisma.recipe.findUniqueOrThrow({
-        where: { id: recipe.id },
-      });
-      expect(updated.title).toEqual("First");
-    });
-
     test("does not let a viewer change the content or an editor move or delete the recipe", async ({
       trpc2,
       user,

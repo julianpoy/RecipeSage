@@ -380,17 +380,11 @@ export const registerRecipeTools = (context: McpToolContext) => {
               "IDs of the recipe's current images (from get_recipe) to keep, in the order to show them. Images not in this list are removed. Leave this out to keep all current images.",
             ),
           addImageUrls: imageUrlsSchema.optional(),
-          expectedUpdatedAt: z.iso
+          expectedSyncUpdatedAt: z.iso
             .datetime()
             .optional()
             .describe(
-              "The updatedAt from get_recipe. Required for all changes except folder, labels, rating and last made date. The update is rejected if somebody changed the recipe since then.",
-            ),
-          expectedLinkedRecipeIds: z
-            .array(z.uuid())
-            .optional()
-            .describe(
-              "The IDs of the linkedRecipes from get_recipe. Required if you pass linkedRecipeIds. The update is rejected if the linked recipes were changed since then.",
+              "The syncUpdatedAt from get_recipe. Required for all changes except folder, labels, rating and last made date. The update is rejected if the recipe was changed since then.",
             ),
         }),
         annotations: {
@@ -410,8 +404,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
             addImageUrls,
             nutrition,
             folder,
-            expectedUpdatedAt,
-            expectedLinkedRecipeIds,
+            expectedSyncUpdatedAt,
             ...content
           } = args;
 
@@ -432,14 +425,9 @@ export const registerRecipeTools = (context: McpToolContext) => {
               "You can only change your own labels, rating and last made date on this recipe",
             );
           }
-          if (hasContentChange && !expectedUpdatedAt) {
+          if (hasContentChange && !expectedSyncUpdatedAt) {
             throw new McpToolError(
-              "Read the recipe with get_recipe, and pass its updatedAt as expectedUpdatedAt",
-            );
-          }
-          if (content.linkedRecipeIds && !expectedLinkedRecipeIds) {
-            throw new McpToolError(
-              "Pass the IDs of the linkedRecipes from get_recipe as expectedLinkedRecipeIds",
+              "Read the recipe with get_recipe, and pass its syncUpdatedAt as expectedSyncUpdatedAt",
             );
           }
 
@@ -481,8 +469,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
                 ? [...keptImageIds, ...addedImageIds]
                 : undefined,
             ...toRecipeNutritionFields(nutrition),
-            expectedUpdatedAt,
-            expectedLinkedRecipeIds,
+            expectedSyncUpdatedAt,
           });
 
           const recipe = await trpc.recipes.getRecipe({ id });

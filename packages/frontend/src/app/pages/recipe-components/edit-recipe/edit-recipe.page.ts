@@ -1042,27 +1042,47 @@ export class EditRecipePage {
     return !this.fullRecipe || this.fullRecipe.accessLevel === "owner";
   }
 
-  private async presentNotSavedAlert(messageKey: string) {
+  private async presentNotSavedAlert(
+    messageKey: string,
+    { canOverwrite = false } = {},
+  ) {
     const header = await this.translate
       .get("pages.editRecipe.notSaved.header")
       .toPromise();
     const message = await this.translate.get(messageKey).toPromise();
-    const okay = await this.translate.get("generic.okay").toPromise();
+    const keepEditing = await this.translate
+      .get("pages.editRecipe.keepEditing")
+      .toPromise();
     const saveAsCopy = await this.translate
       .get("pages.editRecipe.saveAsCopy")
+      .toPromise();
+    const overwrite = await this.translate
+      .get("pages.editRecipe.overwrite")
       .toPromise();
 
     const alert = await this.alertCtrl.create({
       header,
       message,
       buttons: [
-        { text: okay, role: "cancel" },
+        { text: keepEditing, role: "cancel" },
         {
           text: saveAsCopy,
           handler: () => {
             this.saveAsCopy();
           },
         },
+        ...(canOverwrite
+          ? [
+              {
+                text: overwrite,
+                role: "destructive",
+                cssClass: "alertDanger",
+                handler: () => {
+                  this._save({ overwritesOtherChanges: true });
+                },
+              },
+            ]
+          : []),
       ],
     });
     alert.present();
@@ -1137,13 +1157,19 @@ export class EditRecipePage {
     return isUnchanged ? undefined : linkedRecipeIds;
   }
 
-  async _update(id: string, title: string) {
+  async _update(
+    id: string,
+    title: string,
+    { overwritesOtherChanges = false } = {},
+  ) {
     if (!this.canEditContent) return this._updatePersonalDetails(id);
 
     const response = await this.serverActionsService.recipes.updateRecipe(
       {
         id,
-        expectedUpdatedAt: this.fullRecipe?.updatedAt.toISOString(),
+        expectedSyncUpdatedAt: overwritesOtherChanges
+          ? undefined
+          : this.fullRecipe?.syncUpdatedAt.toISOString(),
         title,
         description: this.recipe.description || "",
         yield: this.recipe.yield || "",
@@ -1160,9 +1186,6 @@ export class EditRecipePage {
         labelIds: this.selectedLabels.map((label) => label.id),
         lastMadeAt: this.recipe.lastMadeAt || null,
         linkedRecipeIds: this.getChangedLinkedRecipeIds(),
-        expectedLinkedRecipeIds: this.fullRecipe?.recipeLinks.map(
-          (link) => link.linkedRecipe.id,
-        ),
         nutritionServingSize: this.recipe.nutritionServingSize || null,
         nutritionCalories: this.toNutritionNumber(
           this.recipe.nutritionCalories,
@@ -1214,6 +1237,7 @@ export class EditRecipePage {
         409: () =>
           this.presentNotSavedAlert(
             "pages.editRecipe.changedElsewhere.message",
+            { canOverwrite: true },
           ),
       },
     );
@@ -1221,14 +1245,14 @@ export class EditRecipePage {
     return response;
   }
 
-  async _save() {
+  async _save({ overwritesOtherChanges = false } = {}) {
     const title = this.recipe.title;
     if (!title) return;
 
     const recipeId = this.recipe.id;
     const response = await this.saving.run(() =>
       recipeId
-        ? this._update(recipeId, title)
+        ? this._update(recipeId, title, { overwritesOtherChanges })
         : this._create(
             title,
             this.selectedLinkedRecipes.map((recipe) => recipe.id),

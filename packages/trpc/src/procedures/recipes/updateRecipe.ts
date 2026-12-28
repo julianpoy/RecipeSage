@@ -76,17 +76,11 @@ export const updateRecipe = authenticatedProcedure
       nutritionIron: z.number().min(0).nullable().optional(),
       nutritionPotassium: z.number().min(0).nullable().optional(),
       nutritionOtherDetails: z.string().nullable().optional(),
-      expectedUpdatedAt: z.iso
+      expectedSyncUpdatedAt: z.iso
         .datetime()
         .optional()
         .describe(
-          "The updatedAt of the recipe when it was loaded for editing. The update is rejected with a conflict if the recipe content was changed since then.",
-        ),
-      expectedLinkedRecipeIds: z
-        .array(z.uuid())
-        .optional()
-        .describe(
-          "The linked recipes when the recipe was loaded for editing. Changing linkedRecipeIds is rejected with a conflict if they were changed since then.",
+          "The syncUpdatedAt of the recipe when you loaded it. The update is rejected with a conflict if the recipe was changed since then.",
         ),
     }),
   )
@@ -98,10 +92,7 @@ export const updateRecipe = authenticatedProcedure
   .mutation(async ({ ctx, input }) => {
     const hasPropertyToUpdate = Object.entries(input).some(
       ([key, value]) =>
-        key !== "id" &&
-        key !== "expectedUpdatedAt" &&
-        key !== "expectedLinkedRecipeIds" &&
-        value !== undefined,
+        key !== "id" && key !== "expectedSyncUpdatedAt" && value !== undefined,
     );
     if (!hasPropertyToUpdate) {
       throw new TRPCError({
@@ -236,6 +227,17 @@ export const updateRecipe = authenticatedProcedure
       async (tx) => {
         await lockRecipe(input.id, tx);
         const previousRecipe = await getRecipeWithImageIds(input.id, tx);
+        if (
+          input.expectedSyncUpdatedAt &&
+          new Date(input.expectedSyncUpdatedAt).getTime() !==
+            previousRecipe.syncUpdatedAt.getTime()
+        ) {
+          throw new TRPCError({
+            message: "This recipe was changed since you loaded it",
+            code: "CONFLICT",
+          });
+        }
+
         const removedImageIds = recipeImages
           ? previousRecipe.imageIds.filter(
               (imageId) =>
@@ -256,12 +258,12 @@ export const updateRecipe = authenticatedProcedure
         const existingLinkedRecipeIds = new Set(
           existingLinks.map((link) => link.linkedRecipeId),
         );
-        const currentLinkedIds =
+        const updatedLinkedRecipeIds =
           input.linkedRecipeIds ?? Array.from(existingLinkedRecipeIds);
         const linkedRecipeIdsToRemove = Array.from(
           existingLinkedRecipeIds,
-        ).filter((id) => !currentLinkedIds.includes(id));
-        const linkedRecipeIdsToAdd = currentLinkedIds.filter(
+        ).filter((id) => !updatedLinkedRecipeIds.includes(id));
+        const linkedRecipeIdsToAdd = updatedLinkedRecipeIds.filter(
           (id) => !existingLinkedRecipeIds.has(id),
         );
 
@@ -312,28 +314,6 @@ export const updateRecipe = authenticatedProcedure
             contentChanges,
             recipeImages?.map((recipeImage) => recipeImage.imageId),
           );
-        const isRecipeChangedElsewhere =
-          !!input.expectedUpdatedAt &&
-          new Date(input.expectedUpdatedAt).getTime() !==
-            previousRecipe.updatedAt.getTime();
-        const areLinksChangedElsewhere =
-          input.linkedRecipeIds !== undefined &&
-          input.expectedLinkedRecipeIds !== undefined &&
-          (input.expectedLinkedRecipeIds.length !==
-            existingLinkedRecipeIds.size ||
-            input.expectedLinkedRecipeIds.some(
-              (id) => !existingLinkedRecipeIds.has(id),
-            ));
-        if (
-          isContentChanged &&
-          (isRecipeChangedElsewhere || areLinksChangedElsewhere)
-        ) {
-          throw new TRPCError({
-            message:
-              "Someone else changed this recipe while you were editing it",
-            code: "CONFLICT",
-          });
-        }
         const isMoved =
           input.folder !== undefined && input.folder !== previousRecipe.folder;
 
@@ -406,14 +386,15 @@ export const updateRecipe = authenticatedProcedure
           });
         }
 
+        const now = new Date();
         const recipe = await tx.recipe.update({
           where: {
             id: input.id,
           },
           data: {
             ...contentChanges,
-            updatedAt: isContentChanged || isMoved ? new Date() : undefined,
-            syncUpdatedAt: new Date(),
+            updatedAt: isContentChanged || isMoved ? now : undefined,
+            syncUpdatedAt: now,
             folder: input.folder,
             recipeLabels: recipeLabels
               ? {

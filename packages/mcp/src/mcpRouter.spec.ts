@@ -270,8 +270,7 @@ describe("mcpRouter", () => {
     const { recipe: unlinked } = await callTool(token, "update_recipe", {
       id: pasta.id,
       linkedRecipeIds: [],
-      expectedUpdatedAt: pasta.updatedAt,
-      expectedLinkedRecipeIds: [sauce.id],
+      expectedSyncUpdatedAt: pasta.syncUpdatedAt,
     });
     expect(unlinked.linkedRecipes).toEqual([]);
   });
@@ -688,11 +687,11 @@ describe("mcpRouter", () => {
           id: recipe.id,
           title: "Yes",
         }),
-      ).toContain("pass its updatedAt as expectedUpdatedAt");
+      ).toContain("pass its syncUpdatedAt as expectedSyncUpdatedAt");
       await callTool(friendToken, "update_recipe", {
         id: recipe.id,
         title: "Yes",
-        expectedUpdatedAt: recipe.updatedAt.toISOString(),
+        expectedSyncUpdatedAt: updated.syncUpdatedAt,
       });
 
       expect(
@@ -720,16 +719,16 @@ describe("mcpRouter", () => {
       });
       await prisma.recipe.update({
         where: { id: recipe.id },
-        data: { title: "First", updatedAt: new Date() },
+        data: { title: "First" },
       });
 
       expect(
         await callToolError(token, "update_recipe", {
           id: recipe.id,
           title: "Second",
-          expectedUpdatedAt: readRecipe.updatedAt,
+          expectedSyncUpdatedAt: readRecipe.syncUpdatedAt,
         }),
-      ).toContain("Someone else changed this recipe");
+      ).toContain("This recipe was changed since you loaded it");
     });
 
     it("does not publish a profile item that is not public", async () => {
