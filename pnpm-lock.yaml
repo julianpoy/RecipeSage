@@ -297,8 +297,8 @@ importers:
         specifier: ^3.3.2
         version: 3.3.2
       oidc-provider:
-        specifier: ^9.16.2
-        version: 9.16.2
+        specifier: ^9.16.3
+        version: 9.16.4
       p-debounce:
         specifier: ^6.0.0
         version: 6.0.0
@@ -9982,6 +9982,9 @@ packages:
   jose@6.2.19:
     resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
 
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
+
   js-stringify@1.0.2:
     resolution: {integrity: sha512-rtS5ATOo2Q5k1G+DADISilDA6lv79zIiwFd6CcjuIxGKLFm5C+RLImRscVap9k55i+MOZwgliw+NejvkLuGD5g==}
 
@@ -10097,8 +10100,8 @@ packages:
   koa-compose@4.1.0:
     resolution: {integrity: sha512-8ODW8TrDuMYvXRwra/Kh7/rJo9BtOfPc6qO8eAfC80CnCvSjSl0bkRM24X6/XBBEyj0v1nRUQ1LyOy3dbqOWXw==}
 
-  koa@3.3.0:
-    resolution: {integrity: sha512-NdsWJYxVzUuYt718DtEQRhUXqqsAPA4VlaUGrlidjh/T2TP/4OQXqQg4ouUHfHD9f+tgmwLZWPm+JQLgqM9YbA==}
+  koa@3.3.1:
+    resolution: {integrity: sha512-SzMFStC6+LiumxgcdTxpmQgk9W8W2Ci40fP5i7E0x1Lep7r6e6MJ52xBd5w8gkXHhpW8EFQVaLJ4bDEVERRgpA==}
     engines: {node: '>= 18'}
 
   kolorist@1.8.0:
@@ -10843,8 +10846,8 @@ packages:
   ohash@2.0.12:
     resolution: {integrity: sha512-65S/5gk9YSsaRjcyf7Nfa6h/d3E8/1gslpXfI4W7Dxn/oap8IKRuNT5VXkLQ1YFKIEg4apRY4Pj6aiwFzrDdmw==}
 
-  oidc-provider@9.16.2:
-    resolution: {integrity: sha512-u7xTx6ZcnuuGm3DfqVtVSggqk7NZ2ZDf8M5Yi+vp91Dwik9CjtJ1Ow0QmIpD4nA3MI+H7CGVr3Ez0do8AA2Oaw==}
+  oidc-provider@9.16.4:
+    resolution: {integrity: sha512-omQyOHpjwOWgoEa7oUM4+vnmPgeCrgJ9MAvspkEBAjmPOv/FKulcFNlsZAp0VrXJP6CuvwT61KRwHTqfH18lvQ==}
 
   on-finished@2.4.2:
     resolution: {integrity: sha512-ATWUv387i+nLD49EiDoOft5scf32Vsdz3ktrQJG9bi7jRFmaXTssvyvj1EmeKVVgvesbqUtvQQvaS2TpTukAZQ==}
@@ -24033,6 +24036,8 @@ snapshots:
 
   jose@6.2.19: {}
 
+  jose@6.3.1: {}
+
   js-stringify@1.0.2: {}
 
   js-tokens@10.0.2: {}
@@ -24151,7 +24156,7 @@ snapshots:
 
   koa-compose@4.1.0: {}
 
-  koa@3.3.0:
+  koa@3.3.1:
     dependencies:
       accepts: 1.3.8
       content-disposition: 1.0.1
@@ -24989,11 +24994,11 @@ snapshots:
 
   ohash@2.0.12: {}
 
-  oidc-provider@9.16.2:
+  oidc-provider@9.16.4:
     dependencies:
       debug: 4.4.3
-      jose: 6.2.19
-      koa: 3.3.0
+      jose: 6.3.1
+      koa: 3.3.1
     transitivePeerDependencies:
       - supports-color
 
