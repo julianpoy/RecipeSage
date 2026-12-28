@@ -19,6 +19,9 @@ export const getRecipeFromPDF = authenticatedProcedure
       path: "/ml/getRecipeFromPDF",
       tags: ["ml"],
       summary: "Extract a recipe from a base64-encoded PDF (deprecated)",
+      description:
+        "Use ml-getRecipeFromPDFUpload instead, which accepts a file.",
+      deprecated: true,
       protect: true,
     },
   })

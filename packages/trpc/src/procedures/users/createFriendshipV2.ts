@@ -1,6 +1,12 @@
+import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { saveFriendship } from "./saveFriendship";
+import { getIsBlockBetweenUsers } from "@recipesage/util/server/db";
+import {
+  WSBroadcastEventType,
+  broadcastWSEventIgnoringErrors,
+} from "@recipesage/util/server/general";
 
 export const createFriendshipV2 = authenticatedProcedure
   .meta({
@@ -19,9 +25,53 @@ export const createFriendshipV2 = authenticatedProcedure
     }),
   )
   .output(z.string())
-  .mutation(({ input, ctx }) =>
-    saveFriendship(
-      { userId: ctx.session.userId, friendId: input.friendId },
-      { sharesFriendsOnlyItems: false },
-    ),
-  );
+  .mutation(async ({ input, ctx }): Promise<string> => {
+    if (input.friendId === ctx.session.userId) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "You can't create a friendship with yourself",
+      });
+    }
+
+    const [targetUser, isBlockBetweenUsers] = await Promise.all([
+      prisma.user.findUnique({
+        where: {
+          id: input.friendId,
+        },
+        select: {
+          id: true,
+        },
+      }),
+      getIsBlockBetweenUsers(ctx.session.userId, [input.friendId]),
+    ]);
+    if (!targetUser || isBlockBetweenUsers) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "No user found with that id",
+      });
+    }
+
+    await prisma.friendship.upsert({
+      where: {
+        userId_friendId: {
+          userId: ctx.session.userId,
+          friendId: input.friendId,
+        },
+      },
+      create: {
+        userId: ctx.session.userId,
+        friendId: input.friendId,
+      },
+      update: {},
+    });
+
+    for (const subscriberId of [ctx.session.userId, input.friendId]) {
+      broadcastWSEventIgnoringErrors(
+        subscriberId,
+        WSBroadcastEventType.FriendshipsUpdated,
+        {},
+      );
+    }
+
+    return "Created";
+  });

@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   PROFILE_ITEM_TYPES,
-  PROFILE_ITEM_VISIBILITIES,
   RecipeShareType,
   type RecipeShareSummary,
   type UserPublic,
@@ -225,7 +224,7 @@ export const registerSharingTools = (context: McpToolContext) => {
               title: z.string().trim().min(1).max(254),
               type: z.enum(PROFILE_ITEM_TYPES),
               visibility: z
-                .enum(PROFILE_ITEM_VISIBILITIES)
+                .literal("public")
                 .optional()
                 .describe(
                   'Always "public". An item that only some people can see is not possible.',
@@ -254,10 +253,14 @@ export const registerSharingTools = (context: McpToolContext) => {
           name: args.name,
           handle: args.handle,
           enableProfile: args.enableProfile,
-          profileItems: args.profileItems?.map((profileItem) => ({
-            ...profileItem,
-            visibility: profileItem.visibility ?? "public",
-          })),
+          profileItems: args.profileItems?.map(
+            ({ title, type, recipeId, labelId }) => ({
+              title,
+              type,
+              recipeId,
+              labelId,
+            }),
+          ),
         });
 
         return {

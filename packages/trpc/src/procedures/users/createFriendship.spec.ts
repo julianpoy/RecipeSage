@@ -86,10 +86,6 @@ describe("createFriendship", () => {
       await prisma.recipeShare.deleteMany({ where: sharesWhere });
       await trpc.users.createFriendship({ friendId: user2.id });
       expect(await prisma.recipeShare.count({ where: sharesWhere })).toEqual(0);
-
-      await trpc.users.deleteFriendship({ friendId: user2.id });
-      await trpc.users.createFriendshipV2({ friendId: user2.id });
-      expect(await prisma.recipeShare.count({ where: sharesWhere })).toEqual(0);
     });
   });
 

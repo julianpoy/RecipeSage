@@ -20,6 +20,9 @@ export const getRecipeFromOCR = authenticatedProcedure
       tags: ["ml"],
       summary:
         "Extract a recipe from a base64-encoded image via OCR (deprecated)",
+      description:
+        "Use ml-getRecipeFromOCRUpload instead, which accepts a file.",
+      deprecated: true,
       protect: true,
     },
   })

@@ -21,6 +21,8 @@ export const createShoppingListItem = authenticatedProcedure
       path: "/shoppingLists/createShoppingListItem",
       tags: ["shoppingLists"],
       summary: "Create a single shopping list item (deprecated)",
+      description: "Use createShoppingListItems instead.",
+      deprecated: true,
       protect: true,
     },
   })

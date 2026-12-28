@@ -1,8 +1,16 @@
+import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { saveFriendship } from "./saveFriendship";
+import { getIsBlockBetweenUsers } from "@recipesage/util/server/db";
+import {
+  WSBroadcastEventType,
+  broadcastRecipeSharesUpdated,
+  broadcastWSEventIgnoringErrors,
+} from "@recipesage/util/server/general";
+import { getShareTargetsOfFriendsOnlyItems } from "./getShareTargetsOfFriendsOnlyItems";
 
-// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use createFriendshipV2
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use
 export const createFriendship = authenticatedProcedure
   .meta({
     openapi: {
@@ -10,7 +18,9 @@ export const createFriendship = authenticatedProcedure
       path: "/users/createFriendship",
       tags: ["users"],
       summary:
-        "Create a friendship from the caller to another user, accepting an incoming request if one exists. The caller's friends-only profile items are shared with the new friend. Older apps use this, use createFriendshipV2 instead.",
+        "Create a friendship from the caller to another user, accepting an incoming request if one exists (deprecated)",
+      description: "Use createFriendshipV2 instead.",
+      deprecated: true,
       protect: true,
     },
   })
@@ -20,9 +30,73 @@ export const createFriendship = authenticatedProcedure
     }),
   )
   .output(z.string())
-  .mutation(({ input, ctx }) =>
-    saveFriendship(
-      { userId: ctx.session.userId, friendId: input.friendId },
-      { sharesFriendsOnlyItems: true },
-    ),
-  );
+  .mutation(async ({ input, ctx }): Promise<string> => {
+    if (input.friendId === ctx.session.userId) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "You can't create a friendship with yourself",
+      });
+    }
+
+    const [targetUser, isBlockBetweenUsers] = await Promise.all([
+      prisma.user.findUnique({
+        where: {
+          id: input.friendId,
+        },
+        select: {
+          id: true,
+        },
+      }),
+      getIsBlockBetweenUsers(ctx.session.userId, [input.friendId]),
+    ]);
+    if (!targetUser || isBlockBetweenUsers) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "No user found with that id",
+      });
+    }
+
+    const addedShares = await prisma.$transaction(
+      async (tx) => {
+        const { count: createdCount } = await tx.friendship.createMany({
+          data: [
+            {
+              userId: ctx.session.userId,
+              friendId: input.friendId,
+            },
+          ],
+          skipDuplicates: true,
+        });
+        if (!createdCount) return [];
+
+        const shareTargets = await getShareTargetsOfFriendsOnlyItems(
+          ctx.session.userId,
+          tx,
+        );
+        const addedShares = shareTargets.map((target) => ({
+          ...target,
+          ownerUserId: ctx.session.userId,
+          recipientUserId: input.friendId,
+        }));
+        await tx.recipeShare.createMany({
+          data: addedShares,
+          skipDuplicates: true,
+        });
+        return addedShares;
+      },
+      {
+        timeout: 30000,
+      },
+    );
+
+    broadcastRecipeSharesUpdated(addedShares);
+    for (const subscriberId of [ctx.session.userId, input.friendId]) {
+      broadcastWSEventIgnoringErrors(
+        subscriberId,
+        WSBroadcastEventType.FriendshipsUpdated,
+        {},
+      );
+    }
+
+    return "Created";
+  });

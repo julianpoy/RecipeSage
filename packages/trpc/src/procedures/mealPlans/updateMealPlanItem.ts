@@ -24,6 +24,8 @@ export const updateMealPlanItem = authenticatedProcedure
       path: "/mealPlans/updateMealPlanItem",
       tags: ["mealPlans"],
       summary: "Update a single meal plan item (deprecated)",
+      description: "Use updateMealPlanItems instead.",
+      deprecated: true,
       protect: true,
     },
   })

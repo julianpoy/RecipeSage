@@ -4,7 +4,6 @@ import {
 } from "@recipesage/prisma";
 import type { RecipeShareTargetColumns } from "@recipesage/util/server/db";
 
-// TODO(old-apps): Remove together with createFriendship and updateMyProfile
 export const getShareTargetsOfFriendsOnlyItems = async (
   userId: string,
   tx: PrismaTransactionClient,

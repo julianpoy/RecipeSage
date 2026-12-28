@@ -102,7 +102,6 @@ export class AddProfileItemModalPage {
       item: {
         title: itemTitle,
         type: itemType,
-        visibility: "public",
         label: selectedLabel || null,
         recipe: selectedRecipe
           ? {

@@ -310,7 +310,6 @@ export class MyProfilePage {
       update.profileItems = this.updatedProfileFields.profileItems.map(
         (profileItem) => ({
           title: profileItem.title,
-          visibility: profileItem.visibility,
           type: profileItem.type,
           labelId: profileItem.label?.id || null,
           recipeId: profileItem.recipe?.id || null,

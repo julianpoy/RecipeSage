@@ -1,9 +1,9 @@
 import {
   prisma,
   profileItemSummary,
-  profileItemSummaryV1Schema,
+  profileItemSummarySchema,
   profileItemTypeSchema,
-  profileItemVisibilityV1Schema,
+  profileItemVisibilitySchema,
   recipeShareSummary,
   RecipeShareType,
 } from "@recipesage/prisma";
@@ -16,7 +16,7 @@ import { translate } from "@recipesage/util/server/general";
 import { z } from "zod";
 import { PROFILE_ITEM_TYPE_BY_SHARE_TYPE } from "./PROFILE_ITEM_TYPE_BY_SHARE_TYPE";
 
-// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use getPublicUserProfileItems
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use
 export const getVisibleUserProfileItems = publicProcedure
   .meta({
     openapi: {
@@ -24,7 +24,9 @@ export const getVisibleUserProfileItems = publicProcedure
       path: "/users/getVisibleUserProfileItems",
       tags: ["users"],
       summary:
-        "Get the items on a user's public profile, and what the user shares with the caller as friends-only items. Older apps use this, use getPublicUserProfileItems instead.",
+        "Get the profile items of a user that the caller can see (deprecated)",
+      description: "Use getPublicUserProfileItems instead.",
+      deprecated: true,
       protect: false,
     },
   })
@@ -33,7 +35,13 @@ export const getVisibleUserProfileItems = publicProcedure
       userId: z.uuid(),
     }),
   )
-  .output(z.array(profileItemSummaryV1Schema))
+  .output(
+    z.array(
+      profileItemSummarySchema.extend({
+        visibility: profileItemVisibilitySchema,
+      }),
+    ),
+  )
   .query(async ({ input, ctx }) => {
     const callerUserId = ctx.session?.userId;
     const isOwnProfile = callerUserId === input.userId;
@@ -55,14 +63,17 @@ export const getVisibleUserProfileItems = publicProcedure
       orderBy: {
         order: "asc",
       },
-      ...profileItemSummary,
+      select: {
+        ...profileItemSummary.select,
+        visibility: true,
+      },
     });
     const visibleItems = profileItems
       .filter((item) => isOwnProfile || item.visibility === "public")
       .map((item) => ({
         ...item,
         type: profileItemTypeSchema.parse(item.type),
-        visibility: profileItemVisibilityV1Schema.parse(item.visibility),
+        visibility: profileItemVisibilitySchema.parse(item.visibility),
       }));
     if (isOwnProfile || !callerUserId) return visibleItems;
 

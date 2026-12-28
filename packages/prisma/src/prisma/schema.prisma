@@ -302,7 +302,7 @@ model ProfileItem {
   labelId    String?  @db.Uuid
   title      String   @db.VarChar(255)
   type       String   @db.VarChar(255)
-  // TODO(old-apps): Delete the friends-only items and drop this column when v4.1.x apps are no longer in use
+  // TODO(old-apps): Drop this column when v4.1.x apps are no longer in use. Delete the friends-only items first, otherwise everyone can see them
   visibility String   @db.VarChar(255)
   order      Int
   createdAt  DateTime @default(now()) @db.Timestamptz(6)

@@ -20,6 +20,8 @@ export const createMealPlanItem = authenticatedProcedure
       path: "/mealPlans/createMealPlanItem",
       tags: ["mealPlans"],
       summary: "Create a single meal plan item (deprecated)",
+      description: "Use createMealPlanItems instead.",
+      deprecated: true,
       protect: true,
     },
   })
