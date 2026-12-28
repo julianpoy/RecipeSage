@@ -5,8 +5,8 @@ import {
   transformImageBuffer,
   transformImageFile,
   transformImageStreamToBuffer,
+  StandardizedRecipeImportEntry,
 } from "../general";
-import { StandardizedRecipeImportEntry } from "../db";
 import { IS_FIREBASE_AVAILABLE } from "../general/isFirebaseAvailable";
 import { ocrImageBuffer } from "./ocr";
 import {

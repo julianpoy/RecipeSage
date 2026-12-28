@@ -6,12 +6,12 @@ import {
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import { getIsBlockBetweenUsers } from "@recipesage/util/server/db";
 import {
+  dispatchMessageNotification,
   convertPrismaMessageToMessageSummary,
-  getIsBlockBetweenUsers,
   shareRecipeToUser,
-} from "@recipesage/util/server/db";
-import { dispatchMessageNotification } from "@recipesage/util/server/general";
+} from "@recipesage/util/server/general";
 
 export const createMessage = authenticatedProcedure
   .meta({

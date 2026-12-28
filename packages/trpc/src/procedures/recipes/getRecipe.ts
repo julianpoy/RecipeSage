@@ -7,10 +7,8 @@ import {
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import {
-  convertPrismaRecipeSummaryToRecipeSummary,
-  getAccessToRecipe,
-} from "@recipesage/util/server/db";
+import { getAccessToRecipe } from "@recipesage/util/server/db";
+import { convertPrismaRecipeSummaryToRecipeSummary } from "@recipesage/util/server/general";
 
 export const getRecipe = publicProcedure
   .meta({

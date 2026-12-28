@@ -1,7 +1,9 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
-import { translate } from "@recipesage/util/server/general";
-import { exampleRecipeDefinitions } from "@recipesage/util/server/db";
+import {
+  translate,
+  exampleRecipeDefinitions,
+} from "@recipesage/util/server/general";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";

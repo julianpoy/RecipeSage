@@ -2,7 +2,7 @@ import { createReadStream } from "fs";
 import { open } from "fs/promises";
 import { randomUUID } from "crypto";
 import path from "path";
-import { MAX_IMAGES } from "../../../../../db/index";
+import { MAX_IMAGES } from "../../../../recipes/importStandardizedRecipes";
 import { deletePathsSilent } from "../../../../deletePathsSilent";
 import { copyStringWithoutParentReference } from "./copyStringWithoutParentReference";
 

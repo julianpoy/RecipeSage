@@ -10,8 +10,8 @@ import {
   markRecipesForResync,
   getEditableRecipeWhere,
   saveRecipeVersionIfChanged,
-  type RecipeVersionContent,
 } from "@recipesage/util/server/db";
+import type { RecipeVersionContent } from "@recipesage/util/server/general";
 
 export const restoreRecipeVersion = authenticatedProcedure
   .meta({

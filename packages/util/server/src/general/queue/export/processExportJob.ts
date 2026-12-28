@@ -17,10 +17,8 @@ import {
   convertJobProgress,
   updateJobProgress,
 } from "../../jobs/updateJobProgress";
-import {
-  applyPersonalRecipeDetails,
-  convertPrismaDateToDatestampNullable,
-} from "../../../db";
+import { applyPersonalRecipeDetails } from "../../recipes/applyPersonalRecipeDetails";
+import { convertPrismaDateToDatestampNullable } from "../../dates/convertPrismaDateToDatestamp";
 
 const EXPORT_JOB_STEP_COUNT = 1;
 

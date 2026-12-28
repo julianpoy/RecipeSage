@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { JobStatus, JobType, type ImportJobSummary } from "@recipesage/prisma";
-import type { StandardizedRecipeImportEntry } from "../../db/importStandardizedRecipes";
+import type { StandardizedRecipeImportEntry } from "../recipes/importStandardizedRecipes";
 
 const jobUpdateMock = vi.fn();
 const importStandardizedRecipesMock = vi.fn();
@@ -25,7 +25,7 @@ vi.mock("@recipesage/prisma", () => ({
   },
 }));
 
-vi.mock("../../db/importStandardizedRecipes", () => ({
+vi.mock("../recipes/importStandardizedRecipes", () => ({
   importStandardizedRecipes: (...args: unknown[]) =>
     importStandardizedRecipesMock(...args),
 }));

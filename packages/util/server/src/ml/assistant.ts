@@ -17,7 +17,7 @@ import { AI_REQUEST_TIMEOUT_MS } from "./AI_REQUEST_TIMEOUT_MS";
 import { createLLMResultRecorder } from "./createLLMResultRecorder";
 import { config } from "../general/config";
 import type { InputJsonValue } from "@prisma/client/runtime/client";
-import { convertPrismaAssistantMessageSummariesToAssistantMessageSummaries } from "../db/convertPrismaAssistantMessageSummaries";
+import { convertPrismaAssistantMessageSummariesToAssistantMessageSummaries } from "../general/assistant/convertPrismaAssistantMessageSummaries";
 import { metrics } from "../general/metrics";
 const showdown = new Converter({
   simplifiedAutoLink: true,

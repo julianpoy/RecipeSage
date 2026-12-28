@@ -1,6 +1,7 @@
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { getSimilarRecipes as _getSimilarRecipes } from "@recipesage/util/server/db";
+import { convertPrismaRecipeSummaryLitesToRecipeSummaryLites } from "@recipesage/util/server/general";
 import { prismaReplica, recipeSummaryLiteSchema } from "@recipesage/prisma";
 
 export const getSimilarRecipes = authenticatedProcedure
@@ -27,5 +28,8 @@ export const getSimilarRecipes = authenticatedProcedure
       prismaReplica,
     );
 
-    return similarRecipes;
+    return convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+      similarRecipes,
+      ctx.session.userId,
+    );
   });

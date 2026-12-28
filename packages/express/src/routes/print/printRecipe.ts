@@ -22,8 +22,8 @@ import {
   sanitizeRemoveHtmlFromString,
   sortRecipeImages,
   translate,
+  applyPersonalRecipeDetails,
 } from "@recipesage/util/server/general";
-import { applyPersonalRecipeDetails } from "@recipesage/util/server/db";
 import { getLanguageDirection } from "@recipesage/util/shared";
 import { System } from "@recipesage/unitz-ts";
 

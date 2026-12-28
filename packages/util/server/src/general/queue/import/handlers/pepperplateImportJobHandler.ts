@@ -2,8 +2,10 @@
 
 import type { ImportJobSummary } from "@recipesage/prisma";
 
-import type { StandardizedRecipeImportEntry } from "../../../../db/index";
-import { importJobFinishCommon } from "../../../index";
+import {
+  importJobFinishCommon,
+  type StandardizedRecipeImportEntry,
+} from "../../../index";
 import fetch from "node-fetch";
 import xmljs from "xml-js";
 import type { StandardJobQueueItem } from "../../JobQueueItem";

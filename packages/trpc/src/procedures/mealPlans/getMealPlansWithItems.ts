@@ -9,7 +9,7 @@ import {
 import {
   convertPrismaDateToDatestamp,
   getMealPlanHistoryDateLimit,
-} from "@recipesage/util/server/db";
+} from "@recipesage/util/server/general";
 import { z } from "zod";
 
 export const getMealPlansWithItems = authenticatedProcedure

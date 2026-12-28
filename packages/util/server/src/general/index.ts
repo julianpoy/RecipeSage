@@ -47,6 +47,7 @@ export * from "./email/sendPasswordChangedEmail";
 export * from "./email/sendPasswordResetEmail";
 
 export * from "./jobs/getJobResultCode";
+export * from "./jobs/invalidateStaleJobs";
 export * from "./jobs/importJobFinishCommon";
 export * from "./jobs/importJobSetupCommon";
 export * from "./jobs/markJobFailed";
@@ -59,6 +60,35 @@ export * from "./rateLimit/consumeRateLimit";
 export * from "./rateLimit/rateLimitTiers";
 export * from "./rateLimit/resolveClientIp";
 
+export * from "./assistant/convertPrismaAssistantMessageSummaries";
+
+export * from "./dates/convertPrismaDateToDatestamp";
+export * from "./dates/formatDateUTC";
+export * from "./dates/formatDateUTCLocalized";
+
+export * from "./discover/computeDiscoverRankScore";
+export * from "./discover/computeDiscoverRatingScore";
+export * from "./discover/saveDiscoverRecipeToUser";
+
+export * from "./mealPlans/mealPlanHistoryWindow";
+
+export * from "./messages/convertPrismaMessages";
+
+export * from "./profiles/convertPrismaProfileItems";
+
+export * from "./recipeShares/broadcastRecipeSharesUpdated";
+
+export * from "./recipeVersions/getChangedRecipeSections";
+export * from "./recipeVersions/hasRecipeContentChanged";
+export * from "./recipeVersions/shouldSaveRecipeVersion";
+export * from "./recipeVersions/purgeExpiredRecipeVersions";
+
+export * from "./recipes/convertPrismaRecipeSummaries";
+export * from "./recipes/applyPersonalRecipeDetails";
+export * from "./recipes/importStandardizedRecipes";
+export * from "./recipes/shareRecipeToUser";
+export * from "./recipes/deleteRecipesAndEnqueueImageDeletion";
+export * from "./recipes/exampleRecipeDefinitions";
 export * from "./credits";
 export * from "./clip";
 export * from "./sortRecipeImages";
@@ -67,7 +97,6 @@ export * from "./fileTransformer";
 export * from "./config";
 export * from "./getAppUrl";
 export * from "./grip";
-export * from "./broadcastRecipeSharesUpdated";
 export * from "./firebaseAdmin";
 export * from "./firebase";
 export * from "./dispatchMessageNotification";
@@ -88,7 +117,5 @@ export * from "./getNutritionDisplayRows";
 export * from "./getRequestLanguage";
 export * from "./sanitizeRemoveHtmlFromString";
 export * from "./sanitizeRemoveHtmlToPlainText";
-export * from "./formatDateUTC";
-export * from "./formatDateUTCLocalized";
 
 export * from "./factories";

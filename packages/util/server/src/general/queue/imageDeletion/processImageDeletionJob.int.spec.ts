@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { prisma, User } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
 import { processImageDeletionJob } from "./processImageDeletionJob";
-import { exampleRecipeDefinitions } from "../../../db/exampleRecipeDefinitions";
+import { exampleRecipeDefinitions } from "../../recipes/exampleRecipeDefinitions";
 import {
   discoverRecipeFactory,
   recipeFactory,

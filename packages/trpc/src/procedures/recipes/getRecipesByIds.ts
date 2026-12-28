@@ -3,9 +3,9 @@ import { z } from "zod";
 import {
   getFriendshipIds,
   getRecipeConstraintsWhere,
-  convertPrismaRecipeSummariesToRecipeSummaries,
   getRecipeAccessLevelsById,
 } from "@recipesage/util/server/db";
+import { convertPrismaRecipeSummariesToRecipeSummaries } from "@recipesage/util/server/general";
 import {
   prisma,
   recipeAccessLevelSchema,

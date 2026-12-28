@@ -9,8 +9,8 @@ import {
   resolveStorageLocationToPublicUrl,
   sanitizeRemoveHtmlFromString,
   sortRecipeImages,
+  convertPrismaRecipeSummaryToRecipeSummary,
 } from "@recipesage/util/server/general";
-import { convertPrismaRecipeSummaryToRecipeSummary } from "@recipesage/util/server/db";
 
 const schema = {
   params: z.object({

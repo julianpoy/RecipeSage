@@ -1,11 +1,11 @@
 import * as Sentry from "@sentry/node";
 
 import { Prisma, prisma } from "@recipesage/prisma";
+import { getDiscoverDistinctSaverCounts } from "@recipesage/util/server/db";
 import {
   computeDiscoverRankScore,
   computeDiscoverRatingScore,
-  getDiscoverDistinctSaverCounts,
-} from "@recipesage/util/server/db";
+} from "@recipesage/util/server/general";
 
 export const recomputeDiscoverRankScores = async (options: {
   batchSize: number;

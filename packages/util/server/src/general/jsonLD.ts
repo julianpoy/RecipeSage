@@ -2,7 +2,7 @@ import { RecipeSummary } from "@recipesage/prisma";
 import { splitRecipeLines } from "@recipesage/util/shared";
 import { convertFromISO8601Time } from "./convertFromISO8601Time";
 import { convertToISO8601Time } from "./convertToISO8601Time";
-import { StandardizedRecipeImportEntry } from "../db";
+import { StandardizedRecipeImportEntry } from "./recipes/importStandardizedRecipes";
 
 type JsonLDImages =
   | string

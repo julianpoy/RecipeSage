@@ -4,7 +4,7 @@ import {
   profileItemSummarySchema,
 } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
-import { convertPrismaProfileItemsToProfileItemSummaries } from "@recipesage/util/server/db";
+import { convertPrismaProfileItemsToProfileItemSummaries } from "@recipesage/util/server/general";
 import { z } from "zod";
 
 export const getPublicUserProfileItems = publicProcedure

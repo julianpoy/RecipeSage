@@ -7,7 +7,7 @@ import {
 } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
-import { convertPrismaMessageToMessageSummary } from "@recipesage/util/server/db";
+import { convertPrismaMessageToMessageSummary } from "@recipesage/util/server/general";
 
 export const getThreads = authenticatedProcedure
   .meta({

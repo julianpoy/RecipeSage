@@ -4,9 +4,9 @@ import {
   getRecipeConstraintsWhere,
   getRecipeIdsByLastMadeAt,
   getFriendshipIds,
-  convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
   type RecipeConstraints,
 } from "@recipesage/util/server/db";
+import { convertPrismaRecipeSummaryLitesToRecipeSummaryLites } from "@recipesage/util/server/general";
 import { TRPCError } from "@trpc/server";
 import {
   nutritionFilterSchema,

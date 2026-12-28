@@ -10,11 +10,8 @@ import {
   type RecipeSummary,
 } from "@recipesage/prisma";
 import { JOB_RESULT_CODES } from "@recipesage/util/shared";
-import {
-  convertPrismaRecipeSummaryToRecipeSummary,
-  getFriendshipIds,
-  getRecipeConstraintsWhere,
-} from "../../../db";
+import { getFriendshipIds, getRecipeConstraintsWhere } from "../../../db";
+import { convertPrismaRecipeSummaryToRecipeSummary } from "../../recipes/convertPrismaRecipeSummaries";
 import { throttleDropPromise } from "../../throttleDropPromise";
 import {
   convertJobProgress,

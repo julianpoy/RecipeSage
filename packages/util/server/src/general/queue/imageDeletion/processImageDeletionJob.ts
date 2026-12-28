@@ -1,6 +1,6 @@
 import { prisma } from "@recipesage/prisma";
 import { deleteObjects, ObjectTypes } from "../../../storage";
-import { hangingImageWhere } from "../../../db/hangingImageWhere";
+import { hangingImageWhere } from "../../../db/images/hangingImageWhere";
 import type { ImageDeletionJobQueueItem } from "./ImageDeletionJobQueueItem";
 
 const IMAGE_DELETION_TRANSACTION_TIMEOUT_MS = 60000;

@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   StandardizedRecipeImportEntry,
   convertPrismaRecipeSummaryToRecipeSummary,
-} from "../db";
+} from "../general";
 import { prisma, recipeSummary, RecipeSummary } from "@recipesage/prisma";
 import { aiStructuredModel } from "./aiStructuredModel";
 

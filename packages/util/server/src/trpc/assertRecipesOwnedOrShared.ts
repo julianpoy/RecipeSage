@@ -1,6 +1,6 @@
 import { PrismaTransactionClient } from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
-import { getRecipeAccessLevelsById } from "../db/getRecipeAccessLevelsById";
+import { getRecipeAccessLevelsById } from "../db/recipeShares/getRecipeAccessLevelsById";
 
 export const assertRecipesOwnedOrShared = async (
   recipeIds: string[],

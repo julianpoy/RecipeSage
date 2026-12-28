@@ -17,14 +17,11 @@ vi.mock("@recipesage/prisma", async (importOriginal) => ({
 }));
 
 vi.mock("@recipesage/util/server/general", () => ({
+  convertPrismaRecipeSummaryToRecipeSummary: convertRecipeMock,
   recipeToJSONLD: (...args: unknown[]) => recipeToJSONLDMock(...args),
   sortRecipeImages: (recipe: unknown) => recipe,
   validateSession: vi.fn(),
   extendSession: vi.fn(),
-}));
-
-vi.mock("@recipesage/util/server/db", () => ({
-  convertPrismaRecipeSummaryToRecipeSummary: convertRecipeMock,
 }));
 
 const RECIPE_ID = "b0a4c6d2-9d9e-4a2f-8b6a-2f1f4b3c9d10";

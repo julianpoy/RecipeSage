@@ -7,8 +7,8 @@ import { defineHandler } from "../../defineHandler";
 import {
   recipeToJSONLD,
   sortRecipeImages,
+  convertPrismaRecipeSummaryToRecipeSummary,
 } from "@recipesage/util/server/general";
-import { convertPrismaRecipeSummaryToRecipeSummary } from "@recipesage/util/server/db";
 import { decodeBasicHtmlEntities } from "@recipesage/util/shared";
 
 const schema = {

@@ -9,10 +9,12 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
   MealPlanAccessLevel,
-  convertPrismaDateToDatestamp,
   getAccessToMealPlan,
-  getMealPlanHistoryDateLimit,
 } from "@recipesage/util/server/db";
+import {
+  convertPrismaDateToDatestamp,
+  getMealPlanHistoryDateLimit,
+} from "@recipesage/util/server/general";
 
 const MEAL_PLAN_ITEMS_SAFETY_LIMIT = 100000;
 

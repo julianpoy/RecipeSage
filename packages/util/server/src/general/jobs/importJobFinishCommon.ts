@@ -8,7 +8,7 @@ import { JOB_RESULT_CODES } from "@recipesage/util/shared";
 import {
   importStandardizedRecipes,
   type StandardizedRecipeImportEntry,
-} from "../../db/importStandardizedRecipes";
+} from "../recipes/importStandardizedRecipes";
 import { ImportNoRecipesError } from "./jobErrors";
 import { convertJobProgress, updateJobProgress } from "./updateJobProgress";
 import { IMPORT_JOB_STEP_COUNT } from "../queue/import/processImportJob";

@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import path from "path";
 import { JobStatus, JobType, type ImportJobSummary } from "@recipesage/prisma";
 import type { StandardJobQueueItem } from "../../JobQueueItem";
-import { MAX_IMAGES } from "../../../../db/index";
+import { MAX_IMAGES } from "../../../recipes/importStandardizedRecipes";
 import { MAX_NOTE_BYTES } from "./shared/enexParsing";
 
 const importJobFinishCommon = vi.fn();

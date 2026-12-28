@@ -1,7 +1,6 @@
 import ical, { ICalEventData } from "ical-generator";
 import { prisma } from "@recipesage/prisma";
 import { z } from "zod";
-import { convertPrismaDateToDatestamp } from "@recipesage/util/server/db";
 import { NotFoundError } from "../../errors";
 import { AuthenticationEnforcement } from "../../authenticationEnforcement";
 import { defineHandler } from "../../defineHandler";
@@ -12,6 +11,7 @@ import {
 import {
   getAppUrl,
   resolveStorageLocationToPublicUrl,
+  convertPrismaDateToDatestamp,
 } from "@recipesage/util/server/general";
 
 const HISTORICAL_DATE_LIMIT_DAYS = 30; // We return this number of past days of meal plan items

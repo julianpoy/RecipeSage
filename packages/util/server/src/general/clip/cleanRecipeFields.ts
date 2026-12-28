@@ -1,4 +1,4 @@
-import type { StandardizedRecipeImportEntry } from "../../db";
+import type { StandardizedRecipeImportEntry } from "../recipes/importStandardizedRecipes";
 import { stripBlankLines } from "@recipesage/util/shared";
 
 const SECTION_TITLES = [

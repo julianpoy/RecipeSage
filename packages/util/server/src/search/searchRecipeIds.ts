@@ -1,6 +1,6 @@
 import { prismaReplica } from "@recipesage/prisma";
-import { getRecipeConstraintsSql } from "../db/getRecipeConstraintsSql";
-import { type RecipeConstraints } from "../db/recipeConstraints";
+import { getRecipeConstraintsSql } from "../db/recipeFilters/getRecipeConstraintsSql";
+import { type RecipeConstraints } from "../db/recipeFilters/recipeConstraints";
 
 export const searchRecipeIds = async (args: {
   constraints: RecipeConstraints;

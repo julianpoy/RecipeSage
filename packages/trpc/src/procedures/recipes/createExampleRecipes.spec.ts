@@ -1,5 +1,5 @@
 import { prisma } from "@recipesage/prisma";
-import { exampleRecipeDefinitions } from "@recipesage/util/server/db";
+import { exampleRecipeDefinitions } from "@recipesage/util/server/general";
 import { createCaller, test } from "../../testutils";
 
 const exampleImageIds = exampleRecipeDefinitions.flatMap((definition) =>

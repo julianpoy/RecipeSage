@@ -1,7 +1,7 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
-import { deleteRecipesAndEnqueueImageDeletion } from "@recipesage/util/server/db";
+import { deleteRecipesAndEnqueueImageDeletion } from "@recipesage/util/server/general";
 
 export const deleteRecipesByLabelIds = authenticatedProcedure
   .meta({

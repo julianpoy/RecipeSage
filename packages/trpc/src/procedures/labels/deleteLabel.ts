@@ -5,10 +5,12 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
   deleteRecipeSharesAndMarkForResync,
-  deleteRecipesAndEnqueueImageDeletion,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
-import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
+import {
+  broadcastRecipeSharesUpdated,
+  deleteRecipesAndEnqueueImageDeletion,
+} from "@recipesage/util/server/general";
 
 export const deleteLabel = authenticatedProcedure
   .meta({

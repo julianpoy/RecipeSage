@@ -12,15 +12,17 @@ import {
   getAccessToRecipe,
   getEditableRecipeIds,
   getFriendshipIds,
-  hasRecipeContentChanged,
   markRecipesForResync,
   enqueueImageDeletionByOwner,
   getRecipeWithImageIds,
   lockRecipe,
   saveRecipeVersionIfChanged,
+} from "@recipesage/util/server/db";
+import {
+  hasRecipeContentChanged,
   shouldSaveRecipeVersion,
   type RecipeVersionContent,
-} from "@recipesage/util/server/db";
+} from "@recipesage/util/server/general";
 
 export const updateRecipe = authenticatedProcedure
   .meta({

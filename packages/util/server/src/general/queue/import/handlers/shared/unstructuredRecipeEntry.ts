@@ -1,6 +1,8 @@
 import { cleanLabelTitle } from "@recipesage/util/shared";
-import type { StandardizedRecipeImportEntry } from "../../../../../db/index";
-import { translate } from "../../../../index";
+import {
+  translate,
+  type StandardizedRecipeImportEntry,
+} from "../../../../index";
 
 export const getUnformattedImportLabel = async (
   language: string | undefined,
