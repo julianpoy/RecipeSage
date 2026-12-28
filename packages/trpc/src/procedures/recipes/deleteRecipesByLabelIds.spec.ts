@@ -80,7 +80,7 @@ describe("deleteRecipesByLabelIds", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });

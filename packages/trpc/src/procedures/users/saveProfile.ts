@@ -243,7 +243,7 @@ export const saveProfile = async (
     const removedImageIds = previousProfileImages
       .map((profileImage) => profileImage.imageId)
       .filter((imageId) => !keptImageIds.has(imageId));
-    await enqueueImageDeletion(removedImageIds, userId).catch((e) => {
+    await enqueueImageDeletion(removedImageIds).catch((e) => {
       Sentry.captureException(e);
     });
   }

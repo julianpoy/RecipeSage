@@ -10,8 +10,7 @@ export * from "./friendships/getIsBlockBetweenUsers";
 export * from "./friendships/getFriendOfUserWhere";
 
 export * from "./images/hangingImageWhere";
-export * from "./images/getOtherUsersRecipeImageIds";
-export * from "./images/enqueueImageDeletionByOwner";
+export * from "./images/getImageIdsOwnedByOtherUsers";
 
 export * from "./labels/getVisibleLabels";
 export * from "./labels/getLabelSummaryWithVisibleRecipeCount";

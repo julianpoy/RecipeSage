@@ -7,7 +7,6 @@ const IMAGE_DELETION_TRANSACTION_TIMEOUT_MS = 60000;
 
 export const processImageDeletionJob = async ({
   imageIds,
-  imageOwnerUserId,
 }: ImageDeletionJobQueueItem) => {
   const { failedStorageKeys, attemptedImageCount } = await prisma.$transaction(
     async (tx) => {
@@ -18,7 +17,6 @@ export const processImageDeletionJob = async ({
           id: {
             in: imageIds,
           },
-          userId: imageOwnerUserId,
           ...hangingImageWhere,
         },
         select: {

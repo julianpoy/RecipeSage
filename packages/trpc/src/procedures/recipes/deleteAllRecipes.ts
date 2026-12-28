@@ -1,11 +1,11 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import {
-  enqueueImageDeletionByOwner,
-  getOtherUsersRecipeImageIds,
+  getImageIdsOwnedByOtherUsers,
   hangingImageWhere,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
+import { enqueueImageDeletion } from "@recipesage/util/server/general";
 import { z } from "zod";
 
 export const deleteAllRecipes = authenticatedProcedure
@@ -35,7 +35,7 @@ export const deleteAllRecipes = authenticatedProcedure
           tx,
         );
 
-        const otherUsersImageIds = await getOtherUsersRecipeImageIds(
+        const otherUsersImageIds = await getImageIdsOwnedByOtherUsers(
           ctx.session.userId,
           tx,
         );
@@ -56,10 +56,10 @@ export const deleteAllRecipes = authenticatedProcedure
           },
         });
 
-        await enqueueImageDeletionByOwner(
-          [...hangingImages.map((image) => image.id), ...otherUsersImageIds],
-          tx,
-        );
+        await enqueueImageDeletion([
+          ...hangingImages.map((image) => image.id),
+          ...otherUsersImageIds,
+        ]);
       },
       {
         timeout: 60000,

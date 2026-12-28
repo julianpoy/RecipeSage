@@ -4,13 +4,13 @@ import { z } from "zod";
 import * as Sentry from "@sentry/node";
 import { TRPCError } from "@trpc/server";
 import {
-  enqueueImageDeletionByOwner,
   getRecipeWithImageIds,
   lockRecipe,
   markRecipesForResync,
   getEditableRecipeWhere,
   saveRecipeVersionIfChanged,
 } from "@recipesage/util/server/db";
+import { enqueueImageDeletion } from "@recipesage/util/server/general";
 import type { RecipeVersionContent } from "@recipesage/util/server/general";
 
 export const restoreRecipeVersion = authenticatedProcedure
@@ -132,7 +132,7 @@ export const restoreRecipeVersion = authenticatedProcedure
       },
     );
 
-    await enqueueImageDeletionByOwner(possiblyUnusedImageIds).catch((e) => {
+    await enqueueImageDeletion(possiblyUnusedImageIds).catch((e) => {
       Sentry.captureException(e);
     });
 

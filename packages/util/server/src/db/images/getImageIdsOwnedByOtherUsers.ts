@@ -1,11 +1,11 @@
 import { PrismaTransactionClient } from "@recipesage/prisma";
 
-export const getOtherUsersRecipeImageIds = async (
-  recipeOwnerUserId: string,
+export const getImageIdsOwnedByOtherUsers = async (
+  userId: string,
   tx: PrismaTransactionClient,
 ): Promise<string[]> => {
   const recipe = {
-    userId: recipeOwnerUserId,
+    userId,
   };
   const image = {
     OR: [
@@ -14,7 +14,7 @@ export const getOtherUsersRecipeImageIds = async (
       },
       {
         userId: {
-          not: recipeOwnerUserId,
+          not: userId,
         },
       },
     ],

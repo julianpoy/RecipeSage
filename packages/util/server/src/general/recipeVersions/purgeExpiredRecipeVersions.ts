@@ -1,7 +1,7 @@
 import { prisma } from "@recipesage/prisma";
 import * as Sentry from "@sentry/node";
 import { config, Environment } from "../config";
-import { enqueueImageDeletionByOwner } from "../../db/images/enqueueImageDeletionByOwner";
+import { enqueueImageDeletion } from "../queue/imageDeletion/enqueueImageDeletion";
 
 const RECIPE_VERSION_RETENTION_YEARS = 1;
 const PURGE_BATCH_SIZE = 500;
@@ -38,13 +38,12 @@ const purgeExpiredRecipeVersionsBatch = (replacedBefore: Date) =>
         },
       });
 
-      await enqueueImageDeletionByOwner(
+      await enqueueImageDeletion(
         expiredVersions.flatMap((version) =>
           version.recipeVersionImages.map(
             (versionImage) => versionImage.imageId,
           ),
         ),
-        tx,
       );
 
       return expiredVersions.length;

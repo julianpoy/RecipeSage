@@ -402,12 +402,12 @@ describe("updateRecipe", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
 
-    test("enqueues a removed image under the user who owns the image", async ({
+    test("enqueues a removed image that another user owns", async ({
       trpc,
       user,
       user2,
@@ -424,7 +424,7 @@ describe("updateRecipe", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user2.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
@@ -454,7 +454,7 @@ describe("updateRecipe", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });

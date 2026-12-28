@@ -108,7 +108,7 @@ describe("deleteUser", () => {
       expect(deleted).toBeNull();
     });
 
-    test("enqueues a friend's photo on the caller's recipe under the friend", async ({
+    test("enqueues a friend's photo on the caller's recipe", async ({
       trpc,
       user,
       user2,
@@ -125,7 +125,7 @@ describe("deleteUser", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user2.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
@@ -183,7 +183,7 @@ describe("deleteUser", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: null },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });

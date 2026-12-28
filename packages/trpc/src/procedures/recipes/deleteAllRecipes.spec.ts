@@ -52,12 +52,12 @@ describe("deleteAllRecipes", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
 
-    test("enqueues a friend's photo on the caller's recipe under the friend", async ({
+    test("enqueues a friend's photo on the caller's recipe", async ({
       trpc,
       user,
       user2,
@@ -74,7 +74,7 @@ describe("deleteAllRecipes", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user2.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
@@ -100,7 +100,7 @@ describe("deleteAllRecipes", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });

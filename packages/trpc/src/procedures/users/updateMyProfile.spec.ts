@@ -254,7 +254,7 @@ describe("updateMyProfile", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [removedImage.id], imageOwnerUserId: user.id },
+          data: { imageIds: [removedImage.id] },
         }),
       ]);
     });

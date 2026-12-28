@@ -13,12 +13,12 @@ import {
   getEditableRecipeIds,
   getFriendshipIds,
   markRecipesForResync,
-  enqueueImageDeletionByOwner,
   getRecipeWithImageIds,
   lockRecipe,
   saveRecipeVersionIfChanged,
 } from "@recipesage/util/server/db";
 import {
+  enqueueImageDeletion,
   hasRecipeContentChanged,
   shouldSaveRecipeVersion,
   type RecipeVersionContent,
@@ -482,7 +482,7 @@ export const updateRecipe = authenticatedProcedure
       },
     );
 
-    await enqueueImageDeletionByOwner(possiblyUnusedImageIds).catch((e) => {
+    await enqueueImageDeletion(possiblyUnusedImageIds).catch((e) => {
       Sentry.captureException(e);
     });
 

@@ -5,8 +5,7 @@ import {
   revokeAppleAuthTokens,
 } from "@recipesage/util/server/general";
 import {
-  enqueueImageDeletionByOwner,
-  getOtherUsersRecipeImageIds,
+  getImageIdsOwnedByOtherUsers,
   hangingImageWhere,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
@@ -52,7 +51,7 @@ export const deleteUser = authenticatedProcedure
           tx,
         );
 
-        const otherUsersImageIds = await getOtherUsersRecipeImageIds(
+        const otherUsersImageIds = await getImageIdsOwnedByOtherUsers(
           ctx.session.userId,
           tx,
         );
@@ -89,11 +88,10 @@ export const deleteUser = authenticatedProcedure
           },
         });
 
-        await enqueueImageDeletion(
-          hangingImages.map((image) => image.id),
-          null,
-        );
-        await enqueueImageDeletionByOwner(otherUsersImageIds, tx);
+        await enqueueImageDeletion([
+          ...hangingImages.map((image) => image.id),
+          ...otherUsersImageIds,
+        ]);
       },
       {
         timeout: 300000,

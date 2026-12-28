@@ -80,7 +80,7 @@ describe("purgeExpiredRecipeVersions", () => {
 
     await purgeExpiredRecipeVersions();
 
-    expect(enqueueImageDeletionMock).toHaveBeenCalledWith([image.id], user.id);
+    expect(enqueueImageDeletionMock).toHaveBeenCalledWith([image.id]);
     const enqueuedImageIds = enqueueImageDeletionMock.mock.calls.flatMap(
       ([enqueuedIds]) => enqueuedIds,
     );
