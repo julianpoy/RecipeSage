@@ -52,6 +52,26 @@ export const getRecipeAccessLevelsById = async (
   const otherUserIds = new Set(recipes.map((recipe) => recipe.userId));
   otherUserIds.delete(userId);
 
+  const includesRecipesByType: Record<
+    RecipeShareType,
+    Prisma.RecipeShareWhereInput
+  > = {
+    [RecipeShareType.ALL_RECIPES]: {
+      type: RecipeShareType.ALL_RECIPES,
+    },
+    [RecipeShareType.LABEL]: {
+      labelId: {
+        in: recipes.flatMap((recipe) =>
+          recipe.recipeLabels.map(({ labelId }) => labelId),
+        ),
+      },
+    },
+    [RecipeShareType.RECIPE]: {
+      recipeId: {
+        in: recipeIds,
+      },
+    },
+  };
   const recipeShares = otherUserIds.size
     ? await tx.recipeShare.findMany({
         where: {
@@ -66,6 +86,7 @@ export const getRecipeAccessLevelsById = async (
               },
             },
           },
+          OR: Object.values(includesRecipesByType),
         },
       })
     : [];
