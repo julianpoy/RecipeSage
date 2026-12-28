@@ -49,6 +49,9 @@
               </ion-avatar>
               <div class="ion-text-wrap ion-checkbox-label">
                 {{ person.user.name }}
+                @if (person.user.handle) {
+                  <p>&commat;{{ person.user.handle }}</p>
+                }
                 @if (person.status === "requestSent") {
                   <p>{{ "pages.shareWithFriends.waiting" | translate }}</p>
                 }

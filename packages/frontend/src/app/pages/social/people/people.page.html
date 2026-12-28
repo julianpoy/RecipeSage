@@ -104,9 +104,12 @@
                   [ngTemplateOutlet]="avatar"
                   [ngTemplateOutletContext]="{ $implicit: friendship }"
                 ></ng-container>
-                <ion-label class="ion-text-wrap">{{
-                  friendship.name
-                }}</ion-label>
+                <ion-label class="ion-text-wrap">
+                  <h2>{{ friendship.name }}</h2>
+                  @if (friendship.handle) {
+                    <p>&commat;{{ friendship.handle }}</p>
+                  }
+                </ion-label>
                 <ion-button
                   slot="end"
                   (click)="$event.stopPropagation(); acceptFriend(friendship)"
@@ -150,6 +153,9 @@
               ></ng-container>
               <ion-label class="ion-text-wrap">
                 <h2>{{ friendship.name }}</h2>
+                @if (friendship.handle) {
+                  <p>&commat;{{ friendship.handle }}</p>
+                }
                 <ng-container
                   [ngTemplateOutlet]="sharingStatus"
                   [ngTemplateOutletContext]="{ $implicit: friendship.id }"
@@ -189,6 +195,9 @@
                 ></ng-container>
                 <ion-label class="ion-text-wrap">
                   <h2>{{ user.name }}</h2>
+                  @if (user.handle) {
+                    <p>&commat;{{ user.handle }}</p>
+                  }
                   <ng-container
                     [ngTemplateOutlet]="sharingStatus"
                     [ngTemplateOutletContext]="{ $implicit: user.id }"
@@ -217,9 +226,12 @@
                   [ngTemplateOutlet]="avatar"
                   [ngTemplateOutletContext]="{ $implicit: friendship }"
                 ></ng-container>
-                <ion-label class="ion-text-wrap">{{
-                  friendship.name
-                }}</ion-label>
+                <ion-label class="ion-text-wrap">
+                  <h2>{{ friendship.name }}</h2>
+                  @if (friendship.handle) {
+                    <p>&commat;{{ friendship.handle }}</p>
+                  }
+                </ion-label>
               </ion-item>
             }
           </ion-item-group>
