@@ -5,13 +5,8 @@ import {
   profileItemTypeSchema,
   profileItemVisibilitySchema,
   recipeShareSummary,
-  RecipeShareType,
 } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
-import {
-  getFriendOfUserWhere,
-  getRecipeShareTargetKey,
-} from "@recipesage/util/server/db";
 import { translate } from "@recipesage/util/server/general";
 import { z } from "zod";
 import { PROFILE_ITEM_TYPE_BY_SHARE_TYPE } from "./PROFILE_ITEM_TYPE_BY_SHARE_TYPE";
@@ -81,7 +76,13 @@ export const getVisibleUserProfileItems = publicProcedure
       where: {
         ownerUserId: input.userId,
         recipientUserId: callerUserId,
-        ownerUser: getFriendOfUserWhere(callerUserId),
+        ownerUser: {
+          incomingFriendships: {
+            some: {
+              userId: callerUserId,
+            },
+          },
+        },
       },
       ...recipeShareSummary,
       orderBy: [{ type: "asc" }, { createdAt: "asc" }],
@@ -90,36 +91,34 @@ export const getVisibleUserProfileItems = publicProcedure
       ctx.language,
       "pages.addProfileItem.type.allRecipes",
     );
-    const friendsOnlyTitleByTarget = new Map(
-      profileItems
-        .filter((item) => item.visibility === "friends-only")
-        .map((item) => [
-          item.recipe?.id ?? item.label?.id ?? RecipeShareType.ALL_RECIPES,
-          item.title,
-        ]),
+    const friendsOnlyItems = profileItems.filter(
+      (item) => item.visibility === "friends-only",
     );
 
     return [
       ...visibleItems,
-      ...recipeShares.map((recipeShare, idx) => ({
-        id: recipeShare.id,
-        userId: input.userId,
-        title:
-          friendsOnlyTitleByTarget.get(
-            getRecipeShareTargetKey({
-              type: recipeShare.type,
-              recipeId: recipeShare.recipe?.id ?? null,
-              labelId: recipeShare.label?.id ?? null,
-            }),
-          ) ??
-          recipeShare.recipe?.title ??
-          recipeShare.label?.title ??
-          allRecipesTitle,
-        type: PROFILE_ITEM_TYPE_BY_SHARE_TYPE[recipeShare.type],
-        visibility: "friends-only" as const,
-        order: visibleItems.length + idx,
-        recipe: recipeShare.recipe,
-        label: recipeShare.label,
-      })),
+      ...recipeShares.map(({ id, type, recipe, label }, idx) => {
+        const itemType = PROFILE_ITEM_TYPE_BY_SHARE_TYPE[type];
+        const friendsOnlyItem = friendsOnlyItems.find(
+          (item) =>
+            item.type === itemType &&
+            item.recipe?.id === recipe?.id &&
+            item.label?.id === label?.id,
+        );
+        return {
+          id,
+          userId: input.userId,
+          title:
+            friendsOnlyItem?.title ??
+            recipe?.title ??
+            label?.title ??
+            allRecipesTitle,
+          type: itemType,
+          visibility: "friends-only" as const,
+          order: visibleItems.length + idx,
+          recipe,
+          label,
+        };
+      }),
     ];
   });

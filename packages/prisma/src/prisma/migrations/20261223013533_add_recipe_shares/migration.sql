@@ -1,6 +1,9 @@
 -- CreateEnum
 CREATE TYPE "RecipeShareType" AS ENUM ('ALL_RECIPES', 'LABEL', 'RECIPE');
 
+-- CreateEnum
+CREATE TYPE "RecipeShareAccessLevel" AS ENUM ('VIEWER', 'EDITOR');
+
 -- CreateTable
 CREATE TABLE "RecipeShares" (
     "id" UUID NOT NULL,
@@ -9,7 +12,7 @@ CREATE TABLE "RecipeShares" (
     "type" "RecipeShareType" NOT NULL,
     "recipeId" UUID,
     "labelId" UUID,
-    "canEdit" BOOLEAN NOT NULL DEFAULT false,
+    "accessLevel" "RecipeShareAccessLevel" NOT NULL,
     "createdAt" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

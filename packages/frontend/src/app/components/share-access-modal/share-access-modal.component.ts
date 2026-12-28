@@ -25,7 +25,7 @@ import {
   ModalController,
   type RadioGroupCustomEvent,
 } from "@ionic/angular";
-import type { UserPublic } from "@recipesage/prisma";
+import type { RecipeShareSummary, UserPublic } from "@recipesage/prisma";
 import { addIcons } from "ionicons";
 import {
   calendarOutline,
@@ -42,15 +42,12 @@ import { CollaborationsService } from "../../services/collaborations.service";
 import { ServerActionsService } from "../../services/server-actions.service";
 import { ShareOptionsService } from "../../services/share-options.service";
 import type { CollaborationReference } from "../../utils/CollaborationReference";
-import type { RecipeShareAccess } from "../../utils/RecipeShareAccess";
 import type { RecipeShareTarget } from "../../utils/RecipeShareTarget";
 import { createBusyState } from "../../utils/createBusyState";
+import { getRecipeShareTarget } from "../../utils/getRecipeShareTarget";
 import { getRecipeShareTargetInput } from "../../utils/getRecipeShareTargetInput";
 
-type AccessLevel = "viewer" | "editor" | "none";
-
-const getAccessLevel = ({ canEdit }: RecipeShareAccess): AccessLevel =>
-  canEdit ? "editor" : "viewer";
+type AccessLevel = RecipeShareSummary["accessLevel"] | "NONE";
 
 @Component({
   standalone: true,
@@ -85,12 +82,12 @@ export class ShareAccessModalComponent implements OnInit {
   private shareOptionsService = inject(ShareOptionsService);
 
   @Input({ required: true }) user!: UserPublic;
-  @Input() initialRecipeShares: RecipeShareAccess[] = [];
+  @Input() initialRecipeShares: RecipeShareSummary[] = [];
   @Input() collaboration?: CollaborationReference;
   @Input() viewedTarget?: RecipeShareTarget;
   @Input() canOpenPerson = false;
 
-  recipeShares: RecipeShareAccess[] = [];
+  recipeShares: RecipeShareSummary[] = [];
   accessLevelById: Record<string, AccessLevel> = {};
   saving = createBusyState();
   private modal?: HTMLIonModalElement;
@@ -110,10 +107,10 @@ export class ShareAccessModalComponent implements OnInit {
   ngOnInit() {
     this.recipeShares = this.initialRecipeShares;
     for (const recipeShare of this.recipeShares) {
-      this.accessLevelById[recipeShare.id] = getAccessLevel(recipeShare);
+      this.accessLevelById[recipeShare.id] = recipeShare.accessLevel;
     }
     if (this.collaboration) {
-      this.accessLevelById[this.collaboration.id] = "editor";
+      this.accessLevelById[this.collaboration.id] = "EDITOR";
     }
   }
 
@@ -137,14 +134,14 @@ export class ShareAccessModalComponent implements OnInit {
   private get changedRecipeShares() {
     return this.recipeShares.filter(
       (recipeShare) =>
-        this.accessLevelById[recipeShare.id] !== getAccessLevel(recipeShare),
+        this.accessLevelById[recipeShare.id] !== recipeShare.accessLevel,
     );
   }
 
   private get isCollaborationEnding() {
     return (
       !!this.collaboration &&
-      this.accessLevelById[this.collaboration.id] === "none"
+      this.accessLevelById[this.collaboration.id] === "NONE"
     );
   }
 
@@ -172,11 +169,12 @@ export class ShareAccessModalComponent implements OnInit {
     }
 
     const endedRecipeShares = changedRecipeShares.filter(
-      ({ id }) => this.accessLevelById[id] === "none",
+      ({ id }) => this.accessLevelById[id] === "NONE",
     );
-    const keptRecipeShares = changedRecipeShares.filter(
-      ({ id }) => this.accessLevelById[id] !== "none",
-    );
+    const keptRecipeShares = changedRecipeShares.flatMap((recipeShare) => {
+      const accessLevel = this.accessLevelById[recipeShare.id];
+      return accessLevel === "NONE" ? [] : { ...recipeShare, accessLevel };
+    });
     const isConfirmed =
       (await this.confirmEnding(endedRecipeShares)) &&
       (await this.confirmBroaderChange(keptRecipeShares));
@@ -194,45 +192,41 @@ export class ShareAccessModalComponent implements OnInit {
       );
     }
 
-    for (const recipeShare of keptRecipeShares) {
-      const canEdit = this.accessLevelById[recipeShare.id] === "editor";
-      const saved =
-        await this.serverActionsService.recipeShares.saveRecipeShares({
-          recipientUserIds: [this.user.id],
-          targets: [getRecipeShareTargetInput(recipeShare.target)],
-          canEdit,
-        });
-      if (!saved) return false;
+    if (!keptRecipeShares.length) return true;
 
-      this.recipeShares = this.recipeShares.map((existing) =>
-        existing === recipeShare ? { ...existing, canEdit } : existing,
-      );
-    }
-    return true;
+    const saved =
+      await this.serverActionsService.recipeShares.upsertRecipeShares({
+        shares: keptRecipeShares.map((recipeShare) => ({
+          recipientUserId: this.user.id,
+          target: getRecipeShareTargetInput(getRecipeShareTarget(recipeShare)),
+          accessLevel: recipeShare.accessLevel,
+        })),
+      });
+    return !!saved;
   }
 
-  private getBroaderTargets(recipeShares: RecipeShareAccess[]) {
+  private getBroaderTargets(recipeShares: RecipeShareSummary[]) {
     const { viewedTarget } = this;
     if (!viewedTarget) return [];
 
     return recipeShares
-      .map(({ target }) => target)
+      .map(getRecipeShareTarget)
       .filter((target) => target.type !== viewedTarget.type);
   }
 
-  private async confirmEnding(recipeShares: RecipeShareAccess[]) {
+  private async confirmEnding(recipeShares: RecipeShareSummary[]) {
     if (!recipeShares.length) return true;
 
     return this.shareOptionsService.confirmStopSharing(
       this.user,
-      recipeShares.map(({ target }) => target),
+      recipeShares.map(getRecipeShareTarget),
       this.getBroaderTargets(recipeShares).length
         ? this.viewedTitle
         : undefined,
     );
   }
 
-  private async confirmBroaderChange(recipeShares: RecipeShareAccess[]) {
+  private async confirmBroaderChange(recipeShares: RecipeShareSummary[]) {
     const broaderTargets = this.getBroaderTargets(recipeShares);
     if (!broaderTargets.length) return true;
 

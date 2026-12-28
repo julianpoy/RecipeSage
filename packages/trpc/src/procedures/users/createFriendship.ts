@@ -1,4 +1,4 @@
-import { prisma } from "@recipesage/prisma";
+import { prisma, RecipeShareAccessLevel } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -77,6 +77,7 @@ export const createFriendship = authenticatedProcedure
           ...target,
           ownerUserId: ctx.session.userId,
           recipientUserId: input.friendId,
+          accessLevel: RecipeShareAccessLevel.VIEWER,
         }));
         await tx.recipeShare.createMany({
           data: addedShares,

@@ -2,9 +2,8 @@ import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { deleteRecipeSharesAndMarkForResync } from "@recipesage/util/server/db";
-import { deleteFriendsOnlyItemsWithoutShares } from "../users/deleteFriendsOnlyItemsWithoutShares";
 import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
+import { PROFILE_ITEM_TYPE_BY_SHARE_TYPE } from "../users/PROFILE_ITEM_TYPE_BY_SHARE_TYPE";
 
 export const deleteRecipeShares = authenticatedProcedure
   .meta({
@@ -12,8 +11,7 @@ export const deleteRecipeShares = authenticatedProcedure
       method: "POST",
       path: "/recipeShares/deleteRecipeShares",
       tags: ["recipeShares"],
-      summary:
-        "Stop sharing recipes with a friend, or stop receiving recipes a friend shares with the caller",
+      summary: "End shares that you created or received",
       protect: true,
     },
   })
@@ -24,48 +22,71 @@ export const deleteRecipeShares = authenticatedProcedure
   )
   .output(z.string())
   .mutation(async ({ ctx, input }): Promise<string> => {
-    const deletedShares = await prisma.$transaction(
+    const { userId } = ctx.session;
+
+    const endedShares = await prisma.$transaction(
       async (tx) => {
-        const deletedShares = await deleteRecipeSharesAndMarkForResync(
-          {
+        const endedShares = await tx.recipeShare.findMany({
+          where: {
             id: {
               in: input.ids,
             },
             OR: [
               {
-                ownerUserId: ctx.session.userId,
+                ownerUserId: userId,
               },
               {
-                recipientUserId: ctx.session.userId,
+                recipientUserId: userId,
               },
             ],
           },
-          tx,
-        );
-        await deleteFriendsOnlyItemsWithoutShares(
-          {
-            userId: ctx.session.userId,
-            targets: deletedShares.filter(
-              ({ ownerUserId }) => ownerUserId === ctx.session.userId,
-            ),
+        });
+        await tx.recipeShare.deleteMany({
+          where: {
+            id: {
+              in: endedShares.map((recipeShare) => recipeShare.id),
+            },
           },
-          tx,
-        );
-        return deletedShares;
+        });
+
+        for (const { ownerUserId, type, recipeId, labelId } of endedShares) {
+          if (ownerUserId !== userId) continue;
+
+          const target = { recipeId, labelId };
+          const remainingShareCount = await tx.recipeShare.count({
+            where: {
+              ownerUserId,
+              type,
+              ...target,
+            },
+          });
+          if (remainingShareCount) continue;
+
+          await tx.profileItem.deleteMany({
+            where: {
+              userId,
+              visibility: "friends-only",
+              type: PROFILE_ITEM_TYPE_BY_SHARE_TYPE[type],
+              ...target,
+            },
+          });
+        }
+
+        return endedShares;
       },
       {
         timeout: 30000,
       },
     );
 
-    if (!deletedShares.length) {
+    if (!endedShares.length) {
       throw new TRPCError({
         code: "NOT_FOUND",
         message: "Share not found",
       });
     }
 
-    broadcastRecipeSharesUpdated(deletedShares);
+    broadcastRecipeSharesUpdated(endedShares);
 
     return "Deleted";
   });

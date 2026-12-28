@@ -676,12 +676,15 @@ export class HomePage implements OnDestroy {
     if (!this.utilService.isLoggedIn()) return;
 
     const response =
-      await this.serverActionsService.recipeShares.getFriendSharingSummary({
-        "*": () => {},
-      });
+      await this.serverActionsService.recipeShares.getRecipeShares(
+        { direction: "sharedWithMe" },
+        {
+          "*": () => {},
+        },
+      );
     if (!response) return;
 
-    this.hasFriendsSharingWithMe = response.sharedWithMeUserIds.length > 0;
+    this.hasFriendsSharingWithMe = response.sharedWithMe.length > 0;
   }
 
   searchFriendsRecipes() {
@@ -1019,7 +1022,7 @@ export class HomePage implements OnDestroy {
           addToRecipeIds: this.selectedRecipeIds,
         },
         {
-          404: () => this.presentNotSharedAlert(),
+          403: () => this.presentNotSharedAlert(),
         },
       );
       if (!response) return;
@@ -1125,14 +1128,16 @@ export class HomePage implements OnDestroy {
     const recipeNames = this.selectedRecipes
       .map((recipe) => recipe.title)
       .join(", ");
-    const sharingSummary =
-      await this.serverActionsService.recipeShares.getFriendSharingSummary();
-    if (!sharingSummary) return;
+    const recipeShares =
+      await this.serverActionsService.recipeShares.getRecipeShares({
+        direction: "sharedByMe",
+      });
+    if (!recipeShares) return;
 
     const header = await this.translate
       .get("pages.home.deleteSelected.header")
       .toPromise();
-    const message = sharingSummary.sharedByMeUserIds.length
+    const message = recipeShares.sharedByMe.length
       ? await this.translate
           .get("pages.home.deleteSelected.messageShared", { recipeNames })
           .toPromise()

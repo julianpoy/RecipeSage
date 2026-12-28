@@ -469,13 +469,13 @@
     </h2>
     <p>
       @if (recipeShare.recipientUser.id === me()?.id) {
-        @if (recipeShare.canEdit) {
+        @if (recipeShare.accessLevel === "EDITOR") {
           {{ "pages.profile.youCanEdit" | translate }}
         } @else {
           {{ "pages.profile.youCanView" | translate }}
         }
       } @else {
-        @if (recipeShare.canEdit) {
+        @if (recipeShare.accessLevel === "EDITOR") {
           {{ "pages.shareWithFriends.canEdit" | translate }}
         } @else {
           {{ "pages.shareWithFriends.canView" | translate }}

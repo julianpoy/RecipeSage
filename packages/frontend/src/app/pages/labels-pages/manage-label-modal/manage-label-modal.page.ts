@@ -15,8 +15,9 @@ import { TranslateService } from "@ngx-translate/core";
 import type { LabelSummary } from "@recipesage/prisma";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import type { ShareRecipient } from "../../../services/share-recipients.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { ShareRecipientsService } from "../../../services/share-recipients.service";
+import type { ShareRecipient } from "../../../utils/ShareRecipient";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
@@ -79,6 +80,7 @@ export class ManageLabelModalPage {
   alertCtrl = inject(AlertController);
   utilService = inject(UtilService);
   serverActionsService = inject(ServerActionsService);
+  private shareRecipientsService = inject(ShareRecipientsService);
 
   @Input({
     required: true,
@@ -195,13 +197,14 @@ export class ManageLabelModalPage {
   }
 
   private getShareRecipients(labelId: string) {
-    return this.serverActionsService.recipeShares.getRecipeShareRecipients({
-      labelId,
+    return this.shareRecipientsService.getRecipients({
+      type: "LABEL",
+      id: labelId,
     });
   }
 
   private isOnlySharedThroughLabel(recipient: ShareRecipient) {
-    return recipient.shares.every((share) => share.type === "LABEL");
+    return recipient.recipeShares.every(({ type }) => type === "LABEL");
   }
 
   private formatRecipientNames(recipients: ShareRecipient[]) {
@@ -272,7 +275,8 @@ export class ManageLabelModalPage {
     const names = this.formatRecipientNames(
       recipients.filter(
         (recipient) =>
-          recipient.isFriend && this.isOnlySharedThroughLabel(recipient),
+          recipient.isFriendRequestAccepted &&
+          this.isOnlySharedThroughLabel(recipient),
       ),
     );
     const header = await this.translate
@@ -297,7 +301,7 @@ export class ManageLabelModalPage {
     if (!recipients) return;
 
     const names = this.formatRecipientNames(
-      recipients.filter((recipient) => recipient.isFriend),
+      recipients.filter((recipient) => recipient.isFriendRequestAccepted),
     );
     const header = await this.translate
       .get("pages.manageLabelModal.deleteWithRecipes.header", {
@@ -360,7 +364,7 @@ export class ManageLabelModalPage {
     const losingNames = this.formatRecipientNames(
       sourceRecipients.filter(
         (recipient) =>
-          recipient.isFriend &&
+          recipient.isFriendRequestAccepted &&
           (!targetUserIds.has(recipient.user.id) ||
             (recipient.canEdit && !targetEditorUserIds.has(recipient.user.id))),
       ),

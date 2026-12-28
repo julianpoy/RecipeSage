@@ -1,5 +1,5 @@
-INSERT INTO "RecipeShares" ("id", "ownerUserId", "recipientUserId", "type", "recipeId", "labelId")
-SELECT gen_random_uuid(), shares."ownerUserId", shares."recipientUserId", shares."type", shares."recipeId", shares."labelId"
+INSERT INTO "RecipeShares" ("id", "ownerUserId", "recipientUserId", "type", "recipeId", "labelId", "accessLevel")
+SELECT gen_random_uuid(), shares."ownerUserId", shares."recipientUserId", shares."type", shares."recipeId", shares."labelId", 'VIEWER'::"RecipeShareAccessLevel"
 FROM (
     SELECT DISTINCT
         items."userId" AS "ownerUserId",

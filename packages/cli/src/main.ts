@@ -103,7 +103,7 @@ program
 program
   .command("migrateRemainingRatingsAndFriendsOnlyItems")
   .description(
-    "Copy the ratings, last made dates and friends-only profile items that a v4.1.x server saved after the migrations. Run this once after the last v4.1.x server stopped, and before anyone uses the newer frontend.",
+    "Copy the ratings, last made dates and friends-only profile items that a v4.1.x server saved after the migrations",
   )
   .action(
     runAction(async () => {

@@ -64,6 +64,7 @@ import type { RecipeSummary, RecipeSummaryLite } from "@recipesage/prisma";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { ShareRecipientsService } from "../../../services/share-recipients.service";
 import { Title } from "@angular/platform-browser";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyState } from "../../../utils/createBusyState";
@@ -164,6 +165,7 @@ export class RecipePage implements OnDestroy {
   cookingToolbarService = inject(CookingToolbarService);
   private translate = inject(TranslateService);
   private serverActionsService = inject(ServerActionsService);
+  private shareRecipientsService = inject(ShareRecipientsService);
   private titleService = inject(Title);
   private events = inject(EventService);
   timerService = inject(TimerService);
@@ -317,18 +319,15 @@ export class RecipePage implements OnDestroy {
   }
 
   private async fetchSharedWithNames(errorHandlers?: ErrorHandlers) {
-    const recipients =
-      await this.serverActionsService.recipeShares.getRecipeShareRecipients(
-        {
-          recipeId: this.recipeId,
-        },
-        errorHandlers,
-      );
+    const recipients = await this.shareRecipientsService.getRecipients(
+      { type: "RECIPE", id: this.recipeId },
+      errorHandlers,
+    );
     if (!recipients) return undefined;
 
     return formatNameList(
       recipients
-        .filter((recipient) => recipient.isFriend)
+        .filter((recipient) => recipient.isFriendRequestAccepted)
         .map((recipient) => recipient.user.name),
       this.utilService.getCurrentLocale(),
     );
@@ -387,8 +386,8 @@ export class RecipePage implements OnDestroy {
 
   get isSharedWithMe() {
     return (
-      this.recipe?.accessLevel === "viewer" ||
-      this.recipe?.accessLevel === "editor"
+      this.recipe?.accessLevel === "VIEWER" ||
+      this.recipe?.accessLevel === "EDITOR"
     );
   }
 
@@ -857,12 +856,6 @@ export class RecipePage implements OnDestroy {
     if (!this.recipe) return;
 
     const recipe = this.recipe;
-    const myUserId = this.me()?.id;
-    const labelIds = recipe.recipeLabels
-      // TODO(old-apps): Remove this filter when devices no longer have recipes that v4.1.x apps saved
-      .filter((recipeLabel) => recipeLabel.label.userId === myUserId)
-      .map((recipeLabel) => recipeLabel.label.id);
-
     const response = await this.cloning.run(() =>
       this.serverActionsService.recipes.createRecipe({
         title: recipe.title,
@@ -877,7 +870,9 @@ export class RecipePage implements OnDestroy {
         instructions: decodeBasicHtmlEntities(recipe.instructions),
         rating: recipe.rating || null,
         folder: this.isOwner && recipe.folder === "inbox" ? "inbox" : "main",
-        labelIds,
+        labelIds: recipe.recipeLabels.map(
+          (recipeLabel) => recipeLabel.label.id,
+        ),
         imageIds: recipe.recipeImages.map((recipeImage) => recipeImage.imageId),
       }),
     );

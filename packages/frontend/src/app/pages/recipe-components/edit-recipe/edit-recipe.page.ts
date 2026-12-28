@@ -338,7 +338,8 @@ export class EditRecipePage {
         },
       },
     );
-    if (isUnavailable || response?.accessLevel === "none") return "unavailable";
+    if (isUnavailable || response?.accessLevel === "PUBLIC")
+      return "unavailable";
     if (!response) return "failed";
 
     this.fullRecipe = response;
@@ -1035,11 +1036,11 @@ export class EditRecipePage {
   }
 
   get canEditContent() {
-    return this.fullRecipe?.accessLevel !== "viewer";
+    return this.fullRecipe?.accessLevel !== "VIEWER";
   }
 
   get isOwner() {
-    return !this.fullRecipe || this.fullRecipe.accessLevel === "owner";
+    return !this.fullRecipe || this.fullRecipe.accessLevel === "OWNER";
   }
 
   private async presentNotSavedAlert(

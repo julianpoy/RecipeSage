@@ -3,10 +3,7 @@ import { authenticatedProcedure } from "../../trpc";
 import { labelSummary } from "@recipesage/prisma";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import {
-  deleteRecipeSharesAndMarkForResync,
-  markRecipesForResync,
-} from "@recipesage/util/server/db";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 import {
   broadcastRecipeSharesUpdated,
   deleteRecipesAndEnqueueImageDeletion,
@@ -47,12 +44,11 @@ export const deleteLabel = authenticatedProcedure
 
     const endedShares = await prisma.$transaction(
       async (tx) => {
-        const endedShares = await deleteRecipeSharesAndMarkForResync(
-          {
+        const endedShares = await tx.recipeShare.findMany({
+          where: {
             labelId: input.id,
           },
-          tx,
-        );
+        });
 
         const recipeLabels = input.includeAttachedRecipes
           ? await tx.recipeLabel.findMany({

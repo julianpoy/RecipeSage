@@ -2,10 +2,7 @@ import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import {
-  deleteRecipeSharesAndMarkForResync,
-  markRecipesForResync,
-} from "@recipesage/util/server/db";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 
 export const mergeLabels = authenticatedProcedure
@@ -90,21 +87,6 @@ export const mergeLabels = authenticatedProcedure
           (recipeId) => !targetLabelRecipeIds.includes(recipeId),
         );
 
-        await tx.recipeLabel.createMany({
-          data: recipeIdsToUpdate.map((recipeId) => ({
-            recipeId,
-            labelId: input.targetId,
-          })),
-          skipDuplicates: true,
-        });
-
-        const endedShares = await deleteRecipeSharesAndMarkForResync(
-          {
-            labelId: input.sourceId,
-          },
-          tx,
-        );
-
         await markRecipesForResync(
           {
             recipeLabels: {
@@ -115,6 +97,24 @@ export const mergeLabels = authenticatedProcedure
           },
           tx,
         );
+
+        await tx.recipeLabel.updateMany({
+          data: {
+            labelId: input.targetId,
+          },
+          where: {
+            labelId: input.sourceId,
+            recipeId: {
+              in: recipeIdsToUpdate,
+            },
+          },
+        });
+
+        const endedShares = await tx.recipeShare.findMany({
+          where: {
+            labelId: input.sourceId,
+          },
+        });
 
         await tx.label.deleteMany({
           where: {

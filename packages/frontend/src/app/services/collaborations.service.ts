@@ -44,11 +44,20 @@ export class CollaborationsService {
     ];
   }
 
-  async getCollaboratorUsers({ type, id }: CollaborationTypeAndId) {
+  async getCollaboratorUsers(
+    { type, id }: CollaborationTypeAndId,
+    errorHandlers?: ErrorHandlers,
+  ) {
     const collaboration =
       type === "SHOPPING_LIST"
-        ? await this.serverActionsService.shoppingLists.getShoppingList({ id })
-        : await this.serverActionsService.mealPlans.getMealPlan({ id });
+        ? await this.serverActionsService.shoppingLists.getShoppingList(
+            { id },
+            errorHandlers,
+          )
+        : await this.serverActionsService.mealPlans.getMealPlan(
+            { id },
+            errorHandlers,
+          );
     return collaboration?.collaboratorUsers.map(({ user }) => user);
   }
 

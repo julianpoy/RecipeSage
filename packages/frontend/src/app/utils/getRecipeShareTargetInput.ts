@@ -3,7 +3,7 @@ import type { RecipeShareTarget } from "./RecipeShareTarget";
 
 export const getRecipeShareTargetInput = (
   target: RecipeShareTarget,
-): RouterInputs["recipeShares"]["saveRecipeShares"]["targets"][number] => {
+): RouterInputs["recipeShares"]["upsertRecipeShares"]["shares"][number]["target"] => {
   switch (target.type) {
     case "ALL_RECIPES":
       return { type: "ALL_RECIPES" };

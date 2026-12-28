@@ -1,13 +1,7 @@
-import {
-  prisma,
-  recipeAccessLevelSchema,
-  recipeSummary,
-  recipeSummarySchema,
-} from "@recipesage/prisma";
+import { prisma, recipeSummary, recipeSummarySchema } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { getAccessToRecipe } from "@recipesage/util/server/db";
 import { convertPrismaRecipeSummaryToRecipeSummary } from "@recipesage/util/server/general";
 
 export const getRecipe = publicProcedure
@@ -25,11 +19,7 @@ export const getRecipe = publicProcedure
       id: z.uuid(),
     }),
   )
-  .output(
-    recipeSummarySchema.extend({
-      accessLevel: recipeAccessLevelSchema,
-    }),
-  )
+  .output(recipeSummarySchema)
   .query(async ({ ctx, input }) => {
     const recipe = await prisma.recipe.findUnique({
       where: {
@@ -45,11 +35,8 @@ export const getRecipe = publicProcedure
       });
     }
 
-    const viewerUserId = ctx.session?.userId;
-    return {
-      ...convertPrismaRecipeSummaryToRecipeSummary(recipe, viewerUserId),
-      accessLevel: viewerUserId
-        ? await getAccessToRecipe(viewerUserId, recipe.id)
-        : "none",
-    };
+    return convertPrismaRecipeSummaryToRecipeSummary(
+      recipe,
+      ctx.session?.userId,
+    );
   });

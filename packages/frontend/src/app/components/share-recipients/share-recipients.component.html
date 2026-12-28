@@ -32,7 +32,7 @@
                 {{ "pages.shareWithFriends.canView" | translate }}
               }
             </p>
-            @for (share of recipient.shares; track share.id) {
+            @for (share of recipient.recipeShares; track share.id) {
               @if (share.type === "ALL_RECIPES") {
                 <p>
                   {{
@@ -47,14 +47,14 @@
                   }}
                 </p>
               } @else if (
-                share.type === "RECIPE" && recipient.shares.length > 1
+                share.type === "RECIPE" && recipient.recipeShares.length > 1
               ) {
                 <p>
                   {{ "components.shareRecipients.throughRecipe" | translate }}
                 </p>
               }
             }
-            @if (!recipient.isFriend) {
+            @if (!recipient.isFriendRequestAccepted) {
               <p>{{ "pages.shareWithFriends.waiting" | translate }}</p>
             }
           </ion-label>

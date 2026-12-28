@@ -26,7 +26,6 @@ import { ShareWithFriendsService } from "../../../services/share-with-friends.se
 import type { Collaboration } from "../../../utils/Collaboration";
 import { getCollaborationPath } from "../../../utils/getCollaborationPath";
 import { getRecipeSharePath } from "../../../utils/getRecipeSharePath";
-import { getRecipeShareTarget } from "../../../utils/getRecipeShareTarget";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
 import { createBusyStateById } from "../../../utils/createBusyStateById";
@@ -521,13 +520,7 @@ export class ProfilePage {
   async changeShare(recipeShare: RecipeShareSummary) {
     await this.shareAccessService.open({
       user: recipeShare.recipientUser,
-      recipeShares: [
-        {
-          id: recipeShare.id,
-          canEdit: recipeShare.canEdit,
-          target: getRecipeShareTarget(recipeShare),
-        },
-      ],
+      recipeShares: [recipeShare],
     });
     this.loadFriendshipStateAndProfileItems();
   }

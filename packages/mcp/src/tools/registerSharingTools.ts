@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   PROFILE_ITEM_TYPES,
+  RecipeShareAccessLevel,
   RecipeShareType,
   type RecipeShareSummary,
   type UserPublic,
@@ -11,8 +12,9 @@ import { runMcpTool } from "../runMcpTool";
 
 const MAX_COLLABORATORS = 100;
 const MAX_PROFILE_ITEMS = 50;
-const MAX_SHARE_RECIPIENTS = 100;
-const MAX_SHARE_TARGETS = 200;
+const MAX_SHARE_RECIPIENTS = 20;
+const MAX_SHARE_TARGETS = 100;
+const MAX_SHARES_TO_END = 1000;
 const MESSAGE_BODY_LENGTH_LIMIT = 10000;
 
 const userIdSchema = z
@@ -34,7 +36,7 @@ const formatPerson = (user: Pick<UserPublic, "id" | "name" | "handle">) => ({
 
 const formatRecipeShare = (recipeShare: RecipeShareSummary) => ({
   id: recipeShare.id,
-  allRecipes: recipeShare.type === RecipeShareType.ALL_RECIPES,
+  type: recipeShare.type,
   label: recipeShare.label,
   recipe: recipeShare.recipe
     ? {
@@ -42,7 +44,8 @@ const formatRecipeShare = (recipeShare: RecipeShareSummary) => ({
         title: recipeShare.recipe.title,
       }
     : null,
-  canEdit: recipeShare.canEdit,
+  accessLevel: recipeShare.accessLevel,
+  isFriendRequestAccepted: recipeShare.isFriendRequestAccepted,
 });
 
 export const registerSharingTools = (context: McpToolContext) => {
@@ -308,7 +311,7 @@ export const registerSharingTools = (context: McpToolContext) => {
       {
         title: "Get recipe shares",
         description:
-          "Reads which recipes the user shares with one friend, and which recipes that friend shares with the user. Each share covers all recipes, the recipes with one label, or one recipe.",
+          "Reads which recipes the user shares with one friend, and which recipes that friend shares with the user. Each share covers all recipes, the recipes with one label, or one recipe. While isFriendRequestAccepted is false, the friend can't see the shared recipes yet.",
         inputSchema: z.object({
           friendId: userIdSchema,
         }),
@@ -359,10 +362,10 @@ export const registerSharingTools = (context: McpToolContext) => {
             .max(MAX_SHARE_TARGETS)
             .optional()
             .describe("Single recipes to share"),
-          canEdit: z
-            .boolean()
+          accessLevel: z
+            .enum(RecipeShareAccessLevel)
             .describe(
-              "False lets the friends view the recipes. True also lets them change the recipes.",
+              "VIEWER lets the friends view the recipes. EDITOR also lets them change the recipes.",
             ),
         }),
         annotations: {
@@ -389,16 +392,18 @@ export const registerSharingTools = (context: McpToolContext) => {
             );
           }
 
-          await trpc.recipeShares.saveRecipeShares({
-            recipientUserIds: args.friendIds,
-            targets,
-            canEdit: args.canEdit,
+          const { friendIds, accessLevel } = args;
+          await trpc.recipeShares.upsertRecipeShares({
+            shares: friendIds.flatMap((recipientUserId) =>
+              targets.map((target) => ({
+                recipientUserId,
+                target,
+                accessLevel,
+              })),
+            ),
           });
 
-          return {
-            friendIds: args.friendIds,
-            canEdit: args.canEdit,
-          };
+          return { friendIds, accessLevel };
         }),
     );
 
@@ -412,7 +417,7 @@ export const registerSharingTools = (context: McpToolContext) => {
           shareIds: z
             .array(z.uuid())
             .min(1)
-            .max(MAX_SHARE_TARGETS)
+            .max(MAX_SHARES_TO_END)
             .describe("The IDs of the shares to end, from get_recipe_shares"),
         }),
         annotations: {

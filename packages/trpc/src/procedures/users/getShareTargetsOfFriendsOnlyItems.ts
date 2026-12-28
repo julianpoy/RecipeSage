@@ -1,13 +1,15 @@
 import {
   RecipeShareType,
   type PrismaTransactionClient,
+  type RecipeShare,
 } from "@recipesage/prisma";
-import type { RecipeShareTargetColumns } from "@recipesage/util/server/db";
+
+type ShareTarget = Pick<RecipeShare, "type" | "recipeId" | "labelId">;
 
 export const getShareTargetsOfFriendsOnlyItems = async (
   userId: string,
   tx: PrismaTransactionClient,
-): Promise<RecipeShareTargetColumns[]> => {
+): Promise<ShareTarget[]> => {
   const profileItems = await tx.profileItem.findMany({
     where: {
       userId,
@@ -23,20 +25,18 @@ export const getShareTargetsOfFriendsOnlyItems = async (
     },
   });
 
-  return profileItems.flatMap(
-    ({ type, recipeId, labelId }): RecipeShareTargetColumns[] => {
-      if (type === "recipe" && recipeId) {
-        return [{ type: RecipeShareType.RECIPE, recipeId, labelId: null }];
-      }
-      if (type === "label" && labelId) {
-        return [{ type: RecipeShareType.LABEL, recipeId: null, labelId }];
-      }
-      if (type === "all-recipes") {
-        return [
-          { type: RecipeShareType.ALL_RECIPES, recipeId: null, labelId: null },
-        ];
-      }
-      return [];
-    },
-  );
+  return profileItems.flatMap(({ type, recipeId, labelId }): ShareTarget[] => {
+    if (type === "recipe" && recipeId) {
+      return [{ type: RecipeShareType.RECIPE, recipeId, labelId: null }];
+    }
+    if (type === "label" && labelId) {
+      return [{ type: RecipeShareType.LABEL, recipeId: null, labelId }];
+    }
+    if (type === "all-recipes") {
+      return [
+        { type: RecipeShareType.ALL_RECIPES, recipeId: null, labelId: null },
+      ];
+    }
+    return [];
+  });
 };

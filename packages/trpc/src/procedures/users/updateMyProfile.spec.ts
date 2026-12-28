@@ -116,7 +116,7 @@ describe("updateMyProfile", () => {
         ownerUserId: user.id,
         recipientUserId: user2.id,
         recipeId: editableRecipe.id,
-        canEdit: true,
+        accessLevel: "EDITOR",
       });
       const invitedUser = await createUser();
       await prisma.friendship.create({
@@ -153,17 +153,17 @@ describe("updateMyProfile", () => {
 
       await prisma.recipeShare.updateMany({
         where: { labelId: label.id, recipientUserId: user2.id },
-        data: { canEdit: true },
+        data: { accessLevel: "EDITOR" },
       });
       await trpc.users.updateMyProfile({ profileItems: [] });
       const remainingShares = await prisma.recipeShare.findMany({
         where: { ownerUserId: user.id },
       });
       expect(remainingShares).toHaveLength(2);
-      for (const { recipientUserId, canEdit } of remainingShares) {
-        expect({ recipientUserId, canEdit }).toEqual({
+      for (const { recipientUserId, accessLevel } of remainingShares) {
+        expect({ recipientUserId, accessLevel }).toEqual({
           recipientUserId: user2.id,
-          canEdit: true,
+          accessLevel: "EDITOR",
         });
       }
 

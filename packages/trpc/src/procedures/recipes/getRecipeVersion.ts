@@ -6,7 +6,7 @@ import {
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { getEditableRecipeWhere } from "@recipesage/util/server/db";
+import { getRecipeAccessLevelsById } from "@recipesage/util/server/db";
 import { sanitizeRemoveHtmlFromString } from "@recipesage/util/server/general";
 
 export const getRecipeVersion = authenticatedProcedure
@@ -29,7 +29,6 @@ export const getRecipeVersion = authenticatedProcedure
     const version = await prisma.recipeVersion.findUnique({
       where: {
         id: input.id,
-        recipe: await getEditableRecipeWhere(ctx.session.userId),
       },
       ...recipeVersionSummary,
     });
@@ -38,6 +37,18 @@ export const getRecipeVersion = authenticatedProcedure
       throw new TRPCError({
         message: "Recipe version not found",
         code: "NOT_FOUND",
+      });
+    }
+
+    const accessLevelsById = await getRecipeAccessLevelsById(
+      ctx.session.userId,
+      [version.recipeId],
+    );
+    const accessLevel = accessLevelsById.get(version.recipeId);
+    if (accessLevel !== "OWNER" && accessLevel !== "EDITOR") {
+      throw new TRPCError({
+        message: "You can only see past versions of recipes that you can edit",
+        code: "FORBIDDEN",
       });
     }
 

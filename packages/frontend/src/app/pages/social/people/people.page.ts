@@ -132,7 +132,7 @@ export class PeoplePage {
       "friendships:updated",
       this.loadFriendshipsAndBlockedUsersItem,
     );
-    this.websocketService.on("recipeshares:updated", this.loadSharingSummary);
+    this.websocketService.on("recipeshares:updated", this.loadRecipeShares);
     this.websocketService.on(
       "connected",
       this.loadFriendshipsAndBlockedUsersItem,
@@ -148,7 +148,7 @@ export class PeoplePage {
       "friendships:updated",
       this.loadFriendshipsAndBlockedUsersItem,
     );
-    this.websocketService.off("recipeshares:updated", this.loadSharingSummary);
+    this.websocketService.off("recipeshares:updated", this.loadRecipeShares);
     this.websocketService.off(
       "connected",
       this.loadFriendshipsAndBlockedUsersItem,
@@ -161,7 +161,7 @@ export class PeoplePage {
 
   loadFriendshipsAndBlockedUsersItem = () => {
     this.loadFriendships();
-    this.loadSharingSummary();
+    this.loadRecipeShares();
     this.loadCollaborations();
     this.loadShowBlockedUsersItem();
   };
@@ -175,15 +175,22 @@ export class PeoplePage {
 
   loadFriendships = () => this.friendshipsQuery.refresh();
 
-  loadSharingSummary = async () => {
-    const summary =
-      await this.serverActionsService.recipeShares.getFriendSharingSummary({
-        "*": () => {},
-      });
-    if (!summary) return;
+  loadRecipeShares = async () => {
+    const recipeShares =
+      await this.serverActionsService.recipeShares.getRecipeShares(
+        {},
+        {
+          "*": () => {},
+        },
+      );
+    if (!recipeShares) return;
 
-    this.recipesSharedByMeUserIds = new Set(summary.sharedByMeUserIds);
-    this.recipesSharedWithMeUserIds = new Set(summary.sharedWithMeUserIds);
+    this.recipesSharedByMeUserIds = new Set(
+      recipeShares.sharedByMe.map(({ recipientUser }) => recipientUser.id),
+    );
+    this.recipesSharedWithMeUserIds = new Set(
+      recipeShares.sharedWithMe.map(({ ownerUser }) => ownerUser.id),
+    );
     this.updateSharingUsers();
   };
 

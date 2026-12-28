@@ -139,7 +139,7 @@
       </ion-item>
     </div>
   }
-  @if (accessLevel === "none" && isLoggedIn) {
+  @if (accessLevel === "PUBLIC" && isLoggedIn) {
     <div>
       <ion-item lines="none">
         <ion-label>
@@ -212,7 +212,7 @@
           </ion-label>
         </ion-item>
       }
-      @if (accessLevel === "owner") {
+      @if (accessLevel === "OWNER") {
         <ion-item
           (click)="closeWithAction('share')"
           button
@@ -249,7 +249,7 @@
           {{ "pages.recipeDetailsPopover.print" | translate }}
         </ion-label>
       </ion-item>
-      @if (accessLevel !== "none") {
+      @if (accessLevel !== "PUBLIC") {
         <ion-item
           (click)="closeWithAction('edit')"
           button
@@ -262,7 +262,7 @@
           </ion-label>
         </ion-item>
       }
-      @if (accessLevel === "owner" || accessLevel === "editor") {
+      @if (accessLevel === "OWNER" || accessLevel === "EDITOR") {
         <ion-item
           (click)="closeWithAction('versionHistory')"
           button
@@ -275,7 +275,7 @@
           </ion-label>
         </ion-item>
       }
-      @if (accessLevel !== "none") {
+      @if (accessLevel !== "PUBLIC") {
         <ion-item
           (click)="runActionAndClose('clone')"
           button
@@ -305,7 +305,7 @@
           }
         </ion-item>
       }
-      @if (accessLevel === "owner") {
+      @if (accessLevel === "OWNER") {
         <ion-list-header>
           {{ "pages.recipeDetailsPopover.dangerZone" | translate }}
         </ion-list-header>

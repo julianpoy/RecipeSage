@@ -2,6 +2,7 @@ import {
   prisma,
   profileItemTypeSchema,
   profileItemVisibilitySchema,
+  RecipeShareAccessLevel,
 } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { isHandleValid, Capabilities } from "@recipesage/util/shared";
@@ -281,7 +282,7 @@ export const updateMyProfile = authenticatedProcedure
           ? await tx.recipeShare.findMany({
               where: {
                 ownerUserId: userId,
-                canEdit: false,
+                accessLevel: RecipeShareAccessLevel.VIEWER,
                 OR: removedTargets,
               },
             })
@@ -304,6 +305,7 @@ export const updateMyProfile = authenticatedProcedure
               ...target,
               ownerUserId: userId,
               recipientUserId,
+              accessLevel: RecipeShareAccessLevel.VIEWER,
             })),
         );
         await tx.recipeShare.createMany({

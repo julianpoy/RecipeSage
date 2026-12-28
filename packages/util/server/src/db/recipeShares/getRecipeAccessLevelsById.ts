@@ -1,15 +1,38 @@
-import { Prisma, prisma, type RecipeAccessLevel } from "@recipesage/prisma";
-import { getRecipeShareVisibility } from "./getRecipeShareVisibility";
-import { recipeVisibilityToPrismaWhere } from "../recipeFilters/recipeVisibilityToPrismaWhere";
+import {
+  Prisma,
+  prisma,
+  RecipeShareAccessLevel,
+  RecipeShareType,
+  type RecipeAccessLevel,
+  type RecipeShare,
+} from "@recipesage/prisma";
+
+const isRecipeShared = (
+  recipe: {
+    id: string;
+    recipeLabels: {
+      labelId: string;
+    }[];
+  },
+  share: Pick<RecipeShare, "type" | "recipeId" | "labelId">,
+): boolean => {
+  switch (share.type) {
+    case RecipeShareType.ALL_RECIPES:
+      return true;
+    case RecipeShareType.LABEL:
+      return recipe.recipeLabels.some(
+        ({ labelId }) => labelId === share.labelId,
+      );
+    case RecipeShareType.RECIPE:
+      return recipe.id === share.recipeId;
+  }
+};
 
 export const getRecipeAccessLevelsById = async (
   userId: string,
   recipeIds: string[],
   tx: Prisma.TransactionClient = prisma,
 ): Promise<Map<string, RecipeAccessLevel>> => {
-  const accessLevelsById = new Map<string, RecipeAccessLevel>();
-  if (!recipeIds.length) return accessLevelsById;
-
   const recipes = await tx.recipe.findMany({
     where: {
       id: {
@@ -19,55 +42,49 @@ export const getRecipeAccessLevelsById = async (
     select: {
       id: true,
       userId: true,
+      recipeLabels: {
+        select: {
+          labelId: true,
+        },
+      },
     },
   });
+  const otherUserIds = new Set(recipes.map((recipe) => recipe.userId));
+  otherUserIds.delete(userId);
 
-  const recipesOfOthers = recipes.filter((recipe) => recipe.userId !== userId);
-  const ownerUserIds = [
-    ...new Set(recipesOfOthers.map((recipe) => recipe.userId)),
-  ];
-
-  const getSharedRecipeIds = async (onlyEditable: boolean) => {
-    if (!ownerUserIds.length) return new Set<string>();
-
-    const shareFilters = recipeVisibilityToPrismaWhere(
-      await getRecipeShareVisibility({
-        tx,
-        recipientUserId: userId,
-        ownerUserIds,
-        onlyEditable,
-      }),
-    );
-    if (!shareFilters.length) return new Set<string>();
-
-    const sharedRecipes = await tx.recipe.findMany({
-      where: {
-        id: {
-          in: recipesOfOthers.map((recipe) => recipe.id),
+  const recipeShares = otherUserIds.size
+    ? await tx.recipeShare.findMany({
+        where: {
+          recipientUserId: userId,
+          ownerUserId: {
+            in: [...otherUserIds],
+          },
+          ownerUser: {
+            incomingFriendships: {
+              some: {
+                userId,
+              },
+            },
+          },
         },
-        OR: shareFilters,
-      },
-      select: {
-        id: true,
-      },
-    });
-    return new Set(sharedRecipes.map((recipe) => recipe.id));
-  };
+      })
+    : [];
 
-  const viewableRecipeIds = await getSharedRecipeIds(false);
-  const editableRecipeIds = viewableRecipeIds.size
-    ? await getSharedRecipeIds(true)
-    : viewableRecipeIds;
+  return new Map(
+    recipes.map((recipe): [string, RecipeAccessLevel] => {
+      if (recipe.userId === userId) return [recipe.id, "OWNER"];
 
-  for (const recipe of recipes) {
-    if (recipe.userId === userId) {
-      accessLevelsById.set(recipe.id, "owner");
-    } else if (editableRecipeIds.has(recipe.id)) {
-      accessLevelsById.set(recipe.id, "editor");
-    } else if (viewableRecipeIds.has(recipe.id)) {
-      accessLevelsById.set(recipe.id, "viewer");
-    }
-  }
-
-  return accessLevelsById;
+      const accessLevels = recipeShares
+        .filter(
+          (share) =>
+            share.ownerUserId === recipe.userId &&
+            isRecipeShared(recipe, share),
+        )
+        .map((share) => share.accessLevel);
+      if (accessLevels.includes(RecipeShareAccessLevel.EDITOR)) {
+        return [recipe.id, "EDITOR"];
+      }
+      return [recipe.id, accessLevels.length ? "VIEWER" : "PUBLIC"];
+    }),
+  );
 };

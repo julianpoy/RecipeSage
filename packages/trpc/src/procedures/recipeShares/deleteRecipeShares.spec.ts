@@ -11,7 +11,6 @@ import {
   createLegacyRecipe,
   createSession,
   createUser,
-  getRecipeIdsWithChangedSyncUpdatedAt,
   shareWithFriend,
   test,
 } from "../../testutils";
@@ -104,7 +103,7 @@ describe("deleteRecipeShares", () => {
           ownerUserId: user.id,
           recipientUserId: user2.id,
           labelId: label.id,
-          canEdit: true,
+          accessLevel: "EDITOR",
         }),
       });
       await addPersonalRecipeData(user2.id, recipe.id);
@@ -118,36 +117,6 @@ describe("deleteRecipeShares", () => {
       expect(
         await countPersonalRecipeData(user2.id, labelledRecipe.id),
       ).toEqual(2);
-    });
-
-    test("keeps personal data and marks the recipe when another share still includes it", async ({
-      trpc,
-      trpc2,
-      user,
-      user2,
-    }) => {
-      await createLegacyRecipe(user.id);
-      const { label, recipe } = await createLabelledRecipe(user.id);
-      await shareWithFriend({
-        ownerUserId: user.id,
-        recipientUserId: user2.id,
-      });
-      const labelShare = await prisma.recipeShare.create({
-        data: recipeShareFactory({
-          ownerUserId: user.id,
-          recipientUserId: user2.id,
-          labelId: label.id,
-          canEdit: true,
-        }),
-      });
-      await addPersonalRecipeData(user2.id, recipe.id);
-
-      await trpc.recipeShares.deleteRecipeShares({ ids: [labelShare.id] });
-
-      expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
-      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([
-        recipe.id,
-      ]);
     });
   });
 

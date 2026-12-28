@@ -3,6 +3,10 @@ import { z } from "zod";
 import { userPublic, userPublicSchema } from "./userPublic";
 import { labelSummary, labelSummarySchema } from "./labelSummary";
 import {
+  recipeAccessLevelSchema,
+  type RecipeAccessLevel,
+} from "./recipeAccessLevel";
+import {
   recipeSummaryLite,
   recipeSummaryLiteSchema,
 } from "./recipeSummaryLite";
@@ -99,6 +103,7 @@ export type RecipeSummary = Omit<
   InternalRecipeSummary,
   "recipePersonalDetails" | "recipeLinks"
 > & {
+  accessLevel: RecipeAccessLevel;
   rating: number | null;
   lastMadeAt: string | null;
   recipeLinks: {
@@ -135,6 +140,7 @@ export const recipeSummarySchema = z.object({
   createdAt: z.date(),
   updatedAt: z.date(),
   syncUpdatedAt: z.date(),
+  accessLevel: recipeAccessLevelSchema,
   lastMadeAt: z.string().nullable(),
   rating: z.number().int().nullable(),
   nutritionServingSize: z.string().nullable(),

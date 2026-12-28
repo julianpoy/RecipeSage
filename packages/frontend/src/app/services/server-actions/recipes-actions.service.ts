@@ -41,22 +41,17 @@ const passesLabelFilter = (
   recipe: RecipeSummary,
   labels: string[] | undefined,
   labelIntersection: boolean | undefined,
-  labelUserId: string,
 ): boolean => {
   if (!labels) return true;
 
-  // TODO(old-apps): Remove this filter when devices no longer have recipes that v4.1.x apps saved, because the server only sends the user's own labels
-  const recipeLabels = recipe.recipeLabels.filter(
-    (recipeLabel) => recipeLabel.label.userId === labelUserId,
-  );
   const mustBeUnlabeled = labels.includes("unlabeled");
-  if (mustBeUnlabeled && recipeLabels.length) return false;
+  if (mustBeUnlabeled && recipe.recipeLabels.length) return false;
 
   const selectedLabelTitles = labels.filter((label) => label !== "unlabeled");
   if (!selectedLabelTitles.length) return true;
 
   const recipeLabelTitles = new Set(
-    recipeLabels.map((recipeLabel) => recipeLabel.label.title),
+    recipe.recipeLabels.map((recipeLabel) => recipeLabel.label.title),
   );
   if (labelIntersection) {
     return selectedLabelTitles.every((label) => recipeLabelTitles.has(label));
@@ -77,7 +72,6 @@ import {
   getLocalDb,
   KVStoreKeys,
   ObjectStoreName,
-  type RSLocalDB,
 } from "../../utils/localDb";
 import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 
@@ -87,37 +81,16 @@ import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 export class RecipesActionsService extends ActionsBase {
   private events = inject(EventService);
 
-  private withAccessLevel(
-    recipe: RSLocalDB[ObjectStoreName.Recipes]["value"],
-    sessionUserId: string | undefined,
-  ): RouterOutputs["recipes"]["getRecipe"] {
-    return {
-      ...recipe,
-      accessLevel:
-        recipe.userId === sessionUserId
-          ? "owner"
-          : (recipe.accessLevel ?? "none"),
-    };
-  }
-
-  private async getLocalRecipe(
-    id: string,
-  ): Promise<RouterOutputs["recipes"]["getRecipe"] | undefined> {
-    const localDb = await getLocalDb();
-    const recipe = await localDb.get(ObjectStoreName.Recipes, id);
-    if (!recipe) return undefined;
-
-    const session = await appIdbStorageManager.getSession();
-    return this.withAccessLevel(recipe, session?.userId);
-  }
-
   getRecipe(
     input: RouterInputs["recipes"]["getRecipe"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["recipes"]["getRecipe"] | undefined> {
     return this.executeQuery(
       () => this.trpc.recipes.getRecipe.query(input),
-      () => this.getLocalRecipe(input.id),
+      async () => {
+        const localDb = await getLocalDb();
+        return localDb.get(ObjectStoreName.Recipes, input.id);
+      },
       errorHandlers,
     );
   }
@@ -128,7 +101,10 @@ export class RecipesActionsService extends ActionsBase {
   ): RefreshableSignal<RouterOutputs["recipes"]["getRecipe"]> {
     return this.executeQueryAsSignal(
       () => this.trpc.recipes.getRecipe.query(input),
-      () => this.getLocalRecipe(input.id),
+      async () => {
+        const localDb = await getLocalDb();
+        return localDb.get(ObjectStoreName.Recipes, input.id);
+      },
       errorHandlers,
     );
   }
@@ -200,11 +176,7 @@ export class RecipesActionsService extends ActionsBase {
         }
         const queriedUserIdsSet = new Set(userIds || [session.userId]);
 
-        recipes = recipes.filter(
-          (recipe) =>
-            recipe.folder === folder &&
-            (folder === "main" || recipe.userId === session.userId),
-        );
+        recipes = recipes.filter((recipe) => recipe.folder === folder);
 
         const direction = orderDirection === "asc" ? 1 : -1;
         recipes = recipes.sort((a, b) => {
@@ -235,7 +207,7 @@ export class RecipesActionsService extends ActionsBase {
         }
 
         recipes = recipes.filter((recipe) =>
-          passesLabelFilter(recipe, labels, labelIntersection, session.userId),
+          passesLabelFilter(recipe, labels, labelIntersection),
         );
 
         if (!includeAllFriends) {
@@ -326,12 +298,10 @@ export class RecipesActionsService extends ActionsBase {
         const session = await appIdbStorageManager.getSession();
         if (!session) return undefined;
 
-        const recipes: RouterOutputs["recipes"]["getRecipe"][] = [];
+        const recipes: RecipeSummary[] = [];
         for (const id of ids) {
           const recipe = await localDb.get(ObjectStoreName.Recipes, id);
-          if (recipe) {
-            recipes.push(this.withAccessLevel(recipe, session.userId));
-          }
+          if (recipe) recipes.push(recipe);
         }
         return recipes;
       },
@@ -462,14 +432,10 @@ export class RecipesActionsService extends ActionsBase {
         }
         const queriedUserIdsSet = new Set(userIds || [session.userId]);
 
-        recipes = recipes.filter(
-          (recipe) =>
-            recipe.folder === folder &&
-            (folder === "main" || recipe.userId === session.userId),
-        );
+        recipes = recipes.filter((recipe) => recipe.folder === folder);
 
         recipes = recipes.filter((recipe) =>
-          passesLabelFilter(recipe, labels, labelIntersection, session.userId),
+          passesLabelFilter(recipe, labels, labelIntersection),
         );
 
         if (!includeAllFriends) {

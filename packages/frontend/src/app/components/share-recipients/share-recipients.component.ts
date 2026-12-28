@@ -24,13 +24,10 @@ import { personAddOutline } from "ionicons/icons";
 
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { ShareAccessService } from "../../services/share-access.service";
-import {
-  ShareRecipientsService,
-  type ShareRecipient,
-} from "../../services/share-recipients.service";
+import { ShareRecipientsService } from "../../services/share-recipients.service";
 import { ShareWithFriendsService } from "../../services/share-with-friends.service";
-import type { RecipeShareTarget } from "../../utils/RecipeShareTarget";
 import type { ShareItem } from "../../utils/ShareItem";
+import type { ShareRecipient } from "../../utils/ShareRecipient";
 import { getPersonPath } from "../../utils/getPersonPath";
 import { LoadErrorComponent } from "../load-error/load-error.component";
 
@@ -81,21 +78,12 @@ export class ShareRecipientsComponent implements OnInit {
     this.loading = false;
   }
 
-  async change({ user, shares }: ShareRecipient) {
+  async change({ user, recipeShares }: ShareRecipient) {
     const { target } = this;
     const { shouldOpenPerson } = await this.shareAccessService.open(
       target.type === "SHOPPING_LIST" || target.type === "MEAL_PLAN"
         ? { user, collaboration: target, canOpenPerson: true }
-        : {
-            user,
-            recipeShares: shares.map((share) => ({
-              id: share.id,
-              canEdit: share.canEdit,
-              target: this.getShareTarget(share, target),
-            })),
-            viewedTarget: target,
-            canOpenPerson: true,
-          },
+        : { user, recipeShares, viewedTarget: target, canOpenPerson: true },
     );
     if (shouldOpenPerson) {
       await this.openPerson(user);
@@ -103,14 +91,6 @@ export class ShareRecipientsComponent implements OnInit {
     }
 
     await this.load();
-  }
-
-  private getShareTarget(
-    { type, label }: ShareRecipient["shares"][number],
-    target: RecipeShareTarget,
-  ): RecipeShareTarget {
-    if (type === "ALL_RECIPES") return { type };
-    return label ? { type: "LABEL", id: label.id, title: label.title } : target;
   }
 
   private async openPerson(user: UserPublic) {

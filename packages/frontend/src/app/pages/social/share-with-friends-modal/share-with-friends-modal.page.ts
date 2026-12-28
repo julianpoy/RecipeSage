@@ -30,6 +30,7 @@ import {
   type RadioGroupCustomEvent,
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
+import type { RecipeShareSummary } from "@recipesage/prisma";
 import { addIcons } from "ionicons";
 import {
   addOutline,
@@ -52,6 +53,7 @@ import { AcceptFriendRequestsService } from "../../../services/accept-friend-req
 import { CollaborationsService } from "../../../services/collaborations.service";
 import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { ShareRecipientsService } from "../../../services/share-recipients.service";
 import { UtilService } from "../../../services/util.service";
 import type { CollaborationReference } from "../../../utils/CollaborationReference";
 import type { RecipeShareTarget } from "../../../utils/RecipeShareTarget";
@@ -60,6 +62,7 @@ import type { ShareRecipientOption } from "../../../utils/ShareRecipientOption";
 import type { ShareTarget } from "../../../utils/ShareTarget";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
+import { getRecipeShareTarget } from "../../../utils/getRecipeShareTarget";
 import { getRecipeShareTargetInput } from "../../../utils/getRecipeShareTargetInput";
 
 @Component({
@@ -97,6 +100,7 @@ export class ShareWithFriendsModalPage implements OnInit {
   private utilService = inject(UtilService);
   private serverActionsService = inject(ServerActionsService);
   private collaborationsService = inject(CollaborationsService);
+  private shareRecipientsService = inject(ShareRecipientsService);
   private acceptFriendRequestsService = inject(AcceptFriendRequestsService);
 
   @Input() initialRecipientUserIds: string[] = [];
@@ -117,7 +121,7 @@ export class ShareWithFriendsModalPage implements OnInit {
   private itemAccessKeyByUserId: Record<string, string> = {};
 
   private modal?: HTMLIonModalElement;
-  accessLevel: "viewer" | "editor" = "viewer";
+  accessLevel: RecipeShareSummary["accessLevel"] = "VIEWER";
   sharing = createBusyState();
   private hasSharedSome = false;
   private ignoreErrors: ErrorHandlers = {
@@ -159,54 +163,39 @@ export class ShareWithFriendsModalPage implements OnInit {
   }
 
   private async loadExistingAccess() {
-    await Promise.all([
-      this.loadAllRecipesAccess(),
-      this.loadRecipeItemAccess(),
-      this.loadCollaborationItemAccess(),
-    ]);
-  }
-
-  private async loadCollaborationItemAccess() {
-    const target = this.onlyInitialTarget;
-    if (target?.type !== "SHOPPING_LIST" && target?.type !== "MEAL_PLAN") {
-      return;
-    }
-
-    const collaborations = await this.collaborationsService.getCollaborations(
-      this.ignoreErrors,
-    );
-    const sharedCollaboration = collaborations?.find(
-      ({ id }) => id === target.id,
-    );
-    for (const { id } of sharedCollaboration?.collaboratorUsers ?? []) {
-      this.itemAccessKeyByUserId[id] = "pages.shareWithFriends.alreadyShared";
-    }
+    await Promise.all([this.loadAllRecipesAccess(), this.loadItemAccess()]);
   }
 
   private async loadAllRecipesAccess() {
-    const summary =
-      await this.serverActionsService.recipeShares.getFriendSharingSummary(
+    const response =
+      await this.serverActionsService.recipeShares.getRecipeShares(
+        { type: "ALL_RECIPES", direction: "sharedByMe" },
         this.ignoreErrors,
       );
-    for (const { userId, canEdit } of summary?.allRecipesSharedByMe ?? []) {
-      this.allRecipesAccessKeyByUserId[userId] = canEdit
-        ? "pages.shareWithFriends.alreadyAll.canEdit"
-        : "pages.shareWithFriends.alreadyAll.canView";
+    for (const { accessLevel, recipientUser } of response?.sharedByMe ?? []) {
+      this.allRecipesAccessKeyByUserId[recipientUser.id] =
+        accessLevel === "EDITOR"
+          ? "pages.shareWithFriends.alreadyAll.canEdit"
+          : "pages.shareWithFriends.alreadyAll.canView";
     }
   }
 
-  private async loadRecipeItemAccess() {
+  private async loadItemAccess() {
     const target = this.onlyInitialTarget;
-    if (target?.type !== "LABEL" && target?.type !== "RECIPE") return;
+    if (!target) return;
 
-    const recipients =
-      await this.serverActionsService.recipeShares.getRecipeShareRecipients(
-        target.type === "LABEL"
-          ? { labelId: target.id }
-          : { recipeId: target.id },
-        this.ignoreErrors,
-      );
+    const recipients = await this.shareRecipientsService.getRecipients(
+      target,
+      this.ignoreErrors,
+    );
+    const isCollaboration =
+      target.type === "SHOPPING_LIST" || target.type === "MEAL_PLAN";
     for (const { user, canEdit } of recipients ?? []) {
+      if (isCollaboration) {
+        this.itemAccessKeyByUserId[user.id] =
+          "pages.shareWithFriends.alreadyShared";
+        continue;
+      }
       this.itemAccessKeyByUserId[user.id] = canEdit
         ? "pages.shareWithFriends.alreadyThis.canEdit"
         : "pages.shareWithFriends.alreadyThis.canView";
@@ -269,7 +258,9 @@ export class ShareWithFriendsModalPage implements OnInit {
     this.isSharingAllRecipes = event.detail.checked;
   }
 
-  onAccessLevelChange(event: RadioGroupCustomEvent<"viewer" | "editor">) {
+  onAccessLevelChange(
+    event: RadioGroupCustomEvent<RecipeShareSummary["accessLevel"]>,
+  ) {
     this.accessLevel = event.detail.value;
   }
 
@@ -354,15 +345,11 @@ export class ShareWithFriendsModalPage implements OnInit {
       : this.recipeItems;
     const { collaborationItems } = this;
 
-    if (recipeTargets.length) {
-      const saved =
-        await this.serverActionsService.recipeShares.saveRecipeShares({
-          recipientUserIds,
-          targets: recipeTargets.map(getRecipeShareTargetInput),
-          canEdit: this.accessLevel === "editor",
-          keepEditAccess: true,
-        });
-      if (!saved) return false;
+    if (
+      recipeTargets.length &&
+      !(await this.saveRecipeShares(recipientUserIds, recipeTargets))
+    ) {
+      return false;
     }
 
     const failedItems: ShareItem[] = [];
@@ -382,6 +369,40 @@ export class ShareWithFriendsModalPage implements OnInit {
     this.isSharingAllRecipes = false;
     this.items = failedItems;
     return false;
+  }
+
+  private async saveRecipeShares(
+    recipientUserIds: string[],
+    targets: RecipeShareTarget[],
+  ): Promise<boolean> {
+    const { recipeShares } = this.serverActionsService;
+    const response = await recipeShares.getRecipeShares({});
+    if (!response) return false;
+
+    const isAlreadyEditor = (userId: string, target: RecipeShareTarget) =>
+      response.sharedByMe.some((recipeShare) => {
+        const existingTarget = getRecipeShareTarget(recipeShare);
+        return (
+          recipeShare.recipientUser.id === userId &&
+          recipeShare.accessLevel === "EDITOR" &&
+          existingTarget.type === target.type &&
+          (existingTarget.type === "ALL_RECIPES" ||
+            target.type === "ALL_RECIPES" ||
+            existingTarget.id === target.id)
+        );
+      });
+    const shares = recipientUserIds.flatMap((recipientUserId) =>
+      targets
+        .filter((target) => !isAlreadyEditor(recipientUserId, target))
+        .map((target) => ({
+          recipientUserId,
+          target: getRecipeShareTargetInput(target),
+          accessLevel: this.accessLevel,
+        })),
+    );
+    if (!shares.length) return true;
+
+    return !!(await recipeShares.upsertRecipeShares({ shares }));
   }
 
   private async getSharedMessage(

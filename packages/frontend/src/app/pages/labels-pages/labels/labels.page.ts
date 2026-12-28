@@ -22,8 +22,11 @@ import { PreferencesService } from "../../../services/preferences.service";
 import { ManageLabelsPreferenceKey } from "@recipesage/util/shared";
 import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { RouterOutputs } from "../../../services/server-actions/actions-base";
-import type { LabelGroupSummary, LabelSummary } from "@recipesage/prisma";
+import type {
+  LabelGroupSummary,
+  LabelSummary,
+  RecipeShareSummary,
+} from "@recipesage/prisma";
 import { NewLabelItemModalPage } from "../new-label-item-modal/new-label-item-modal.page";
 import { ManageLabelGroupModalPage } from "../manage-label-group-modal/manage-label-group-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
@@ -157,7 +160,7 @@ export class LabelsPage {
   });
   labels: LabelSummary[] = [];
   labelGroups: LabelGroupSummary[] = [];
-  private sharedLabels: RouterOutputs["recipeShares"]["getSharedLabels"] = [];
+  private recipeSharesByMe: RecipeShareSummary[] = [];
   sharedWithNamesByLabelId: Record<string, string> = {};
 
   searchText = "";
@@ -184,18 +187,20 @@ export class LabelsPage {
   }
 
   private async loadShares(errorHandlers?: ErrorHandlers) {
-    const sharedLabels =
-      await this.serverActionsService.recipeShares.getSharedLabels(
+    const recipeShares =
+      await this.serverActionsService.recipeShares.getRecipeShares(
+        { direction: "sharedByMe" },
         errorHandlers,
       );
-    if (!sharedLabels) return false;
+    if (!recipeShares) return false;
 
-    this.sharedLabels = sharedLabels;
+    this.recipeSharesByMe = recipeShares.sharedByMe;
     const namesByLabelId = new Map<string, string[]>();
-    for (const { labelId, user } of sharedLabels) {
-      namesByLabelId.set(labelId, [
-        ...(namesByLabelId.get(labelId) ?? []),
-        user.name,
+    for (const { label, recipientUser } of this.recipeSharesByMe) {
+      if (!label) continue;
+      namesByLabelId.set(label.id, [
+        ...(namesByLabelId.get(label.id) ?? []),
+        recipientUser.name,
       ]);
     }
     this.sharedWithNamesByLabelId = Object.fromEntries(
@@ -212,15 +217,19 @@ export class LabelsPage {
   }
 
   private getNamesLosingLabels(labelIds: string[]) {
+    const allRecipesUserIds = this.recipeSharesByMe
+      .filter(({ type }) => type === "ALL_RECIPES")
+      .map(({ recipientUser }) => recipientUser.id);
     const namesByUserId = new Map(
-      this.sharedLabels
+      this.recipeSharesByMe
         .filter(
-          (sharedLabel) =>
-            labelIds.includes(sharedLabel.labelId) &&
-            !sharedLabel.hasAllRecipes &&
-            sharedLabel.isFriend,
+          ({ label, recipientUser, isFriendRequestAccepted }) =>
+            label &&
+            labelIds.includes(label.id) &&
+            isFriendRequestAccepted &&
+            !allRecipesUserIds.includes(recipientUser.id),
         )
-        .map(({ user }) => [user.id, user.name]),
+        .map(({ recipientUser }) => [recipientUser.id, recipientUser.name]),
     );
     return this.formatNames([...namesByUserId.values()]);
   }

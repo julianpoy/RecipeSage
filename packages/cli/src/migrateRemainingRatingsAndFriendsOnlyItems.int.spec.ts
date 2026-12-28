@@ -22,7 +22,10 @@ describe("migrateRemainingRatingsAndFriendsOnlyItems", () => {
     });
     friend = await prisma.user.create({ data: userFactory() });
     await prisma.friendship.createMany({
-      data: friendshipFactory(owner.id, friend.id),
+      data: friendshipFactory(owner.id, friend.id).map((friendship) => ({
+        ...friendship,
+        createdAt: new Date("2026-01-01"),
+      })),
     });
   });
 
@@ -35,7 +38,7 @@ describe("migrateRemainingRatingsAndFriendsOnlyItems", () => {
   it("copies ratings and friends-only items that changed after the migrations", async () => {
     const [{ finished_at: migratedAt }] = await prisma.$queryRaw<
       { finished_at: Date }[]
-    >`SELECT "finished_at" FROM "_prisma_migrations" WHERE "migration_name" = '20261224210000_move_ratings_to_recipe_personal_details'`;
+    >`SELECT "finished_at" FROM "_prisma_migrations" WHERE "migration_name" = '20261224210000_copy_ratings_and_last_made_dates'`;
     const [{ finished_at: sharedAt }] = await prisma.$queryRaw<
       { finished_at: Date }[]
     >`SELECT "finished_at" FROM "_prisma_migrations" WHERE "migration_name" = '20261223013534_share_friends_only_profile_items'`;
@@ -91,6 +94,17 @@ describe("migrateRemainingRatingsAndFriendsOnlyItems", () => {
           visibility: "friends-only",
         }),
         recipeId: added.id,
+      },
+    });
+    await prisma.profileItem.create({
+      data: {
+        ...profileItemFactory({
+          userId: owner.id,
+          type: "recipe",
+          visibility: "friends-only",
+        }),
+        recipeId: cleared.id,
+        createdAt: new Date("2026-01-01"),
       },
     });
 

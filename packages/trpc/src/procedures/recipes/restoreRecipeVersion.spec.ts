@@ -108,7 +108,7 @@ describe("restoreRecipeVersion", () => {
 
       await expect(
         trpc.recipes.restoreRecipeVersion({ id: version.id }),
-      ).rejects.toThrow("Recipe version not found");
+      ).rejects.toThrow("You can only restore past versions");
     });
   });
 });

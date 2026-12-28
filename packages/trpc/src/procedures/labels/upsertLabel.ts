@@ -3,9 +3,9 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { cleanLabelTitle } from "@recipesage/util/shared";
-import { assertRecipesOwnedOrShared } from "@recipesage/util/server/trpc";
 import {
   getLabelSummaryWithVisibleRecipeCount,
+  getRecipeAccessLevelsById,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
 
@@ -68,7 +68,24 @@ export const upsertLabel = authenticatedProcedure
     return await prisma.$transaction(
       async (tx) => {
         const recipeIds = [...new Set(input.addToRecipeIds)];
-        await assertRecipesOwnedOrShared(recipeIds, ctx.session.userId, tx);
+        const accessLevelsById = await getRecipeAccessLevelsById(
+          ctx.session.userId,
+          recipeIds,
+          tx,
+        );
+        if (accessLevelsById.size !== recipeIds.length) {
+          throw new TRPCError({
+            message: "One or more recipes could not be found",
+            code: "NOT_FOUND",
+          });
+        }
+        if ([...accessLevelsById.values()].includes("PUBLIC")) {
+          throw new TRPCError({
+            message:
+              "You can only label your own recipes and recipes that are shared with you",
+            code: "FORBIDDEN",
+          });
+        }
 
         let id = "";
         if (existingLabel) {

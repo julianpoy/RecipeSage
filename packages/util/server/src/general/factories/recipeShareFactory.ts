@@ -1,9 +1,9 @@
-import { RecipeShareType } from "@recipesage/prisma";
+import { RecipeShareAccessLevel, RecipeShareType } from "@recipesage/prisma";
 
 export function recipeShareFactory(args: {
   ownerUserId: string;
   recipientUserId: string;
-  canEdit?: boolean;
+  accessLevel?: RecipeShareAccessLevel;
   labelId?: string;
   recipeId?: string;
 }) {
@@ -14,6 +14,7 @@ export function recipeShareFactory(args: {
       : RecipeShareType.ALL_RECIPES;
 
   return {
+    accessLevel: RecipeShareAccessLevel.VIEWER,
     ...args,
     type,
   };

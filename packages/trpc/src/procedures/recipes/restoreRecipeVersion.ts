@@ -7,7 +7,7 @@ import {
   getRecipeWithImageIds,
   lockRecipe,
   markRecipesForResync,
-  getEditableRecipeWhere,
+  getRecipeAccessLevelsById,
   saveRecipeVersionIfChanged,
 } from "@recipesage/util/server/db";
 import { enqueueImageDeletion } from "@recipesage/util/server/general";
@@ -37,7 +37,6 @@ export const restoreRecipeVersion = authenticatedProcedure
     const version = await prisma.recipeVersion.findUnique({
       where: {
         id: input.id,
-        recipe: await getEditableRecipeWhere(ctx.session.userId),
       },
       ...recipeVersionSummary,
     });
@@ -46,6 +45,19 @@ export const restoreRecipeVersion = authenticatedProcedure
       throw new TRPCError({
         message: "Recipe version not found",
         code: "NOT_FOUND",
+      });
+    }
+
+    const accessLevelsById = await getRecipeAccessLevelsById(
+      ctx.session.userId,
+      [version.recipeId],
+    );
+    const accessLevel = accessLevelsById.get(version.recipeId);
+    if (accessLevel !== "OWNER" && accessLevel !== "EDITOR") {
+      throw new TRPCError({
+        message:
+          "You can only restore past versions of recipes that you can edit",
+        code: "FORBIDDEN",
       });
     }
 

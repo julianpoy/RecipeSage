@@ -1,5 +1,6 @@
 import { prisma } from "@recipesage/prisma";
 import {
+  labelFactory,
   recipeFactory,
   recipeVersionFactory,
 } from "@recipesage/util/server/general";
@@ -330,7 +331,7 @@ describe("updateRecipe", () => {
           recipientUserId: user.id,
           type: "RECIPE",
           recipeId: id,
-          canEdit: id === editable.id,
+          accessLevel: id === editable.id ? "EDITOR" : "VIEWER",
         })),
       });
 
@@ -586,6 +587,68 @@ describe("updateRecipe", () => {
       expect(remaining.map(({ id }) => id)).not.toContain(oldestVersion.id);
       expect(remaining.map(({ title }) => title)).toContain(recipe.title);
     });
+
+    test("does not change updatedAt when only personal data changes", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+      });
+      const ownerLabel = await prisma.label.create({
+        data: labelFactory(user.id),
+      });
+
+      await trpc2.recipes.updateRecipe({ id: recipe.id, rating: 3 });
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        title: recipe.title,
+        ingredients: recipe.ingredients,
+        labelIds: [ownerLabel.id],
+        rating: 1,
+      });
+
+      const updated = await prisma.recipe.findUniqueOrThrow({
+        where: { id: recipe.id },
+      });
+      expect(updated.updatedAt).toEqual(legacyRecipeDate);
+      expect(updated.syncUpdatedAt).not.toEqual(legacyRecipeDate);
+      for (const [caller, rating] of [
+        [trpc, 1],
+        [trpc2, 3],
+      ] as const) {
+        expect(await caller.recipes.getRecipe({ id: recipe.id })).toMatchObject(
+          { rating },
+        );
+      }
+    });
+
+    test("does not treat decoded HTML entities as a change", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await prisma.recipe.create({
+        data: {
+          ...recipeFactory(user.id),
+          ingredients: "Salt & <b>pepper</b>",
+          updatedAt: legacyRecipeDate,
+        },
+      });
+
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        ingredients: "Salt & pepper",
+      });
+
+      const updated = await prisma.recipe.findUniqueOrThrow({
+        where: { id: recipe.id },
+      });
+      expect(updated.updatedAt).toEqual(legacyRecipeDate);
+    });
   });
 
   describe("error", () => {
@@ -623,7 +686,7 @@ describe("updateRecipe", () => {
       await shareWithFriend({
         ownerUserId: user.id,
         recipientUserId: user2.id,
-        canEdit: true,
+        accessLevel: "EDITOR",
       });
       const expectedSyncUpdatedAt = legacyRecipeDate.toISOString();
       const getTitle = async () =>
@@ -722,7 +785,7 @@ describe("updateRecipe", () => {
           folder: "main",
           id: recipe.id,
         }),
-      ).rejects.toThrow("Recipe not found");
+      ).rejects.toThrow("This recipe is not shared with you");
     });
 
     test("throws when a label id belongs to another user", async ({

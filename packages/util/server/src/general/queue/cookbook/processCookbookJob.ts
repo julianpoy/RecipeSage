@@ -10,8 +10,7 @@ import {
   type RecipeSummary,
 } from "@recipesage/prisma";
 import { JOB_RESULT_CODES } from "@recipesage/util/shared";
-import { getFriendshipIds, getRecipeConstraintsWhere } from "../../../db";
-import { convertPrismaRecipeSummaryToRecipeSummary } from "../../recipes/convertPrismaRecipeSummaries";
+import { convertPrismaRecipeSummariesToRecipeSummaries } from "../../recipes/convertPrismaRecipeSummaries";
 import { throttleDropPromise } from "../../throttleDropPromise";
 import {
   convertJobProgress,
@@ -39,32 +38,27 @@ export const processCookbookJob = async (
     throw new Error("Cookbook job has no recipes");
   }
 
-  const { friends } = await getFriendshipIds(job.userId);
-  const where = await getRecipeConstraintsWhere({
-    sessionUserId: job.userId,
-    userIds: [job.userId, ...friends],
-    friendIds: new Set(friends),
-    recipeIds,
-  });
-  if (!where) {
-    throw new Error("Cookbook job resolved no recipes for the caller");
-  }
-
   const unorderedRecipes = await prisma.recipe.findMany({
-    where,
+    where: {
+      id: {
+        in: recipeIds,
+      },
+    },
     ...recipeSummary,
   });
 
   const recipesById = new Map(
-    unorderedRecipes.map((recipe) => [recipe.id, recipe]),
+    (
+      await convertPrismaRecipeSummariesToRecipeSummaries(
+        unorderedRecipes,
+        job.userId,
+      )
+    ).map((recipe) => [recipe.id, recipe]),
   );
 
-  const recipes: RecipeSummary[] = recipeIds
-    .map((id) => recipesById.get(id))
-    .filter((recipe) => recipe !== undefined)
-    .map((recipe) =>
-      convertPrismaRecipeSummaryToRecipeSummary(recipe, job.userId),
-    );
+  const recipes: RecipeSummary[] = recipeIds.flatMap(
+    (id) => recipesById.get(id) ?? [],
+  );
 
   if (recipes.length === 0) {
     throw new Error("Cookbook job resolved no recipes for the caller");

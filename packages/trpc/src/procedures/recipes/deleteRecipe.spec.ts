@@ -147,7 +147,7 @@ describe("deleteRecipe", () => {
         trpc.recipes.deleteRecipe({
           id: recipe.id,
         }),
-      ).rejects.toThrow("Recipe not found");
+      ).rejects.toThrow("Only the owner of a recipe can delete it");
     });
   });
 });

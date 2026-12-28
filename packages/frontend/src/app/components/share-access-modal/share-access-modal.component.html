@@ -25,7 +25,7 @@
   @for (recipeShare of recipeShares; track recipeShare.id) {
     <section>
       <div class="shared-item">
-        @switch (recipeShare.target.type) {
+        @switch (recipeShare.type) {
           @case ("ALL_RECIPES") {
             <ion-icon name="folder-outline"></ion-icon>
             <div>
@@ -55,7 +55,7 @@
               <h2>
                 {{
                   "components.shareAccess.label"
-                    | translate: { label: recipeShare.target.title }
+                    | translate: { label: recipeShare.label?.title }
                 }}
               </h2>
               <p>
@@ -73,7 +73,7 @@
           @case ("RECIPE") {
             <ion-icon name="document-text-outline"></ion-icon>
             <div>
-              <h2>{{ recipeShare.target.title }}</h2>
+              <h2>{{ recipeShare.recipe?.title }}</h2>
               <p>
                 {{ "components.shareAccess.recipe.description" | translate }}
               </p>
@@ -163,7 +163,7 @@
         @if (!collaboration) {
           <ion-item>
             <ion-radio
-              value="viewer"
+              value="VIEWER"
               labelPlacement="end"
               justify="start"
               [disabled]="saving.busy()"
@@ -179,7 +179,7 @@
         }
         <ion-item>
           <ion-radio
-            value="editor"
+            value="EDITOR"
             labelPlacement="end"
             justify="start"
             [disabled]="saving.busy()"
@@ -196,7 +196,7 @@
         </ion-item>
         <ion-item>
           <ion-radio
-            value="none"
+            value="NONE"
             labelPlacement="end"
             justify="start"
             [disabled]="saving.busy()"

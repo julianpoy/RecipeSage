@@ -17,44 +17,12 @@ export class RecipeSharesActionsService extends ActionsBase {
     );
   }
 
-  getFriendSharingSummary(
+  upsertRecipeShares(
+    input: RouterInputs["recipeShares"]["upsertRecipeShares"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<
-    RouterOutputs["recipeShares"]["getFriendSharingSummary"] | undefined
-  > {
+  ): Promise<RouterOutputs["recipeShares"]["upsertRecipeShares"] | undefined> {
     return this.passThrough(
-      () => this.trpc.recipeShares.getFriendSharingSummary.query(),
-      errorHandlers,
-    );
-  }
-
-  getSharedLabels(
-    errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["recipeShares"]["getSharedLabels"] | undefined> {
-    return this.passThrough(
-      () => this.trpc.recipeShares.getSharedLabels.query(),
-      errorHandlers,
-    );
-  }
-
-  getRecipeShareRecipients(
-    input: RouterInputs["recipeShares"]["getRecipeShareRecipients"],
-    errorHandlers?: ErrorHandlers,
-  ): Promise<
-    RouterOutputs["recipeShares"]["getRecipeShareRecipients"] | undefined
-  > {
-    return this.passThrough(
-      () => this.trpc.recipeShares.getRecipeShareRecipients.query(input),
-      errorHandlers,
-    );
-  }
-
-  saveRecipeShares(
-    input: RouterInputs["recipeShares"]["saveRecipeShares"],
-    errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["recipeShares"]["saveRecipeShares"] | undefined> {
-    return this.passThrough(
-      () => this.trpc.recipeShares.saveRecipeShares.mutate(input),
+      () => this.trpc.recipeShares.upsertRecipeShares.mutate(input),
       errorHandlers,
     );
   }

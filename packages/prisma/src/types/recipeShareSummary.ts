@@ -1,4 +1,8 @@
-import { RecipeShareType, type Prisma } from "../prisma/generated/client";
+import {
+  RecipeShareAccessLevel,
+  RecipeShareType,
+  type Prisma,
+} from "../prisma/generated/client";
 import { z } from "zod";
 import { userPublic, userPublicSchema } from "./userPublic";
 
@@ -6,7 +10,7 @@ export const recipeShareSummary = {
   select: {
     id: true,
     type: true,
-    canEdit: true,
+    accessLevel: true,
     createdAt: true,
     ownerUser: userPublic,
     recipientUser: userPublic,
@@ -39,15 +43,22 @@ export const recipeShareSummary = {
   },
 } satisfies Prisma.RecipeShareFindFirstArgs;
 
-export type RecipeShareSummary = Prisma.RecipeShareGetPayload<
+export type PrismaRecipeShareSummary = Prisma.RecipeShareGetPayload<
   typeof recipeShareSummary
 >;
+
+export type RecipeShareSummary = PrismaRecipeShareSummary & {
+  isFriendRequestAccepted: boolean;
+};
 
 export const recipeShareSummarySchema = z.object({
   id: z.uuid(),
   type: z.enum(RecipeShareType),
-  canEdit: z.boolean(),
+  accessLevel: z.enum(RecipeShareAccessLevel),
   createdAt: z.date(),
+  isFriendRequestAccepted: z
+    .boolean()
+    .describe("The recipient only gets access when this is true"),
   ownerUser: userPublicSchema,
   recipientUser: userPublicSchema,
   recipe: z

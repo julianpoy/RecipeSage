@@ -595,20 +595,25 @@ describe("mcpRouter", () => {
       await callTool(token, "share_recipes", {
         friendIds,
         recipeIds: [recipe.id],
-        canEdit: false,
+        accessLevel: "VIEWER",
       });
       await callTool(token, "share_recipes", {
         friendIds,
         labelIds: [label.id],
-        canEdit: true,
+        accessLevel: "EDITOR",
       });
 
       const { sharedByUser } = await callTool(token, "get_recipe_shares", {
         friendId: friend.id,
       });
       expect(sharedByUser).toMatchObject([
-        { allRecipes: false, label: { id: label.id }, canEdit: true },
-        { allRecipes: false, recipe: { id: recipe.id }, canEdit: false },
+        {
+          type: "LABEL",
+          label: { id: label.id },
+          accessLevel: "EDITOR",
+          isFriendRequestAccepted: true,
+        },
+        { type: "RECIPE", recipe: { id: recipe.id }, accessLevel: "VIEWER" },
       ]);
       const { sharedByFriend } = await callTool(
         friendToken,
@@ -620,7 +625,7 @@ describe("mcpRouter", () => {
       await callTool(token, "share_recipes", {
         friendIds,
         allRecipes: true,
-        canEdit: true,
+        accessLevel: "EDITOR",
       });
       const { sharedByUser: allShares } = await callTool(
         token,
@@ -628,7 +633,10 @@ describe("mcpRouter", () => {
         { friendId: friend.id },
       );
       expect(allShares).toHaveLength(sharedByFriend.length + 1);
-      expect(allShares[0]).toMatchObject({ allRecipes: true, canEdit: true });
+      expect(allShares[0]).toMatchObject({
+        type: "ALL_RECIPES",
+        accessLevel: "EDITOR",
+      });
 
       await callTool(friendToken, "stop_sharing_recipes", {
         shareIds: allShares.map((share: { id: string }) => share.id),
@@ -639,7 +647,7 @@ describe("mcpRouter", () => {
       expect(
         await callToolError(token, "share_recipes", {
           friendIds,
-          canEdit: true,
+          accessLevel: "EDITOR",
         }),
       ).toContain("Pass allRecipes");
     });
@@ -666,7 +674,7 @@ describe("mcpRouter", () => {
         lastMadeAt: "2026-05-05",
       });
       expect(updated).toMatchObject({
-        accessLevel: "viewer",
+        accessLevel: "VIEWER",
         labels: ["weekend"],
         rating: 2,
         lastMadeAt: "2026-05-05",
@@ -680,7 +688,7 @@ describe("mcpRouter", () => {
 
       await prisma.recipeShare.update({
         where: { id: recipeShare.id },
-        data: { canEdit: true },
+        data: { accessLevel: "EDITOR" },
       });
       expect(
         await callToolError(friendToken, "update_recipe", {

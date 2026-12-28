@@ -38,7 +38,7 @@
               }}</span>
             </button>
             <p class="ion-text-wrap">
-              @if (recipe.accessLevel === "editor") {
+              @if (recipe.accessLevel === "EDITOR") {
                 {{ "pages.recipeDetails.canEdit" | translate }}
               } @else {
                 {{ "pages.recipeDetails.canView" | translate }}

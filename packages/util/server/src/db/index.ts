@@ -7,7 +7,6 @@ export * from "./discover/getDiscoverDistinctSaverCounts";
 export * from "./friendships/getFriendshipIds";
 export * from "./friendships/getFriendshipUserProfiles";
 export * from "./friendships/getIsBlockBetweenUsers";
-export * from "./friendships/getFriendOfUserWhere";
 
 export * from "./images/hangingImageWhere";
 export * from "./images/getImageIdsOwnedByOtherUsers";
@@ -27,16 +26,7 @@ export * from "./recipeFilters/recipeVisibilityToPrismaWhere";
 export * from "./recipeFilters/recipeVisibilityToSql";
 
 export * from "./recipeShares/getRecipeAccessLevelsById";
-export * from "./recipeShares/getEditableRecipeWhere";
-export * from "./recipeShares/getEditableRecipeIds";
-export * from "./recipeShares/getAccessToRecipe";
-export * from "./recipeShares/getRecipeShareVisibility";
-export * from "./recipeShares/upsertRecipeShares";
-export * from "./recipeShares/deleteRecipeSharesAndMarkForResync";
-export * from "./recipeShares/getRecipesOfSharesWhere";
-export * from "./recipeShares/markRecipesVisibleToUserForResync";
-export * from "./recipeShares/RecipeShareTargetColumns";
-export * from "./recipeShares/getRecipeShareTargetKey";
+export * from "./recipeShares/getRecipeVisibilityFromShares";
 
 export * from "./recipeVersions/saveRecipeVersionIfChanged";
 

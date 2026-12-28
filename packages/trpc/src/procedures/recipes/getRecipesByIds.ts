@@ -3,15 +3,9 @@ import { z } from "zod";
 import {
   getFriendshipIds,
   getRecipeConstraintsWhere,
-  getRecipeAccessLevelsById,
 } from "@recipesage/util/server/db";
 import { convertPrismaRecipeSummariesToRecipeSummaries } from "@recipesage/util/server/general";
-import {
-  prisma,
-  recipeAccessLevelSchema,
-  recipeSummary,
-  recipeSummarySchema,
-} from "@recipesage/prisma";
+import { prisma, recipeSummary, recipeSummarySchema } from "@recipesage/prisma";
 
 export const getRecipesByIds = authenticatedProcedure
   .meta({
@@ -28,13 +22,7 @@ export const getRecipesByIds = authenticatedProcedure
       ids: z.array(z.uuid()).max(100),
     }),
   )
-  .output(
-    z.array(
-      recipeSummarySchema.extend({
-        accessLevel: recipeAccessLevelSchema,
-      }),
-    ),
-  )
+  .output(z.array(recipeSummarySchema))
   .query(async ({ ctx, input }) => {
     const userIds = [ctx.session.userId];
     const friendships = await getFriendshipIds(ctx.session.userId);
@@ -54,15 +42,8 @@ export const getRecipesByIds = authenticatedProcedure
       ...recipeSummary,
     });
 
-    const accessLevelsById = await getRecipeAccessLevelsById(
-      ctx.session.userId,
-      recipes.map((recipe) => recipe.id),
-    );
     return convertPrismaRecipeSummariesToRecipeSummaries(
       recipes,
       ctx.session.userId,
-    ).map((recipe) => ({
-      ...recipe,
-      accessLevel: accessLevelsById.get(recipe.id) ?? "none",
-    }));
+    );
   });

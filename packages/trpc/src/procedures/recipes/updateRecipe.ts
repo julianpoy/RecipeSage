@@ -9,8 +9,7 @@ import {
 } from "@recipesage/util/server/capabilities";
 import { Capabilities } from "@recipesage/util/shared";
 import {
-  getAccessToRecipe,
-  getEditableRecipeIds,
+  getRecipeAccessLevelsById,
   getFriendshipIds,
   markRecipesForResync,
   getRecipeWithImageIds,
@@ -101,8 +100,8 @@ export const updateRecipe = authenticatedProcedure
       });
     }
 
-    const [accessLevel, initialRecipe] = await Promise.all([
-      getAccessToRecipe(ctx.session.userId, input.id),
+    const [accessLevelsById, initialRecipe] = await Promise.all([
+      getRecipeAccessLevelsById(ctx.session.userId, [input.id]),
       prisma.recipe.findUnique({
         where: {
           id: input.id,
@@ -112,10 +111,17 @@ export const updateRecipe = authenticatedProcedure
         },
       }),
     ]);
-    if (!initialRecipe || accessLevel === "none") {
+    const accessLevel = accessLevelsById.get(input.id);
+    if (!initialRecipe || !accessLevel) {
       throw new TRPCError({
         message: "Recipe not found",
         code: "NOT_FOUND",
+      });
+    }
+    if (accessLevel === "PUBLIC") {
+      throw new TRPCError({
+        message: "This recipe is not shared with you",
+        code: "FORBIDDEN",
       });
     }
 
@@ -155,13 +161,13 @@ export const updateRecipe = authenticatedProcedure
       input.imageIds !== undefined ||
       input.linkedRecipeIds !== undefined ||
       Object.values(contentChanges).some((value) => value !== undefined);
-    if (accessLevel === "viewer" && hasContentInput) {
+    if (accessLevel === "VIEWER" && hasContentInput) {
       throw new TRPCError({
         message: "You can view this recipe, but you can't change it",
         code: "FORBIDDEN",
       });
     }
-    if (accessLevel !== "owner" && input.folder !== undefined) {
+    if (accessLevel !== "OWNER" && input.folder !== undefined) {
       throw new TRPCError({
         message: "Only the owner of a recipe can move it",
         code: "FORBIDDEN",
@@ -318,11 +324,15 @@ export const updateRecipe = authenticatedProcedure
           input.folder !== undefined && input.folder !== previousRecipe.folder;
 
         if (input.linkedRecipeIds !== undefined) {
-          const editableLinkedRecipeIds = await getEditableRecipeIds(
+          const linkedAccessLevelsById = await getRecipeAccessLevelsById(
             ctx.session.userId,
             [...linkedRecipeIdsToRemove, ...linkedRecipeIdsToAdd],
             tx,
           );
+          const canEditLinkedRecipe = (id: string) => {
+            const accessLevel = linkedAccessLevelsById.get(id);
+            return accessLevel === "OWNER" || accessLevel === "EDITOR";
+          };
           await tx.recipeLink.deleteMany({
             where: {
               OR: [
@@ -334,9 +344,7 @@ export const updateRecipe = authenticatedProcedure
                 },
                 {
                   recipeId: {
-                    in: linkedRecipeIdsToRemove.filter((id) =>
-                      editableLinkedRecipeIds.includes(id),
-                    ),
+                    in: linkedRecipeIdsToRemove.filter(canEditLinkedRecipe),
                   },
                   linkedRecipeId: input.id,
                 },
@@ -349,7 +357,7 @@ export const updateRecipe = authenticatedProcedure
               recipeId: input.id,
               linkedRecipeId: linkedId,
             },
-            ...(editableLinkedRecipeIds.includes(linkedId)
+            ...(canEditLinkedRecipe(linkedId)
               ? [
                   {
                     recipeId: linkedId,

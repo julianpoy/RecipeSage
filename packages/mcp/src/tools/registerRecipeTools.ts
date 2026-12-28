@@ -360,7 +360,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       {
         title: "Update recipe",
         description:
-          "Changes fields of one of the user's recipes, or of a recipe that a friend shares with the user. The accessLevel from get_recipe says what the user can change: the owner everything, an editor everything except the folder, a viewer only their own labels, rating and last made date. Labels, rating and last made date are personal to each user. Only the fields you pass are changed. Passing labels replaces all labels on the recipe. Passing linkedRecipeIds replaces all linked recipes. Use imageIds to remove or reorder the current images, and addImageUrls to add new images after them.",
+          "Changes fields of one of the user's recipes, or of a recipe that a friend shares with the user. The accessLevel from get_recipe says what the user can change: OWNER everything, EDITOR everything except the folder, VIEWER only their own labels, rating and last made date, and PUBLIC nothing. Labels, rating and last made date are personal to each user. Only the fields you pass are changed. Passing labels replaces all labels on the recipe. Passing linkedRecipeIds replaces all linked recipes. Use imageIds to remove or reorder the current images, and addImageUrls to add new images after them.",
         inputSchema: z.object({
           id: z.uuid().describe("The recipe ID"),
           title: z
@@ -409,7 +409,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
           } = args;
 
           const existing = await trpc.recipes.getRecipe({ id });
-          if (existing.accessLevel === "none") {
+          if (existing.accessLevel === "PUBLIC") {
             throw new McpToolError(
               "You can only change your own recipes and recipes that a friend shares with you",
             );
@@ -420,7 +420,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
             addImageUrls,
             nutrition,
           }).some((value) => value !== undefined);
-          if (existing.accessLevel === "viewer" && hasContentChange) {
+          if (existing.accessLevel === "VIEWER" && hasContentChange) {
             throw new McpToolError(
               "You can only change your own labels, rating and last made date on this recipe",
             );

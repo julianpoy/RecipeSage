@@ -70,12 +70,12 @@ describe("getRecipe", () => {
       await createFriendship(user.id, user2.id);
       expect(await trpc2.recipes.getRecipe(input)).toMatchObject({
         ...NO_PERSONAL_DATA,
-        accessLevel: "none",
+        accessLevel: "PUBLIC",
       });
       expect(await trpc.recipes.getRecipe(input)).toMatchObject({
         rating: 5,
         lastMadeAt: "2026-03-01",
-        accessLevel: "owner",
+        accessLevel: "OWNER",
       });
     });
 

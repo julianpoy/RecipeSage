@@ -1,15 +1,14 @@
 import { Injectable, inject } from "@angular/core";
 import { ModalController } from "@ionic/angular";
-import type { UserPublic } from "@recipesage/prisma";
+import type { RecipeShareSummary, UserPublic } from "@recipesage/prisma";
 
 import { ShareAccessModalComponent } from "../components/share-access-modal/share-access-modal.component";
 import type { CollaborationReference } from "../utils/CollaborationReference";
-import type { RecipeShareAccess } from "../utils/RecipeShareAccess";
 import type { RecipeShareTarget } from "../utils/RecipeShareTarget";
 
 interface ShareAccessOptions {
   user: UserPublic;
-  recipeShares?: RecipeShareAccess[];
+  recipeShares?: RecipeShareSummary[];
   collaboration?: CollaborationReference;
   viewedTarget?: RecipeShareTarget;
   canOpenPerson?: boolean;

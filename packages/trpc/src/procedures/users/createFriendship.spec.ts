@@ -81,7 +81,7 @@ describe("createFriendship", () => {
       await trpc.users.createFriendship({ friendId: user2.id });
       expect(
         await prisma.recipeShare.findMany({ where: sharesWhere }),
-      ).toMatchObject([{ recipeId: recipe.id, canEdit: false }]);
+      ).toMatchObject([{ recipeId: recipe.id, accessLevel: "VIEWER" }]);
 
       await prisma.recipeShare.deleteMany({ where: sharesWhere });
       await trpc.users.createFriendship({ friendId: user2.id });

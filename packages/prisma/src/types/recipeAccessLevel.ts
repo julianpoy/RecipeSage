@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 export const RECIPE_ACCESS_LEVELS = [
-  "none",
-  "viewer",
-  "editor",
-  "owner",
+  "PUBLIC",
+  "VIEWER",
+  "EDITOR",
+  "OWNER",
 ] as const;
 
 export const recipeAccessLevelSchema = z.enum(RECIPE_ACCESS_LEVELS);

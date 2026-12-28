@@ -24,7 +24,6 @@ export const deleteRecipe = authenticatedProcedure
     const recipe = await prisma.recipe.findUnique({
       where: {
         id: input.id,
-        userId: ctx.session.userId,
       },
     });
 
@@ -32,6 +31,12 @@ export const deleteRecipe = authenticatedProcedure
       throw new TRPCError({
         message: "Recipe not found",
         code: "NOT_FOUND",
+      });
+    }
+    if (recipe.userId !== ctx.session.userId) {
+      throw new TRPCError({
+        message: "Only the owner of a recipe can delete it",
+        code: "FORBIDDEN",
       });
     }
 
