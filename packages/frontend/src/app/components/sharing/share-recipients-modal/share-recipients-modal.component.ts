@@ -17,8 +17,8 @@ import {
 import { addIcons } from "ionicons";
 import { closeOutline } from "ionicons/icons";
 
-import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
-import type { ShareItem } from "../../utils/ShareItem";
+import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import type { ShareItem } from "../../../utils/sharing/ShareItem";
 import { ShareRecipientsComponent } from "../share-recipients/share-recipients.component";
 
 @Component({

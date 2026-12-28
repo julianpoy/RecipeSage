@@ -9,6 +9,7 @@ import { TranslateService } from "@ngx-translate/core";
 import {
   NavController,
   AlertController,
+  ModalController,
   PopoverController,
 } from "@ionic/angular";
 import { Datasource, UiScrollModule } from "ngx-ui-scroll";
@@ -30,9 +31,10 @@ import { HomeSearchFilterPopoverPage } from "../home-search-popover/home-search-
 import { ServerActionsService } from "../../services/server-actions.service";
 import { CookingToolbarService } from "../../services/cooking-toolbar.service";
 import { NativeTabBarService } from "../../services/native-tab-bar.service";
-import { ManageSharingService } from "../../services/manage-sharing.service";
-import { ShareWithFriendsService } from "../../services/share-with-friends.service";
-import type { ShareItem } from "../../utils/ShareItem";
+import { SharingModalsService } from "../../services/sharing/sharing-modals.service";
+import { SharingService } from "../../services/sharing/sharing.service";
+import { ShareRecipientsModalComponent } from "../../components/sharing/share-recipients-modal/share-recipients-modal.component";
+import type { ShareItem } from "../../utils/sharing/ShareItem";
 import type {
   LabelSummary,
   NutritionFilter,
@@ -131,6 +133,7 @@ export class HomePage implements OnDestroy {
   private events = inject(EventService);
   private translate = inject(TranslateService);
   private popoverCtrl = inject(PopoverController);
+  private modalCtrl = inject(ModalController);
   private alertCtrl = inject(AlertController);
   private preferencesService = inject(PreferencesService);
   private websocketService = inject(WebsocketService);
@@ -138,8 +141,8 @@ export class HomePage implements OnDestroy {
   private utilService = inject(UtilService);
   private cookingToolbarService = inject(CookingToolbarService);
   private nativeTabBarService = inject(NativeTabBarService);
-  private manageSharingService = inject(ManageSharingService);
-  private shareWithFriendsService = inject(ShareWithFriendsService);
+  private sharingModalsService = inject(SharingModalsService);
+  private sharingService = inject(SharingService);
 
   isNativeIOS = IS_NATIVE_IOS;
 
@@ -931,15 +934,32 @@ export class HomePage implements OnDestroy {
         : undefined;
 
     if (!selectedLabel) {
-      await this.shareWithFriendsService.open();
+      await this.sharingModalsService.openShareWithFriends();
       return;
     }
 
-    await this.manageSharingService.open({
+    const target: ShareItem = {
       type: "LABEL",
       id: selectedLabel.id,
       title: selectedLabel.title,
+    };
+    const recipients = await this.sharingService.getRecipients(target);
+    if (!recipients) return;
+    if (!recipients.length) {
+      await this.sharingModalsService.openShareWithFriends({
+        targets: [target],
+      });
+      return;
+    }
+
+    const modal = await this.modalCtrl.create({
+      component: ShareRecipientsModalComponent,
+      componentProps: {
+        target,
+      },
     });
+    await modal.present();
+    await modal.onDidDismiss();
   }
 
   async shareSelectedRecipes() {
@@ -951,7 +971,9 @@ export class HomePage implements OnDestroy {
       id: recipe.id,
       title: recipe.title,
     }));
-    const isShared = await this.shareWithFriendsService.open({ targets });
+    const isShared = await this.sharingModalsService.openShareWithFriends({
+      targets,
+    });
     if (isShared) this.clearSelectedRecipes();
   }
 

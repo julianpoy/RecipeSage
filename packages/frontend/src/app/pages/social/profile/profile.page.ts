@@ -18,14 +18,12 @@ import {
   MyRecipesPreferenceKey,
 } from "@recipesage/util/shared";
 import { PreferencesService } from "../../../services/preferences.service";
-import { RemoveFriendService } from "../../../services/remove-friend.service";
-import { CollaborationsService } from "../../../services/collaborations.service";
-import { ShareAccessService } from "../../../services/share-access.service";
-import { ShareOptionsService } from "../../../services/share-options.service";
-import { ShareWithFriendsService } from "../../../services/share-with-friends.service";
-import type { Collaboration } from "../../../utils/Collaboration";
-import { getCollaborationPath } from "../../../utils/getCollaborationPath";
-import { getRecipeSharePath } from "../../../utils/getRecipeSharePath";
+import { SharingAlertsService } from "../../../services/sharing/sharing-alerts.service";
+import { SharingModalsService } from "../../../services/sharing/sharing-modals.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
+import type { Collaboration } from "../../../utils/sharing/Collaboration";
+import { getCollaborationPath } from "../../../utils/sharing/getCollaborationPath";
+import { getRecipeSharePath } from "../../../utils/sharing/getRecipeSharePath";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
 import { createBusyStateById } from "../../../utils/createBusyStateById";
@@ -134,11 +132,9 @@ export class ProfilePage {
   blockAndReportUserService = inject(BlockAndReportUserService);
   websocketService = inject(WebsocketService);
   private preferencesService = inject(PreferencesService);
-  private removeFriendService = inject(RemoveFriendService);
-  private collaborationsService = inject(CollaborationsService);
-  private shareAccessService = inject(ShareAccessService);
-  private shareOptionsService = inject(ShareOptionsService);
-  private shareWithFriendsService = inject(ShareWithFriendsService);
+  private sharingService = inject(SharingService);
+  private sharingAlertsService = inject(SharingAlertsService);
+  private sharingModalsService = inject(SharingModalsService);
   events = inject(EventService);
 
   defaultBackHref: string = RouteMap.PeoplePage.getPath();
@@ -317,7 +313,7 @@ export class ProfilePage {
   };
 
   private fetchCollaborations() {
-    return this.collaborationsService.getCollaborations({
+    return this.sharingService.getCollaborations({
       "*": () => {},
     });
   }
@@ -507,7 +503,7 @@ export class ProfilePage {
   async share() {
     if (!this.profile) return;
 
-    const isShared = await this.shareWithFriendsService.open({
+    const isShared = await this.sharingModalsService.openShareWithFriends({
       recipientUserIds: [this.profile.id],
     });
     if (isShared) this.loadFriendshipStateAndProfileItems();
@@ -518,7 +514,7 @@ export class ProfilePage {
   }
 
   async changeShare(recipeShare: RecipeShareSummary) {
-    await this.shareAccessService.open({
+    await this.sharingModalsService.openShareAccess({
       user: recipeShare.recipientUser,
       recipeShares: [recipeShare],
     });
@@ -526,11 +522,18 @@ export class ProfilePage {
   }
 
   async presentSharedOptions(recipeShare: RecipeShareSummary) {
-    const result = await this.updatingShare.run(recipeShare.id, () =>
-      this.shareOptionsService.presentReceivedRecipeShareOptions(recipeShare),
+    const { id } = recipeShare;
+    const option =
+      await this.sharingAlertsService.presentReceivedRecipeShareOptions(
+        recipeShare,
+      );
+    if (option === "open") this.openShared(recipeShare);
+    if (option !== "leave") return;
+
+    const response = await this.updatingShare.run(id, () =>
+      this.serverActionsService.recipeShares.deleteRecipeShares({ ids: [id] }),
     );
-    if (result === "open") this.openShared(recipeShare);
-    if (result === "changed") this.loadFriendshipStateAndProfileItems();
+    if (response) this.loadFriendshipStateAndProfileItems();
   }
 
   getCollaborationIcon(collaboration: Collaboration) {
@@ -544,7 +547,7 @@ export class ProfilePage {
   async changeCollaboration(collaboration: Collaboration) {
     if (!this.profile) return;
 
-    await this.shareAccessService.open({
+    await this.sharingModalsService.openShareAccess({
       user: this.profile,
       collaboration,
     });
@@ -552,13 +555,17 @@ export class ProfilePage {
   }
 
   async presentCollaborationOptions(collaboration: Collaboration) {
-    const result = await this.updatingShare.run(collaboration.id, () =>
-      this.shareOptionsService.presentReceivedCollaborationOptions(
+    const option =
+      await this.sharingAlertsService.presentReceivedCollaborationOptions(
         collaboration,
-      ),
+      );
+    if (option === "open") this.openCollaboration(collaboration);
+    if (option !== "leave") return;
+
+    const response = await this.updatingShare.run(collaboration.id, () =>
+      this.sharingService.leaveCollaboration(collaboration),
     );
-    if (result === "open") this.openCollaboration(collaboration);
-    if (result === "changed") this.loadCollaborations();
+    if (response) this.loadCollaborations();
   }
 
   openDiscoverRecipe(
@@ -611,13 +618,13 @@ export class ProfilePage {
       this.serverActionsService.recipeShares.getRecipeShares({
         userId: profile.id,
       }),
-      this.collaborationsService.getCollaborations(),
+      this.sharingService.getCollaborations(),
     ]);
     if (!recipeShares || !collaborations) return;
 
     this.applyRecipeShares(recipeShares);
     this.applyCollaborations(collaborations, profile.id);
-    const isConfirmed = await this.removeFriendService.confirmRemoveFriend(
+    const isConfirmed = await this.sharingAlertsService.confirmRemoveFriend(
       profile.name,
       {
         hasRecipes: this.sharedByMe.length > 0 || this.sharedWithMe.length > 0,
@@ -642,7 +649,7 @@ export class ProfilePage {
     this.applyRecipeShares(recipeShares);
     if (
       this.sharedByMe.length &&
-      !(await this.removeFriendService.confirmCancelRequest(profile.name))
+      !(await this.sharingAlertsService.confirmCancelRequest(profile.name))
     ) {
       return;
     }

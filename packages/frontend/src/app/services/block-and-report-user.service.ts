@@ -100,7 +100,7 @@ export class BlockAndReportUserService {
       .get("services.blockAndReportUser.block.header", { name: user.name })
       .toPromise();
     const message = await this.translate
-      .get("services.blockAndReportUser.block.sharingMessage", {
+      .get("services.blockAndReportUser.block.message", {
         name: user.name,
       })
       .toPromise();

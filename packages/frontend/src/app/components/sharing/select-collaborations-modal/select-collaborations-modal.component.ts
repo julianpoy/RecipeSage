@@ -27,12 +27,12 @@ import {
 import { addIcons } from "ionicons";
 import { closeOutline } from "ionicons/icons";
 
-import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
-import { CollaborationsService } from "../../services/collaborations.service";
-import type { Collaboration } from "../../utils/Collaboration";
-import type { CollaborationReference } from "../../utils/CollaborationReference";
-import { LoadErrorComponent } from "../load-error/load-error.component";
-import { NullStateComponent } from "../null-state/null-state.component";
+import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { SharingService } from "../../../services/sharing/sharing.service";
+import type { Collaboration } from "../../../utils/sharing/Collaboration";
+import type { CollaborationReference } from "../../../utils/sharing/CollaborationReference";
+import { LoadErrorComponent } from "../../load-error/load-error.component";
+import { NullStateComponent } from "../../null-state/null-state.component";
 
 @Component({
   standalone: true,
@@ -63,7 +63,7 @@ import { NullStateComponent } from "../null-state/null-state.component";
 export class SelectCollaborationsModalComponent implements OnInit {
   private modalCtrl = inject(ModalController);
 
-  private collaborationsService = inject(CollaborationsService);
+  private sharingService = inject(SharingService);
 
   @Input() initialSelection: CollaborationReference[] = [];
 
@@ -86,7 +86,7 @@ export class SelectCollaborationsModalComponent implements OnInit {
 
   async load() {
     this.loading = true;
-    const collaborations = await this.collaborationsService.getCollaborations();
+    const collaborations = await this.sharingService.getCollaborations();
     this.collaborations = collaborations?.filter(({ isMine }) => isMine);
     this.shoppingLists =
       this.collaborations?.filter(({ type }) => type === "SHOPPING_LIST") ?? [];

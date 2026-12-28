@@ -1,4 +1,4 @@
-import type { RouterInputs } from "../services/server-actions/actions-base";
+import type { RouterInputs } from "../../services/server-actions/actions-base";
 import type { RecipeShareTarget } from "./RecipeShareTarget";
 
 export const getRecipeShareTargetInput = (

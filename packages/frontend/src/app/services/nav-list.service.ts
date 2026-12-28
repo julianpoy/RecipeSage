@@ -34,9 +34,7 @@ export class NavListService {
 
     const home = await this.translate.get("pages.app.nav.home").toPromise();
     const labels = await this.translate.get("pages.app.nav.labels").toPromise();
-    const people = await this.translate
-      .get("pages.app.nav.peopleAndSharing")
-      .toPromise();
+    const people = await this.translate.get("pages.app.nav.people").toPromise();
     const discover = await this.translate
       .get("pages.app.nav.discover")
       .toPromise();

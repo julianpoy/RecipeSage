@@ -64,7 +64,7 @@ import type { RecipeSummary, RecipeSummaryLite } from "@recipesage/prisma";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import { ShareRecipientsService } from "../../../services/share-recipients.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
 import { Title } from "@angular/platform-browser";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyState } from "../../../utils/createBusyState";
@@ -165,7 +165,7 @@ export class RecipePage implements OnDestroy {
   cookingToolbarService = inject(CookingToolbarService);
   private translate = inject(TranslateService);
   private serverActionsService = inject(ServerActionsService);
-  private shareRecipientsService = inject(ShareRecipientsService);
+  private sharingService = inject(SharingService);
   private titleService = inject(Title);
   private events = inject(EventService);
   timerService = inject(TimerService);
@@ -319,7 +319,7 @@ export class RecipePage implements OnDestroy {
   }
 
   private async fetchSharedWithNames(errorHandlers?: ErrorHandlers) {
-    const recipients = await this.shareRecipientsService.getRecipients(
+    const recipients = await this.sharingService.getRecipients(
       { type: "RECIPE", id: this.recipeId },
       errorHandlers,
     );

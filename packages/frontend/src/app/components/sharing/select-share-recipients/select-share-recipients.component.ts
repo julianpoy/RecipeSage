@@ -25,11 +25,11 @@ import type { UserPublic } from "@recipesage/prisma";
 import { addIcons } from "ionicons";
 import { personAddOutline } from "ionicons/icons";
 
-import { AddFriendModalPage } from "../../pages/social/add-friend-modal/add-friend-modal.page";
-import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
-import { ServerActionsService } from "../../services/server-actions.service";
-import type { ShareRecipientOption } from "../../utils/ShareRecipientOption";
-import { LoadErrorComponent } from "../load-error/load-error.component";
+import { AddFriendModalPage } from "../../../pages/social/add-friend-modal/add-friend-modal.page";
+import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { ServerActionsService } from "../../../services/server-actions.service";
+import type { ShareRecipientOption } from "../../../utils/sharing/ShareRecipientOption";
+import { LoadErrorComponent } from "../../load-error/load-error.component";
 
 @Component({
   standalone: true,

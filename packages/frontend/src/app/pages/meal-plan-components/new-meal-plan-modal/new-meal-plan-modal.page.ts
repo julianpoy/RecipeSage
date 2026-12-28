@@ -2,12 +2,12 @@ import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { NavController, ModalController } from "@ionic/angular";
 
 import { RouteMap } from "../../../services/util.service";
-import { AcceptFriendRequestsService } from "../../../services/accept-friend-requests.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { ShareRecipientOption } from "../../../utils/ShareRecipientOption";
+import type { ShareRecipientOption } from "../../../utils/sharing/ShareRecipientOption";
 import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectShareRecipientsComponent } from "../../../components/select-share-recipients/select-share-recipients.component";
+import { SelectShareRecipientsComponent } from "../../../components/sharing/select-share-recipients/select-share-recipients.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { MealPlanMealOrderModalPage } from "../meal-plan-meal-order-modal/meal-plan-meal-order-modal.page";
 import {
@@ -60,7 +60,7 @@ export class NewMealPlanModalPage {
 
   private navCtrl = inject(NavController);
   private modalCtrl = inject(ModalController);
-  private acceptFriendRequestsService = inject(AcceptFriendRequestsService);
+  private sharingService = inject(SharingService);
   private serverActionsService = inject(ServerActionsService);
 
   mealPlanTitle = "";
@@ -87,9 +87,7 @@ export class NewMealPlanModalPage {
   async save() {
     const result = await this.saving.run(async () => {
       const areRequestsAccepted =
-        await this.acceptFriendRequestsService.acceptRequestsFrom(
-          this.selectedPeople,
-        );
+        await this.sharingService.acceptFriendRequests(this.selectedPeople);
       if (!areRequestsAccepted) return;
 
       return this.serverActionsService.mealPlans.createMealPlan({

@@ -1,4 +1,4 @@
-import { RouteMap } from "../services/util.service";
+import { RouteMap } from "../../services/util.service";
 import type { Collaboration } from "./Collaboration";
 
 export const getCollaborationPath = ({

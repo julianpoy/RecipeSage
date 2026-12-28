@@ -34,10 +34,10 @@ import { SEARCH_TERM_LENGTH_LIMIT } from "@recipesage/util/shared";
 import { addIcons } from "ionicons";
 import { closeOutline } from "ionicons/icons";
 
-import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
-import { ServerActionsService } from "../../services/server-actions.service";
-import { LoadErrorComponent } from "../load-error/load-error.component";
-import { NullStateComponent } from "../null-state/null-state.component";
+import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { ServerActionsService } from "../../../services/server-actions.service";
+import { LoadErrorComponent } from "../../load-error/load-error.component";
+import { NullStateComponent } from "../../null-state/null-state.component";
 
 const RECIPE_PAGE_SIZE = 50;
 

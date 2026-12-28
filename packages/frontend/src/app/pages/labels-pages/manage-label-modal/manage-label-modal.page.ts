@@ -16,13 +16,13 @@ import type { LabelSummary } from "@recipesage/prisma";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import { ShareRecipientsService } from "../../../services/share-recipients.service";
-import type { ShareRecipient } from "../../../utils/ShareRecipient";
+import { SharingService } from "../../../services/sharing/sharing.service";
+import type { ShareRecipient } from "../../../utils/sharing/ShareRecipient";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
-import { ShareRecipientsComponent } from "../../../components/share-recipients/share-recipients.component";
+import { ShareRecipientsComponent } from "../../../components/sharing/share-recipients/share-recipients.component";
 import {
   IonHeader,
   IonToolbar,
@@ -80,7 +80,7 @@ export class ManageLabelModalPage {
   alertCtrl = inject(AlertController);
   utilService = inject(UtilService);
   serverActionsService = inject(ServerActionsService);
-  private shareRecipientsService = inject(ShareRecipientsService);
+  private sharingService = inject(SharingService);
 
   @Input({
     required: true,
@@ -197,7 +197,7 @@ export class ManageLabelModalPage {
   }
 
   private getShareRecipients(labelId: string) {
-    return this.shareRecipientsService.getRecipients({
+    return this.sharingService.getRecipients({
       type: "LABEL",
       id: labelId,
     });
@@ -310,16 +310,13 @@ export class ManageLabelModalPage {
       .toPromise();
     const message = names
       ? await this.translate
-          .get(
-            "pages.manageLabelModal.deleteWithRecipes.messageOwnRecipesShared",
-            {
-              name: this.label.title,
-              names,
-            },
-          )
+          .get("pages.manageLabelModal.deleteWithRecipes.messageShared", {
+            name: this.label.title,
+            names,
+          })
           .toPromise()
       : await this.translate
-          .get("pages.manageLabelModal.deleteWithRecipes.messageOwnRecipes", {
+          .get("pages.manageLabelModal.deleteWithRecipes.message", {
             name: this.label.title,
           })
           .toPromise();

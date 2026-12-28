@@ -8,13 +8,13 @@ import type { UserPublic } from "@recipesage/prisma";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventName, EventService } from "../../../services/event.service";
-import { CollaborationsService } from "../../../services/collaborations.service";
-import { ShareWithFriendsService } from "../../../services/share-with-friends.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
+import { SharingModalsService } from "../../../services/sharing/sharing-modals.service";
 import { RouteMap } from "../../../services/util.service";
 import { AddFriendModalPage } from "../add-friend-modal/add-friend-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyStateById } from "../../../utils/createBusyStateById";
-import type { Collaboration } from "../../../utils/Collaboration";
+import type { Collaboration } from "../../../utils/sharing/Collaboration";
 import { getPersonPath } from "../../../utils/getPersonPath";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
@@ -99,8 +99,8 @@ export class PeoplePage {
   modalCtrl = inject(ModalController);
   serverActionsService = inject(ServerActionsService);
   websocketService = inject(WebsocketService);
-  private collaborationsService = inject(CollaborationsService);
-  private shareWithFriendsService = inject(ShareWithFriendsService);
+  private sharingService = inject(SharingService);
+  private sharingModalsService = inject(SharingModalsService);
   events = inject(EventService);
 
   showBack = false;
@@ -195,7 +195,7 @@ export class PeoplePage {
   };
 
   loadCollaborations = async () => {
-    const collaborations = await this.collaborationsService.getCollaborations({
+    const collaborations = await this.sharingService.getCollaborations({
       "*": () => {},
     });
     if (!collaborations) return;
@@ -274,7 +274,7 @@ export class PeoplePage {
   }
 
   async share() {
-    if (await this.shareWithFriendsService.open()) this.load();
+    if (await this.sharingModalsService.openShareWithFriends()) this.load();
   }
 
   async addFriend() {

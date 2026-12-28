@@ -37,15 +37,15 @@ import {
   pricetagOutline,
 } from "ionicons/icons";
 
-import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
-import { CollaborationsService } from "../../services/collaborations.service";
-import { ServerActionsService } from "../../services/server-actions.service";
-import { ShareOptionsService } from "../../services/share-options.service";
-import type { CollaborationReference } from "../../utils/CollaborationReference";
-import type { RecipeShareTarget } from "../../utils/RecipeShareTarget";
-import { createBusyState } from "../../utils/createBusyState";
-import { getRecipeShareTarget } from "../../utils/getRecipeShareTarget";
-import { getRecipeShareTargetInput } from "../../utils/getRecipeShareTargetInput";
+import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { SharingService } from "../../../services/sharing/sharing.service";
+import { ServerActionsService } from "../../../services/server-actions.service";
+import { SharingAlertsService } from "../../../services/sharing/sharing-alerts.service";
+import type { CollaborationReference } from "../../../utils/sharing/CollaborationReference";
+import type { RecipeShareTarget } from "../../../utils/sharing/RecipeShareTarget";
+import { createBusyState } from "../../../utils/createBusyState";
+import { getRecipeShareTarget } from "../../../utils/sharing/getRecipeShareTarget";
+import { getRecipeShareTargetInput } from "../../../utils/sharing/getRecipeShareTargetInput";
 
 type AccessLevel = RecipeShareSummary["accessLevel"] | "NONE";
 
@@ -77,9 +77,9 @@ type AccessLevel = RecipeShareSummary["accessLevel"] | "NONE";
 })
 export class ShareAccessModalComponent implements OnInit {
   private modalCtrl = inject(ModalController);
-  private collaborationsService = inject(CollaborationsService);
+  private sharingService = inject(SharingService);
   private serverActionsService = inject(ServerActionsService);
-  private shareOptionsService = inject(ShareOptionsService);
+  private sharingAlertsService = inject(SharingAlertsService);
 
   @Input({ required: true }) user!: UserPublic;
   @Input() initialRecipeShares: RecipeShareSummary[] = [];
@@ -161,7 +161,7 @@ export class ShareAccessModalComponent implements OnInit {
   private async saveChanges(): Promise<boolean> {
     const { collaboration, changedRecipeShares } = this;
     if (collaboration && this.isCollaborationEnding) {
-      const updated = await this.collaborationsService.updateCollaborators(
+      const updated = await this.sharingService.updateCollaborators(
         collaboration,
         { removeUserIds: [this.user.id] },
       );
@@ -217,7 +217,7 @@ export class ShareAccessModalComponent implements OnInit {
   private async confirmEnding(recipeShares: RecipeShareSummary[]) {
     if (!recipeShares.length) return true;
 
-    return this.shareOptionsService.confirmStopSharing(
+    return this.sharingAlertsService.confirmStopSharing(
       this.user,
       recipeShares.map(getRecipeShareTarget),
       this.getBroaderTargets(recipeShares).length
@@ -230,7 +230,7 @@ export class ShareAccessModalComponent implements OnInit {
     const broaderTargets = this.getBroaderTargets(recipeShares);
     if (!broaderTargets.length) return true;
 
-    return this.shareOptionsService.confirmBroaderChange(
+    return this.sharingAlertsService.confirmBroaderChange(
       this.user,
       broaderTargets,
       this.viewedTitle,
@@ -247,7 +247,9 @@ export class ShareAccessModalComponent implements OnInit {
 
   private async canClose() {
     if (this.saving.busy()) return false;
-    return !this.hasChanges || this.shareOptionsService.confirmDiscardChanges();
+    return (
+      !this.hasChanges || this.sharingAlertsService.confirmDiscardChanges()
+    );
   }
 
   private dismiss(data?: { shouldOpenPerson: boolean }) {

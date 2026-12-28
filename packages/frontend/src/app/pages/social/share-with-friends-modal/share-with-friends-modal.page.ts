@@ -45,25 +45,21 @@ import {
 import {
   SelectRecipesAndLabelsModalComponent,
   type RecipesAndLabelsSelection,
-} from "../../../components/select-recipes-and-labels-modal/select-recipes-and-labels-modal.component";
-import { SelectCollaborationsModalComponent } from "../../../components/select-collaborations-modal/select-collaborations-modal.component";
-import { SelectShareRecipientsComponent } from "../../../components/select-share-recipients/select-share-recipients.component";
+} from "../../../components/sharing/select-recipes-and-labels-modal/select-recipes-and-labels-modal.component";
+import { SelectCollaborationsModalComponent } from "../../../components/sharing/select-collaborations-modal/select-collaborations-modal.component";
+import { SelectShareRecipientsComponent } from "../../../components/sharing/select-share-recipients/select-share-recipients.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { AcceptFriendRequestsService } from "../../../services/accept-friend-requests.service";
-import { CollaborationsService } from "../../../services/collaborations.service";
 import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import { ShareRecipientsService } from "../../../services/share-recipients.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
 import { UtilService } from "../../../services/util.service";
-import type { CollaborationReference } from "../../../utils/CollaborationReference";
-import type { RecipeShareTarget } from "../../../utils/RecipeShareTarget";
-import type { ShareItem } from "../../../utils/ShareItem";
-import type { ShareRecipientOption } from "../../../utils/ShareRecipientOption";
-import type { ShareTarget } from "../../../utils/ShareTarget";
+import type { CollaborationReference } from "../../../utils/sharing/CollaborationReference";
+import type { RecipeShareTarget } from "../../../utils/sharing/RecipeShareTarget";
+import type { ShareItem } from "../../../utils/sharing/ShareItem";
+import type { ShareRecipientOption } from "../../../utils/sharing/ShareRecipientOption";
+import type { ShareTarget } from "../../../utils/sharing/ShareTarget";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
-import { getRecipeShareTarget } from "../../../utils/getRecipeShareTarget";
-import { getRecipeShareTargetInput } from "../../../utils/getRecipeShareTargetInput";
 
 @Component({
   standalone: true,
@@ -99,9 +95,7 @@ export class ShareWithFriendsModalPage implements OnInit {
   private translate = inject(TranslateService);
   private utilService = inject(UtilService);
   private serverActionsService = inject(ServerActionsService);
-  private collaborationsService = inject(CollaborationsService);
-  private shareRecipientsService = inject(ShareRecipientsService);
-  private acceptFriendRequestsService = inject(AcceptFriendRequestsService);
+  private sharingService = inject(SharingService);
 
   @Input() initialRecipientUserIds: string[] = [];
   @Input() initialTargets: ShareTarget[] = [];
@@ -184,7 +178,7 @@ export class ShareWithFriendsModalPage implements OnInit {
     const target = this.onlyInitialTarget;
     if (!target) return;
 
-    const recipients = await this.shareRecipientsService.getRecipients(
+    const recipients = await this.sharingService.getRecipients(
       target,
       this.ignoreErrors,
     );
@@ -336,7 +330,7 @@ export class ShareWithFriendsModalPage implements OnInit {
     selectedPeople: ShareRecipientOption[],
   ): Promise<boolean> {
     const areRequestsAccepted =
-      await this.acceptFriendRequestsService.acceptRequestsFrom(selectedPeople);
+      await this.sharingService.acceptFriendRequests(selectedPeople);
     if (!areRequestsAccepted) return false;
 
     const recipientUserIds = selectedPeople.map((person) => person.user.id);
@@ -347,17 +341,20 @@ export class ShareWithFriendsModalPage implements OnInit {
 
     if (
       recipeTargets.length &&
-      !(await this.saveRecipeShares(recipientUserIds, recipeTargets))
+      !(await this.sharingService.shareRecipes({
+        recipientUserIds,
+        targets: recipeTargets,
+        accessLevel: this.accessLevel,
+      }))
     ) {
       return false;
     }
 
     const failedItems: ShareItem[] = [];
     for (const item of collaborationItems) {
-      const updated = await this.collaborationsService.updateCollaborators(
-        item,
-        { addUserIds: recipientUserIds },
-      );
+      const updated = await this.sharingService.updateCollaborators(item, {
+        addUserIds: recipientUserIds,
+      });
       if (!updated) failedItems.push(item);
     }
     if (!failedItems.length) return true;
@@ -369,40 +366,6 @@ export class ShareWithFriendsModalPage implements OnInit {
     this.isSharingAllRecipes = false;
     this.items = failedItems;
     return false;
-  }
-
-  private async saveRecipeShares(
-    recipientUserIds: string[],
-    targets: RecipeShareTarget[],
-  ): Promise<boolean> {
-    const { recipeShares } = this.serverActionsService;
-    const response = await recipeShares.getRecipeShares({});
-    if (!response) return false;
-
-    const isAlreadyEditor = (userId: string, target: RecipeShareTarget) =>
-      response.sharedByMe.some((recipeShare) => {
-        const existingTarget = getRecipeShareTarget(recipeShare);
-        return (
-          recipeShare.recipientUser.id === userId &&
-          recipeShare.accessLevel === "EDITOR" &&
-          existingTarget.type === target.type &&
-          (existingTarget.type === "ALL_RECIPES" ||
-            target.type === "ALL_RECIPES" ||
-            existingTarget.id === target.id)
-        );
-      });
-    const shares = recipientUserIds.flatMap((recipientUserId) =>
-      targets
-        .filter((target) => !isAlreadyEditor(recipientUserId, target))
-        .map((target) => ({
-          recipientUserId,
-          target: getRecipeShareTargetInput(target),
-          accessLevel: this.accessLevel,
-        })),
-    );
-    if (!shares.length) return true;
-
-    return !!(await recipeShares.upsertRecipeShares({ shares }));
   }
 
   private async getSharedMessage(

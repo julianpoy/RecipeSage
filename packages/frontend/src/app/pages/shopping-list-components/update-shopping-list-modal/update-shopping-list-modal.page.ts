@@ -26,11 +26,11 @@ import { cartOutline, closeOutline, createOutline } from "ionicons/icons";
 
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
-import { ShareRecipientsComponent } from "../../../components/share-recipients/share-recipients.component";
+import { ShareRecipientsComponent } from "../../../components/sharing/share-recipients/share-recipients.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { UtilService } from "../../../services/util.service";
-import type { ShareItem } from "../../../utils/ShareItem";
+import type { ShareItem } from "../../../utils/sharing/ShareItem";
 import { createBusyState } from "../../../utils/createBusyState";
 
 @Component({

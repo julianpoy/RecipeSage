@@ -175,7 +175,7 @@
         <ion-item lines="full">
           <ion-icon name="globe-outline" slot="start"></ion-icon>
           <ion-label class="ion-text-wrap">
-            {{ "pages.myProfile.publicItems" | translate }}
+            {{ "pages.myProfile.pinned" | translate }}
           </ion-label>
           <ion-button slot="end" (click)="startNewProfileItem()">
             {{ "pages.myProfile.add" | translate }}
@@ -290,7 +290,7 @@
             ></ion-icon>
             <ion-label virtualSlot="body">
               <p>
-                {{ "pages.myProfile.publicItems.empty" | translate }}<br />
+                {{ "pages.myProfile.nullState.1" | translate }}<br />
                 {{ "pages.myProfile.publicItems.friendsHint" | translate }}
               </p>
             </ion-label>

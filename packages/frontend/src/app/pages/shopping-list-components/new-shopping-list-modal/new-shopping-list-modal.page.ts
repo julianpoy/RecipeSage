@@ -13,11 +13,11 @@ import {
 import { MessagingService } from "../../../services/messaging.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectShareRecipientsComponent } from "../../../components/select-share-recipients/select-share-recipients.component";
+import { SelectShareRecipientsComponent } from "../../../components/sharing/select-share-recipients/select-share-recipients.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
-import { AcceptFriendRequestsService } from "../../../services/accept-friend-requests.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { ShareRecipientOption } from "../../../utils/ShareRecipientOption";
+import type { ShareRecipientOption } from "../../../utils/sharing/ShareRecipientOption";
 import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
@@ -64,7 +64,7 @@ export class NewShoppingListModalPage {
   modalCtrl = inject(ModalController);
   navCtrl = inject(NavController);
   utilService = inject(UtilService);
-  private acceptFriendRequestsService = inject(AcceptFriendRequestsService);
+  private sharingService = inject(SharingService);
   serverActionsService = inject(ServerActionsService);
   messagingService = inject(MessagingService);
   toastCtrl = inject(ToastController);
@@ -79,9 +79,7 @@ export class NewShoppingListModalPage {
   async save() {
     const response = await this.saving.run(async () => {
       const areRequestsAccepted =
-        await this.acceptFriendRequestsService.acceptRequestsFrom(
-          this.selectedPeople,
-        );
+        await this.sharingService.acceptFriendRequests(this.selectedPeople);
       if (!areRequestsAccepted) return;
 
       return this.serverActionsService.shoppingLists.createShoppingList({
