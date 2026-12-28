@@ -1,6 +1,6 @@
 import { Prisma, ProfileItem } from "@recipesage/prisma";
 import { prisma } from "@recipesage/prisma";
-import { getFriendshipIds } from "../friendships/getFriendshipIds";
+import { getFriendshipUserIds } from "../friendships/getFriendshipUserIds";
 import { getRecipeVisibilityFromShares } from "../recipeShares/getRecipeVisibilityFromShares";
 
 export interface RecipeVisibility {
@@ -38,7 +38,7 @@ export const resolveRecipeVisibility = async (args: {
     ? (args.friendIds ?? new Set())
     : new Set();
   if (contextUserId && !args.friendIds) {
-    const friendships = await getFriendshipIds(contextUserId, tx);
+    const friendships = await getFriendshipUserIds(contextUserId, tx);
     friendIds = new Set(friendships.friends);
   }
 

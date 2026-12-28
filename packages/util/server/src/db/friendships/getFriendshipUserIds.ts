@@ -2,9 +2,9 @@ import { prisma, PrismaTransactionClient } from "@recipesage/prisma";
 
 /**
  * Use to get list of user IDs in each of the 3 possible states of friendship given a userId.
- * Note: Use getFriendshipUsers if user profiles are needed at the cost of performance.
+ * Note: Use getFriendshipUserProfiles if user profiles are needed at the cost of performance.
  */
-export const getFriendshipIds = async (
+export const getFriendshipUserIds = async (
   userId: string,
   tx: PrismaTransactionClient = prisma,
 ): Promise<{

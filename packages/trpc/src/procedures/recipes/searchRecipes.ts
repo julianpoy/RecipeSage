@@ -1,6 +1,6 @@
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
-import { getFriendshipIds } from "@recipesage/util/server/db";
+import { getFriendshipUserIds } from "@recipesage/util/server/db";
 import {
   sortRecipeImages,
   convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
@@ -57,7 +57,7 @@ export const searchRecipes = publicProcedure
 
     let friendIds: Set<string> | undefined;
     if (ctx.session?.userId && input.includeAllFriends) {
-      const friendships = await getFriendshipIds(ctx.session.userId);
+      const friendships = await getFriendshipUserIds(ctx.session.userId);
       friendIds = new Set(friendships.friends);
       userIds.push(...friendships.friends);
     }

@@ -7,7 +7,7 @@ import {
 } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
-import { getFriendshipIds } from "@recipesage/util/server/db";
+import { getFriendshipUserIds } from "@recipesage/util/server/db";
 
 export const getRecipeShares = authenticatedProcedure
   .meta({
@@ -52,7 +52,7 @@ export const getRecipeShares = authenticatedProcedure
     }),
   )
   .query(async ({ ctx, input }) => {
-    const { friends } = await getFriendshipIds(ctx.session.userId);
+    const { friends } = await getFriendshipUserIds(ctx.session.userId);
 
     const whereByDirection = {
       sharedByMe: {

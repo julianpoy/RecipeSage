@@ -1,6 +1,6 @@
 import { authenticatedProcedure } from "../../trpc";
 import {
-  getFriendshipIds,
+  getFriendshipUserIds,
   getRecipeConstraintsWhere,
 } from "@recipesage/util/server/db";
 import { prisma } from "@recipesage/prisma";
@@ -20,7 +20,7 @@ export const getSyncRecipesManifestV1 = authenticatedProcedure
   .output(z.array(z.tuple([z.string(), z.number()])))
   .query(async ({ ctx }): Promise<[string, number][]> => {
     const userIds = [ctx.session.userId];
-    const friendships = await getFriendshipIds(ctx.session.userId);
+    const friendships = await getFriendshipUserIds(ctx.session.userId);
     userIds.push(...friendships.friends);
 
     const where = await getRecipeConstraintsWhere({

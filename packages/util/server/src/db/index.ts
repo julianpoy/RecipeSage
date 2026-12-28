@@ -4,7 +4,7 @@ export * from "./discover/discoverPubliclyVisibleWhere";
 export * from "./discover/discoverRecipeVisibilitySelect";
 export * from "./discover/getDiscoverDistinctSaverCounts";
 
-export * from "./friendships/getFriendshipIds";
+export * from "./friendships/getFriendshipUserIds";
 export * from "./friendships/getFriendshipUserProfiles";
 export * from "./friendships/getIsBlockBetweenUsers";
 

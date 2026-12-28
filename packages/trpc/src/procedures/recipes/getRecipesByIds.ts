@@ -1,7 +1,7 @@
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import {
-  getFriendshipIds,
+  getFriendshipUserIds,
   getRecipeConstraintsWhere,
 } from "@recipesage/util/server/db";
 import { convertPrismaRecipeSummariesToRecipeSummaries } from "@recipesage/util/server/general";
@@ -25,7 +25,7 @@ export const getRecipesByIds = authenticatedProcedure
   .output(z.array(recipeSummarySchema))
   .query(async ({ ctx, input }) => {
     const userIds = [ctx.session.userId];
-    const friendships = await getFriendshipIds(ctx.session.userId);
+    const friendships = await getFriendshipUserIds(ctx.session.userId);
     userIds.push(...friendships.friends);
 
     const where = await getRecipeConstraintsWhere({

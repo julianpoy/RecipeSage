@@ -1,7 +1,7 @@
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import {
-  getFriendshipIds,
+  getFriendshipUserIds,
   findRecipesByIngredients,
 } from "@recipesage/util/server/db";
 import {
@@ -68,7 +68,7 @@ export const searchRecipesByIngredients = publicProcedure
 
     let friendIds: Set<string> | undefined;
     if (ctx.session?.userId && input.includeAllFriends) {
-      const friendships = await getFriendshipIds(ctx.session.userId);
+      const friendships = await getFriendshipUserIds(ctx.session.userId);
       friendIds = new Set(friendships.friends);
       userIds.push(...friendships.friends);
     }

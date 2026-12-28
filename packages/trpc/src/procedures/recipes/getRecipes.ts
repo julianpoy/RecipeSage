@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   getRecipeConstraintsWhere,
   getRecipeIdsByLastMadeAt,
-  getFriendshipIds,
+  getFriendshipUserIds,
   type RecipeConstraints,
 } from "@recipesage/util/server/db";
 import { convertPrismaRecipeSummaryLitesToRecipeSummaryLites } from "@recipesage/util/server/general";
@@ -68,7 +68,7 @@ export const getRecipes = publicProcedure
 
     let friendIds: Set<string> | undefined;
     if (ctx.session?.userId) {
-      const friendships = await getFriendshipIds(ctx.session.userId);
+      const friendships = await getFriendshipUserIds(ctx.session.userId);
       friendIds = new Set(friendships.friends);
       if (input.includeAllFriends) {
         userIds.push(...friendships.friends);

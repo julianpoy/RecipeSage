@@ -10,7 +10,7 @@ import {
 import { Capabilities } from "@recipesage/util/shared";
 import {
   getRecipeAccessLevelsById,
-  getFriendshipIds,
+  getFriendshipUserIds,
   markRecipesForResync,
   getRecipeWithImageIds,
   lockRecipe,
@@ -274,8 +274,11 @@ export const updateRecipe = authenticatedProcedure
         );
 
         if (linkedRecipeIdsToAdd.length > 0) {
-          const friendshipIds = await getFriendshipIds(ctx.session.userId, tx);
-          const allowedUserIds = [ctx.session.userId, ...friendshipIds.friends];
+          const { friends } = await getFriendshipUserIds(
+            ctx.session.userId,
+            tx,
+          );
+          const allowedUserIds = [ctx.session.userId, ...friends];
 
           const linkedRecipes = await tx.recipe.findMany({
             where: {

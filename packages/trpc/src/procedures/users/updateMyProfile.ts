@@ -9,7 +9,7 @@ import { isHandleValid, Capabilities } from "@recipesage/util/shared";
 import { userHasCapability } from "@recipesage/util/server/capabilities";
 import { TRPCError } from "@trpc/server";
 import {
-  getFriendshipIds,
+  getFriendshipUserIds,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
 import {
@@ -295,7 +295,7 @@ export const updateMyProfile = authenticatedProcedure
           },
         });
 
-        const { friends, outgoingRequests } = await getFriendshipIds(
+        const { friends, outgoingRequests } = await getFriendshipUserIds(
           userId,
           tx,
         );

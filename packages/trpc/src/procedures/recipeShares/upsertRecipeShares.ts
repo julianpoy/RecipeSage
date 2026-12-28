@@ -7,7 +7,7 @@ import {
 import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { getFriendshipIds } from "@recipesage/util/server/db";
+import { getFriendshipUserIds } from "@recipesage/util/server/db";
 import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 import { UPSERT_RECIPE_SHARES_PAGINATION_LIMIT } from "@recipesage/util/shared";
 
@@ -81,7 +81,7 @@ export const upsertRecipeShares = authenticatedProcedure
 
     await prisma.$transaction(
       async (tx) => {
-        const { friends, outgoingRequests } = await getFriendshipIds(
+        const { friends, outgoingRequests } = await getFriendshipUserIds(
           ownerUserId,
           tx,
         );

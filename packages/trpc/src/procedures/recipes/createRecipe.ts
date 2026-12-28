@@ -9,7 +9,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
   getRecipeAccessLevelsById,
-  getFriendshipIds,
+  getFriendshipUserIds,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
 
@@ -92,8 +92,8 @@ export const createRecipe = authenticatedProcedure
     }
 
     if (input.linkedRecipeIds && input.linkedRecipeIds.length > 0) {
-      const friendshipIds = await getFriendshipIds(ctx.session.userId);
-      const allowedUserIds = [ctx.session.userId, ...friendshipIds.friends];
+      const { friends } = await getFriendshipUserIds(ctx.session.userId);
+      const allowedUserIds = [ctx.session.userId, ...friends];
 
       const linkedRecipes = await prisma.recipe.findMany({
         where: {

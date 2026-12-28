@@ -4,11 +4,11 @@ import {
   UserPublic,
   userPublic,
 } from "@recipesage/prisma";
-import { getFriendshipIds } from "./getFriendshipIds";
+import { getFriendshipUserIds } from "./getFriendshipUserIds";
 
 /**
  * Use to get list of users in each of the 3 possible states of friendship given a userId.
- * Note: Use getFriendshipIds for better performance if user profiles themselves are not needed.
+ * Note: Use getFriendshipUserIds for better performance if user profiles themselves are not needed.
  */
 export const getFriendshipUserProfiles = async (
   userId: string,
@@ -18,15 +18,15 @@ export const getFriendshipUserProfiles = async (
   incomingRequests: UserPublic[];
   friends: UserPublic[];
 }> => {
-  const friendshipIds = await getFriendshipIds(userId, tx);
+  const friendshipUserIds = await getFriendshipUserIds(userId, tx);
 
   const knownUserPublicProfiles = await tx.user.findMany({
     where: {
       id: {
         in: [
-          friendshipIds.friends,
-          friendshipIds.incomingRequests,
-          friendshipIds.outgoingRequests,
+          friendshipUserIds.friends,
+          friendshipUserIds.incomingRequests,
+          friendshipUserIds.outgoingRequests,
         ].flat(),
       },
     },
@@ -43,9 +43,9 @@ export const getFriendshipUserProfiles = async (
   };
 
   const friendshipUsersPublic = {
-    friends: friendshipIds.friends.map(mapIdToProfile),
-    incomingRequests: friendshipIds.incomingRequests.map(mapIdToProfile),
-    outgoingRequests: friendshipIds.outgoingRequests.map(mapIdToProfile),
+    friends: friendshipUserIds.friends.map(mapIdToProfile),
+    incomingRequests: friendshipUserIds.incomingRequests.map(mapIdToProfile),
+    outgoingRequests: friendshipUserIds.outgoingRequests.map(mapIdToProfile),
   };
 
   return friendshipUsersPublic;
