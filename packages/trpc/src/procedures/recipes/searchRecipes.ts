@@ -21,8 +21,7 @@ export const searchRecipes = publicProcedure
       method: "POST",
       path: "/recipes/searchRecipes",
       tags: ["recipes"],
-      summary:
-        "Full-text search over recipes. Labels are the caller's own labels, or the labels of userIds if it is provided.",
+      summary: "Full-text search over recipes",
       protect: false,
     },
   })
@@ -56,7 +55,6 @@ export const searchRecipes = publicProcedure
         code: "BAD_REQUEST",
       });
 
-    const labelUserIds = [...userIds];
     let friendIds: Set<string> | undefined;
     if (ctx.session?.userId && input.includeAllFriends) {
       const friendships = await getFriendshipIds(ctx.session.userId);
@@ -68,11 +66,13 @@ export const searchRecipes = publicProcedure
       constraints: {
         sessionUserId: ctx.session?.userId,
         userIds,
-        labelUserIds,
         friendIds,
         folder: input.folder,
-        labels: input.labels,
-        labelIntersection: input.labelIntersection,
+        labelFilter: input.labels && {
+          titles: input.labels,
+          mustMatchAll: input.labelIntersection,
+          labelOwner: input.userIds ? "recipeOwner" : "sessionUser",
+        },
         ratings: input.ratings,
         nutritionFilter: input.nutritionFilter,
       },

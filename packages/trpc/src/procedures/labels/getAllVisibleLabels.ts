@@ -1,21 +1,30 @@
-import { LabelSummary, labelSummarySchema } from "@recipesage/prisma";
+import { labelSummarySchema, prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
-import { getVisibleLabels } from "@recipesage/util/server/db";
+import { getLabelSummaryWithVisibleRecipeCount } from "@recipesage/util/server/db";
 import { z } from "zod";
 
-// TODO(old-apps): Remove when v4.1.x apps are no longer in use, newer apps use getLabels
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use
 export const getAllVisibleLabels = authenticatedProcedure
   .meta({
     openapi: {
       method: "GET",
       path: "/labels/getAllVisibleLabels",
       tags: ["labels"],
-      summary:
-        "Get all of the caller's labels. Older apps use this, use getLabels instead.",
+      summary: "Get all of the caller's labels (deprecated)",
+      description: "Use getLabels instead.",
+      deprecated: true,
       protect: true,
     },
   })
   .output(z.array(labelSummarySchema))
-  .query(({ ctx }): Promise<LabelSummary[]> =>
-    getVisibleLabels(ctx.session.userId, [ctx.session.userId]),
+  .query(async ({ ctx }) =>
+    prisma.label.findMany({
+      where: {
+        userId: ctx.session.userId,
+      },
+      ...(await getLabelSummaryWithVisibleRecipeCount(ctx.session.userId)),
+      orderBy: {
+        title: "asc",
+      },
+    }),
   );

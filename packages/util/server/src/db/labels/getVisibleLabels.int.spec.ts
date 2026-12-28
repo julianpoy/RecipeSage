@@ -179,6 +179,46 @@ describe("getVisibleLabels", () => {
       expect(ids.has(lonely.id)).toBe(false);
     });
 
+    it("counts only the recipes that the context user can see", async () => {
+      await prisma.friendship.createMany({
+        data: friendshipFactory(owner.id, friendA.id),
+      });
+      const sharedLabel = await prisma.label.create({
+        data: { ...labelFactory(friendA.id), title: "a-shared" },
+      });
+      const otherLabel = await prisma.label.create({
+        data: { ...labelFactory(friendA.id), title: "b-other" },
+      });
+      const labelIdsOfRecipes = [
+        [sharedLabel.id, otherLabel.id],
+        [otherLabel.id],
+      ];
+      for (const labelIds of labelIdsOfRecipes) {
+        await prisma.recipe.create({
+          data: {
+            ...recipeFactory(friendA.id),
+            recipeLabels: { create: labelIds.map((labelId) => ({ labelId })) },
+          },
+        });
+      }
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friendA.id,
+          recipientUserId: owner.id,
+          labelId: sharedLabel.id,
+        }),
+      });
+
+      const labels = await getVisibleLabels(owner.id, [owner.id, friendA.id]);
+
+      expect(
+        labels.map((label) => [label.title, label._count.recipeLabels]),
+      ).toEqual([
+        ["a-shared", 1],
+        ["b-other", 1],
+      ]);
+    });
+
     it("does not duplicate a label that matches multiple OR clauses", async () => {
       await prisma.friendship.createMany({
         data: friendshipFactory(owner.id, friendA.id),

@@ -239,13 +239,15 @@ describe("getRecipeConstraintsWhere", () => {
         recipeLabels: { create: [{ labelId: labelZ.id }] },
       });
 
-      const result = await run({ labels: ["x", "y"] });
+      const result = await run({
+        labelFilter: { titles: ["x", "y"], labelOwner: "sessionUser" },
+      });
       const ids = new Set(result.recipes.map((r) => r.id));
       expect(ids).toEqual(new Set([rx.id, ry.id]));
       expect(ids.has(rz.id)).toBe(false);
     });
 
-    it("returns only recipes carrying ALL given labels when labelIntersection is true", async () => {
+    it("returns only recipes carrying ALL given labels when mustMatchAll is true", async () => {
       const labelX = await prisma.label.create({
         data: { ...labelFactory(owner.id), title: "x" },
       });
@@ -262,8 +264,11 @@ describe("getRecipeConstraintsWhere", () => {
       });
 
       const result = await run({
-        labels: ["x", "y"],
-        labelIntersection: true,
+        labelFilter: {
+          titles: ["x", "y"],
+          mustMatchAll: true,
+          labelOwner: "sessionUser",
+        },
       });
       const ids = result.recipes.map((r) => r.id);
       expect(ids).toEqual([both.id]);
@@ -279,7 +284,9 @@ describe("getRecipeConstraintsWhere", () => {
       });
       const unlabeled = await createRecipe("unlabeled");
 
-      const result = await run({ labels: ["unlabeled"] });
+      const result = await run({
+        labelFilter: { titles: ["unlabeled"], labelOwner: "sessionUser" },
+      });
       const ids = result.recipes.map((r) => r.id);
       expect(ids).toEqual([unlabeled.id]);
       expect(ids).not.toContain(labeled.id);
@@ -298,6 +305,20 @@ describe("getRecipeConstraintsWhere", () => {
       expect(ids).toEqual(new Set([r3.id, r5.id]));
       expect(ids.has(r1.id)).toBe(false);
       expect(ids.has(unrated.id)).toBe(false);
+    });
+
+    it("treats a recipe that only has a last made date as unrated", async () => {
+      const { id } = await createRecipe("only-made", {
+        recipePersonalDetails: {
+          create: { userId: owner.id, lastMadeAt: new Date() },
+        },
+      });
+
+      for (const ratings of [[null], [null, 4]]) {
+        const { recipes } = await run({ ratings });
+        expect(recipes.map((recipe) => recipe.id)).toEqual([id]);
+      }
+      expect((await run({ ratings: [4] })).recipes).toEqual([]);
     });
 
     it("includes unrated recipes when null is in the ratings array", async () => {
@@ -452,7 +473,7 @@ describe("getRecipeConstraintsWhere", () => {
       });
 
       const result = await run({
-        labels: ["vegetarian"],
+        labelFilter: { titles: ["vegetarian"], labelOwner: "sessionUser" },
         ratings: [4, 5],
         nutritionFilter: { calories: { max: 500 } },
       });
@@ -607,8 +628,67 @@ describe("getRecipeConstraintsWhere", () => {
       });
       await createRecipe("bare");
 
-      const result = await run({ labels: ["unlabeled", "keep"] });
+      const result = await run({
+        labelFilter: {
+          titles: ["unlabeled", "keep"],
+          labelOwner: "sessionUser",
+        },
+      });
       expect(result.recipes).toEqual([]);
+    });
+
+    it("filters a friend's recipes by the labels of the chosen owner", async () => {
+      const friend = await prisma.user.create({ data: userFactory() });
+      cleanupIds.push(friend.id);
+      await prisma.friendship.createMany({
+        data: friendshipFactory(owner.id, friend.id),
+      });
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: friend.id,
+          recipientUserId: owner.id,
+        }),
+      });
+      const [labelOfOwner, labelOfFriend] = await Promise.all(
+        [owner.id, friend.id].map((userId) =>
+          prisma.label.create({
+            data: { ...labelFactory(userId), title: "dinner" },
+          }),
+        ),
+      );
+      const [labeledByOwner, labeledByFriend] = await Promise.all(
+        [labelOfOwner, labelOfFriend].map((label) =>
+          prisma.recipe.create({
+            data: {
+              ...recipeFactory(friend.id),
+              recipeLabels: { create: { labelId: label.id } },
+            },
+          }),
+        ),
+      );
+      const getIds = async (
+        titles: string[],
+        labelOwner: "sessionUser" | "recipeOwner",
+      ) => {
+        const { recipes } = await run({
+          userIds: [friend.id],
+          labelFilter: { titles, labelOwner },
+        });
+        return recipes.map((recipe) => recipe.id);
+      };
+
+      expect(await getIds(["dinner"], "sessionUser")).toEqual([
+        labeledByOwner.id,
+      ]);
+      expect(await getIds(["dinner"], "recipeOwner")).toEqual([
+        labeledByFriend.id,
+      ]);
+      expect(await getIds(["unlabeled"], "sessionUser")).toEqual([
+        labeledByFriend.id,
+      ]);
+      expect(await getIds(["unlabeled"], "recipeOwner")).toEqual([
+        labeledByOwner.id,
+      ]);
     });
 
     it("ignores a label of the same title owned by another user", async () => {
@@ -621,7 +701,9 @@ describe("getRecipeConstraintsWhere", () => {
         recipeLabels: { create: [{ labelId: otherLabel.id }] },
       });
 
-      const result = await run({ labels: ["shared-title"] });
+      const result = await run({
+        labelFilter: { titles: ["shared-title"], labelOwner: "sessionUser" },
+      });
       expect(result.recipes).toEqual([]);
     });
 
@@ -686,13 +768,13 @@ describe("getRecipeConstraintsWhere", () => {
 
       const result = await run({
         userIds: [owner.id, friend.id],
-        labels: ["shared"],
+        labelFilter: { titles: ["shared"], labelOwner: "recipeOwner" },
         ratings: [5],
       });
       expect(result.recipes.map((r) => r.id)).toEqual([shared.id]);
     });
 
-    it("ignores another user's label title under labelIntersection", async () => {
+    it("ignores another user's label title under mustMatchAll", async () => {
       const other = await prisma.user.create({ data: userFactory() });
       cleanupIds.push(other.id);
       const mine = await prisma.label.create({
@@ -708,8 +790,11 @@ describe("getRecipeConstraintsWhere", () => {
       });
 
       const result = await run({
-        labels: ["mine", "theirs"],
-        labelIntersection: true,
+        labelFilter: {
+          titles: ["mine", "theirs"],
+          mustMatchAll: true,
+          labelOwner: "sessionUser",
+        },
       });
       expect(result.recipes).toEqual([]);
     });
@@ -724,7 +809,9 @@ describe("getRecipeConstraintsWhere", () => {
         recipeLabels: { create: [{ labelId: theirLabel.id }] },
       });
 
-      const result = await run({ labels: ["unlabeled"] });
+      const result = await run({
+        labelFilter: { titles: ["unlabeled"], labelOwner: "sessionUser" },
+      });
       expect(result.recipes.map((r) => r.id)).toEqual([onlyForeignLabel.id]);
     });
 

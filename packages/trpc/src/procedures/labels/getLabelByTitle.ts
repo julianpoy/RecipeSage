@@ -1,7 +1,7 @@
-import { labelSummary, labelSummarySchema, prisma } from "@recipesage/prisma";
+import { labelSummarySchema, prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
-import { getLabelsWithAccessibleRecipeCounts } from "@recipesage/util/server/db";
+import { getLabelSummaryWithVisibleRecipeCount } from "@recipesage/util/server/db";
 import { TRPCError } from "@trpc/server";
 
 export const getLabelByTitle = authenticatedProcedure
@@ -28,7 +28,7 @@ export const getLabelByTitle = authenticatedProcedure
           title: input.title,
         },
       },
-      ...labelSummary,
+      ...(await getLabelSummaryWithVisibleRecipeCount(ctx.session.userId)),
     });
 
     if (!label) {
@@ -38,9 +38,5 @@ export const getLabelByTitle = authenticatedProcedure
       });
     }
 
-    const [labelOfCaller] = await getLabelsWithAccessibleRecipeCounts(
-      [label],
-      ctx.session.userId,
-    );
-    return labelOfCaller;
+    return label;
   });

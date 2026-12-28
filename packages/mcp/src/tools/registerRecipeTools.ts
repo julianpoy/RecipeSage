@@ -125,9 +125,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
           labels: z
             .array(z.string())
             .optional()
-            .describe(
-              "Only include recipes that have one of the user's own labels with these titles",
-            ),
+            .describe("Only include recipes with these label titles"),
         }),
         annotations: {
           readOnlyHint: true,
@@ -164,9 +162,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
           labels: z
             .array(z.string())
             .optional()
-            .describe(
-              "Only include recipes that have one of the user's own labels with these titles",
-            ),
+            .describe("Only include recipes with these label titles"),
           labelIntersection: z
             .boolean()
             .optional()

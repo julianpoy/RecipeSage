@@ -16,8 +16,7 @@ export const getRecipeConstraintsWhere = async (
     sessionUserId,
     folder,
     recipeIds,
-    labels: _labels,
-    labelIntersection,
+    labelFilter,
     ratings,
     nutritionFilter,
   } = constraints;
@@ -26,9 +25,15 @@ export const getRecipeConstraintsWhere = async (
     folder === "inbox"
       ? constraints.userIds.filter((userId) => userId === sessionUserId)
       : constraints.userIds;
-  const labels = _labels?.filter((label) => label !== "unlabeled");
-  const mustBeUnlabeled = !!_labels?.includes("unlabeled");
-  const labelUserIds = constraints.labelUserIds ?? userIds;
+  const labelTitles =
+    labelFilter?.titles.filter((title) => title !== "unlabeled") ?? [];
+  const mustBeUnlabeled = !!labelFilter?.titles.includes("unlabeled");
+  const labelOwnerUserIds =
+    labelFilter?.labelOwner === "recipeOwner"
+      ? userIds
+      : sessionUserId
+        ? [sessionUserId]
+        : [];
 
   const visibility = await resolveRecipeVisibility({
     tx,
@@ -130,7 +135,7 @@ export const getRecipeConstraintsWhere = async (
         none: {
           label: {
             userId: {
-              in: labelUserIds, // We do this rather than none:{} due to Prisma perf issues...
+              in: labelOwnerUserIds, // We do this rather than none:{} due to Prisma perf issues...
             },
           },
         },
@@ -138,20 +143,20 @@ export const getRecipeConstraintsWhere = async (
     });
   }
 
-  if (labels?.length) {
-    const labelTitleGroups = labelIntersection
-      ? labels.map((label) => [label])
-      : [labels];
-    for (const labelTitles of labelTitleGroups) {
+  if (labelTitles.length) {
+    const labelTitleGroups = labelFilter?.mustMatchAll
+      ? labelTitles.map((title) => [title])
+      : [labelTitles];
+    for (const labelTitleGroup of labelTitleGroups) {
       where.AND.push({
         recipeLabels: {
           some: {
             label: {
               userId: {
-                in: labelUserIds,
+                in: labelOwnerUserIds,
               },
               title: {
-                in: labelTitles,
+                in: labelTitleGroup,
               },
             },
           },

@@ -14,7 +14,7 @@ export * from "./images/getOtherUsersRecipeImageIds";
 export * from "./images/enqueueImageDeletionByOwner";
 
 export * from "./labels/getVisibleLabels";
-export * from "./labels/getLabelsWithAccessibleRecipeCounts";
+export * from "./labels/getLabelSummaryWithVisibleRecipeCount";
 
 export * from "./mealPlans/getAccessToMealPlan";
 

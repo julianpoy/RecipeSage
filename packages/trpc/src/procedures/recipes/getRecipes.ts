@@ -66,7 +66,6 @@ export const getRecipes = publicProcedure
         code: "UNAUTHORIZED",
       });
 
-    const labelUserIds = [...userIds];
     let friendIds: Set<string> | undefined;
     if (ctx.session?.userId) {
       const friendships = await getFriendshipIds(ctx.session.userId);
@@ -79,12 +78,14 @@ export const getRecipes = publicProcedure
     const constraints = {
       sessionUserId: ctx.session?.userId,
       userIds,
-      labelUserIds,
       friendIds,
       folder: input.folder,
       recipeIds: input.recipeIds,
-      labels: input.labels,
-      labelIntersection: input.labelIntersection,
+      labelFilter: input.labels && {
+        titles: input.labels,
+        mustMatchAll: input.labelIntersection,
+        labelOwner: input.userIds ? "recipeOwner" : "sessionUser",
+      },
       ratings: input.ratings,
       nutritionFilter: input.nutritionFilter,
     } satisfies RecipeConstraints;

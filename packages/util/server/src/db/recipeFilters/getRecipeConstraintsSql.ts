@@ -15,8 +15,7 @@ export const getRecipeConstraintsSql = async (
     sessionUserId,
     folder,
     recipeIds,
-    labels: _labels,
-    labelIntersection,
+    labelFilter,
     ratings,
     nutritionFilter,
   } = constraints;
@@ -25,9 +24,15 @@ export const getRecipeConstraintsSql = async (
     folder === "inbox"
       ? constraints.userIds.filter((userId) => userId === sessionUserId)
       : constraints.userIds;
-  const labels = _labels?.filter((label) => label !== "unlabeled");
-  const mustBeUnlabeled = !!_labels?.includes("unlabeled");
-  const labelUserIds = constraints.labelUserIds ?? userIds;
+  const labelTitles =
+    labelFilter?.titles.filter((title) => title !== "unlabeled") ?? [];
+  const mustBeUnlabeled = !!labelFilter?.titles.includes("unlabeled");
+  const labelOwnerUserIds =
+    labelFilter?.labelOwner === "recipeOwner"
+      ? userIds
+      : sessionUserId
+        ? [sessionUserId]
+        : [];
 
   const visibility = await resolveRecipeVisibility({
     tx,
@@ -49,22 +54,27 @@ export const getRecipeConstraintsSql = async (
   }
 
   if (ratings?.length) {
-    const viewerRatingSql = Prisma.sql`(
-      SELECT rpd.rating
+    const sessionUserDetailsSql = Prisma.sql`
+      SELECT 1
       FROM "RecipePersonalDetails" rpd
       WHERE rpd."recipeId" = "Recipes".id
         AND rpd."userId" = ${sessionUserId ?? null}::uuid
-    )`;
+    `;
     const numericRatings = ratings.filter(
       (rating): rating is number => rating !== null && Number.isInteger(rating),
     );
-    const ors = [
-      Prisma.sql`${viewerRatingSql} = ANY(${numericRatings}::int[])`,
-    ];
-    if (ratings.includes(null)) {
-      ors.push(Prisma.sql`${viewerRatingSql} IS NULL`);
-    }
-    conditions.push(Prisma.sql`(${Prisma.join(ors, " OR ")})`);
+    conditions.push(
+      ratings.includes(null)
+        ? Prisma.sql`NOT EXISTS (
+            ${sessionUserDetailsSql}
+            AND rpd.rating IS NOT NULL
+            AND rpd.rating <> ALL(${numericRatings}::int[])
+          )`
+        : Prisma.sql`EXISTS (
+            ${sessionUserDetailsSql}
+            AND rpd.rating = ANY(${numericRatings}::int[])
+          )`,
+    );
   }
 
   const addNutritionFilter = (
@@ -122,22 +132,22 @@ export const getRecipeConstraintsSql = async (
       FROM "Recipe_Labels" rl
       JOIN "Labels" l ON l.id = rl."labelId"
       WHERE rl."recipeId" = "Recipes".id
-        AND l."userId" = ANY(${labelUserIds}::uuid[])
+        AND l."userId" = ANY(${labelOwnerUserIds}::uuid[])
     )`);
   }
 
-  if (labels?.length) {
-    const labelTitleGroups = labelIntersection
-      ? labels.map((label) => [label])
-      : [labels];
-    for (const labelTitles of labelTitleGroups) {
+  if (labelTitles.length) {
+    const labelTitleGroups = labelFilter?.mustMatchAll
+      ? labelTitles.map((title) => [title])
+      : [labelTitles];
+    for (const labelTitleGroup of labelTitleGroups) {
       conditions.push(Prisma.sql`EXISTS (
         SELECT 1
         FROM "Recipe_Labels" rl
         JOIN "Labels" l ON l.id = rl."labelId"
         WHERE rl."recipeId" = "Recipes".id
-          AND l."userId" = ANY(${labelUserIds}::uuid[])
-          AND l.title = ANY(${labelTitles}::text[])
+          AND l."userId" = ANY(${labelOwnerUserIds}::uuid[])
+          AND l.title = ANY(${labelTitleGroup}::text[])
       )`);
     }
   }

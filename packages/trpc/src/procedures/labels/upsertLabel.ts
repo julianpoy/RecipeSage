@@ -1,16 +1,11 @@
-import {
-  LabelSummary,
-  labelSummary,
-  labelSummarySchema,
-  prisma,
-} from "@recipesage/prisma";
+import { LabelSummary, labelSummarySchema, prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { assertRecipesOwnedOrShared } from "@recipesage/util/server/trpc";
 import {
-  getLabelsWithAccessibleRecipeCounts,
+  getLabelSummaryWithVisibleRecipeCount,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
 
@@ -132,19 +127,15 @@ export const upsertLabel = authenticatedProcedure
           );
         }
 
-        const label = await tx.label.findUniqueOrThrow({
+        return tx.label.findUniqueOrThrow({
           where: {
             id,
           },
-          ...labelSummary,
+          ...(await getLabelSummaryWithVisibleRecipeCount(
+            ctx.session.userId,
+            tx,
+          )),
         });
-
-        const [labelOfCaller] = await getLabelsWithAccessibleRecipeCounts(
-          [label],
-          ctx.session.userId,
-          tx,
-        );
-        return labelOfCaller;
       },
       {
         timeout: 30000,

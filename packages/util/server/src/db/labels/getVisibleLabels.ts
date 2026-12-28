@@ -1,6 +1,6 @@
-import { getLabelsWithAccessibleRecipeCounts } from "./getLabelsWithAccessibleRecipeCounts";
 import { LabelSummary, labelSummary, prisma } from "@recipesage/prisma";
 import { Prisma } from "@recipesage/prisma";
+import { recipeVisibilityToPrismaWhere } from "../recipeFilters/recipeVisibilityToPrismaWhere";
 import { resolveRecipeVisibility } from "../recipeFilters/resolveRecipeVisibility";
 
 /**
@@ -65,17 +65,26 @@ export const getVisibleLabels = async (
 
   if (!queryFilters.length) return [];
 
-  const labels = await prisma.label.findMany({
+  return prisma.label.findMany({
     where: {
       OR: queryFilters,
     },
-    ...labelSummary,
+    select: {
+      ...labelSummary.select,
+      _count: {
+        select: {
+          recipeLabels: {
+            where: {
+              recipe: {
+                OR: recipeVisibilityToPrismaWhere(visibility),
+              },
+            },
+          },
+        },
+      },
+    },
     orderBy: {
       title: "asc",
     },
   });
-
-  return contextUserId
-    ? getLabelsWithAccessibleRecipeCounts(labels, contextUserId)
-    : labels;
 };
