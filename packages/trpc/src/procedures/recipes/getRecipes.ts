@@ -21,8 +21,7 @@ export const getRecipes = publicProcedure
       method: "POST",
       path: "/recipes/getRecipes",
       tags: ["recipes"],
-      summary:
-        "List recipes for one or more users with filters and paging. Labels are the caller's own labels, or the labels of userIds if it is provided.",
+      summary: "List recipes for one or more users with filters and paging",
       description:
         "Callable without authentication when userIds is provided. Responds 401 if neither userIds nor a session token is supplied.",
       protect: false,
@@ -94,51 +93,46 @@ export const getRecipes = publicProcedure
 
     if (!where) return { recipes: [], totalCount: 0 };
 
-    if (input.orderBy === "lastMadeAt") {
-      const [totalCount, recipeIds] = await Promise.all([
-        prisma.recipe.count({ where }),
-        getRecipeIdsByLastMadeAt({
-          constraints,
-          orderDirection: input.orderDirection,
-          offset: input.offset,
-          limit: input.limit,
-        }),
-      ]);
-      const recipes = await prisma.recipe.findMany({
-        where: {
-          id: {
-            in: recipeIds,
-          },
-        },
-        ...recipeSummaryLite,
-      });
-      const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
-
-      return {
-        recipes: convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
-          recipeIds.flatMap((recipeId) => recipesById.get(recipeId) ?? []),
-          ctx.session?.userId,
-        ),
-        totalCount,
-      };
-    }
-
-    const [totalCount, recipes] = await Promise.all([
+    const { orderBy, orderDirection, offset, limit } = input;
+    const [totalCount, recipeIds] = await Promise.all([
       prisma.recipe.count({ where }),
-      prisma.recipe.findMany({
-        where,
-        ...recipeSummaryLite,
-        orderBy: [{ [input.orderBy]: input.orderDirection }, { id: "asc" }],
-        skip: input.offset,
-        take: input.limit,
-      }),
+      orderBy === "lastMadeAt"
+        ? getRecipeIdsByLastMadeAt({
+            constraints,
+            orderDirection,
+            offset,
+            limit,
+          })
+        : prisma.recipe
+            .findMany({
+              where,
+              select: {
+                id: true,
+              },
+              orderBy: [{ [orderBy]: orderDirection }, { id: "asc" }],
+              skip: offset,
+              take: limit,
+            })
+            .then((recipes) => recipes.map((recipe) => recipe.id)),
     ]);
 
-    return {
-      recipes: convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+    const recipes = await prisma.recipe.findMany({
+      where: {
+        id: {
+          in: recipeIds,
+        },
+      },
+      ...recipeSummaryLite,
+    });
+    const recipesById = new Map(
+      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
         recipes,
         ctx.session?.userId,
-      ),
+      ).map((recipe) => [recipe.id, recipe]),
+    );
+
+    return {
+      recipes: recipeIds.flatMap((recipeId) => recipesById.get(recipeId) ?? []),
       totalCount,
     };
   });
