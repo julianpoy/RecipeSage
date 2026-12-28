@@ -57,6 +57,13 @@ export const searchRecipesByIngredients = publicProcedure
     }),
   )
   .query(async ({ ctx, input }) => {
+    if (input.userIds && input.includeAllFriends) {
+      throw new TRPCError({
+        message: "Pass either userIds or includeAllFriends, not both",
+        code: "BAD_REQUEST",
+      });
+    }
+
     const userIds: string[] = [];
     if (input.userIds) userIds.push(...input.userIds);
     else if (ctx.session) userIds.push(ctx.session.userId);

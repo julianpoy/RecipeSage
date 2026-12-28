@@ -27,12 +27,6 @@ export const getRecipeConstraintsSql = async (
   const labelTitles =
     labelFilter?.titles.filter((title) => title !== "unlabeled") ?? [];
   const mustBeUnlabeled = !!labelFilter?.titles.includes("unlabeled");
-  const labelOwnerUserIds =
-    labelFilter?.labelOwner === "recipeOwner"
-      ? userIds
-      : sessionUserId
-        ? [sessionUserId]
-        : [];
 
   const visibility = await resolveRecipeVisibility({
     tx,
@@ -126,14 +120,30 @@ export const getRecipeConstraintsSql = async (
     Prisma.sql`"Recipes"."nutritionSodium"`,
   );
 
+  const addLabelFilter = (
+    getLabelSql: (labelOwnerUserId: string | null) => Prisma.Sql,
+  ) => {
+    if (labelFilter?.labelOwner === "recipeOwner") {
+      const conditionsByUser = userIds.map(
+        (userId) =>
+          Prisma.sql`("Recipes"."userId" = ${userId}::uuid AND ${getLabelSql(userId)})`,
+      );
+      conditions.push(Prisma.sql`(${Prisma.join(conditionsByUser, " OR ")})`);
+    } else {
+      conditions.push(getLabelSql(sessionUserId ?? null));
+    }
+  };
+
   if (mustBeUnlabeled) {
-    conditions.push(Prisma.sql`NOT EXISTS (
+    addLabelFilter(
+      (labelOwnerUserId) => Prisma.sql`NOT EXISTS (
       SELECT 1
       FROM "Recipe_Labels" rl
       JOIN "Labels" l ON l.id = rl."labelId"
       WHERE rl."recipeId" = "Recipes".id
-        AND l."userId" = ANY(${labelOwnerUserIds}::uuid[])
-    )`);
+        AND l."userId" = ${labelOwnerUserId}::uuid
+    )`,
+    );
   }
 
   if (labelTitles.length) {
@@ -141,14 +151,16 @@ export const getRecipeConstraintsSql = async (
       ? labelTitles.map((title) => [title])
       : [labelTitles];
     for (const labelTitleGroup of labelTitleGroups) {
-      conditions.push(Prisma.sql`EXISTS (
+      addLabelFilter(
+        (labelOwnerUserId) => Prisma.sql`EXISTS (
         SELECT 1
         FROM "Recipe_Labels" rl
         JOIN "Labels" l ON l.id = rl."labelId"
         WHERE rl."recipeId" = "Recipes".id
-          AND l."userId" = ANY(${labelOwnerUserIds}::uuid[])
+          AND l."userId" = ${labelOwnerUserId}::uuid
           AND l.title = ANY(${labelTitleGroup}::text[])
-      )`);
+      )`,
+      );
     }
   }
 

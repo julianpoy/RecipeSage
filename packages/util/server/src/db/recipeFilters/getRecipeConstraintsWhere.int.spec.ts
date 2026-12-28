@@ -671,7 +671,7 @@ describe("getRecipeConstraintsWhere", () => {
         labelOwner: "sessionUser" | "recipeOwner",
       ) => {
         const { recipes } = await run({
-          userIds: [friend.id],
+          userIds: [owner.id, friend.id],
           labelFilter: { titles, labelOwner },
         });
         return recipes.map((recipe) => recipe.id);

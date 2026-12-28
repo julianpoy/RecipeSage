@@ -28,12 +28,6 @@ export const getRecipeConstraintsWhere = async (
   const labelTitles =
     labelFilter?.titles.filter((title) => title !== "unlabeled") ?? [];
   const mustBeUnlabeled = !!labelFilter?.titles.includes("unlabeled");
-  const labelOwnerUserIds =
-    labelFilter?.labelOwner === "recipeOwner"
-      ? userIds
-      : sessionUserId
-        ? [sessionUserId]
-        : [];
 
   const visibility = await resolveRecipeVisibility({
     tx,
@@ -129,18 +123,37 @@ export const getRecipeConstraintsWhere = async (
     () => ({ nutritionSodium: null }),
   );
 
+  const addLabelFilter = (
+    getRecipeLabelsWhere: (
+      labelOwnerUserIds: string[],
+    ) => Prisma.RecipeLabelListRelationFilter,
+  ) => {
+    if (labelFilter?.labelOwner === "recipeOwner") {
+      where.AND.push({
+        OR: userIds.map((userId) => ({
+          userId,
+          recipeLabels: getRecipeLabelsWhere([userId]),
+        })),
+      });
+    } else {
+      where.AND.push({
+        recipeLabels: getRecipeLabelsWhere(
+          sessionUserId ? [sessionUserId] : [],
+        ),
+      });
+    }
+  };
+
   if (mustBeUnlabeled) {
-    where.AND.push({
-      recipeLabels: {
-        none: {
-          label: {
-            userId: {
-              in: labelOwnerUserIds, // We do this rather than none:{} due to Prisma perf issues...
-            },
+    addLabelFilter((labelOwnerUserIds) => ({
+      none: {
+        label: {
+          userId: {
+            in: labelOwnerUserIds, // We do this rather than none:{} due to Prisma perf issues...
           },
         },
       },
-    });
+    }));
   }
 
   if (labelTitles.length) {
@@ -148,20 +161,18 @@ export const getRecipeConstraintsWhere = async (
       ? labelTitles.map((title) => [title])
       : [labelTitles];
     for (const labelTitleGroup of labelTitleGroups) {
-      where.AND.push({
-        recipeLabels: {
-          some: {
-            label: {
-              userId: {
-                in: labelOwnerUserIds,
-              },
-              title: {
-                in: labelTitleGroup,
-              },
+      addLabelFilter((labelOwnerUserIds) => ({
+        some: {
+          label: {
+            userId: {
+              in: labelOwnerUserIds,
+            },
+            title: {
+              in: labelTitleGroup,
             },
           },
         },
-      });
+      }));
     }
   }
 

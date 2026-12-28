@@ -28,7 +28,7 @@ export const searchRecipes = publicProcedure
   .input(
     z.object({
       searchTerm: z.string().min(1).max(SEARCH_TERM_LENGTH_LIMIT),
-      userIds: z.array(z.uuid()).optional(),
+      userIds: z.array(z.uuid()).max(10).optional(),
       folder: z.enum(["main", "inbox"]),
       labels: z.array(z.string()).optional(),
       labelIntersection: z.boolean().optional(),
@@ -46,6 +46,13 @@ export const searchRecipes = publicProcedure
     }),
   )
   .query(async ({ ctx, input }) => {
+    if (input.userIds && input.includeAllFriends) {
+      throw new TRPCError({
+        message: "Pass either userIds or includeAllFriends, not both",
+        code: "BAD_REQUEST",
+      });
+    }
+
     const userIds: string[] = [];
     if (input.userIds) userIds.push(...input.userIds);
     else if (ctx.session) userIds.push(ctx.session.userId);
