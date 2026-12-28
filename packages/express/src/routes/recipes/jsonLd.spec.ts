@@ -6,6 +6,7 @@ import request from "supertest";
 const recipeFindUniqueMock = vi.fn();
 const recipeToJSONLDMock = vi.fn();
 const convertRecipeMock = vi.fn((recipe: unknown) => recipe);
+const validateSessionMock = vi.fn();
 
 vi.mock("@recipesage/prisma", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -20,7 +21,7 @@ vi.mock("@recipesage/util/server/general", () => ({
   convertPrismaRecipeSummaryToRecipeSummary: convertRecipeMock,
   recipeToJSONLD: (...args: unknown[]) => recipeToJSONLDMock(...args),
   sortRecipeImages: (recipe: unknown) => recipe,
-  validateSession: vi.fn(),
+  validateSession: (...args: unknown[]) => validateSessionMock(...args),
   extendSession: vi.fn(),
 }));
 
@@ -67,6 +68,20 @@ describe("GET /recipes/:recipeId/json-ld", () => {
     await request(app).get(`/recipes/${RECIPE_ID}/json-ld`);
 
     expect(convertRecipeMock).toHaveBeenLastCalledWith(RECIPE, undefined);
+  });
+
+  it("uses the labels and the rating of the user who is logged in", async () => {
+    recipeFindUniqueMock.mockResolvedValue(RECIPE);
+    recipeToJSONLDMock.mockReturnValue({});
+    validateSessionMock.mockResolvedValue({ userId: "user-id" });
+
+    const app = await buildApp();
+    const response = await request(app)
+      .get(`/recipes/${RECIPE_ID}/json-ld`)
+      .set("Authorization", "Bearer token");
+
+    expect(response.status).toBe(200);
+    expect(convertRecipeMock).toHaveBeenLastCalledWith(RECIPE, "user-id");
   });
 
   it("decodes html entities in the recipe text", async () => {
