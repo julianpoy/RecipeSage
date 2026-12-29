@@ -1,4 +1,4 @@
-import { prisma, SessionDTO, sessionDTOSchema } from "@recipesage/prisma";
+import { SessionDTO, sessionDTOSchema } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import crypto from "node:crypto";
@@ -13,6 +13,7 @@ import {
   decryptRedirectAppleRefreshToken,
   saveAppleAuthToken,
 } from "@recipesage/util/server/general";
+import { findOrCreateUserByVerifiedEmail } from "@recipesage/util/server/trpc";
 
 const authCodePayloadSchema = z.object({
   email: z.string(),
@@ -37,6 +38,7 @@ export const signInWithRedirectApple = publicProcedure
       errorResponses: {
         400: "Invalid input data",
         401: "The auth code signature is invalid, the auth code has expired, or the PKCE verifier does not match",
+        409: "The account has a password that must be reset before signing in with an SSO provider",
         500: "Internal server error",
       },
     },
@@ -135,32 +137,10 @@ export const signInWithRedirectApple = publicProcedure
       });
     }
 
-    const email = payload.email.toLowerCase();
-
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        email,
-      },
-    });
-
-    if (!existingUser && !payload.allowRegistration) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "An account with that email address was not found",
-      });
-    }
-
-    const user = await prisma.user.upsert({
-      where: {
-        email,
-      },
-      create: {
-        name: payload.name,
-        email,
-      },
-      update: {
-        lastLogin: new Date(),
-      },
+    const { user, isNewUser } = await findOrCreateUserByVerifiedEmail({
+      verifiedEmail: payload.email,
+      name: payload.name,
+      allowRegistration: payload.allowRegistration,
     });
 
     const servicesId = config.apple.signIn.servicesId;
@@ -185,12 +165,12 @@ export const signInWithRedirectApple = publicProcedure
 
     const session = await generateSession(user.id, SessionType.User);
 
-    if (existingUser) {
-      metrics.userLogin.inc({
+    if (isNewUser) {
+      metrics.userCreated.inc({
         auth_type: "apple",
       });
     } else {
-      metrics.userCreated.inc({
+      metrics.userLogin.inc({
         auth_type: "apple",
       });
     }
@@ -199,6 +179,6 @@ export const signInWithRedirectApple = publicProcedure
       token: session.token,
       userId: session.userId,
       email: user.email,
-      isNewUser: !existingUser,
+      isNewUser,
     } satisfies SessionDTO;
   });

@@ -107,6 +107,10 @@ describe("resetPassword", () => {
     test("removes access tokens and connected apps only when asked to", async ({
       user,
     }) => {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerifiedAt: new Date() },
+      });
       await createAppAccess(user.id);
 
       await anonymousTrpc.users.resetPassword({
@@ -123,6 +127,26 @@ describe("resetPassword", () => {
         password: faker.internet.password({ length: 12 }),
         disconnectApps: true,
       });
+      expect(await countAppAccess(user.id)).toEqual({
+        personalAccessTokens: 0,
+        oAuthRecords: 0,
+      });
+    });
+
+    test("verifies an unverified email and always removes app access", async ({
+      user,
+    }) => {
+      await createAppAccess(user.id);
+
+      await anonymousTrpc.users.resetPassword({
+        token: await generatePasswordResetToken(user.id),
+        password: faker.internet.password({ length: 12 }),
+      });
+
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.emailVerifiedAt).not.toBeNull();
       expect(await countAppAccess(user.id)).toEqual({
         personalAccessTokens: 0,
         oAuthRecords: 0,

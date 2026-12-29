@@ -152,6 +152,8 @@
   "pages.auth.error.ssoAccount": "The account you're trying to log into does not have a password set. Please sign in with Google or use the password reset button to set a password.",
   "pages.auth.error.registrationDisabled": "Registration is disabled via the DISABLE_REGISTRATION environment variable",
   "pages.auth.error.emailTaken": "An account with that email address already exists.",
+  "pages.auth.ssoPasswordResetRequired.header": "Account Already Exists",
+  "pages.auth.ssoPasswordResetRequired.message": "There is already an account with this email address. Please log in with your password instead. To use Google or Apple with this account, you must reset your password first.",
   "pages.auth.forgot.alert.header": "Password Reset Triggered",
   "pages.auth.forgot.alert.message": "If there is a RecipeSage account associated with that email address, you should receive a password reset link within the next few minutes.",
 

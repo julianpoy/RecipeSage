@@ -55,6 +55,7 @@ export const resetPassword = publicProcedure
           user: {
             select: {
               email: true,
+              emailVerifiedAt: true,
             },
           },
         },
@@ -72,7 +73,7 @@ export const resetPassword = publicProcedure
 
       await saveUserPasswordHash(resetToken.userId, input.password, tx);
       await revokeUserSessions(resetToken.userId, tx);
-      if (input.disconnectApps) {
+      if (input.disconnectApps || !resetToken.user.emailVerifiedAt) {
         await revokeUserAppAccess(resetToken.userId, tx);
       }
 
@@ -82,6 +83,7 @@ export const resetPassword = publicProcedure
         },
         data: {
           lastLogin: new Date(),
+          emailVerifiedAt: resetToken.user.emailVerifiedAt ?? new Date(),
         },
       });
 

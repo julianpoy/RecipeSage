@@ -1,6 +1,10 @@
 import { prisma } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
-import { config, validatePasswordHash } from "@recipesage/util/server/general";
+import {
+  config,
+  generatePasswordResetToken,
+  validatePasswordHash,
+} from "@recipesage/util/server/general";
 import {
   test,
   anonymousTrpc,
@@ -57,6 +61,42 @@ describe("updateUser", () => {
         where: { id: user.id },
       });
       expect(updated.email).toEqual(newEmail.toLowerCase());
+    });
+
+    test("clears email verification and reset tokens only when the email changes", async ({
+      trpc,
+      user,
+    }) => {
+      const currentPassword = await assignPassword(user.id);
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerifiedAt: new Date() },
+      });
+      const token = await generatePasswordResetToken(user.id);
+
+      await trpc.users.updateUser({ email: user.email, currentPassword });
+      const unchanged = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(unchanged.emailVerifiedAt).not.toBeNull();
+      expect(
+        await prisma.passwordResetToken.count({ where: { userId: user.id } }),
+      ).toEqual(1);
+
+      await trpc.users.updateUser({
+        email: faker.internet.email().toLowerCase(),
+        currentPassword,
+      });
+      const changed = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(changed.emailVerifiedAt).toBeNull();
+      await expect(
+        anonymousTrpc.users.resetPassword({
+          token,
+          password: faker.internet.password({ length: 12 }),
+        }),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
     });
 
     test("updates the caller's password and deletes existing sessions", async ({

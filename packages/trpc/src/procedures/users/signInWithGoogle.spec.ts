@@ -1,6 +1,7 @@
 import { prisma } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
-import { anonymousTrpc } from "../../testutils";
+import { config } from "@recipesage/util/server/general";
+import { anonymousTrpc, test } from "../../testutils";
 
 const verifyIdTokenMock = vi.fn();
 
@@ -20,6 +21,7 @@ describe("signInWithGoogle", () => {
   const createdEmails: string[] = [];
 
   beforeEach(() => {
+    config.passwordReset.useLegacyLinks = false;
     verifyIdTokenMock.mockReset();
   });
 
@@ -59,6 +61,11 @@ describe("signInWithGoogle", () => {
         where: { token: response.token },
       });
       expect(session?.userId).toEqual(created.id);
+
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: created.id },
+      });
+      expect(updated.emailVerifiedAt).not.toBeNull();
     });
 
     test("creates a new user when allowRegistration is true and the email is unknown", async () => {
@@ -135,9 +142,71 @@ describe("signInWithGoogle", () => {
 
       expect(response.email).toEqual(lower);
     });
+
+    test("signs in to an account with a password when the email is verified", async ({
+      user,
+    }) => {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerifiedAt: new Date() },
+      });
+      setVerifiedEmail(user.email);
+
+      const response = await anonymousTrpc.users.signInWithGoogle({
+        credential: "valid-credential",
+      });
+
+      expect(response.userId).toEqual(user.id);
+    });
+
+    test("signs in to an account with a password without verifying the email while legacy reset links are enabled", async ({
+      user,
+    }) => {
+      config.passwordReset.useLegacyLinks = true;
+      setVerifiedEmail(user.email);
+
+      const response = await anonymousTrpc.users.signInWithGoogle({
+        credential: "valid-credential",
+      });
+
+      expect(response.userId).toEqual(user.id);
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.emailVerifiedAt).toBeNull();
+    });
+
+    test("marks the email of a new user as verified", async () => {
+      const email = faker.internet.email().toLowerCase();
+      createdEmails.push(email);
+      setVerifiedEmail(email);
+
+      await anonymousTrpc.users.signInWithGoogle({
+        credential: "valid-credential",
+      });
+
+      const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+      expect(user.emailVerifiedAt).not.toBeNull();
+    });
   });
 
   describe("error", () => {
+    test("throws CONFLICT when the account has a password and the email is not verified", async ({
+      user,
+    }) => {
+      setVerifiedEmail(user.email);
+
+      await expect(
+        anonymousTrpc.users.signInWithGoogle({
+          credential: "valid-credential",
+        }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+
+      expect(
+        await prisma.session.count({ where: { userId: user.id } }),
+      ).toEqual(0);
+    });
+
     test("throws when allowRegistration is false and the user does not exist", async () => {
       const email = faker.internet.email().toLowerCase();
       setVerifiedEmail(email);

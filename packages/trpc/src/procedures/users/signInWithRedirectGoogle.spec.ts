@@ -1,8 +1,11 @@
 import { prisma } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
 import crypto from "node:crypto";
-import { anonymousTrpc } from "../../testutils";
-import { REDIRECT_GOOGLE_AUTH_CODE_HMAC_PREFIX } from "@recipesage/util/server/general";
+import { anonymousTrpc, test } from "../../testutils";
+import {
+  REDIRECT_GOOGLE_AUTH_CODE_HMAC_PREFIX,
+  config,
+} from "@recipesage/util/server/general";
 
 const TEST_SECRET = "test-client-secret";
 const TEST_VERIFIER = "test-pkce-verifier";
@@ -30,6 +33,10 @@ const makeCode = (
 
 describe("signInWithRedirectGoogle", () => {
   const createdEmails: string[] = [];
+
+  beforeEach(() => {
+    config.passwordReset.useLegacyLinks = false;
+  });
 
   afterEach(async () => {
     if (createdEmails.length === 0) return;
@@ -71,6 +78,11 @@ describe("signInWithRedirectGoogle", () => {
         where: { token: response.token },
       });
       expect(session?.userId).toEqual(created.id);
+
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: created.id },
+      });
+      expect(updated.emailVerifiedAt).not.toBeNull();
     });
 
     test("creates a new user when the email is unknown and allowRegistration is true", async () => {
@@ -113,9 +125,91 @@ describe("signInWithRedirectGoogle", () => {
 
       expect(response.email).toEqual(lower);
     });
+
+    test("signs in to an account with a password when the email is verified", async ({
+      user,
+    }) => {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerifiedAt: new Date() },
+      });
+      const response = await anonymousTrpc.users.signInWithRedirectGoogle({
+        code: makeCode({
+          email: user.email,
+          name: "Test",
+          allowRegistration: true,
+          exp: Date.now() + 60_000,
+          codeChallenge: challengeFor(TEST_VERIFIER),
+        }),
+        codeVerifier: TEST_VERIFIER,
+      });
+
+      expect(response.userId).toEqual(user.id);
+    });
+
+    test("signs in to an account with a password without verifying the email while legacy reset links are enabled", async ({
+      user,
+    }) => {
+      config.passwordReset.useLegacyLinks = true;
+      const response = await anonymousTrpc.users.signInWithRedirectGoogle({
+        code: makeCode({
+          email: user.email,
+          name: "Test",
+          allowRegistration: true,
+          exp: Date.now() + 60_000,
+          codeChallenge: challengeFor(TEST_VERIFIER),
+        }),
+        codeVerifier: TEST_VERIFIER,
+      });
+
+      expect(response.userId).toEqual(user.id);
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.emailVerifiedAt).toBeNull();
+    });
+
+    test("marks the email of a new user as verified", async () => {
+      const email = faker.internet.email().toLowerCase();
+      createdEmails.push(email);
+      await anonymousTrpc.users.signInWithRedirectGoogle({
+        code: makeCode({
+          email,
+          name: "Test",
+          allowRegistration: true,
+          exp: Date.now() + 60_000,
+          codeChallenge: challengeFor(TEST_VERIFIER),
+        }),
+        codeVerifier: TEST_VERIFIER,
+      });
+
+      const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+      expect(user.emailVerifiedAt).not.toBeNull();
+    });
   });
 
   describe("error", () => {
+    test("throws CONFLICT when the account has a password and the email is not verified", async ({
+      user,
+    }) => {
+      await expect(
+        anonymousTrpc.users.signInWithRedirectGoogle({
+          code: makeCode({
+            email: user.email,
+            name: "Test",
+            allowRegistration: true,
+            exp: Date.now() + 60_000,
+            codeChallenge: challengeFor(TEST_VERIFIER),
+          }),
+          codeVerifier: TEST_VERIFIER,
+        }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+
+      expect(
+        await prisma.session.count({ where: { userId: user.id } }),
+      ).toEqual(0);
+    });
+
     test("throws when the PKCE verifier does not match the challenge", async () => {
       const email = faker.internet.email().toLowerCase();
 

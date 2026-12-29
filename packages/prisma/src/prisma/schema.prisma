@@ -806,6 +806,7 @@ model User {
   id                        String                     @id @default(uuid()) @db.Uuid
   name                      String
   email                     String                     @unique(map: "Users_email_uk")
+  emailVerifiedAt           DateTime?                  @db.Timestamptz(6)
   passwordHash              String?
   passwordSalt              String?
   passwordVersion           Int?

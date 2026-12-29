@@ -1,3 +1,4 @@
+import { setTimeout } from "node:timers/promises";
 import { prisma } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
 import {
@@ -166,6 +167,40 @@ describe("forgotPassword", () => {
   });
 
   describe("error", () => {
+    test("creates no reset token when the email changes at the same time", async () => {
+      const email = faker.internet.email().toLowerCase();
+      const newEmail = faker.internet.email().toLowerCase();
+      const user = await prisma.user.create({
+        data: {
+          name: faker.person.fullName(),
+          email,
+        },
+      });
+      createdEmails.push(email, newEmail);
+
+      const { pendingResults } = await prisma.$transaction(async (tx) => {
+        await tx.user.update({
+          where: { id: user.id },
+          data: { email: newEmail },
+        });
+        const pendingResults = Promise.allSettled([
+          anonymousTrpc.users.forgotPassword({ email }),
+        ]);
+        await setTimeout(300);
+        return { pendingResults };
+      });
+
+      const [result] = await pendingResults;
+      expect(result).toMatchObject({
+        status: "rejected",
+        reason: { code: "NOT_FOUND" },
+      });
+      expect(
+        await prisma.passwordResetToken.count({ where: { userId: user.id } }),
+      ).toEqual(0);
+      expect(sendPasswordResetEmailMock).not.toHaveBeenCalled();
+    });
+
     test("throws when no user matches the email", async () => {
       const email = faker.internet.email().toLowerCase();
 

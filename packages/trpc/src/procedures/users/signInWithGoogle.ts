@@ -1,4 +1,4 @@
-import { prisma, SessionDTO, sessionDTOSchema } from "@recipesage/prisma";
+import { SessionDTO, sessionDTOSchema } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import { OAuth2Client } from "google-auth-library";
@@ -9,6 +9,7 @@ import {
   config,
   metrics,
 } from "@recipesage/util/server/general";
+import { findOrCreateUserByVerifiedEmail } from "@recipesage/util/server/trpc";
 
 export const signInWithGoogle = publicProcedure
   .meta({
@@ -19,6 +20,12 @@ export const signInWithGoogle = publicProcedure
       summary:
         "Authenticate with a Google ID token and receive a session token",
       protect: false,
+      errorResponses: {
+        400: "The credential is missing a verified email",
+        404: "An account with that email address was not found",
+        409: "The account has a password that must be reset before signing in with an SSO provider",
+        500: "Internal server error",
+      },
     },
   })
   .input(
@@ -51,40 +58,20 @@ export const signInWithGoogle = publicProcedure
       });
     }
 
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        email: email.toLowerCase(),
-      },
-    });
-
-    if (!existingUser && !input.allowRegistration) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "An account with that email address was not found",
-      });
-    }
-
-    const user = await prisma.user.upsert({
-      where: {
-        email: email.toLowerCase(),
-      },
-      create: {
-        name: email.split("@")[0],
-        email: email.toLowerCase(),
-      },
-      update: {
-        lastLogin: new Date(),
-      },
+    const { user, isNewUser } = await findOrCreateUserByVerifiedEmail({
+      verifiedEmail: email,
+      name: email.split("@")[0],
+      allowRegistration: input.allowRegistration,
     });
 
     const session = await generateSession(user.id, SessionType.User);
 
-    if (existingUser) {
-      metrics.userLogin.inc({
+    if (isNewUser) {
+      metrics.userCreated.inc({
         auth_type: "google",
       });
     } else {
-      metrics.userCreated.inc({
+      metrics.userLogin.inc({
         auth_type: "google",
       });
     }
@@ -93,6 +80,6 @@ export const signInWithGoogle = publicProcedure
       token: session.token,
       userId: session.userId,
       email: user.email,
-      isNewUser: !existingUser,
+      isNewUser,
     } satisfies SessionDTO;
   });
