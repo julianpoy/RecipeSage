@@ -1,60 +1,58 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   Input,
   inject,
+  signal,
   type OnInit,
 } from "@angular/core";
 import {
   IonButton,
   IonButtons,
   IonCheckbox,
+  IonChip,
   IonContent,
   IonFooter,
   IonHeader,
   IonIcon,
-  IonInfiniteScroll,
-  IonInfiniteScrollContent,
   IonItem,
   IonItemGroup,
   IonLabel,
   IonList,
   IonListHeader,
   IonSearchbar,
+  IonSegment,
+  IonSegmentButton,
   IonSpinner,
   IonTitle,
   IonToolbar,
   ModalController,
   type CheckboxCustomEvent,
-  type InfiniteScrollCustomEvent,
   type SearchbarCustomEvent,
 } from "@ionic/angular";
-import type { LabelSummary, RecipeSummaryLite } from "@recipesage/prisma";
+import type { RecipeSummaryLite } from "@recipesage/prisma";
 import { SEARCH_TERM_LENGTH_LIMIT } from "@recipesage/util/shared";
 import { addIcons } from "ionicons";
-import { closeOutline } from "ionicons/icons";
+import {
+  closeOutline,
+  documentTextOutline,
+  pricetagOutline,
+} from "ionicons/icons";
 
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
 import { LoadErrorComponent } from "../../load-error/load-error.component";
 import { NullStateComponent } from "../../null-state/null-state.component";
 
-const RECIPE_PAGE_SIZE = 50;
-
-interface SelectedItem {
-  id: string;
-  title: string;
-}
-
-export interface RecipesAndLabelsSelection {
-  labels: SelectedItem[];
-  recipes: SelectedItem[];
-}
+const RECENT_RECIPE_COUNT = 20;
 
 @Component({
   standalone: true,
   selector: "select-recipes-and-labels-modal",
   templateUrl: "select-recipes-and-labels-modal.component.html",
+  styleUrls: ["select-recipes-and-labels-modal.component.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
@@ -63,18 +61,19 @@ export interface RecipesAndLabelsSelection {
     IonButton,
     IonButtons,
     IonCheckbox,
+    IonChip,
     IonContent,
     IonFooter,
     IonHeader,
     IonIcon,
-    IonInfiniteScroll,
-    IonInfiniteScrollContent,
     IonItem,
     IonItemGroup,
     IonLabel,
     IonList,
     IonListHeader,
     IonSearchbar,
+    IonSegment,
+    IonSegmentButton,
     IonSpinner,
     IonTitle,
     IonToolbar,
@@ -86,77 +85,50 @@ export class SelectRecipesAndLabelsModalComponent implements OnInit {
 
   readonly searchTermMaxLength = SEARCH_TERM_LENGTH_LIMIT;
 
-  @Input() initialSelection: RecipesAndLabelsSelection = {
-    labels: [],
-    recipes: [],
-  };
+  @Input() initialItems: ShareableItem[] = [];
 
-  selectedLabelsById = new Map<string, SelectedItem>();
-  selectedRecipesById = new Map<string, SelectedItem>();
+  selectedItems = signal<ShareableItem[]>([]);
+  hasChanges = signal(false);
 
-  searchText = "";
-  labels: LabelSummary[] = [];
-  recipes: RecipeSummaryLite[] = [];
-  hasMoreRecipes = false;
-  loading = true;
-  loadFailed = false;
-  private loadGeneration = 0;
+  tab = signal<"recipes" | "labels">("recipes");
+  searchText = signal("");
+
+  recipes = signal<RecipeSummaryLite[]>([]);
+  isLoadingRecipes = signal(true);
+  hasLoadFailed = signal(false);
+
+  private labelsQuery = this.serverActionsService.labels.getLabelsAsSignal();
+  labelsStatus = this.labelsQuery.status;
+  matchingLabels = computed(() => {
+    const searchText = this.searchText().toLowerCase();
+    return (this.labelsQuery.value() ?? [])
+      .filter((label) => label.title.toLowerCase().includes(searchText))
+      .sort((a, b) => a.title.localeCompare(b.title));
+  });
 
   constructor() {
-    addIcons({ closeOutline });
+    addIcons({ closeOutline, documentTextOutline, pricetagOutline });
   }
 
   ngOnInit() {
-    for (const label of this.initialSelection.labels) {
-      this.selectedLabelsById.set(label.id, label);
-    }
-    for (const recipe of this.initialSelection.recipes) {
-      this.selectedRecipesById.set(recipe.id, recipe);
-    }
-
-    this.loadLabels();
+    this.selectedItems.set(this.initialItems);
     this.loadRecipes();
   }
 
-  get matchingLabels() {
-    const query = this.searchText.toLowerCase();
-    return this.labels.filter((label) =>
-      label.title.toLowerCase().includes(query),
-    );
-  }
-
-  get selectedCount() {
-    return this.selectedLabelsById.size + this.selectedRecipesById.size;
-  }
-
-  private async loadLabels() {
-    const labels = await this.serverActionsService.labels.getLabels();
-    if (!labels) return;
-
-    this.labels = labels.sort((a, b) => a.title.localeCompare(b.title));
+  loadLabels() {
+    return this.labelsQuery.refresh();
   }
 
   onSearchInput(event: SearchbarCustomEvent) {
-    this.searchText = event.detail.value?.trim() ?? "";
+    this.searchText.set(event.detail.value?.trim() ?? "");
     this.loadRecipes();
   }
 
   async loadRecipes() {
-    this.loadGeneration++;
-    this.recipes = [];
-    this.hasMoreRecipes = false;
-    this.loading = true;
-    this.loadFailed = false;
-    await this.fetchNextRecipes();
-  }
+    const searchText = this.searchText();
+    this.isLoadingRecipes.set(true);
+    this.hasLoadFailed.set(false);
 
-  async loadMoreRecipes(event: InfiniteScrollCustomEvent) {
-    await this.fetchNextRecipes();
-    await event.target.complete();
-  }
-
-  private async fetchNextRecipes() {
-    const { searchText, loadGeneration } = this;
     const response = searchText
       ? await this.serverActionsService.recipes.searchRecipes({
           searchTerm: searchText,
@@ -164,44 +136,41 @@ export class SelectRecipesAndLabelsModalComponent implements OnInit {
         })
       : await this.serverActionsService.recipes.getRecipes({
           folder: "main",
-          orderBy: "title",
-          orderDirection: "asc",
-          offset: this.recipes.length,
-          limit: RECIPE_PAGE_SIZE,
+          orderBy: "updatedAt",
+          orderDirection: "desc",
+          offset: 0,
+          limit: RECENT_RECIPE_COUNT,
         });
-    if (loadGeneration !== this.loadGeneration) return;
+    if (this.searchText() !== searchText) return;
 
-    this.loading = false;
-    if (!response) {
-      this.loadFailed = true;
-      this.hasMoreRecipes = false;
+    this.isLoadingRecipes.set(false);
+    this.hasLoadFailed.set(!response);
+    this.recipes.set(response?.recipes ?? []);
+  }
+
+  isSelected(id: string) {
+    return this.selectedItems().some((item) => item.id === id);
+  }
+
+  toggle(item: ShareableItem, event: CheckboxCustomEvent) {
+    if (!event.detail.checked) {
+      this.remove(item);
       return;
     }
 
-    this.recipes = searchText
-      ? response.recipes
-      : [...this.recipes, ...response.recipes];
-    this.hasMoreRecipes =
-      !searchText && this.recipes.length < response.totalCount;
+    this.selectedItems.update((items) => [item, ...items]);
+    this.hasChanges.set(true);
   }
 
-  toggle(
-    selectedItemsById: Map<string, SelectedItem>,
-    { id, title }: SelectedItem,
-    event: CheckboxCustomEvent,
-  ) {
-    if (event.detail.checked) {
-      selectedItemsById.set(id, { id, title });
-    } else {
-      selectedItemsById.delete(id);
-    }
+  remove({ id }: ShareableItem) {
+    this.selectedItems.update((items) =>
+      items.filter((item) => item.id !== id),
+    );
+    this.hasChanges.set(true);
   }
 
   done() {
-    this.modalCtrl.dismiss({
-      labels: [...this.selectedLabelsById.values()],
-      recipes: [...this.selectedRecipesById.values()],
-    } satisfies RecipesAndLabelsSelection);
+    this.modalCtrl.dismiss(this.selectedItems());
   }
 
   cancel() {

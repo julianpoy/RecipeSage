@@ -1,0 +1,30 @@
+.recipe {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  img {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background-color: var(--rs-subtle-surface-color);
+    object-fit: cover;
+
+    &.placeholder {
+      box-sizing: border-box;
+      padding: 10px;
+      object-fit: contain;
+    }
+  }
+}
+
+.selected-items {
+  display: flex;
+  margin-bottom: 8px;
+  overflow-x: auto;
+
+  ion-chip {
+    flex-shrink: 0;
+  }
+}

@@ -2378,13 +2378,13 @@
   "pages.shareWithFriends.canEdit": "Can edit",
   "pages.shareWithFriends.canEdit.description": "Their changes apply to your original. Only you can delete it.",
   "pages.shareWithFriends.share": "Share",
-  "pages.shareWithFriends.shared": "Shared with {{names}}",
-  "pages.shareWithFriends.sharedWaiting": "Saved. {{names}} must accept your friend request first.",
   "pages.shareWithFriends.discard.header": "Close without sharing?",
   "pages.shareWithFriends.discard.message": "What you chose here has not been shared yet.",
   "pages.shareWithFriends.discard.goBack": "Go back",
 
   "components.usersWithAccess.title": "Shared with",
+  "components.usersWithAccess.everyone": "Everyone",
+  "components.usersWithAccess.onPublicProfile": "On your public profile",
   "components.usersWithAccess.throughAllRecipes": "You share all your recipes",
   "components.usersWithAccess.throughRecipe": "You share this recipe",
   "components.usersWithAccess.throughLabel": "You share the label {{label}}",
@@ -2415,10 +2415,10 @@
   "components.selectShoppingListsAndMealPlans.addSelected": "Add {{count}} selected",
 
   "components.selectRecipesAndLabels.title": "Choose recipes or labels",
-  "components.selectRecipesAndLabels.search": "Search",
+  "components.selectRecipesAndLabels.recentRecipes": "Recently changed",
+  "components.selectRecipesAndLabels.noRecipes": "You don't have any recipes yet.",
   "components.selectRecipesAndLabels.labels": "Labels",
   "components.selectRecipesAndLabels.recipes": "Recipes",
-  "components.selectRecipesAndLabels.empty": "Nothing found",
   "components.selectRecipesAndLabels.addSelected": "Add {{count}} selected",
 
   "pages.blockedUsers.tabTitle": "Blocked Users - RecipeSage",

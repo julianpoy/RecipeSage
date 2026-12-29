@@ -26,7 +26,6 @@ import {
   IonTitle,
   IonToolbar,
   ModalController,
-  ToastController,
   type CheckboxCustomEvent,
   type RadioGroupCustomEvent,
 } from "@ionic/angular";
@@ -43,10 +42,7 @@ import {
   shareSocialOutline,
 } from "ionicons/icons";
 
-import {
-  SelectRecipesAndLabelsModalComponent,
-  type RecipesAndLabelsSelection,
-} from "../../../components/sharing/select-recipes-and-labels-modal/select-recipes-and-labels-modal.component";
+import { SelectRecipesAndLabelsModalComponent } from "../../../components/sharing/select-recipes-and-labels-modal/select-recipes-and-labels-modal.component";
 import { SelectShoppingListsAndMealPlansModalComponent } from "../../../components/sharing/select-shopping-lists-and-meal-plans-modal/select-shopping-lists-and-meal-plans-modal.component";
 import { SelectUsersToShareWithComponent } from "../../../components/sharing/select-users-to-share-with/select-users-to-share-with.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
@@ -54,7 +50,6 @@ import type { ErrorHandlers } from "../../../services/http-error-handler.service
 import type { RefreshableSignal } from "../../../services/server-actions/actions-base";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
-import { UtilService } from "../../../services/util.service";
 import type { ShoppingListOrMealPlanReference } from "../../../utils/sharing/ShoppingListOrMealPlanReference";
 import type { ShareableRecipes } from "../../../utils/sharing/ShareableRecipes";
 import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
@@ -62,7 +57,6 @@ import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
 import type { UserWithAccess } from "../../../utils/sharing/UserWithAccess";
 import type { ShareableContent } from "../../../utils/sharing/ShareableContent";
 import { createBusyState } from "../../../utils/createBusyState";
-import { formatNameList } from "../../../utils/formatNameList";
 
 @Component({
   standalone: true,
@@ -94,9 +88,7 @@ import { formatNameList } from "../../../utils/formatNameList";
 export class ShareWithFriendsModalPage implements OnInit {
   private alertCtrl = inject(AlertController);
   private modalCtrl = inject(ModalController);
-  private toastCtrl = inject(ToastController);
   private translate = inject(TranslateService);
-  private utilService = inject(UtilService);
   private serverActionsService = inject(ServerActionsService);
   private sharingService = inject(SharingService);
 
@@ -254,30 +246,15 @@ export class ShareWithFriendsModalPage implements OnInit {
     const modal = await this.modalCtrl.create({
       component: SelectRecipesAndLabelsModalComponent,
       componentProps: {
-        initialSelection: {
-          labels: recipeItems.filter((item) => item.type === "LABEL"),
-          recipes: recipeItems.filter((item) => item.type === "RECIPE"),
-        },
+        initialItems: recipeItems,
       },
     });
     await modal.present();
 
-    const { data } = await modal.onDidDismiss<RecipesAndLabelsSelection>();
+    const { data } = await modal.onDidDismiss<ShareableItem[]>();
     if (!data) return;
 
-    this.items = [
-      ...data.labels.map(({ id, title }): ShareableItem => ({
-        type: "LABEL",
-        id,
-        title,
-      })),
-      ...data.recipes.map(({ id, title }): ShareableItem => ({
-        type: "RECIPE",
-        id,
-        title,
-      })),
-      ...listsAndPlans,
-    ];
+    this.items = [...data, ...listsAndPlans];
   }
 
   async chooseShoppingListsAndMealPlans() {
@@ -300,18 +277,10 @@ export class ShareWithFriendsModalPage implements OnInit {
     if (!this.canShare) return;
 
     const selectedUsers = this.selectedUsers();
-    const message = await this.getSharedMessage(selectedUsers);
     const isShared = await this.sharing.run(() =>
       this.saveShares(selectedUsers),
     );
-    if (!isShared) return;
-
-    this.modal?.dismiss({ isShared: true }, "shared");
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 5000,
-    });
-    toast.present();
+    if (isShared) this.modal?.dismiss({ isShared: true }, "shared");
   }
 
   private async saveShares(selectedUsers: UserToShareWith[]): Promise<boolean> {
@@ -354,33 +323,6 @@ export class ShareWithFriendsModalPage implements OnInit {
     this.isSharingAllRecipes = false;
     this.items = failedItems;
     return false;
-  }
-
-  private async getSharedMessage(
-    selectedUsers: UserToShareWith[],
-  ): Promise<string> {
-    const formatNames = (usersToShareWith: UserToShareWith[]) =>
-      formatNameList(
-        usersToShareWith.map((userToShareWith) => userToShareWith.user.name),
-        this.utilService.getCurrentLocale(),
-      );
-    const usersWithoutAnswer = this.hasChosenRecipes
-      ? selectedUsers.filter(
-          (userToShareWith) => userToShareWith.status === "requestSent",
-        )
-      : [];
-
-    return usersWithoutAnswer.length
-      ? await this.translate
-          .get("pages.shareWithFriends.sharedWaiting", {
-            names: formatNames(usersWithoutAnswer),
-          })
-          .toPromise()
-      : await this.translate
-          .get("pages.shareWithFriends.shared", {
-            names: formatNames(selectedUsers),
-          })
-          .toPromise();
   }
 
   async close() {
