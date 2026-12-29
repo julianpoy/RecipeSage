@@ -4,7 +4,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import {
-  getLabelSummaryWithVisibleRecipeCount,
+  getLabelSummarySelectWithVisibleRecipeCount,
   getRecipeAccessLevelsById,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
@@ -148,7 +148,7 @@ export const upsertLabel = authenticatedProcedure
           where: {
             id,
           },
-          ...(await getLabelSummaryWithVisibleRecipeCount(
+          ...(await getLabelSummarySelectWithVisibleRecipeCount(
             ctx.session.userId,
             tx,
           )),

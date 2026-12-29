@@ -2,7 +2,7 @@ import { labelSummary, Prisma, prisma } from "@recipesage/prisma";
 import { recipeVisibilityToPrismaWhere } from "../recipeFilters/recipeVisibilityToPrismaWhere";
 import { getRecipeVisibilityFromShares } from "../recipeShares/getRecipeVisibilityFromShares";
 
-export const getLabelSummaryWithVisibleRecipeCount = async (
+export const getLabelSummarySelectWithVisibleRecipeCount = async (
   userId: string,
   tx: Prisma.TransactionClient = prisma,
 ) => {

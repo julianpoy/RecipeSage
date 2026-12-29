@@ -1,6 +1,6 @@
 import { labelSummarySchema, prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
-import { getLabelSummaryWithVisibleRecipeCount } from "@recipesage/util/server/db";
+import { getLabelSummarySelectWithVisibleRecipeCount } from "@recipesage/util/server/db";
 import { z } from "zod";
 
 // TODO(old-apps): Remove when v4.1.x apps are no longer in use
@@ -22,7 +22,9 @@ export const getAllVisibleLabels = authenticatedProcedure
       where: {
         userId: ctx.session.userId,
       },
-      ...(await getLabelSummaryWithVisibleRecipeCount(ctx.session.userId)),
+      ...(await getLabelSummarySelectWithVisibleRecipeCount(
+        ctx.session.userId,
+      )),
       orderBy: {
         title: "asc",
       },

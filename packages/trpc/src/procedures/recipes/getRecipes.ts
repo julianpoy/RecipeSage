@@ -102,26 +102,30 @@ export const getRecipes = publicProcedure
     if (!where) return { recipes: [], totalCount: 0 };
 
     const { orderBy, orderDirection, offset, limit } = input;
+    const getRecipeIds = async (): Promise<string[]> => {
+      if (orderBy === "lastMadeAt") {
+        return getRecipeIdsByLastMadeAt({
+          constraints,
+          orderDirection,
+          offset,
+          limit,
+        });
+      }
+
+      const recipes = await prisma.recipe.findMany({
+        where,
+        select: {
+          id: true,
+        },
+        orderBy: [{ [orderBy]: orderDirection }, { id: "asc" }],
+        skip: offset,
+        take: limit,
+      });
+      return recipes.map((recipe) => recipe.id);
+    };
     const [totalCount, recipeIds] = await Promise.all([
       prisma.recipe.count({ where }),
-      orderBy === "lastMadeAt"
-        ? getRecipeIdsByLastMadeAt({
-            constraints,
-            orderDirection,
-            offset,
-            limit,
-          })
-        : prisma.recipe
-            .findMany({
-              where,
-              select: {
-                id: true,
-              },
-              orderBy: [{ [orderBy]: orderDirection }, { id: "asc" }],
-              skip: offset,
-              take: limit,
-            })
-            .then((recipes) => recipes.map((recipe) => recipe.id)),
+      getRecipeIds(),
     ]);
 
     const recipes = await prisma.recipe.findMany({

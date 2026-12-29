@@ -12,7 +12,7 @@ export * from "./images/hangingImageWhere";
 export * from "./images/getImageIdsOwnedByOtherUsers";
 
 export * from "./labels/getVisibleLabels";
-export * from "./labels/getLabelSummaryWithVisibleRecipeCount";
+export * from "./labels/getLabelSummarySelectWithVisibleRecipeCount";
 
 export * from "./mealPlans/getAccessToMealPlan";
 

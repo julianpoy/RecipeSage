@@ -1,7 +1,7 @@
 import { labelSummarySchema, prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
-import { getLabelSummaryWithVisibleRecipeCount } from "@recipesage/util/server/db";
+import { getLabelSummarySelectWithVisibleRecipeCount } from "@recipesage/util/server/db";
 
 export const getLabels = authenticatedProcedure
   .meta({
@@ -19,7 +19,9 @@ export const getLabels = authenticatedProcedure
       where: {
         userId: ctx.session.userId,
       },
-      ...(await getLabelSummaryWithVisibleRecipeCount(ctx.session.userId)),
+      ...(await getLabelSummarySelectWithVisibleRecipeCount(
+        ctx.session.userId,
+      )),
       orderBy: {
         title: "asc",
       },
