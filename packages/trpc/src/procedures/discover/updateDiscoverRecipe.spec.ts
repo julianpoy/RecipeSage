@@ -215,6 +215,29 @@ describe("updateDiscoverRecipe", () => {
       ).rejects.toThrow("Could not find that discover recipe");
     });
 
+    test.for(["ingredients", "instructions"])(
+      "rejects blank %s",
+      async (field, { trpc, user }) => {
+        await createActiveSubscription(user.id);
+        const recipe = await prisma.discoverRecipe.create({
+          data: discoverRecipeFactory(user.id),
+        });
+
+        await expect(
+          trpc.discover.updateDiscoverRecipe({
+            id: recipe.id,
+            content: {
+              ...discoverRecipeContentFactory(),
+              [field]: " \n ",
+            },
+            language: "en",
+            imageIds: [],
+            linkedDiscoverRecipeIds: [],
+          }),
+        ).rejects.toThrow(field);
+      },
+    );
+
     test("rejects a nonexistent linked recipe", async ({ trpc, user }) => {
       await createActiveSubscription(user.id);
       const recipe = await prisma.discoverRecipe.create({

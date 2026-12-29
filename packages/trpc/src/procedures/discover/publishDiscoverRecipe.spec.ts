@@ -109,6 +109,36 @@ describe("publishDiscoverRecipe", () => {
       expect(enqueueJobMock).not.toHaveBeenCalled();
     });
 
+    test("publishes a recipe again after it was unpublished", async ({
+      trpc,
+      user,
+    }) => {
+      await createActiveSubscription(user.id);
+      const recipe = await eligibleRecipe(user.id);
+      await prisma.discoverRecipe.create({
+        data: {
+          ...discoverRecipeFactory(user.id),
+          sourceRecipeId: recipe.id,
+          deletedAt: new Date(),
+        },
+      });
+
+      const response = await trpc.discover.publishDiscoverRecipe({
+        recipeId: recipe.id,
+        content: discoverRecipeContentFactory(),
+        language: "en",
+        imageIds: [],
+        linkedDiscoverRecipeIds: [],
+        agreedToTos: true,
+      });
+
+      const discoverRecipe = await prisma.discoverRecipe.findUnique({
+        where: { id: response.id },
+      });
+      expect(discoverRecipe?.sourceRecipeId).toEqual(recipe.id);
+      expect(discoverRecipe?.deletedAt).toBeNull();
+    });
+
     test("persists linked recipes", async ({ trpc, user }) => {
       await createActiveSubscription(user.id);
       const recipe = await eligibleRecipe(user.id);
@@ -176,6 +206,58 @@ describe("publishDiscoverRecipe", () => {
         }),
       ).rejects.toThrow("Could not find that recipe");
     });
+
+    test("rejects a recipe that is already published", async ({
+      trpc,
+      user,
+    }) => {
+      await createActiveSubscription(user.id);
+      const recipe = await eligibleRecipe(user.id);
+      await prisma.discoverRecipe.create({
+        data: {
+          ...discoverRecipeFactory(user.id),
+          sourceRecipeId: recipe.id,
+        },
+      });
+
+      await expect(
+        trpc.discover.publishDiscoverRecipe({
+          recipeId: recipe.id,
+          content: discoverRecipeContentFactory(),
+          language: "en",
+          imageIds: [],
+          linkedDiscoverRecipeIds: [],
+          agreedToTos: true,
+        }),
+      ).rejects.toThrow("already published");
+
+      const discoverRecipeCount = await prisma.discoverRecipe.count({
+        where: { sourceRecipeId: recipe.id },
+      });
+      expect(discoverRecipeCount).toEqual(1);
+    });
+
+    test.for(["ingredients", "instructions"])(
+      "rejects blank %s",
+      async (field, { trpc, user }) => {
+        await createActiveSubscription(user.id);
+        const recipe = await eligibleRecipe(user.id);
+
+        await expect(
+          trpc.discover.publishDiscoverRecipe({
+            recipeId: recipe.id,
+            content: {
+              ...discoverRecipeContentFactory(),
+              [field]: " \n ",
+            },
+            language: "en",
+            imageIds: [],
+            linkedDiscoverRecipeIds: [],
+            agreedToTos: true,
+          }),
+        ).rejects.toThrow(field);
+      },
+    );
 
     test("rejects a nonexistent linked recipe", async ({ trpc, user }) => {
       await createActiveSubscription(user.id);

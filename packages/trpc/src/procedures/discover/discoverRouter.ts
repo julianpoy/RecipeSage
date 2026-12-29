@@ -2,6 +2,7 @@ import { router } from "../../trpc";
 import { searchDiscoverRecipes } from "./searchDiscoverRecipes";
 import { getDiscoverRecipe } from "./getDiscoverRecipe";
 import { getDiscoverRecipesByAuthor } from "./getDiscoverRecipesByAuthor";
+import { getPublishedDiscoverRecipe } from "./getPublishedDiscoverRecipe";
 import { publishDiscoverRecipe } from "./publishDiscoverRecipe";
 import { updateDiscoverRecipe } from "./updateDiscoverRecipe";
 import { unpublishDiscoverRecipe } from "./unpublishDiscoverRecipe";
@@ -13,6 +14,7 @@ export const discoverRouter = router({
   searchDiscoverRecipes,
   getDiscoverRecipe,
   getDiscoverRecipesByAuthor,
+  getPublishedDiscoverRecipe,
   publishDiscoverRecipe,
   updateDiscoverRecipe,
   unpublishDiscoverRecipe,
