@@ -73,7 +73,8 @@ export class UpdateMealPlanModalPage implements OnInit {
   })
   mealPlan!: Readonly<MealPlanSummary>;
 
-  target!: ShareableItem;
+  title = "";
+  shareableItem!: ShareableItem;
   createdAt = "";
   isRenameModalOpen = false;
   renameInput = "";
@@ -92,28 +93,32 @@ export class UpdateMealPlanModalPage implements OnInit {
 
   ngOnInit() {
     const { id, title, createdAt } = this.mealPlan;
-    this.target = { type: "MEAL_PLAN", id, title };
+    this.title = title;
+    this.shareableItem = { type: "MEAL_PLAN", id, title };
     this.createdAt = this.utilService.formatDate(createdAt);
     this.customMealOptions = this.mealPlan.customMealOptions;
   }
 
   rename() {
-    this.renameInput = this.target.title;
+    this.renameInput = this.title;
     this.isRenameModalOpen = true;
   }
 
   async submitRename() {
     this.isRenameModalOpen = false;
     const title = this.renameInput.trim();
-    if (!title || title === this.target.title) return;
+    if (!title || title === this.title) return;
 
     const response = await this.renaming.run(() =>
       this.serverActionsService.mealPlans.updateMealPlan({
-        id: this.target.id,
+        id: this.mealPlan.id,
         title,
       }),
     );
-    if (response) this.target = { ...this.target, title };
+    if (!response) return;
+
+    this.title = title;
+    this.shareableItem = { ...this.shareableItem, title };
   }
 
   async openCustomMealOptions() {

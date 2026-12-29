@@ -19,19 +19,12 @@
       <ion-item>
         <ion-icon name="cart-outline" slot="start"></ion-icon>
         <ion-label class="ion-text-wrap">
-          <h2>{{ target.title }}</h2>
+          <h2>{{ title }}</h2>
           <p>
             {{ "pages.shoppingLists.created" | translate: { date: createdAt } }}
           </p>
         </ion-label>
       </ion-item>
-    </ion-item-group>
-  </ion-list>
-
-  <users-with-access [item]="target"></users-with-access>
-
-  <ion-list inset="true">
-    <ion-item-group>
       <ion-item
         button
         [detail]="false"
@@ -46,11 +39,14 @@
       </ion-item>
     </ion-item-group>
   </ion-list>
+
+  <users-with-access [item]="shareableItem"></users-with-access>
 </ion-content>
 
 <alert-modal
   [(isOpen)]="isRenameModalOpen"
   header="{{ 'pages.manageLabelModal.rename' | translate }}"
+  confirmLabel="{{ 'generic.save' | translate }}"
   [focusInputOnOpen]="true"
   (confirmed)="submitRename()"
 >

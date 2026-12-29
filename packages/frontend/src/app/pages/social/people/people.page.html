@@ -65,15 +65,14 @@
             </ion-label>
           </ion-item>
         }
+        <ion-item button (click)="share()">
+          <ion-avatar slot="start" class="icon-avatar">
+            <ion-icon name="share-social-outline"></ion-icon>
+          </ion-avatar>
+          <ion-label>{{ "pages.people.share" | translate }}</ion-label>
+        </ion-item>
       </ion-item-group>
     </ion-list>
-
-    <div class="ion-padding-horizontal">
-      <ion-button expand="block" (click)="share()">
-        <ion-icon name="share-social-outline" slot="start"></ion-icon>
-        {{ "pages.people.share" | translate }}
-      </ion-button>
-    </div>
 
     @if (friendships() === undefined && friendshipsStatus() === "loading") {
       <null-state loading>

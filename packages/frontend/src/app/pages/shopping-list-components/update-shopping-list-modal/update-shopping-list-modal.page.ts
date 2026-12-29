@@ -67,7 +67,8 @@ export class UpdateShoppingListModalPage implements OnInit {
   })
   shoppingList!: Readonly<ShoppingListSummary>;
 
-  target!: ShareableItem;
+  title = "";
+  shareableItem!: ShareableItem;
   createdAt = "";
   isRenameModalOpen = false;
   renameInput = "";
@@ -79,27 +80,31 @@ export class UpdateShoppingListModalPage implements OnInit {
 
   ngOnInit() {
     const { id, title, createdAt } = this.shoppingList;
-    this.target = { type: "SHOPPING_LIST", id, title };
+    this.title = title;
+    this.shareableItem = { type: "SHOPPING_LIST", id, title };
     this.createdAt = this.utilService.formatDate(createdAt);
   }
 
   rename() {
-    this.renameInput = this.target.title;
+    this.renameInput = this.title;
     this.isRenameModalOpen = true;
   }
 
   async submitRename() {
     this.isRenameModalOpen = false;
     const title = this.renameInput.trim();
-    if (!title || title === this.target.title) return;
+    if (!title || title === this.title) return;
 
     const response = await this.renaming.run(() =>
       this.serverActionsService.shoppingLists.updateShoppingList({
-        id: this.target.id,
+        id: this.shoppingList.id,
         title,
       }),
     );
-    if (response) this.target = { ...this.target, title };
+    if (!response) return;
+
+    this.title = title;
+    this.shareableItem = { ...this.shareableItem, title };
   }
 
   close() {

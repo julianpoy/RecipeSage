@@ -48,15 +48,6 @@
           </p>
         </ion-label>
       </ion-item>
-    </ion-item-group>
-  </ion-list>
-
-  <users-with-access
-    [item]="{ type: 'LABEL', id: label.id, title: label.title }"
-  ></users-with-access>
-
-  <ion-list inset="true">
-    <ion-item-group>
       <ion-item button [detail]="false" (click)="view()">
         <ion-icon name="folder-open-outline" slot="start"></ion-icon>
         <ion-label>{{ "pages.manageLabelModal.view" | translate }}</ion-label>
@@ -87,6 +78,10 @@
       </ion-item>
     </ion-item-group>
   </ion-list>
+
+  <users-with-access
+    [item]="{ type: 'LABEL', id: label.id, title: label.title }"
+  ></users-with-access>
 
   <ion-list inset="true">
     <ion-item-group>
@@ -127,6 +122,7 @@
   header="{{
     'pages.manageLabelModal.rename.header' | translate: { name: label.title }
   }}"
+  confirmLabel="{{ 'generic.save' | translate }}"
   (confirmed)="submitRename()"
 >
   <ng-template>
