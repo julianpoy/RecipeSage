@@ -46,7 +46,7 @@ export const forgotPassword = publicProcedure
       const session = await generateSession(user.id, SessionType.User);
       resetLink = getAppUrl(`/settings/account?token=${session.token}`);
     } else {
-      const token = await generatePasswordResetToken(user.id);
+      const token = await generatePasswordResetToken(user);
       resetLink = getAppUrl(`/reset-password?token=${token}`);
     }
 

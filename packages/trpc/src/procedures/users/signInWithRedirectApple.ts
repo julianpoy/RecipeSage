@@ -1,14 +1,12 @@
-import { prisma, SessionDTO, sessionDTOSchema } from "@recipesage/prisma";
+import { sessionDTOSchema } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import crypto from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import * as Sentry from "@sentry/node";
 import {
-  SessionType,
-  generateSession,
+  createSsoSession,
   config,
-  metrics,
   REDIRECT_APPLE_AUTH_CODE_HMAC_PREFIX,
   decryptRedirectAppleRefreshToken,
   saveAppleAuthToken,
@@ -135,33 +133,19 @@ export const signInWithRedirectApple = publicProcedure
       });
     }
 
-    const email = payload.email.toLowerCase();
-
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        email,
-      },
+    const session = await createSsoSession({
+      email: payload.email,
+      name: payload.name,
+      allowRegistration: payload.allowRegistration,
+      authType: "apple",
     });
 
-    if (!existingUser && !payload.allowRegistration) {
+    if (!session) {
       throw new TRPCError({
         code: "NOT_FOUND",
         message: "An account with that email address was not found",
       });
     }
-
-    const user = await prisma.user.upsert({
-      where: {
-        email,
-      },
-      create: {
-        name: payload.name,
-        email,
-      },
-      update: {
-        lastLogin: new Date(),
-      },
-    });
 
     const servicesId = config.apple.signIn.servicesId;
     if (
@@ -171,7 +155,7 @@ export const signInWithRedirectApple = publicProcedure
     ) {
       try {
         await saveAppleAuthToken({
-          userId: user.id,
+          userId: session.userId,
           clientId: servicesId,
           appleUserId: payload.appleUserId,
           refreshToken: decryptRedirectAppleRefreshToken(
@@ -183,22 +167,5 @@ export const signInWithRedirectApple = publicProcedure
       }
     }
 
-    const session = await generateSession(user.id, SessionType.User);
-
-    if (existingUser) {
-      metrics.userLogin.inc({
-        auth_type: "apple",
-      });
-    } else {
-      metrics.userCreated.inc({
-        auth_type: "apple",
-      });
-    }
-
-    return {
-      token: session.token,
-      userId: session.userId,
-      email: user.email,
-      isNewUser: !existingUser,
-    } satisfies SessionDTO;
+    return session;
   });

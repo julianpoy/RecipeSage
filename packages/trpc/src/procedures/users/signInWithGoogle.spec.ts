@@ -122,6 +122,34 @@ describe("signInWithGoogle", () => {
       );
     });
 
+    test("lets the owner of the email remove a password that someone else registered", async () => {
+      const email = faker.internet.email().toLowerCase();
+      const password = faker.internet.password({ length: 12 });
+      createdEmails.push(email);
+      const attackerSession = await anonymousTrpc.users.register({
+        name: "Attacker",
+        email,
+        password,
+      });
+      setVerifiedEmail(email);
+
+      const ssoSession = await anonymousTrpc.users.signInWithGoogle({
+        credential: "valid-credential",
+      });
+      await anonymousTrpc.users.removeExistingPassword({
+        token: ssoSession.passwordConfirmationToken ?? "",
+      });
+
+      expect(
+        await prisma.session.findUnique({
+          where: { token: attackerSession.token },
+        }),
+      ).toBeNull();
+      await expect(
+        anonymousTrpc.users.login({ email, password }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+    });
+
     test("normalizes the verified email to lowercase", async () => {
       const lower = faker.internet.email().toLowerCase();
       createdEmails.push(lower);

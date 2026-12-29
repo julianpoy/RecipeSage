@@ -5,9 +5,10 @@ import { TRPCError } from "@trpc/server";
 import * as Sentry from "@sentry/node";
 import {
   SessionType,
+  consumePasswordResetToken,
   generateSession,
-  hashPasswordResetToken,
   metrics,
+  revokeUserAppAccess,
   sendPasswordChangedEmail,
   setUserPassword,
 } from "@recipesage/util/server/general";
@@ -33,54 +34,33 @@ export const resetPassword = publicProcedure
     z.object({
       token: z.string(),
       password: z.string().min(6).max(1000),
+      disconnectApps: z.boolean().default(false),
     }),
   )
   .output(sessionDTOSchema)
   .mutation(async ({ input, ctx }) => {
-    const tokenHash = hashPasswordResetToken(input.token);
-
     const { session, email } = await prisma.$transaction(async (tx) => {
-      const resetToken = await tx.passwordResetToken.findFirst({
+      const user = await consumePasswordResetToken(input.token, tx);
+      if (!user) throw createInvalidTokenError();
+
+      await setUserPassword(user.id, input.password, tx);
+      if (input.disconnectApps) await revokeUserAppAccess(user.id, tx);
+
+      const { count } = await tx.user.updateMany({
         where: {
-          tokenHash,
-          expires: {
-            gt: new Date(),
-          },
-        },
-        select: {
-          userId: true,
-          user: {
-            select: {
-              email: true,
-            },
-          },
-        },
-      });
-
-      if (!resetToken) throw createInvalidTokenError();
-
-      const { count } = await tx.passwordResetToken.deleteMany({
-        where: {
-          tokenHash,
-        },
-      });
-
-      if (count === 0) throw createInvalidTokenError();
-
-      await setUserPassword(resetToken.userId, input.password, tx);
-
-      await tx.user.update({
-        where: {
-          id: resetToken.userId,
+          id: user.id,
+          email: user.email,
         },
         data: {
           lastLogin: new Date(),
+          emailVerifiedAt: new Date(),
         },
       });
+      if (count === 0) throw createInvalidTokenError();
 
       return {
-        session: await generateSession(resetToken.userId, SessionType.User, tx),
-        email: resetToken.user.email,
+        session: await generateSession(user.id, SessionType.User, tx),
+        email: user.email,
       };
     });
 

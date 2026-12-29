@@ -1,3 +1,4 @@
+import { prisma } from "@recipesage/prisma";
 import { test, anonymousTrpc } from "../../testutils";
 
 describe("getMe", () => {
@@ -10,6 +11,18 @@ describe("getMe", () => {
       expect(response.email).toEqual(user.email);
       expect(response.subscriptions).toEqual([]);
       expect(response.profileImages).toEqual([]);
+      expect(response.hasPassword).toEqual(true);
+    });
+
+    test("reports when the caller has no password", async ({ trpc, user }) => {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash: null },
+      });
+
+      const response = await trpc.users.getMe();
+
+      expect(response.hasPassword).toEqual(false);
     });
   });
 

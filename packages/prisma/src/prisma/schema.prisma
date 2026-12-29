@@ -647,6 +647,7 @@ model Session {
 model PasswordResetToken {
   id        String   @id @default(uuid()) @db.Uuid
   userId    String   @db.Uuid
+  email     String?  @db.VarChar(255)
   tokenHash String   @unique @db.VarChar(255)
   expires   DateTime @db.Timestamptz(6)
   createdAt DateTime @default(now()) @db.Timestamptz(6)
@@ -806,6 +807,7 @@ model User {
   id                        String                     @id @default(uuid()) @db.Uuid
   name                      String
   email                     String                     @unique(map: "Users_email_uk")
+  emailVerifiedAt           DateTime?                  @db.Timestamptz(6)
   passwordHash              String?
   passwordSalt              String?
   passwordVersion           Int?

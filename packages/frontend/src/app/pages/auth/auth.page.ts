@@ -25,6 +25,7 @@ import { SignInWithGoogleComponent } from "../../components/sign-in-with-google/
 import { SignInWithAppleComponent } from "../../components/sign-in-with-apple/sign-in-with-apple.component";
 import { LogoIconComponent } from "../../components/logo-icon/logo-icon.component";
 import { TosClickwrapAgreementComponent } from "../../components/tos-clickwrap-agreement/tos-clickwrap-agreement.component";
+import { ConfirmExistingPasswordModalPage } from "./confirm-existing-password-modal/confirm-existing-password-modal.page";
 import { TextInputComponent } from "../../components/forms/text-input/text-input.component";
 import {
   IonHeader,
@@ -255,7 +256,33 @@ export class AuthPage {
     return this.completeSsoSignIn(session);
   }
 
-  private async completeSsoSignIn(session: SessionDTO) {
+  private async confirmExistingPassword(
+    token: string,
+    email: string,
+  ): Promise<SessionDTO | undefined> {
+    const modal = await this.modalCtrl.create({
+      component: ConfirmExistingPasswordModalPage,
+      componentProps: {
+        token,
+        email,
+      },
+      backdropDismiss: false,
+    });
+    await modal.present();
+
+    const { data } = await modal.onDidDismiss<{ session: SessionDTO }>();
+    return data?.session;
+  }
+
+  private async completeSsoSignIn(ssoSession: SessionDTO) {
+    const session = ssoSession.passwordConfirmationToken
+      ? await this.confirmExistingPassword(
+          ssoSession.passwordConfirmationToken,
+          ssoSession.email,
+        )
+      : ssoSession;
+    if (!session) return;
+
     await this.authSessionService.startSession(session);
 
     await this.finishAuth(session.isNewUser);

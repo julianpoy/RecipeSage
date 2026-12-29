@@ -42,70 +42,32 @@
               </ion-button>
             }
           </ion-item>
-          <ion-item>
-            <ion-input
-              label="{{ 'pages.account.creds.email' | translate }}"
-              labelPlacement="stacked"
-              autocomplete="off"
-              autofill="off"
-              type="email"
-              [(ngModel)]="email"
-              (ionFocus)="emailChanged = true"
-              (ngModelChange)="emailChanged = true"
-            ></ion-input>
-            @if (emailChanged) {
-              <ion-button
-                (click)="saveEmail()"
-                slot="end"
-                class="ion-align-self-center"
-                [disabled]="savingEmail.busy()"
-              >
-                @if (savingEmail.busy()) {
-                  <ion-spinner slot="start" name="crescent"></ion-spinner>
-                }
-                {{ "pages.account.creds.email.save" | translate }}
-              </ion-button>
-            }
+          <ion-item
+            class="cursor-pointer"
+            (click)="changeEmail()"
+            button
+            detail
+          >
+            <ion-label class="ion-text-wrap">
+              <h2>{{ "pages.account.changeEmail.title" | translate }}</h2>
+              <p>{{ me()?.email }}</p>
+            </ion-label>
           </ion-item>
-          <ion-item>
-            <ion-input
-              label="{{ 'pages.account.creds.password' | translate }}"
-              labelPlacement="stacked"
-              autocomplete="new-password"
-              autofill="off"
-              type="password"
-              [(ngModel)]="password"
-              (ionFocus)="password = ''; passwordChanged = true"
-              (ngModelChange)="passwordChanged = true"
-            ></ion-input>
+          <ion-item
+            class="cursor-pointer"
+            (click)="changePassword()"
+            button
+            detail
+          >
+            <ion-label class="ion-text-wrap">
+              @if (me()?.hasPassword) {
+                {{ "pages.account.changePassword.title" | translate }}
+              } @else {
+                {{ "pages.account.setPassword.title" | translate }}
+              }
+            </ion-label>
           </ion-item>
-          @if (passwordChanged) {
-            <ion-item>
-              <ion-input
-                label="{{ 'pages.account.creds.password.confirm' | translate }}"
-                labelPlacement="stacked"
-                autocomplete="new-password"
-                autofill="off"
-                type="password"
-                [(ngModel)]="confirmPassword"
-              ></ion-input>
-              <ion-button
-                (click)="savePassword()"
-                slot="end"
-                class="ion-align-self-center"
-                [disabled]="savingPassword.busy()"
-              >
-                @if (savingPassword.busy()) {
-                  <ion-spinner slot="start" name="crescent"></ion-spinner>
-                }
-                {{ "pages.account.creds.password.save" | translate }}
-              </ion-button>
-            </ion-item>
-          }
         </ion-item-group>
-        <ion-note>{{
-          "pages.account.creds.instructions" | translate
-        }}</ion-note>
       </ion-list>
 
       <ion-list inset="true">

@@ -1,5 +1,6 @@
 import { router } from "../../trpc";
 import { blockUser } from "./blockUser";
+import { confirmExistingPassword } from "./confirmExistingPassword";
 import { createFriendship } from "./createFriendship";
 import { createPrintToken } from "./createPrintToken";
 import { deleteFriendship } from "./deleteFriendship";
@@ -20,6 +21,7 @@ import { getUserProfilesById } from "./getUserProfilesById";
 import { login } from "./login";
 import { logout } from "./logout";
 import { register } from "./register";
+import { removeExistingPassword } from "./removeExistingPassword";
 import { removeFCMToken } from "./removeFCMToken";
 import { reportUser } from "./reportUser";
 import { resetPassword } from "./resetPassword";
@@ -60,6 +62,8 @@ export const usersRouter = router({
   signInWithRedirectGoogle,
   signInWithApple,
   signInWithRedirectApple,
+  confirmExistingPassword,
+  removeExistingPassword,
   login,
   logout,
   createPrintToken,

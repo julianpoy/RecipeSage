@@ -5,7 +5,13 @@ import {
   hashPasswordResetToken,
   validatePasswordHash,
 } from "@recipesage/util/server/general";
-import { anonymousTrpc, createSession, test } from "../../testutils";
+import {
+  anonymousTrpc,
+  countAppAccess,
+  createAppAccess,
+  createSession,
+  test,
+} from "../../testutils";
 
 const { sendPasswordChangedEmailMock } = vi.hoisted(() => ({
   sendPasswordChangedEmailMock: vi.fn().mockResolvedValue(undefined),
@@ -30,7 +36,7 @@ describe("resetPassword", () => {
     test("sets the new password and returns a new session", async ({
       user,
     }) => {
-      const token = await generatePasswordResetToken(user.id);
+      const token = await generatePasswordResetToken(user);
       const password = faker.internet.password({ length: 12 });
 
       const response = await anonymousTrpc.users.resetPassword({
@@ -79,8 +85,8 @@ describe("resetPassword", () => {
           token: faker.string.alphanumeric(40),
         },
       });
-      const token = await generatePasswordResetToken(user.id);
-      await generatePasswordResetToken(user.id);
+      const token = await generatePasswordResetToken(user);
+      await generatePasswordResetToken(user);
 
       await anonymousTrpc.users.resetPassword({
         token,
@@ -98,8 +104,47 @@ describe("resetPassword", () => {
       ).toEqual(0);
     });
 
+    test("marks the email as verified", async ({ user }) => {
+      const token = await generatePasswordResetToken(user);
+
+      await anonymousTrpc.users.resetPassword({
+        token,
+        password: faker.internet.password({ length: 12 }),
+      });
+
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.emailVerifiedAt).not.toBeNull();
+    });
+
+    test("removes access tokens and connected apps only when asked to", async ({
+      user,
+    }) => {
+      await createAppAccess(user.id);
+
+      await anonymousTrpc.users.resetPassword({
+        token: await generatePasswordResetToken(user),
+        password: faker.internet.password({ length: 12 }),
+      });
+      expect(await countAppAccess(user.id)).toEqual({
+        personalAccessTokens: 1,
+        oAuthRecords: 1,
+      });
+
+      await anonymousTrpc.users.resetPassword({
+        token: await generatePasswordResetToken(user),
+        password: faker.internet.password({ length: 12 }),
+        disconnectApps: true,
+      });
+      expect(await countAppAccess(user.id)).toEqual({
+        personalAccessTokens: 0,
+        oAuthRecords: 0,
+      });
+    });
+
     test("sends the password changed email", async ({ user }) => {
-      const token = await generatePasswordResetToken(user.id);
+      const token = await generatePasswordResetToken(user);
 
       await anonymousTrpc.users.resetPassword({
         token,
@@ -114,7 +159,7 @@ describe("resetPassword", () => {
 
     test("succeeds when the password changed email fails", async ({ user }) => {
       sendPasswordChangedEmailMock.mockRejectedValueOnce(new Error("failed"));
-      const token = await generatePasswordResetToken(user.id);
+      const token = await generatePasswordResetToken(user);
 
       const response = await anonymousTrpc.users.resetPassword({
         token,
@@ -143,6 +188,7 @@ describe("resetPassword", () => {
       await prisma.passwordResetToken.create({
         data: {
           userId: user.id,
+          email: user.email,
           tokenHash: hashPasswordResetToken(token),
           expires: new Date(Date.now() - 1000),
         },
@@ -161,8 +207,31 @@ describe("resetPassword", () => {
       expect(updated.passwordHash).toEqual(user.passwordHash);
     });
 
+    test("rejects a token that was sent to an earlier email of the account", async ({
+      user,
+    }) => {
+      const token = await generatePasswordResetToken(user);
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { email: faker.internet.email().toLowerCase() },
+      });
+
+      await expect(
+        anonymousTrpc.users.resetPassword({
+          token,
+          password: faker.internet.password({ length: 12 }),
+        }),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.emailVerifiedAt).toBeNull();
+      expect(updated.passwordHash).toEqual(user.passwordHash);
+    });
+
     test("rejects a token that was already used", async ({ user }) => {
-      const token = await generatePasswordResetToken(user.id);
+      const token = await generatePasswordResetToken(user);
 
       await anonymousTrpc.users.resetPassword({
         token,
@@ -180,7 +249,7 @@ describe("resetPassword", () => {
     test("allows only one of two concurrent requests with one token", async ({
       user,
     }) => {
-      const token = await generatePasswordResetToken(user.id);
+      const token = await generatePasswordResetToken(user);
 
       const results = await Promise.allSettled([
         anonymousTrpc.users.resetPassword({
@@ -199,7 +268,7 @@ describe("resetPassword", () => {
     });
 
     test("rejects a short password and keeps the token", async ({ user }) => {
-      const token = await generatePasswordResetToken(user.id);
+      const token = await generatePasswordResetToken(user);
 
       await expect(
         anonymousTrpc.users.resetPassword({ token, password: "12345" }),

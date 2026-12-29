@@ -188,6 +188,26 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
+  confirmExistingPassword(
+    input: RouterInputs["users"]["confirmExistingPassword"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["users"]["confirmExistingPassword"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.users.confirmExistingPassword.mutate(input),
+      errorHandlers,
+    );
+  }
+
+  removeExistingPassword(
+    input: RouterInputs["users"]["removeExistingPassword"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["users"]["removeExistingPassword"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.users.removeExistingPassword.mutate(input),
+      errorHandlers,
+    );
+  }
+
   updateUser(
     input: RouterInputs["users"]["updateUser"],
     errorHandlers?: ErrorHandlers,

@@ -5,6 +5,7 @@ export interface SessionDTO {
   userId: string;
   email: string;
   isNewUser?: boolean;
+  passwordConfirmationToken?: string;
 }
 
 export const sessionDTOSchema = z.object({
@@ -12,6 +13,7 @@ export const sessionDTOSchema = z.object({
   userId: z.uuid(),
   email: z.string(),
   isNewUser: z.boolean().optional(),
+  passwordConfirmationToken: z.string().optional(),
 });
 
 const _checkSchemaSatisfiesType = {} as z.infer<

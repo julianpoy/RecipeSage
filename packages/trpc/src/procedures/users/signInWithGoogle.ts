@@ -1,14 +1,9 @@
-import { prisma, SessionDTO, sessionDTOSchema } from "@recipesage/prisma";
+import { sessionDTOSchema } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import { OAuth2Client } from "google-auth-library";
 import { TRPCError } from "@trpc/server";
-import {
-  SessionType,
-  generateSession,
-  config,
-  metrics,
-} from "@recipesage/util/server/general";
+import { createSsoSession, config } from "@recipesage/util/server/general";
 
 export const signInWithGoogle = publicProcedure
   .meta({
@@ -51,48 +46,19 @@ export const signInWithGoogle = publicProcedure
       });
     }
 
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        email: email.toLowerCase(),
-      },
+    const session = await createSsoSession({
+      email,
+      name: email.split("@")[0],
+      allowRegistration: input.allowRegistration,
+      authType: "google",
     });
 
-    if (!existingUser && !input.allowRegistration) {
+    if (!session) {
       throw new TRPCError({
         code: "NOT_FOUND",
         message: "An account with that email address was not found",
       });
     }
 
-    const user = await prisma.user.upsert({
-      where: {
-        email: email.toLowerCase(),
-      },
-      create: {
-        name: email.split("@")[0],
-        email: email.toLowerCase(),
-      },
-      update: {
-        lastLogin: new Date(),
-      },
-    });
-
-    const session = await generateSession(user.id, SessionType.User);
-
-    if (existingUser) {
-      metrics.userLogin.inc({
-        auth_type: "google",
-      });
-    } else {
-      metrics.userCreated.inc({
-        auth_type: "google",
-      });
-    }
-
-    return {
-      token: session.token,
-      userId: session.userId,
-      email: user.email,
-      isNewUser: !existingUser,
-    } satisfies SessionDTO;
+    return session;
   });

@@ -13,6 +13,7 @@ import {
   IonTitle,
   IonContent,
   IonButton,
+  IonCheckbox,
   IonIcon,
   IonSpinner,
 } from "@ionic/angular";
@@ -43,6 +44,7 @@ import { createBusyState } from "../../../utils/createBusyState";
     IonTitle,
     IonContent,
     IonButton,
+    IonCheckbox,
     IonIcon,
     IonSpinner,
   ],
@@ -65,6 +67,7 @@ export class ResetPasswordPage {
   password = "";
   confirmPassword = "";
   revealPassword = false;
+  disconnectApps = false;
   saving = createBusyState();
 
   constructor() {
@@ -138,6 +141,7 @@ export class ResetPasswordPage {
         {
           token,
           password: this.password,
+          disconnectApps: this.disconnectApps,
         },
         {
           403: () => {
