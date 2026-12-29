@@ -89,6 +89,30 @@ describe("moderateDiscoverRecipe", () => {
     expect(reports).toHaveLength(0);
   });
 
+  it("skips a deleted recipe", async () => {
+    const recipe = await prisma.discoverRecipe.create({
+      data: {
+        ...discoverRecipeFactory(author.id),
+        approvalState: DiscoverApprovalState.PENDING,
+        deletedAt: new Date(),
+      },
+    });
+    mockModerationOutput({
+      appropriate: false,
+      reason: "Not a recipe",
+      categories: [],
+      language: "en",
+    });
+
+    await moderateDiscoverRecipe(recipe.id);
+
+    expect(generateTextMock).not.toHaveBeenCalled();
+    const reports = await prisma.discoverRecipeReport.findMany({
+      where: { discoverRecipeId: recipe.id },
+    });
+    expect(reports).toHaveLength(0);
+  });
+
   it("ranks a high quality recipe above a low quality one", async () => {
     const highQuality = await createPendingRecipe();
     mockModerationOutput({

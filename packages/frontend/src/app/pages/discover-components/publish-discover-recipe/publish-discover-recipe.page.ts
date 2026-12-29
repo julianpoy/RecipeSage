@@ -346,6 +346,8 @@ export class PublishDiscoverRecipePage {
       return;
     }
 
+    if (await this.checkAlreadyPublished()) return;
+
     this.applySource(response);
     this.images = response.recipeImages
       .sort((a, b) => a.order - b.order)
@@ -395,6 +397,79 @@ export class PublishDiscoverRecipePage {
           handler: () => {
             this.navCtrl.navigateBack(this.defaultBackHref);
           },
+        },
+      ],
+    });
+    alert.present();
+  }
+
+  private async checkAlreadyPublished(): Promise<boolean> {
+    if (!this.recipeId) return false;
+
+    const response =
+      await this.serverActionsService.discover.getPublishedDiscoverRecipe({
+        recipeId: this.recipeId,
+      });
+    if (!response?.id) return false;
+
+    this.showAlreadyPublishedAlert(response.id);
+    return true;
+  }
+
+  private async showAlreadyPublishedAlert(discoverRecipeId: string) {
+    const header = await this.translate
+      .get("pages.publishDiscoverRecipe.alreadyPublished.header")
+      .toPromise();
+    const message = await this.translate
+      .get("pages.publishDiscoverRecipe.alreadyPublished.message")
+      .toPromise();
+    const cancel = await this.translate.get("generic.cancel").toPromise();
+    const edit = await this.translate
+      .get("pages.publishDiscoverRecipe.alreadyPublished.edit")
+      .toPromise();
+
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      backdropDismiss: false,
+      buttons: [
+        {
+          text: cancel,
+          role: "cancel",
+          handler: () => {
+            this.navCtrl.navigateBack(this.defaultBackHref);
+          },
+        },
+        {
+          text: edit,
+          handler: () => {
+            this.navCtrl.navigateForward(
+              RouteMap.EditDiscoverRecipePage.getPath(discoverRecipeId),
+              { replaceUrl: true },
+            );
+          },
+        },
+      ],
+    });
+    alert.present();
+  }
+
+  private async showMissingContentAlert() {
+    const header = await this.translate
+      .get("pages.publishDiscoverRecipe.missingContent.header")
+      .toPromise();
+    const message = await this.translate
+      .get("pages.publishDiscoverRecipe.missingContent.message")
+      .toPromise();
+    const okay = await this.translate.get("generic.okay").toPromise();
+
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      buttons: [
+        {
+          text: okay,
+          role: "cancel",
         },
       ],
     });
@@ -685,6 +760,11 @@ export class PublishDiscoverRecipePage {
   async submit() {
     if (!this.canSubmit()) return;
 
+    if (!this.form.ingredients.trim() || !this.form.instructions.trim()) {
+      await this.showMissingContentAlert();
+      return;
+    }
+
     if (this.isEditMode) {
       await this.submitEdit();
     } else {
@@ -709,6 +789,7 @@ export class PublishDiscoverRecipePage {
           agreedToTos: true,
         },
         {
+          409: () => this.checkAlreadyPublished(),
           429: () => this.showPublishLimitAlert(),
         },
       ),

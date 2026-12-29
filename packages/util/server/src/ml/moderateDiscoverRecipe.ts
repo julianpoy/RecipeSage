@@ -72,7 +72,7 @@ export const moderateDiscoverRecipe = async (discoverRecipeId: string) => {
       },
     },
   });
-  if (!discoverRecipe) return;
+  if (!discoverRecipe || discoverRecipe.deletedAt) return;
   if (
     discoverRecipe.approvalState ===
     DiscoverApprovalState.MODERATOR_SHADOWBANNED
@@ -107,6 +107,8 @@ export const moderateDiscoverRecipe = async (discoverRecipeId: string) => {
                   "",
                   "Set appropriate=false if the text contains hateful, harassing, sexual, violent, illegal, dangerous, spam, advertising, or otherwise non-recipe or abusive content. Otherwise set appropriate=true.",
                   "",
+                  "Naming a brand or product as an ingredient or as a suggestion is not advertising. Text is advertising only when its main purpose is to promote a product, shop, service or website.",
+                  "",
                   "Recipe images are attached below, if any. Also set appropriate=false if any attached image is sexual, pornographic, violent, gory, shocking, hateful, or is not a genuine photo or illustration of food, ingredients, drinks, or cooking.",
                   "",
                   "When you set appropriate=false, briefly explain why in the reason field. When appropriate=true, leave the reason empty.",
@@ -127,6 +129,7 @@ export const moderateDiscoverRecipe = async (discoverRecipeId: string) => {
                   "Formatting notes for this app, which you must apply when you judge presentation:",
                   "The app numbers instruction steps by itself, and it shows each ingredient as its own list entry. Lines that carry their own step numbers or their own bullet characters are a formatting problem, and so are duplicated step numbers.",
                   "A line wrapped in square brackets, such as [For the sauce], is a section header. A header that repeats a label the app already shows, such as [Ingredients] in the ingredients field, is a formatting problem.",
+                  "The app supports inline markup in the ingredients, instructions and notes fields. It shows *text* as italic, **text** as bold, ***text*** as bold italic, and __text__ as underlined. In the instructions and notes fields, it also shows references such as ![image:1] or ![image:1:small|caption] as images. This markup is not a formatting problem.",
                   "Text written in all capitals is a formatting problem, unless the language of the recipe is normally written that way. This includes the title.",
                   "A recipe with any of these formatting problems must have a qualityScore of 3 or lower, even if its content is otherwise complete and clear. A recipe with several of them, or with one that affects most of its lines, must have a qualityScore of 2 or lower.",
                   "",

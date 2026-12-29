@@ -39,6 +39,18 @@ export class DiscoverActionsService extends ActionsBase {
     );
   }
 
+  getPublishedDiscoverRecipe(
+    input: RouterInputs["discover"]["getPublishedDiscoverRecipe"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<
+    RouterOutputs["discover"]["getPublishedDiscoverRecipe"] | undefined
+  > {
+    return this.passThrough(
+      () => this.trpc.discover.getPublishedDiscoverRecipe.query(input),
+      errorHandlers,
+    );
+  }
+
   publishDiscoverRecipe(
     input: RouterInputs["discover"]["publishDiscoverRecipe"],
     errorHandlers?: ErrorHandlers,

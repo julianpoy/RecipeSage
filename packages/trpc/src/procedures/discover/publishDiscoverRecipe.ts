@@ -97,6 +97,24 @@ export const publishDiscoverRecipe = authenticatedProcedure
       });
     }
 
+    const publishedDiscoverRecipe = await prisma.discoverRecipe.findFirst({
+      where: {
+        sourceRecipeId: sourceRecipe.id,
+        authorId: ctx.session.userId,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (publishedDiscoverRecipe) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "That recipe is already published to discover",
+      });
+    }
+
     await assertImagesOwned(input.imageIds, ctx.session.userId);
 
     const linkedIds = [...new Set(input.linkedDiscoverRecipeIds)];
