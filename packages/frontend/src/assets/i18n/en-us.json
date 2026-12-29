@@ -728,7 +728,7 @@
 
   "pages.mealPlanItemDetailsModal.title": "Meal Plan Item Details",
   "pages.mealPlanItemDetailsModal.scheduled": "Scheduled for {{meal}} on {{date}}",
-  "pages.mealPlanItemDetailsModal.lastModified": "Last modified by {{name}} on {{date}}",
+  "pages.mealPlanItemDetailsModal.lastModified": "Last modified on {{date}}",
   "pages.mealPlanItemDetailsModal.clickToOpen": "Click to open recipe",
   "pages.mealPlanItemDetailsModal.notes": "Notes",
   "pages.mealPlanItemDetailsModal.actions.addToShoppingList": "Add this recipe to shopping list",
