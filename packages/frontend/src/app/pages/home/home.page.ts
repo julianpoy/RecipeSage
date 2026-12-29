@@ -9,7 +9,6 @@ import { TranslateService } from "@ngx-translate/core";
 import {
   NavController,
   AlertController,
-  ModalController,
   PopoverController,
 } from "@ionic/angular";
 import { Datasource, UiScrollModule } from "ngx-ui-scroll";
@@ -32,8 +31,6 @@ import { ServerActionsService } from "../../services/server-actions.service";
 import { CookingToolbarService } from "../../services/cooking-toolbar.service";
 import { NativeTabBarService } from "../../services/native-tab-bar.service";
 import { SharingModalsService } from "../../services/sharing/sharing-modals.service";
-import { SharingService } from "../../services/sharing/sharing.service";
-import { ShareRecipientsModalComponent } from "../../components/sharing/share-recipients-modal/share-recipients-modal.component";
 import type { ShareItem } from "../../utils/sharing/ShareItem";
 import type {
   LabelSummary,
@@ -133,7 +130,6 @@ export class HomePage implements OnDestroy {
   private events = inject(EventService);
   private translate = inject(TranslateService);
   private popoverCtrl = inject(PopoverController);
-  private modalCtrl = inject(ModalController);
   private alertCtrl = inject(AlertController);
   private preferencesService = inject(PreferencesService);
   private websocketService = inject(WebsocketService);
@@ -142,7 +138,6 @@ export class HomePage implements OnDestroy {
   private cookingToolbarService = inject(CookingToolbarService);
   private nativeTabBarService = inject(NativeTabBarService);
   private sharingModalsService = inject(SharingModalsService);
-  private sharingService = inject(SharingService);
 
   isNativeIOS = IS_NATIVE_IOS;
 
@@ -170,7 +165,6 @@ export class HomePage implements OnDestroy {
   selectionMode = false;
 
   searchText = "";
-  private isSearchingFriendsRecipes = false;
   private hasFriendsSharingWithMe = false;
   readonly searchTermMaxLength = SEARCH_TERM_LENGTH_LIMIT;
 
@@ -653,7 +647,6 @@ export class HomePage implements OnDestroy {
 
   private isIncludingFriendsRecipes(isSearching: boolean) {
     if (this.userId || this.folder !== "main") return false;
-    if (isSearching && this.isSearchingFriendsRecipes) return true;
 
     const includeFriends =
       this.preferences[MyRecipesPreferenceKey.IncludeFriends];
@@ -691,7 +684,12 @@ export class HomePage implements OnDestroy {
   }
 
   searchFriendsRecipes() {
-    this.isSearchingFriendsRecipes = true;
+    this.preferences[MyRecipesPreferenceKey.IncludeFriends] =
+      this.preferences[MyRecipesPreferenceKey.IncludeFriends] ===
+      MyRecipesIncludeFriendsOptions.Browse
+        ? MyRecipesIncludeFriendsOptions.Yes
+        : MyRecipesIncludeFriendsOptions.Search;
+    this.preferencesService.save();
     this.resetAndLoadRecipes();
   }
 
@@ -700,10 +698,6 @@ export class HomePage implements OnDestroy {
       MyRecipesIncludeFriendsOptions.Yes;
     this.preferencesService.save();
     this.resetAndLoadRecipes();
-  }
-
-  openPeople() {
-    this.navCtrl.navigateForward(RouteMap.PeoplePage.getPath());
   }
 
   loadRecipes(offset: number): Promise<void> {
@@ -817,7 +811,6 @@ export class HomePage implements OnDestroy {
 
       if (data.selectionMode) this.selectionMode = true;
       if (data.refreshSearch) this.resetAndLoadRecipes();
-      if (data.shareRecipes) this.shareRecipes();
     });
 
     popover.present();
@@ -834,7 +827,6 @@ export class HomePage implements OnDestroy {
 
   async search(text: string) {
     this.searchText = text.trim().length === 0 ? "" : text;
-    this.isSearchingFriendsRecipes = false;
     await this.resetAndLoadRecipes();
   }
 
@@ -927,41 +919,6 @@ export class HomePage implements OnDestroy {
     return !this.selectedRecipesById.size;
   }
 
-  async shareRecipes() {
-    const selectedLabel =
-      this.selectedLabels.length === 1
-        ? this.labels.find((label) => label.title === this.selectedLabels[0])
-        : undefined;
-
-    if (!selectedLabel) {
-      await this.sharingModalsService.openShareWithFriends();
-      return;
-    }
-
-    const target: ShareItem = {
-      type: "LABEL",
-      id: selectedLabel.id,
-      title: selectedLabel.title,
-    };
-    const recipients = await this.sharingService.getRecipients(target);
-    if (!recipients) return;
-    if (!recipients.length) {
-      await this.sharingModalsService.openShareWithFriends({
-        targets: [target],
-      });
-      return;
-    }
-
-    const modal = await this.modalCtrl.create({
-      component: ShareRecipientsModalComponent,
-      componentProps: {
-        target,
-      },
-    });
-    await modal.present();
-    await modal.onDidDismiss();
-  }
-
   async shareSelectedRecipes() {
     if (!this.selectedRecipesById.size) return;
     if (await this.blockedBySelectedRecipesFromOtherUsers()) return;
@@ -977,12 +934,12 @@ export class HomePage implements OnDestroy {
     if (isShared) this.clearSelectedRecipes();
   }
 
-  private async presentNotSharedAlert() {
+  private async presentCannotLabelAlert() {
     const header = await this.translate
-      .get("pages.home.selectionNotShared.header")
+      .get("pages.home.cannotLabelRecipes.header")
       .toPromise();
     const message = await this.translate
-      .get("pages.home.selectionNotShared.message")
+      .get("pages.home.cannotLabelRecipes.message")
       .toPromise();
     const okay = await this.translate.get("generic.okay").toPromise();
 
@@ -1044,7 +1001,7 @@ export class HomePage implements OnDestroy {
           addToRecipeIds: this.selectedRecipeIds,
         },
         {
-          403: () => this.presentNotSharedAlert(),
+          403: () => this.presentCannotLabelAlert(),
         },
       );
       if (!response) return;

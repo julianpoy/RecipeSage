@@ -29,7 +29,18 @@
       </ion-label>
     </null-state>
   }
-  @if (hasLoadFailed) {
+  @if (cannotEdit) {
+    <null-state>
+      <ion-icon
+        name="alert-circle-outline"
+        class="big-icon"
+        virtualSlot="header"
+      ></ion-icon>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.editRecipe.cannotEdit" | translate }}</p>
+      </ion-label>
+    </null-state>
+  } @else if (hasLoadFailed) {
     <load-error (retry)="load()"></load-error>
   }
 

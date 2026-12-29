@@ -76,9 +76,7 @@
       @if (selectionMode && selectedRecipesById.size > 0 && folder === "main") {
         <ion-button
           (click)="shareSelectedRecipes()"
-          [attr.aria-label]="
-            'pages.homepopover.options.shareRecipes' | translate
-          "
+          [attr.aria-label]="'pages.home.shareSelectedRecipes' | translate"
         >
           <ion-icon slot="icon-only" name="share-social-outline"></ion-icon>
         </ion-button>
@@ -340,12 +338,6 @@
               <p>
                 {{ "pages.home.errors.inboxEmpty.message1" | translate }}<br />
                 {{ "pages.home.errors.inboxEmpty.message2" | translate }}
-                <br /><br />
-                {{ "pages.home.errors.inboxEmpty.sharedByFriends" | translate }}
-                <br /><br />
-                <ion-button (click)="openPeople()">
-                  {{ "pages.home.errors.inboxEmpty.openPeople" | translate }}
-                </ion-button>
               </p>
             </ion-label>
           </null-state>

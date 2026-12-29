@@ -131,12 +131,6 @@
         {{ "pages.homepopover.options.selectMultipleRecipes" | translate }}
       </ion-label>
     </ion-item>
-    <ion-item (click)="shareRecipes()" button [detail]="false">
-      <ion-icon name="share-social-outline" slot="start"></ion-icon>
-      <ion-label>
-        {{ "pages.homepopover.options.shareRecipes" | translate }}
-      </ion-label>
-    </ion-item>
   }
   @if (guestMode) {
     <ion-item lines="none">

@@ -61,7 +61,6 @@ import {
 } from "../../../modals/scale-recipe/scale-recipe.component";
 import { System } from "@recipesage/unitz-ts";
 import type { RecipeSummary, RecipeSummaryLite } from "@recipesage/prisma";
-import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
@@ -197,7 +196,7 @@ export class RecipePage implements OnDestroy {
     },
   );
   recipeStatus = this.recipeQuery.status;
-  recipe: RouterOutputs["recipes"]["getRecipe"] | null = null;
+  recipe: RecipeSummary | null = null;
   private isActive = false;
   sharedWithNames = "";
   deleting = createBusyState();
@@ -333,7 +332,7 @@ export class RecipePage implements OnDestroy {
     );
   }
 
-  private processRecipe(recipe: RouterOutputs["recipes"]["getRecipe"]) {
+  private processRecipe(recipe: RecipeSummary) {
     this.recipe = recipe;
     this.linkedRecipes =
       "recipeLinks" in recipe
@@ -495,7 +494,8 @@ export class RecipePage implements OnDestroy {
   private async runPopoverAction(action: RecipeDetailsPopoverStayOpenAction) {
     switch (action) {
       case "clone":
-        return this.cloneRecipe();
+        await this.cloneRecipe();
+        return;
       case "moveToMain":
         return this.moveToFolder("main");
       case "delete":
@@ -876,18 +876,11 @@ export class RecipePage implements OnDestroy {
         imageIds: recipe.recipeImages.map((recipeImage) => recipeImage.imageId),
       }),
     );
-    if (!response) return;
+    if (!response) return false;
 
     this.navCtrl.navigateForward(RouteMap.RecipePage.getPath(response.id));
 
-    const message = await this.translate
-      .get("pages.recipeDetails.cloned")
-      .toPromise();
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 5000,
-    });
-    toast.present();
+    return true;
   }
 
   async goToAuth(cb?: () => any) {
@@ -908,7 +901,19 @@ export class RecipePage implements OnDestroy {
     this.goToAuth(() => {
       if (!this.isLoggedIn) return;
 
-      this.cloneRecipe();
+      this.cloneRecipe().then(async (success) => {
+        if (!success) return;
+
+        const message = await this.translate
+          .get("pages.recipeDetails.cloned")
+          .toPromise();
+        (
+          await this.toastCtrl.create({
+            message,
+            duration: 5000,
+          })
+        ).present();
+      });
     });
   }
 

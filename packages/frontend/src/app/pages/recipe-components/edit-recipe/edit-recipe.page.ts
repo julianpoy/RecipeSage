@@ -15,7 +15,6 @@ import {
   AlertController,
   PopoverController,
   LoadingController,
-  ToastController,
   type AccordionGroupChangeEventDetail,
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
@@ -48,7 +47,6 @@ import type {
   RecipeSummaryLite,
   StandardizedRecipeImportEntryForWeb,
 } from "@recipesage/prisma";
-import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import {
   SelectableItem,
@@ -99,6 +97,7 @@ import {
   cameraOutline,
   closeOutline,
   cutOutline,
+  alertCircleOutline,
   documentTextOutline,
   linkOutline,
   optionsOutline,
@@ -152,7 +151,6 @@ export class EditRecipePage {
   private navCtrl = inject(NavController);
   private alertCtrl = inject(AlertController);
   private popoverCtrl = inject(PopoverController);
-  private toastCtrl = inject(ToastController);
   private serverActionsService = inject(ServerActionsService);
   private mlService = inject(MlService);
   private thirdPartyAiConsentService = inject(ThirdPartyAiConsentService);
@@ -169,6 +167,7 @@ export class EditRecipePage {
 
   loading = false;
   hasLoadFailed = false;
+  cannotEdit = false;
   saving = createBusyState();
   imageUploading = false;
   defaultBackHref: string = RouteMap.HomePage.getPath("main");
@@ -179,15 +178,10 @@ export class EditRecipePage {
     ? "nutrition"
     : null;
 
-  private meQuery = this.serverActionsService.users.getMeAsSignal({
-    401: () => {},
-  });
-  private me = this.meQuery.value;
-
   recipeId?: string;
   originalTitle?: string;
   // TODO: Clean this up
-  fullRecipe?: RouterOutputs["recipes"]["getRecipe"];
+  fullRecipe?: RecipeSummary;
   recipe: Partial<RecipeSummary> = {
     title: "",
     description: "",
@@ -220,6 +214,7 @@ export class EditRecipePage {
       cameraOutline,
       closeOutline,
       cutOutline,
+      alertCircleOutline,
       documentTextOutline,
       linkOutline,
       optionsOutline,
@@ -271,20 +266,16 @@ export class EditRecipePage {
   async load() {
     this.loading = !!this.recipeId;
     this.hasLoadFailed = false;
+    this.cannotEdit = false;
 
     // Important that we load all in parallel so that user isn't left waiting for slow connections
-    const [recipeStatus, hasLoadedLabels] = await Promise.all([
+    await Promise.all([
       this._loadRecipe(),
       this._loadLabels(),
       this._loadLabelGroups(),
     ]);
-    if (recipeStatus === "unavailable") {
-      this.leaveUnavailableRecipe();
-      return;
-    }
-    if (recipeStatus === "failed" || (this.recipeId && !hasLoadedLabels)) {
+    if (this.cannotEdit || this.hasLoadFailed) {
       this.loading = false;
-      this.hasLoadFailed = true;
       return;
     }
 
@@ -309,38 +300,27 @@ export class EditRecipePage {
     this.loading = false;
   }
 
-  private async leaveUnavailableRecipe() {
-    this.navCtrl.navigateRoot(RouteMap.HomePage.getPath("main"), {
-      replaceUrl: true,
-    });
+  async _loadRecipe() {
+    if (!this.recipeId) return;
 
-    const message = await this.translate
-      .get("pages.recipeDetails.notFound")
-      .toPromise();
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 5000,
-    });
-    toast.present();
-  }
-
-  async _loadRecipe(): Promise<"loaded" | "unavailable" | "failed"> {
-    if (!this.recipeId) return "loaded";
-
-    let isUnavailable = false;
     const response = await this.serverActionsService.recipes.getRecipe(
       {
         id: this.recipeId,
       },
       {
         404: () => {
-          isUnavailable = true;
+          this.cannotEdit = true;
         },
       },
     );
-    if (isUnavailable || response?.accessLevel === "PUBLIC")
-      return "unavailable";
-    if (!response) return "failed";
+    if (response?.accessLevel === "PUBLIC") {
+      this.cannotEdit = true;
+      return;
+    }
+    if (!response) {
+      if (!this.cannotEdit) this.hasLoadFailed = true;
+      return;
+    }
 
     this.fullRecipe = response;
     this.recipe = {
@@ -353,16 +333,16 @@ export class EditRecipePage {
       .sort((a, b) => a.order - b.order)
       .map((el) => el.image);
     this.originalTitle = response.title;
-
-    return "loaded";
   }
 
-  async _loadLabels(): Promise<boolean> {
+  async _loadLabels() {
     const labels = await this.serverActionsService.labels.getLabels();
-    if (!labels) return false;
+    if (!labels) {
+      if (this.recipeId) this.hasLoadFailed = true;
+      return;
+    }
 
     this.labels = labels.sort((a, b) => a.title.localeCompare(b.title));
-    return true;
   }
 
   async _loadLabelGroups() {
@@ -971,7 +951,7 @@ export class EditRecipePage {
     this.markAsDirty();
   }
 
-  async _create(title: string, linkedRecipeIds: string[]) {
+  async _create(title: string) {
     const response = await this.serverActionsService.recipes.createRecipe({
       title,
       description: this.recipe.description || "",
@@ -988,7 +968,7 @@ export class EditRecipePage {
       imageIds: this.images.map((image) => image.id),
       labelIds: this.selectedLabels.map((label) => label.id),
       lastMadeAt: this.recipe.lastMadeAt || null,
-      linkedRecipeIds,
+      linkedRecipeIds: this.selectedLinkedRecipes.map((recipe) => recipe.id),
       nutritionServingSize: this.recipe.nutritionServingSize || null,
       nutritionCalories: this.toNutritionNumber(this.recipe.nutritionCalories),
       nutritionTotalFat: this.toNutritionNumber(this.recipe.nutritionTotalFat),
@@ -1032,7 +1012,7 @@ export class EditRecipePage {
   }
 
   get isReady() {
-    return !this.loading && !this.hasLoadFailed;
+    return !this.loading && !this.hasLoadFailed && !this.cannotEdit;
   }
 
   get canEditContent() {
@@ -1043,19 +1023,15 @@ export class EditRecipePage {
     return !this.fullRecipe || this.fullRecipe.accessLevel === "OWNER";
   }
 
-  private async presentNotSavedAlert(
-    messageKey: string,
-    { canOverwrite = false } = {},
-  ) {
+  private async presentChangedElsewhereAlert() {
     const header = await this.translate
       .get("pages.editRecipe.notSaved.header")
       .toPromise();
-    const message = await this.translate.get(messageKey).toPromise();
+    const message = await this.translate
+      .get("pages.editRecipe.changedElsewhere.message")
+      .toPromise();
     const keepEditing = await this.translate
       .get("pages.editRecipe.keepEditing")
-      .toPromise();
-    const saveAsCopy = await this.translate
-      .get("pages.editRecipe.saveAsCopy")
       .toPromise();
     const overwrite = await this.translate
       .get("pages.editRecipe.overwrite")
@@ -1067,68 +1043,41 @@ export class EditRecipePage {
       buttons: [
         { text: keepEditing, role: "cancel" },
         {
-          text: saveAsCopy,
+          text: overwrite,
+          role: "destructive",
+          cssClass: "alertDanger",
           handler: () => {
-            this.saveAsCopy();
+            this._save({ overwritesOtherChanges: true });
           },
         },
-        ...(canOverwrite
-          ? [
-              {
-                text: overwrite,
-                role: "destructive",
-                cssClass: "alertDanger",
-                handler: () => {
-                  this._save({ overwritesOtherChanges: true });
-                },
-              },
-            ]
-          : []),
       ],
     });
     alert.present();
   }
 
-  private async saveAsCopy() {
-    const title = this.recipe.title;
-    if (!title) return;
-
-    const linkedRecipeIds = this.selectedLinkedRecipes
-      .filter((recipe) => recipe.userId === this.me()?.id)
-      .map((recipe) => recipe.id);
-    const response = await this.saving.run(async () => {
-      const uniqueTitle =
-        await this.serverActionsService.recipes.getUniqueRecipeTitle({ title });
-      if (!uniqueTitle) return;
-
-      return this._create(uniqueTitle, linkedRecipeIds);
-    });
-    if (!response) return;
-
-    this.markAsClean();
-
-    const message = await this.translate
-      .get("pages.recipeDetails.cloned")
+  private presentNotEditableAlert = async () => {
+    const header = await this.translate
+      .get("pages.editRecipe.notSaved.header")
       .toPromise();
-    const toast = await this.toastCtrl.create({
+    const message = await this.translate
+      .get("pages.editRecipe.notEditable.message")
+      .toPromise();
+    const okay = await this.translate.get("generic.okay").toPromise();
+
+    const alert = await this.alertCtrl.create({
+      header,
       message,
-      duration: 5000,
+      buttons: [{ text: okay }],
     });
-    toast.present();
+    alert.present();
+  };
 
-    this.navCtrl.navigateForward(RouteMap.RecipePage.getPath(response.id), {
-      replaceUrl: true,
-    });
-  }
-
-  private getSharedRecipeErrorHandlers(): ErrorHandlers {
+  private getNotEditableErrorHandlers(): ErrorHandlers {
     if (this.isOwner) return {};
 
-    const presentNotEditableAlert = () =>
-      this.presentNotSavedAlert("pages.editRecipe.notEditable.message");
     return {
-      403: presentNotEditableAlert,
-      404: presentNotEditableAlert,
+      403: this.presentNotEditableAlert,
+      404: this.presentNotEditableAlert,
     };
   }
 
@@ -1140,7 +1089,7 @@ export class EditRecipePage {
         lastMadeAt: this.recipe.lastMadeAt || null,
         labelIds: this.selectedLabels.map((label) => label.id),
       },
-      this.getSharedRecipeErrorHandlers(),
+      this.getNotEditableErrorHandlers(),
     );
   }
 
@@ -1234,12 +1183,8 @@ export class EditRecipePage {
         nutritionOtherDetails: this.recipe.nutritionOtherDetails || null,
       },
       {
-        ...this.getSharedRecipeErrorHandlers(),
-        409: () =>
-          this.presentNotSavedAlert(
-            "pages.editRecipe.changedElsewhere.message",
-            { canOverwrite: true },
-          ),
+        ...this.getNotEditableErrorHandlers(),
+        409: () => this.presentChangedElsewhereAlert(),
       },
     );
 
@@ -1254,10 +1199,7 @@ export class EditRecipePage {
     const response = await this.saving.run(() =>
       recipeId
         ? this._update(recipeId, title, { overwritesOtherChanges })
-        : this._create(
-            title,
-            this.selectedLinkedRecipes.map((recipe) => recipe.id),
-          ),
+        : this._create(title),
     );
     if (!response) return;
 
@@ -1271,6 +1213,7 @@ export class EditRecipePage {
   async _saveCheckConflict() {
     const title = this.recipe.title;
     if (!title) return;
+    // Titles are only checked against your own recipes, so skip that for a friend's recipe
     if (!this.isOwner) return this._save();
 
     const recipeId = this.recipe.id;
