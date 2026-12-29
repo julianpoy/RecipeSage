@@ -125,7 +125,7 @@
     "linkify-html": "^4.4.0",
     "linkify-string": "^4.4.0",
     "linkifyjs": "^4.4.0",
-    "minisearch": "^7.2.0",
+    "minisearch": "^7.3.0",
     "morgan": "^1.12.1",
     "multer": "v2.5.0",
     "ngx-ui-scroll": "^4.2.0",
