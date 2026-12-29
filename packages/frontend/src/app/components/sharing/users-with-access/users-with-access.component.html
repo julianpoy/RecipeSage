@@ -3,7 +3,7 @@
 } @else {
   @let usersWithAccess = usersWithAccessQuery.value();
   <ion-list inset="true">
-    @if (usersWithAccess?.length) {
+    @if (usersWithAccess?.length || isOnPublicProfile()) {
       <ion-list-header>
         <ion-label>{{
           "components.usersWithAccess.title" | translate
@@ -11,6 +11,20 @@
       </ion-list-header>
     }
     <ion-item-group>
+      @if (isOnPublicProfile()) {
+        <ion-item button [detail]="false" (click)="openMyProfile()">
+          <ion-icon name="earth-outline" slot="start"></ion-icon>
+          <ion-label class="ion-text-wrap">
+            <h2>{{ "components.usersWithAccess.everyone" | translate }}</h2>
+            <p>
+              {{ "components.usersWithAccess.onPublicProfile" | translate }}
+            </p>
+          </ion-label>
+          <ion-text slot="end" color="primary">
+            {{ "components.usersWithAccess.change" | translate }}
+          </ion-text>
+        </ion-item>
+      }
       @for (userWithAccess of usersWithAccess; track userWithAccess.user.id) {
         <ion-item button [detail]="false" (click)="change(userWithAccess)">
           <ion-avatar slot="start">

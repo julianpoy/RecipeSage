@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   Input,
   inject,
   type OnInit,
@@ -18,16 +19,19 @@ import {
   ModalController,
   NavController,
 } from "@ionic/angular";
-import type { UserPublic } from "@recipesage/prisma";
+import type { RecipeSummary, UserPublic } from "@recipesage/prisma";
 import { addIcons } from "ionicons";
-import { personAddOutline } from "ionicons/icons";
+import { earthOutline, personAddOutline } from "ionicons/icons";
 
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import type { RefreshableSignal } from "../../../services/server-actions/actions-base";
+import { ServerActionsService } from "../../../services/server-actions.service";
+import { RouteMap } from "../../../services/util.service";
 import { SharingModalsService } from "../../../services/sharing/sharing-modals.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
 import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
 import type { UserWithAccess } from "../../../utils/sharing/UserWithAccess";
+import { isOnPublicProfile } from "../../../utils/sharing/isOnPublicProfile";
 import { getProfilePath } from "../../../utils/getProfilePath";
 import { LoadErrorComponent } from "../../load-error/load-error.component";
 
@@ -55,13 +59,37 @@ export class UsersWithAccessComponent implements OnInit {
   private navCtrl = inject(NavController);
   private sharingModalsService = inject(SharingModalsService);
   private sharingService = inject(SharingService);
+  private serverActionsService = inject(ServerActionsService);
 
   @Input({ required: true }) item!: ShareableItem;
+  @Input() recipe?: RecipeSummary;
 
   usersWithAccessQuery!: RefreshableSignal<UserWithAccess[]>;
+  private meQuery = this.serverActionsService.users.getMeAsSignal();
+  private profileItemsQuery =
+    this.serverActionsService.users.getMyPublicProfileItemsAsSignal({
+      "*": () => {},
+    });
+  isOnPublicProfile = computed(() => {
+    const { type, id } = this.item;
+    if (type !== "RECIPE" && type !== "LABEL") return false;
+    if (!this.meQuery.value()?.enableProfile) return false;
+
+    return isOnPublicProfile(
+      this.profileItemsQuery.value() ?? [],
+      type === "RECIPE"
+        ? {
+            recipeId: id,
+            labelIds: (this.recipe?.recipeLabels ?? []).map(
+              ({ label }) => label.id,
+            ),
+          }
+        : { labelIds: [id] },
+    );
+  });
 
   constructor() {
-    addIcons({ personAddOutline });
+    addIcons({ earthOutline, personAddOutline });
   }
 
   ngOnInit() {
@@ -89,6 +117,11 @@ export class UsersWithAccessComponent implements OnInit {
     }
 
     await this.usersWithAccessQuery.refresh();
+  }
+
+  async openMyProfile() {
+    await this.modalCtrl.dismiss();
+    this.navCtrl.navigateForward(RouteMap.MyProfilePage.getPath());
   }
 
   private async openProfile(user: UserPublic) {

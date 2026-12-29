@@ -162,6 +162,19 @@ export class LabelsPage {
         "*": () => {},
       },
     );
+  private meQuery = this.serverActionsService.users.getMeAsSignal();
+  private profileItemsQuery =
+    this.serverActionsService.users.getMyPublicProfileItemsAsSignal({
+      "*": () => {},
+    });
+  labelIdsOnPublicProfile = computed(
+    () =>
+      new Set(
+        this.meQuery.value()?.enableProfile
+          ? this.profileItemsQuery.value()?.map(({ label }) => label?.id)
+          : [],
+      ),
+  );
   sharedWithNamesByLabelId = computed(() => {
     const namesByLabelId = new Map<string, string[]>();
     for (const { label, recipientUser } of this.recipeSharesQuery.value()
@@ -198,6 +211,8 @@ export class LabelsPage {
       this.labelsQuery.refresh(),
       this.labelGroupsQuery.refresh(),
       this.recipeSharesQuery.refresh(),
+      this.meQuery.refresh(),
+      this.profileItemsQuery.refresh(),
     ]);
   }
 

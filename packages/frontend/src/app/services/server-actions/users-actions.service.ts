@@ -8,6 +8,7 @@ import {
   RouterInputs,
   RouterOutputs,
 } from "./actions-base";
+import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 import {
   getKvStoreEntry,
   getLocalDb,
@@ -312,6 +313,23 @@ export class UsersActionsService extends ActionsBase {
   ): Promise<RouterOutputs["users"]["getIsHandleAvailable"] | undefined> {
     return this.passThrough(
       () => this.trpc.users.getIsHandleAvailable.query(input),
+      errorHandlers,
+    );
+  }
+
+  getMyPublicProfileItemsAsSignal(
+    errorHandlers?: ErrorHandlers,
+  ): RefreshableSignal<RouterOutputs["users"]["getPublicUserProfileItems"]> {
+    return this.executeQueryAsSignal(
+      async () => {
+        const session = await appIdbStorageManager.getSession();
+        if (!session) return [];
+
+        return this.trpc.users.getPublicUserProfileItems.query({
+          userId: session.userId,
+        });
+      },
+      async () => getKvStoreEntry(KVStoreKeys.MyPublicProfileItems),
       errorHandlers,
     );
   }
