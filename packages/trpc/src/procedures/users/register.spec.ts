@@ -35,6 +35,7 @@ describe("register", () => {
       const user = await prisma.user.findUnique({ where: { email } });
       expect(user?.id).toEqual(response.userId);
       expect(user?.name).toEqual(name);
+      expect(user?.emailVerifiedAt).toBeNull();
       if (!user?.passwordHash || !user.passwordSalt || !user.passwordVersion) {
         throw new Error("password credentials missing after register");
       }

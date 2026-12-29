@@ -1,4 +1,4 @@
-import { prisma, SessionDTO, sessionDTOSchema } from "@recipesage/prisma";
+import { SessionDTO, sessionDTOSchema } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import appleSignin from "apple-signin-auth";
@@ -12,6 +12,7 @@ import {
   getAppleClientSecret,
   saveAppleAuthToken,
 } from "@recipesage/util/server/general";
+import { findOrCreateUserByVerifiedEmail } from "@recipesage/util/server/trpc";
 
 export const signInWithApple = publicProcedure
   .meta({
@@ -25,6 +26,7 @@ export const signInWithApple = publicProcedure
       errorResponses: {
         400: "The identity token is invalid or missing a verified email",
         404: "An account with that email address was not found",
+        409: "The account has a password that must be reset before signing in with an SSO provider",
         500: "Internal server error",
       },
     },
@@ -83,30 +85,10 @@ export const signInWithApple = publicProcedure
 
     const normalizedEmail = email.toLowerCase();
 
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        email: normalizedEmail,
-      },
-    });
-
-    if (!existingUser && !input.allowRegistration) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "An account with that email address was not found",
-      });
-    }
-
-    const user = await prisma.user.upsert({
-      where: {
-        email: normalizedEmail,
-      },
-      create: {
-        name: input.name || normalizedEmail.split("@")[0],
-        email: normalizedEmail,
-      },
-      update: {
-        lastLogin: new Date(),
-      },
+    const { user, isNewUser } = await findOrCreateUserByVerifiedEmail({
+      verifiedEmail: normalizedEmail,
+      name: input.name || normalizedEmail.split("@")[0],
+      allowRegistration: input.allowRegistration,
     });
 
     if (input.authorizationCode) {
@@ -148,12 +130,12 @@ export const signInWithApple = publicProcedure
 
     const session = await generateSession(user.id, SessionType.User);
 
-    if (existingUser) {
-      metrics.userLogin.inc({
+    if (isNewUser) {
+      metrics.userCreated.inc({
         auth_type: "apple",
       });
     } else {
-      metrics.userCreated.inc({
+      metrics.userLogin.inc({
         auth_type: "apple",
       });
     }
@@ -162,6 +144,6 @@ export const signInWithApple = publicProcedure
       token: session.token,
       userId: session.userId,
       email: user.email,
-      isNewUser: !existingUser,
+      isNewUser,
     } satisfies SessionDTO;
   });

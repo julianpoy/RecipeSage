@@ -103,12 +103,9 @@ export const updateUser = authenticatedProcedure
 
         if (input.email) {
           const sanitizedEmail = sanitizeUserEmail(input.email);
+          const isEmailChanged = sanitizedEmail !== user.email;
 
-          if (
-            sanitizedEmail !== user.email &&
-            !user.passwordHash &&
-            !input.password
-          ) {
+          if (isEmailChanged && !user.passwordHash && !input.password) {
             throw new TRPCError({
               code: "PRECONDITION_FAILED",
               message: "A password must be set to change the email address",
@@ -133,14 +130,24 @@ export const updateUser = authenticatedProcedure
                 "That email address is already in use by another account",
             });
           }
+
           await tx.user.update({
             where: {
               id: ctx.session.userId,
             },
             data: {
               email: sanitizedEmail,
+              emailVerifiedAt: isEmailChanged ? null : undefined,
             },
           });
+
+          if (isEmailChanged) {
+            await tx.passwordResetToken.deleteMany({
+              where: {
+                userId: ctx.session.userId,
+              },
+            });
+          }
         }
 
         if (input.password) {

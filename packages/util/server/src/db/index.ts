@@ -34,6 +34,7 @@ export * from "./hangingImageWhere";
 export * from "./markRecipesForResync";
 export * from "./getChangedRecipeSections";
 export * from "./lockRecipe";
+export * from "./lockUserByEmail";
 export * from "./getRecipeWithImageIds";
 export * from "./saveRecipeVersionIfChanged";
 export * from "./purgeExpiredRecipeVersions";

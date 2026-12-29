@@ -170,11 +170,13 @@
           <sign-in-with-google
             [allowRegistration]="!showLogin"
             (accountNotFound)="onSsoAccountNotFound()"
+            (passwordResetRequired)="onSsoPasswordResetRequired()"
             (signInComplete)="signInWithGoogleComplete($event)"
           ></sign-in-with-google>
           <sign-in-with-apple
             [allowRegistration]="!showLogin"
             (accountNotFound)="onSsoAccountNotFound()"
+            (passwordResetRequired)="onSsoPasswordResetRequired()"
             (signInComplete)="signInWithAppleComplete($event)"
           ></sign-in-with-apple>
         </div>

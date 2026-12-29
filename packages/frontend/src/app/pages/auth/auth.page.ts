@@ -247,6 +247,14 @@ export class AuthPage {
     this.presentAlert("generic.error", "pages.auth.error.incorrectEmail");
   }
 
+  onSsoPasswordResetRequired() {
+    this.showLogin = true;
+    this.presentAlert(
+      "pages.auth.ssoPasswordResetRequired.header",
+      "pages.auth.ssoPasswordResetRequired.message",
+    );
+  }
+
   signInWithGoogleComplete(session: SessionDTO) {
     return this.completeSsoSignIn(session);
   }

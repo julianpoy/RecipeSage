@@ -52,6 +52,7 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
 
   @Output() signInComplete = new EventEmitter<SessionDTO>();
   @Output() accountNotFound = new EventEmitter<void>();
+  @Output() passwordResetRequired = new EventEmitter<void>();
 
   isSelfHost = IS_SELFHOST;
   isElectron = getIsElectron();
@@ -266,6 +267,7 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
       },
       {
         404: () => this.accountNotFound.emit(),
+        409: () => this.passwordResetRequired.emit(),
       },
     );
 
@@ -293,6 +295,7 @@ export class SignInWithAppleComponent implements OnInit, OnDestroy {
         },
         {
           404: () => this.accountNotFound.emit(),
+          409: () => this.passwordResetRequired.emit(),
         },
       );
 
