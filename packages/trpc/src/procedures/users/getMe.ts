@@ -13,6 +13,7 @@ export interface UserPrivate {
   email: string;
   createdAt: Date;
   updatedAt: Date;
+  hasPassword: boolean;
   subscriptions: {
     name: string;
     platform: string;
@@ -25,6 +26,7 @@ const userMeSchema = userPublicSchema.extend({
   email: z.string(),
   createdAt: z.date(),
   updatedAt: z.date(),
+  hasPassword: z.boolean(),
   subscriptions: z.array(
     z.object({
       name: z.string(),
@@ -62,6 +64,7 @@ export const getMe = authenticatedProcedure
         email: true,
         createdAt: true,
         updatedAt: true,
+        passwordHash: true,
       },
     });
 
@@ -86,6 +89,7 @@ export const getMe = authenticatedProcedure
       enableProfile: profile.enableProfile,
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,
+      hasPassword: !!profile.passwordHash,
       profileImages: profile.profileImages,
       subscriptions,
     };

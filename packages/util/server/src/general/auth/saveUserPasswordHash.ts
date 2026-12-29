@@ -1,7 +1,7 @@
 import { PrismaTransactionClient } from "@recipesage/prisma";
 import { generatePasswordHash } from "./generatePasswordHash";
 
-export const setUserPassword = async (
+export const saveUserPasswordHash = async (
   userId: string,
   password: string,
   tx: PrismaTransactionClient,
@@ -16,24 +16,6 @@ export const setUserPassword = async (
       passwordHash: hashedPasswordInfo.hash,
       passwordSalt: hashedPasswordInfo.salt,
       passwordVersion: hashedPasswordInfo.version,
-    },
-  });
-
-  await tx.fCMToken.deleteMany({
-    where: {
-      userId,
-    },
-  });
-
-  await tx.session.deleteMany({
-    where: {
-      userId,
-    },
-  });
-
-  await tx.passwordResetToken.deleteMany({
-    where: {
-      userId,
     },
   });
 };

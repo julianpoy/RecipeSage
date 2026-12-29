@@ -1,0 +1,32 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ "pages.account.changeName.title" | translate }}</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button
+        [attr.aria-label]="'generic.close' | translate"
+        (click)="cancel()"
+      >
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <text-input
+    label="{{ 'pages.account.creds.name' | translate }}"
+    [(ngModel)]="name"
+    [maxlength]="254"
+    autocomplete="name"
+    (keyup.enter)="save()"
+  ></text-input>
+  <br />
+
+  <ion-button expand="block" [disabled]="saving.busy()" (click)="save()">
+    @if (saving.busy()) {
+      <ion-spinner slot="start" name="crescent"></ion-spinner>
+    }
+    {{ "pages.account.creds.name.save" | translate }}
+  </ion-button>
+</ion-content>

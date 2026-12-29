@@ -8,8 +8,10 @@ import {
   generateSession,
   hashPasswordResetToken,
   metrics,
+  revokeUserAppAccess,
+  revokeUserSessions,
+  saveUserPasswordHash,
   sendPasswordChangedEmail,
-  setUserPassword,
 } from "@recipesage/util/server/general";
 
 const createInvalidTokenError = () =>
@@ -33,6 +35,7 @@ export const resetPassword = publicProcedure
     z.object({
       token: z.string(),
       password: z.string().min(6).max(1000),
+      disconnectApps: z.boolean().default(false),
     }),
   )
   .output(sessionDTOSchema)
@@ -67,7 +70,11 @@ export const resetPassword = publicProcedure
 
       if (count === 0) throw createInvalidTokenError();
 
-      await setUserPassword(resetToken.userId, input.password, tx);
+      await saveUserPasswordHash(resetToken.userId, input.password, tx);
+      await revokeUserSessions(resetToken.userId, tx);
+      if (input.disconnectApps) {
+        await revokeUserAppAccess(resetToken.userId, tx);
+      }
 
       await tx.user.update({
         where: {

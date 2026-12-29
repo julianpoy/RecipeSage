@@ -95,7 +95,7 @@ ion-thumbnail {
   }
 }
 
-.alertDanger {
+.alertDanger:not(.alert-button-role-destructive) {
   color: var(--ion-color-danger) !important;
 }
 

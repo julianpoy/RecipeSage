@@ -4,7 +4,11 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { AlertController, NavController } from "@ionic/angular";
+import {
+  AlertController,
+  ModalController,
+  NavController,
+} from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 import dayjs from "dayjs";
 
@@ -24,6 +28,9 @@ import { appIdbStorageManager } from "../../../utils/appIdbStorageManager";
 import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
+import { ChangeEmailModalPage } from "./change-email-modal/change-email-modal.page";
+import { ChangeNameModalPage } from "./change-name-modal/change-name-modal.page";
+import { ChangePasswordModalPage } from "./change-password-modal/change-password-modal.page";
 import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import {
   IonHeader,
@@ -38,8 +45,6 @@ import {
   IonListHeader,
   IonItemGroup,
   IonNote,
-  IonInput,
-  IonButton,
   IonSpinner,
 } from "@ionic/angular";
 
@@ -65,8 +70,6 @@ import {
     IonListHeader,
     IonItemGroup,
     IonNote,
-    IonInput,
-    IonButton,
     IonSpinner,
   ],
 })
@@ -74,6 +77,7 @@ export class AccountPage {
   private navCtrl = inject(NavController);
   private translate = inject(TranslateService);
   private alertCtrl = inject(AlertController);
+  private modalCtrl = inject(ModalController);
   private utilService = inject(UtilService);
   private serverActionsService = inject(ServerActionsService);
   private capabilitiesService = inject(CapabilitiesService);
@@ -83,25 +87,15 @@ export class AccountPage {
 
   me = signal<RouterOutputs["users"]["getMe"] | undefined>(undefined);
   private resetToken = getQueryParam("token");
+  private openedFromResetLink = !!this.resetToken;
 
   myStats: RouterOutputs["users"]["getMyStats"] | null = null;
 
   myCreditUsage: RouterOutputs["users"]["getMyCreditUsage"] | null = null;
 
   loading = true;
-  savingName = createBusyState();
-  savingEmail = createBusyState();
-  savingPassword = createBusyState();
   deletingAllRecipes = createBusyState();
   deletingAccount = createBusyState();
-
-  name = "";
-  nameChanged = false;
-  email = "";
-  emailChanged = false;
-  password = "123456";
-  confirmPassword = "";
-  passwordChanged = false;
 
   capabilitySubscriptions: Record<
     string,
@@ -142,8 +136,6 @@ export class AccountPage {
         this.resetToken = undefined;
       }
 
-      this.name = me.name;
-      this.email = me.email;
       this.me.set(me);
     }
     if (myStats) this.myStats = myStats;
@@ -151,6 +143,8 @@ export class AccountPage {
 
     this.buildCapabilitySubscriptions();
     this.loading = false;
+
+    if (this.openedFromResetLink) await this.changePassword();
   }
 
   buildCapabilitySubscriptions() {
@@ -208,42 +202,14 @@ export class AccountPage {
     };
   }
 
-  async saveName() {
+  private async onDetailsSaved(messageI18n: string) {
+    const updatedMe = await this.serverActionsService.users.getMe();
+    if (updatedMe) this.me.set(updatedMe);
+
     const okay = await this.translate.get("generic.okay").toPromise();
+    const message = await this.translate.get(messageI18n).toPromise();
 
-    if (!this.name.trim()) {
-      const header = await this.translate.get("generic.error").toPromise();
-      const message = await this.translate
-        .get("pages.account.nameRequired")
-        .toPromise();
-
-      const errorToast = await this.alertCtrl.create({
-        header,
-        message,
-        buttons: [
-          {
-            text: okay,
-          },
-        ],
-      });
-      errorToast.present();
-      return;
-    }
-
-    const response = await this.savingName.run(() =>
-      this.serverActionsService.users.updateUser({
-        name: this.name,
-      }),
-    );
-    if (!response) return;
-
-    this.nameChanged = false;
-
-    const message = await this.translate
-      .get("pages.account.nameUpdated")
-      .toPromise();
-
-    const tst = await this.alertCtrl.create({
+    const alert = await this.alertCtrl.create({
       message,
       buttons: [
         {
@@ -251,131 +217,74 @@ export class AccountPage {
         },
       ],
     });
-    tst.present();
+    alert.present();
   }
 
-  async saveEmail() {
-    const okay = await this.translate.get("generic.okay").toPromise();
+  async changeName() {
+    const me = this.me();
+    if (!me) return;
 
-    if (!this.email.trim()) {
-      const message = await this.translate
-        .get("pages.account.emailRequired")
-        .toPromise();
-
-      (
-        await this.alertCtrl.create({
-          message,
-          buttons: [
-            {
-              text: okay,
-            },
-          ],
-        })
-      ).present();
-      return;
-    }
-
-    const response = await this.savingEmail.run(() =>
-      this.serverActionsService.users.updateUser(
-        {
-          email: this.email,
-        },
-        {
-          400: async () => {
-            const message = await this.translate
-              .get("pages.account.emailInvalid")
-              .toPromise();
-
-            (
-              await this.alertCtrl.create({
-                message,
-              })
-            ).present();
-          },
-          409: async () => {
-            const message = await this.translate
-              .get("pages.account.emailConflict")
-              .toPromise();
-
-            (
-              await this.alertCtrl.create({
-                message,
-              })
-            ).present();
-          },
-        },
-      ),
-    );
-    if (!response) return;
-
-    this.emailChanged = false;
-
-    const message = await this.translate
-      .get("pages.account.emailUpdated")
-      .toPromise();
-
-    const tst = await this.alertCtrl.create({
-      message,
-      buttons: [
-        {
-          text: okay,
-        },
-      ],
+    const modal = await this.modalCtrl.create({
+      component: ChangeNameModalPage,
+      componentProps: {
+        currentName: me.name,
+      },
     });
-    tst.present();
+    await modal.present();
+
+    const { data } = await modal.onDidDismiss<{ saved: boolean }>();
+    if (!data?.saved) return;
+
+    await this.onDetailsSaved("pages.account.nameUpdated");
   }
 
-  async savePassword() {
-    const okay = await this.translate.get("generic.okay").toPromise();
+  private isCurrentPasswordRequired(
+    me: RouterOutputs["users"]["getMe"],
+  ): boolean {
+    return me.hasPassword && !this.openedFromResetLink;
+  }
 
-    if (this.password !== this.confirmPassword) {
-      const message = await this.translate
-        .get("pages.account.passwordMatch")
-        .toPromise();
+  async changeEmail() {
+    const me = this.me();
+    if (!me) return;
 
-      const tst = await this.alertCtrl.create({
-        message,
-        buttons: [
-          {
-            text: okay,
-          },
-        ],
-      });
-      tst.present();
-      return;
-    }
+    const modal = await this.modalCtrl.create({
+      component: ChangeEmailModalPage,
+      componentProps: {
+        currentEmail: me.email,
+        hasPassword: me.hasPassword,
+        currentPasswordRequired: this.isCurrentPasswordRequired(me),
+      },
+    });
+    await modal.present();
 
-    if (this.password.length < 6) {
-      const message = await this.translate
-        .get("pages.account.passwordLength")
-        .toPromise();
+    const { data } = await modal.onDidDismiss<{ saved: boolean }>();
+    if (!data?.saved) return;
 
-      const tst = await this.alertCtrl.create({
-        message,
-        buttons: [
-          {
-            text: okay,
-          },
-        ],
-      });
-      tst.present();
-      return;
-    }
+    await this.onDetailsSaved("pages.account.emailUpdated");
+  }
 
-    const response = await this.savingPassword.run(() =>
-      this.serverActionsService.users.updateUser({
-        password: this.password,
-      }),
-    );
-    if (!response) return;
+  async changePassword() {
+    const me = this.me();
+    if (!me) return;
 
-    this.password = "*".repeat(this.password.length);
-    this.passwordChanged = false;
-    this.confirmPassword = "";
+    const modal = await this.modalCtrl.create({
+      component: ChangePasswordModalPage,
+      componentProps: {
+        currentEmail: me.email,
+        hasPassword: me.hasPassword,
+        currentPasswordRequired: this.isCurrentPasswordRequired(me),
+      },
+    });
+    await modal.present();
+
+    const { data } = await modal.onDidDismiss<{ saved: boolean }>();
+    if (!data?.saved) return;
 
     localStorage.removeItem("token");
     await appIdbStorageManager.removeSession();
 
+    const okay = await this.translate.get("generic.okay").toPromise();
     const header = await this.translate
       .get("pages.account.passwordUpdated.header")
       .toPromise();

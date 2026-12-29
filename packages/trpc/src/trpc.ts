@@ -50,6 +50,7 @@ const RATE_LIMIT_TIER_BY_PATH: [string, RateLimitTier][] = [
   ["users.register", "auth"],
   ["users.forgotPassword", "auth"],
   ["users.resetPassword", "auth"],
+  ["users.updateUser", "auth"],
   ["users.signInWithGoogle", "auth"],
   ["users.signInWithDesktopGoogle", "auth"],
   ["ml.", "ai"],
