@@ -148,16 +148,6 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  signInWithDesktopGoogle(
-    input: RouterInputs["users"]["signInWithDesktopGoogle"],
-    errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["users"]["signInWithDesktopGoogle"] | undefined> {
-    return this.passThrough(
-      () => this.trpc.users.signInWithDesktopGoogle.mutate(input),
-      errorHandlers,
-    );
-  }
-
   signInWithRedirectGoogle(
     input: RouterInputs["users"]["signInWithRedirectGoogle"],
     errorHandlers?: ErrorHandlers,

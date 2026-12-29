@@ -25,7 +25,6 @@ import { reportUser } from "./reportUser";
 import { resetPassword } from "./resetPassword";
 import { saveFCMToken } from "./saveFCMToken";
 import { signInWithGoogle } from "./signInWithGoogle";
-import { signInWithDesktopGoogle } from "./signInWithDesktopGoogle";
 import { signInWithRedirectGoogle } from "./signInWithRedirectGoogle";
 import { signInWithApple } from "./signInWithApple";
 import { signInWithRedirectApple } from "./signInWithRedirectApple";
@@ -56,7 +55,6 @@ export const usersRouter = router({
   updatePreferences,
   getPreferences,
   signInWithGoogle,
-  signInWithDesktopGoogle,
   signInWithRedirectGoogle,
   signInWithApple,
   signInWithRedirectApple,
