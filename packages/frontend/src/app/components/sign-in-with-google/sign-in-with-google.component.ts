@@ -73,7 +73,7 @@ export class SignInWithGoogleComponent implements AfterViewInit, OnDestroy {
         if (localStorage.getItem(SSO_PENDING_PROVIDER_KEY) !== "google") {
           return false;
         }
-        this.ngZone.run(() => this.afterDesktopSignInComplete(code));
+        this.ngZone.run(() => this.afterRedirectSignInComplete(code));
         return true;
       });
       return;
@@ -132,7 +132,7 @@ export class SignInWithGoogleComponent implements AfterViewInit, OnDestroy {
 
       const code = url.searchParams.get("code");
       Browser.close();
-      if (code) this.ngZone.run(() => this.afterDesktopSignInComplete(code));
+      if (code) this.ngZone.run(() => this.afterRedirectSignInComplete(code));
     });
   }
 
@@ -174,7 +174,7 @@ export class SignInWithGoogleComponent implements AfterViewInit, OnDestroy {
     window.open(url);
   }
 
-  async afterDesktopSignInComplete(code: string) {
+  async afterRedirectSignInComplete(code: string) {
     if (localStorage.getItem(SSO_PENDING_PROVIDER_KEY) !== "google") return;
     localStorage.removeItem(SSO_PENDING_PROVIDER_KEY);
 
