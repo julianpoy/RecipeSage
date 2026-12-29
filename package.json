@@ -94,7 +94,7 @@
     "@trpc/server": "^11.37.2",
     "accept-language": "^3.0.20",
     "ai": "^7.1.20",
-    "apple-signin-auth": "^2.1.0",
+    "apple-signin-auth": "^2.1.1",
     "axios": "^1.22.0",
     "body-parser": "~2.4.0",
     "bullmq": "^6.9.1",
