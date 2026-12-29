@@ -27,7 +27,10 @@ import { getRecipeSharePath } from "../../../utils/sharing/getRecipeSharePath";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
 import { createBusyStateById } from "../../../utils/createBusyStateById";
-import type { RouterOutputs } from "../../../services/server-actions/actions-base";
+import type {
+  RefreshableSignal,
+  RouterOutputs,
+} from "../../../services/server-actions/actions-base";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventName, EventService } from "../../../services/event.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
@@ -166,11 +169,10 @@ export class ProfilePage {
   handleOrUserId = "";
   profile?: RouterOutputs["users"]["getUserProfileByHandle"];
   profileItems: RouterOutputs["users"]["getPublicUserProfileItems"] = [];
-  hasLoadedShares = false;
-  sharedByMe: RecipeShareSummary[] = [];
-  sharedWithMe: RecipeShareSummary[] = [];
-  listsAndPlansSharedByMe: ShoppingListOrMealPlan[] = [];
-  listsAndPlansSharedWithMe: ShoppingListOrMealPlan[] = [];
+  private recipeSharesQuery?: RefreshableSignal<
+    RouterOutputs["recipeShares"]["getRecipeShares"]
+  >;
+  private listsAndPlansQuery?: RefreshableSignal<ShoppingListOrMealPlan[]>;
   publishedRecipes: RouterOutputs["discover"]["getDiscoverRecipesByAuthor"]["recipes"] =
     [];
   incomingFriendship = false;
@@ -285,14 +287,12 @@ export class ProfilePage {
     const profileId = this.profile?.id;
     if (!profileId) return;
 
-    this.loadShoppingListsAndMealPlans();
-    const [friends, blockedUsers, items, recipeShares] = await Promise.all([
+    this.recipeSharesQuery?.refresh();
+    this.listsAndPlansQuery?.refresh();
+    const [friends, blockedUsers, items] = await Promise.all([
       this.serverActionsService.users.getMyFriends(),
       this.serverActionsService.users.getMyBlockedUsers(),
       this.serverActionsService.users.getPublicUserProfileItems({
-        userId: profileId,
-      }),
-      this.serverActionsService.recipeShares.getRecipeShares({
         userId: profileId,
       }),
     ]);
@@ -304,43 +304,49 @@ export class ProfilePage {
       );
     }
     if (items) this.profileItems = items;
-    if (recipeShares) this.applyRecipeShares(recipeShares);
   };
 
-  loadShoppingListsAndMealPlans = async () => {
-    const profileId = this.profile?.id;
-    if (!profileId || !this.isLoggedIn()) return;
+  private applyProfileId(profileId: string) {
+    if (!this.isLoggedIn()) return;
 
-    const listsAndPlans = await this.fetchShoppingListsAndMealPlans();
-    if (listsAndPlans)
-      this.applyShoppingListsAndMealPlans(listsAndPlans, profileId);
-  };
-
-  private fetchShoppingListsAndMealPlans() {
-    return this.sharingService.getShoppingListsAndMealPlans({
-      "*": () => {},
-    });
+    this.recipeSharesQuery ??=
+      this.serverActionsService.recipeShares.getRecipeSharesAsSignal({
+        userId: profileId,
+      });
+    this.listsAndPlansQuery ??=
+      this.sharingService.getShoppingListsAndMealPlansAsSignal({
+        "*": () => {},
+      });
   }
 
-  private applyShoppingListsAndMealPlans(
-    listsAndPlans: ShoppingListOrMealPlan[],
-    profileId: string,
-  ) {
-    this.listsAndPlansSharedByMe = listsAndPlans.filter(
+  get hasLoadedShares() {
+    return !!this.recipeSharesQuery?.value();
+  }
+
+  get hasSharesLoadFailed() {
+    return this.recipeSharesQuery?.status() === "error";
+  }
+
+  get sharedByMe() {
+    return this.recipeSharesQuery?.value()?.sharedByMe ?? [];
+  }
+
+  get sharedWithMe() {
+    return this.recipeSharesQuery?.value()?.sharedWithMe ?? [];
+  }
+
+  get listsAndPlansSharedByMe() {
+    return (this.listsAndPlansQuery?.value() ?? []).filter(
       ({ isMine, collaboratorUsers }) =>
-        isMine && collaboratorUsers.some((user) => user.id === profileId),
-    );
-    this.listsAndPlansSharedWithMe = listsAndPlans.filter(
-      ({ isMine, ownerUser }) => !isMine && ownerUser.id === profileId,
+        isMine &&
+        collaboratorUsers.some((user) => user.id === this.profile?.id),
     );
   }
 
-  private applyRecipeShares(
-    recipeShares: RouterOutputs["recipeShares"]["getRecipeShares"],
-  ) {
-    this.hasLoadedShares = true;
-    this.sharedByMe = recipeShares.sharedByMe;
-    this.sharedWithMe = recipeShares.sharedWithMe;
+  get listsAndPlansSharedWithMe() {
+    return (this.listsAndPlansQuery?.value() ?? []).filter(
+      ({ isMine, ownerUser }) => !isMine && ownerUser.id === this.profile?.id,
+    );
   }
 
   get isFriend() {
@@ -412,15 +418,12 @@ export class ProfilePage {
     const profileResponse = await this.loadProfile();
     if (!profileResponse) return;
 
+    this.applyProfileId(profileResponse.id);
+    this.recipeSharesQuery?.refresh();
+    this.listsAndPlansQuery?.refresh();
+
     const loggedIn = this.isLoggedIn();
-    const [
-      items,
-      friends,
-      blockedUsers,
-      recipeShares,
-      listsAndPlans,
-      publishedRecipes,
-    ] = await Promise.all([
+    const [items, friends, blockedUsers, publishedRecipes] = await Promise.all([
       this.serverActionsService.users.getPublicUserProfileItems({
         userId: profileResponse.id,
       }),
@@ -429,14 +432,6 @@ export class ProfilePage {
         : Promise.resolve(undefined),
       loggedIn
         ? this.serverActionsService.users.getMyBlockedUsers()
-        : Promise.resolve(undefined),
-      loggedIn
-        ? this.serverActionsService.recipeShares.getRecipeShares({
-            userId: profileResponse.id,
-          })
-        : Promise.resolve(undefined),
-      loggedIn
-        ? this.fetchShoppingListsAndMealPlans()
         : Promise.resolve(undefined),
       this.enableDiscover
         ? this.serverActionsService.discover.getDiscoverRecipesByAuthor({
@@ -453,10 +448,6 @@ export class ProfilePage {
     );
 
     this.applyFriendshipState(friends, profileResponse.id);
-    if (recipeShares) this.applyRecipeShares(recipeShares);
-    if (listsAndPlans) {
-      this.applyShoppingListsAndMealPlans(listsAndPlans, profileResponse.id);
-    }
   }
 
   isMyProfile(): boolean {
@@ -557,7 +548,7 @@ export class ProfilePage {
       user: this.profile,
       listOrPlan,
     });
-    this.loadShoppingListsAndMealPlans();
+    this.listsAndPlansQuery?.refresh();
   }
 
   async presentShoppingListOrMealPlanOptions(
@@ -573,7 +564,7 @@ export class ProfilePage {
     const response = await this.updatingShare.run(listOrPlan.id, () =>
       this.sharingService.leaveShoppingListOrMealPlan(listOrPlan),
     );
-    if (response) this.loadShoppingListsAndMealPlans();
+    if (response) this.listsAndPlansQuery?.refresh();
   }
 
   openDiscoverRecipe(
@@ -622,16 +613,6 @@ export class ProfilePage {
     const profile = this.profile;
     if (!profile) return;
 
-    const [recipeShares, listsAndPlans] = await Promise.all([
-      this.serverActionsService.recipeShares.getRecipeShares({
-        userId: profile.id,
-      }),
-      this.sharingService.getShoppingListsAndMealPlans(),
-    ]);
-    if (!recipeShares || !listsAndPlans) return;
-
-    this.applyRecipeShares(recipeShares);
-    this.applyShoppingListsAndMealPlans(listsAndPlans, profile.id);
     const isConfirmed = await this.sharingAlertsService.confirmRemoveFriend(
       profile.name,
       {
@@ -648,13 +629,6 @@ export class ProfilePage {
     const profile = this.profile;
     if (!profile) return;
 
-    const recipeShares =
-      await this.serverActionsService.recipeShares.getRecipeShares({
-        userId: profile.id,
-      });
-    if (!recipeShares) return;
-
-    this.applyRecipeShares(recipeShares);
     if (
       this.sharedByMe.length &&
       !(await this.sharingAlertsService.confirmCancelRequest(profile.name))

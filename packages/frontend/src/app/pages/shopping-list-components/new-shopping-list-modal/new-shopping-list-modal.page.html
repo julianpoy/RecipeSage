@@ -20,7 +20,7 @@
   ></text-input>
 
   <select-users-to-share-with
-    (selectedUsersChange)="selectedUsers = $event"
+    (selectedUsersChange)="selectedUsers.set($event)"
   ></select-users-to-share-with>
 </ion-content>
 
@@ -36,10 +36,10 @@
       <ion-icon name="list-outline" slot="start"></ion-icon>
     }
     <ion-label>
-      @if (selectedUsers.length === 0) {
+      @if (selectedUsers().length === 0) {
         <span> {{ "pages.newShoppingList.create" | translate }} </span>
       }
-      @if (selectedUsers.length > 0) {
+      @if (selectedUsers().length > 0) {
         <span> {{ "pages.newShoppingList.createAndShare" | translate }} </span>
       }
     </ion-label>

@@ -357,7 +357,6 @@
   "pages.recipeDetails.fromUser": "From {{name}}",
   "pages.recipeDetails.canEdit": "You can edit this recipe.",
   "pages.recipeDetails.canView": "You can view this recipe.",
-  "pages.recipeDetails.sharedWith": "Shared with {{names}}",
   "pages.recipeDetails.ingredients": "Ingredients",
   "pages.recipeDetails.noIngredients": "No Ingredients",
   "pages.recipeDetails.scaleStatus": "{{scale}}x scale",

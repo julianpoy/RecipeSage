@@ -20,13 +20,8 @@ import { LabelsPopoverPage } from "../labels-popover/labels-popover.page";
 import { ManageLabelModalPage } from "../manage-label-modal/manage-label-modal.page";
 import { PreferencesService } from "../../../services/preferences.service";
 import { ManageLabelsPreferenceKey } from "@recipesage/util/shared";
-import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type {
-  LabelGroupSummary,
-  LabelSummary,
-  RecipeShareSummary,
-} from "@recipesage/prisma";
+import type { LabelGroupSummary, LabelSummary } from "@recipesage/prisma";
 import { NewLabelItemModalPage } from "../new-label-item-modal/new-label-item-modal.page";
 import { ManageLabelGroupModalPage } from "../manage-label-group-modal/manage-label-group-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
@@ -160,8 +155,30 @@ export class LabelsPage {
   });
   labels: LabelSummary[] = [];
   labelGroups: LabelGroupSummary[] = [];
-  private recipeSharesByMe: RecipeShareSummary[] = [];
-  sharedWithNamesByLabelId: Record<string, string> = {};
+  private recipeSharesQuery =
+    this.serverActionsService.recipeShares.getRecipeSharesAsSignal(
+      { direction: "sharedByMe" },
+      {
+        "*": () => {},
+      },
+    );
+  sharedWithNamesByLabelId = computed(() => {
+    const namesByLabelId = new Map<string, string[]>();
+    for (const { label, recipientUser } of this.recipeSharesQuery.value()
+      ?.sharedByMe ?? []) {
+      if (!label) continue;
+      namesByLabelId.set(label.id, [
+        ...(namesByLabelId.get(label.id) ?? []),
+        recipientUser.name,
+      ]);
+    }
+    return new Map(
+      Array.from(namesByLabelId, ([labelId, names]) => [
+        labelId,
+        this.formatNames(names),
+      ]),
+    );
+  });
 
   searchText = "";
   filteredLabels: LabelSummary[] = [];
@@ -180,36 +197,8 @@ export class LabelsPage {
     await Promise.all([
       this.labelsQuery.refresh(),
       this.labelGroupsQuery.refresh(),
-      this.loadShares({
-        "*": () => {},
-      }),
+      this.recipeSharesQuery.refresh(),
     ]);
-  }
-
-  private async loadShares(errorHandlers?: ErrorHandlers) {
-    const recipeShares =
-      await this.serverActionsService.recipeShares.getRecipeShares(
-        { direction: "sharedByMe" },
-        errorHandlers,
-      );
-    if (!recipeShares) return false;
-
-    this.recipeSharesByMe = recipeShares.sharedByMe;
-    const namesByLabelId = new Map<string, string[]>();
-    for (const { label, recipientUser } of this.recipeSharesByMe) {
-      if (!label) continue;
-      namesByLabelId.set(label.id, [
-        ...(namesByLabelId.get(label.id) ?? []),
-        recipientUser.name,
-      ]);
-    }
-    this.sharedWithNamesByLabelId = Object.fromEntries(
-      Array.from(namesByLabelId, ([labelId, names]) => [
-        labelId,
-        this.formatNames(names),
-      ]),
-    );
-    return true;
   }
 
   private formatNames(names: string[]) {
@@ -217,11 +206,12 @@ export class LabelsPage {
   }
 
   private getNamesLosingLabels(labelIds: string[]) {
-    const allRecipesUserIds = this.recipeSharesByMe
+    const recipeShares = this.recipeSharesQuery.value()?.sharedByMe ?? [];
+    const allRecipesUserIds = recipeShares
       .filter(({ type }) => type === "ALL_RECIPES")
       .map(({ recipientUser }) => recipientUser.id);
     const namesByUserId = new Map(
-      this.recipeSharesByMe
+      recipeShares
         .filter(
           ({ label, recipientUser, isFriendRequestAccepted }) =>
             label &&
@@ -353,15 +343,7 @@ export class LabelsPage {
     this.selectedLabelIds = [];
   }
 
-  deleteSelectedLabels() {
-    return this.deletingSelectedLabels.run(() =>
-      this.confirmAndDeleteSelectedLabels(),
-    );
-  }
-
-  private async confirmAndDeleteSelectedLabels() {
-    if (!(await this.loadShares())) return;
-
+  async deleteSelectedLabels() {
     const labelTitles = this.selectedLabelIds
       .map(
         (labelId) => this.labels.find((label) => label.id === labelId)?.title,
@@ -407,10 +389,12 @@ export class LabelsPage {
     const { role } = await alert.onDidDismiss();
     if (role !== "destructive") return;
 
-    const response = await this.serverActionsService.labels.deleteLabels({
-      ids: this.selectedLabelIds,
-      includeAttachedRecipes: false,
-    });
+    const response = await this.deletingSelectedLabels.run(() =>
+      this.serverActionsService.labels.deleteLabels({
+        ids: this.selectedLabelIds,
+        includeAttachedRecipes: false,
+      }),
+    );
     if (!response) return;
 
     this.clearSelectedLabels();

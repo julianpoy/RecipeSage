@@ -3,6 +3,7 @@ import {
   Component,
   Input,
   inject,
+  signal,
   type OnInit,
 } from "@angular/core";
 import {
@@ -50,6 +51,7 @@ import { SelectShoppingListsAndMealPlansModalComponent } from "../../../componen
 import { SelectUsersToShareWithComponent } from "../../../components/sharing/select-users-to-share-with/select-users-to-share-with.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import type { ErrorHandlers } from "../../../services/http-error-handler.service";
+import type { RefreshableSignal } from "../../../services/server-actions/actions-base";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
 import { UtilService } from "../../../services/util.service";
@@ -57,6 +59,7 @@ import type { ShoppingListOrMealPlanReference } from "../../../utils/sharing/Sho
 import type { ShareableRecipes } from "../../../utils/sharing/ShareableRecipes";
 import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
 import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
+import type { UserWithAccess } from "../../../utils/sharing/UserWithAccess";
 import type { ShareableContent } from "../../../utils/sharing/ShareableContent";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
@@ -110,9 +113,7 @@ export class ShareWithFriendsModalPage implements OnInit {
   isSharingAllRecipes = false;
   items: ShareableItem[] = [];
 
-  selectedUsers: UserToShareWith[] = [];
-  private allRecipesAccessKeyByUserId: Record<string, string> = {};
-  private itemAccessKeyByUserId: Record<string, string> = {};
+  selectedUsers = signal<UserToShareWith[]>([]);
 
   private modal?: HTMLIonModalElement;
   accessLevel: RecipeShareSummary["accessLevel"] = "VIEWER";
@@ -121,6 +122,12 @@ export class ShareWithFriendsModalPage implements OnInit {
   private ignoreErrors: ErrorHandlers = {
     "*": () => {},
   };
+  private allRecipesSharesQuery =
+    this.serverActionsService.recipeShares.getRecipeSharesAsSignal(
+      { type: "ALL_RECIPES", direction: "sharedByMe" },
+      this.ignoreErrors,
+    );
+  private initialItemUsersQuery?: RefreshableSignal<UserWithAccess[]>;
 
   constructor() {
     addIcons({
@@ -142,7 +149,13 @@ export class ShareWithFriendsModalPage implements OnInit {
         this.items.push(content);
       }
     }
-    this.loadExistingAccess();
+    if (this.onlyInitialItem) {
+      this.initialItemUsersQuery =
+        this.sharingService.getUsersWithAccessAsSignal(
+          this.onlyInitialItem,
+          this.ignoreErrors,
+        );
+    }
   }
 
   async ionViewDidEnter() {
@@ -154,46 +167,6 @@ export class ShareWithFriendsModalPage implements OnInit {
       this.close();
       return false;
     };
-  }
-
-  private async loadExistingAccess() {
-    await Promise.all([this.loadAllRecipesAccess(), this.loadItemAccess()]);
-  }
-
-  private async loadAllRecipesAccess() {
-    const response =
-      await this.serverActionsService.recipeShares.getRecipeShares(
-        { type: "ALL_RECIPES", direction: "sharedByMe" },
-        this.ignoreErrors,
-      );
-    for (const { accessLevel, recipientUser } of response?.sharedByMe ?? []) {
-      this.allRecipesAccessKeyByUserId[recipientUser.id] =
-        accessLevel === "EDITOR"
-          ? "pages.shareWithFriends.alreadyAll.canEdit"
-          : "pages.shareWithFriends.alreadyAll.canView";
-    }
-  }
-
-  private async loadItemAccess() {
-    const item = this.onlyInitialItem;
-    if (!item) return;
-
-    const usersWithAccess = await this.sharingService.getUsersWithAccess(
-      item,
-      this.ignoreErrors,
-    );
-    const isListOrPlan =
-      item.type === "SHOPPING_LIST" || item.type === "MEAL_PLAN";
-    for (const { user, canEdit } of usersWithAccess ?? []) {
-      if (isListOrPlan) {
-        this.itemAccessKeyByUserId[user.id] =
-          "pages.shareWithFriends.alreadyShared";
-        continue;
-      }
-      this.itemAccessKeyByUserId[user.id] = canEdit
-        ? "pages.shareWithFriends.alreadyThis.canEdit"
-        : "pages.shareWithFriends.alreadyThis.canView";
-    }
   }
 
   private get onlyInitialItem(): ShareableItem | undefined {
@@ -224,13 +197,27 @@ export class ShareWithFriendsModalPage implements OnInit {
   }
 
   getExistingAccessKey = (userId: string): string | undefined => {
-    const allRecipesAccessKey = this.hasChosenRecipes
-      ? this.allRecipesAccessKeyByUserId[userId]
+    const allRecipesShare = this.hasChosenRecipes
+      ? this.allRecipesSharesQuery
+          .value()
+          ?.sharedByMe.find(({ recipientUser }) => recipientUser.id === userId)
       : undefined;
-    return (
-      allRecipesAccessKey ??
-      (this.hasOnlyInitialItem ? this.itemAccessKeyByUserId[userId] : undefined)
-    );
+    if (allRecipesShare) {
+      return allRecipesShare.accessLevel === "EDITOR"
+        ? "pages.shareWithFriends.alreadyAll.canEdit"
+        : "pages.shareWithFriends.alreadyAll.canView";
+    }
+
+    const userWithAccess = this.hasOnlyInitialItem
+      ? this.initialItemUsersQuery
+          ?.value()
+          ?.find(({ user }) => user.id === userId)
+      : undefined;
+    if (!userWithAccess) return undefined;
+    if (!this.hasChosenRecipes) return "pages.shareWithFriends.alreadyShared";
+    return userWithAccess.canEdit
+      ? "pages.shareWithFriends.alreadyThis.canEdit"
+      : "pages.shareWithFriends.alreadyThis.canView";
   };
 
   private get hasOnlyInitialItem() {
@@ -243,7 +230,7 @@ export class ShareWithFriendsModalPage implements OnInit {
 
   get canShare() {
     return (
-      this.selectedUsers.length > 0 &&
+      this.selectedUsers().length > 0 &&
       (this.isSharingAllRecipes || this.items.length > 0)
     );
   }
@@ -312,7 +299,7 @@ export class ShareWithFriendsModalPage implements OnInit {
   async share() {
     if (!this.canShare) return;
 
-    const { selectedUsers } = this;
+    const selectedUsers = this.selectedUsers();
     const message = await this.getSharedMessage(selectedUsers);
     const isShared = await this.sharing.run(() =>
       this.saveShares(selectedUsers),

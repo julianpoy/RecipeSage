@@ -337,6 +337,7 @@ export class UsersActionsService extends ActionsBase {
       () => this.trpc.users.createFriendshipV2.mutate(input),
       () => {
         this.syncService.syncMyFriends();
+        this.syncService.syncMyRecipeShares();
       },
       errorHandlers,
     );
@@ -350,6 +351,7 @@ export class UsersActionsService extends ActionsBase {
       () => this.trpc.users.deleteFriendship.mutate(input),
       () => {
         this.syncService.syncMyFriends();
+        this.syncService.syncMyRecipeShares();
       },
       errorHandlers,
     );
@@ -372,6 +374,7 @@ export class UsersActionsService extends ActionsBase {
       () => this.trpc.users.blockUser.mutate(input),
       () => {
         this.syncService.syncMyFriends();
+        this.syncService.syncMyRecipeShares();
         this.syncService.syncShoppingLists();
         this.syncService.syncMealPlans();
       },

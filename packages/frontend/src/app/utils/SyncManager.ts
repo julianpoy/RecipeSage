@@ -68,6 +68,7 @@ export class SyncManager {
       await this.syncMealPlans(abortSignal);
       await this.syncMyUserProfile(abortSignal);
       await this.syncMyFriends(abortSignal);
+      await this.syncMyRecipeShares(abortSignal);
       await this.syncMyStats(abortSignal);
       await this.syncMyCapabilities(abortSignal);
 
@@ -107,6 +108,9 @@ export class SyncManager {
   }
   public async triggerSyncMyFriends() {
     await this.trigger(this.syncMyFriends.bind(this));
+  }
+  public async triggerSyncMyRecipeShares() {
+    await this.trigger(this.syncMyRecipeShares.bind(this));
   }
   public async triggerSyncMyStats() {
     await this.trigger(this.syncMyStats.bind(this));
@@ -544,6 +548,15 @@ export class SyncManager {
       key: KVStoreKeys.MyUserProfile,
       value: myProfile,
     });
+
+    const publicProfileItems = await throttle(() =>
+      trpc.users.getPublicUserProfileItems.query({ userId: myProfile.id }),
+    )();
+    this.syncCheckAbort(abortSignal);
+    await this.localDb.put(ObjectStoreName.KV, {
+      key: KVStoreKeys.MyPublicProfileItems,
+      value: publicProfileItems,
+    });
   }
 
   private async syncMyFriends(abortSignal: AbortSignal) {
@@ -566,6 +579,18 @@ export class SyncManager {
     for (const userProfile of userProfiles) {
       await this.localDb.put(ObjectStoreName.UserProfiles, userProfile);
     }
+  }
+
+  private async syncMyRecipeShares(abortSignal: AbortSignal) {
+    this.syncCheckAbort(abortSignal);
+    const myRecipeShares = await throttle(() =>
+      trpc.recipeShares.getRecipeShares.query({}),
+    )();
+    this.syncCheckAbort(abortSignal);
+    await this.localDb.put(ObjectStoreName.KV, {
+      key: KVStoreKeys.MyRecipeShares,
+      value: myRecipeShares,
+    });
   }
 
   private async syncMyStats(abortSignal: AbortSignal) {

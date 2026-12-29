@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  signal,
+} from "@angular/core";
 import { NavController, ModalController } from "@ionic/angular";
 
 import { RouteMap } from "../../../services/util.service";
@@ -66,7 +71,7 @@ export class NewMealPlanModalPage {
   mealPlanTitle = "";
   saving = createBusyState();
   customMealOptions: string | null = null;
-  selectedUsers: UserToShareWith[] = [];
+  selectedUsers = signal<UserToShareWith[]>([]);
 
   async openCustomMealOptions() {
     const modal = await this.modalCtrl.create({
@@ -87,12 +92,12 @@ export class NewMealPlanModalPage {
   async save() {
     const result = await this.saving.run(async () => {
       const areRequestsAccepted =
-        await this.sharingService.acceptFriendRequests(this.selectedUsers);
+        await this.sharingService.acceptFriendRequests(this.selectedUsers());
       if (!areRequestsAccepted) return;
 
       return this.serverActionsService.mealPlans.createMealPlan({
         title: this.mealPlanTitle,
-        collaboratorUserIds: this.selectedUsers.map(({ user }) => user.id),
+        collaboratorUserIds: this.selectedUsers().map(({ user }) => user.id),
         customMealOptions: this.customMealOptions,
       });
     });

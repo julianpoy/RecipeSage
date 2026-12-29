@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
+  effect,
   EventEmitter,
   Input,
   Output,
@@ -60,24 +62,10 @@ export class SelectUsersToShareWithComponent implements OnInit {
   @Input() getAccessTextKey?: (userId: string) => string | undefined;
   @Output() selectedUsersChange = new EventEmitter<UserToShareWith[]>();
 
-  loading = true;
-  usersToShareWith?: UserToShareWith[];
-  selectedUserIds = new Set<string>();
-
-  constructor() {
-    addIcons({ personAddOutline });
-  }
-
-  ngOnInit() {
-    this.selectedUserIds = new Set(this.initialUserIds);
-    this.loadUsers();
-  }
-
-  async loadUsers() {
-    this.loading = true;
-    const friendships = await this.serverActionsService.users.getMyFriends();
-    this.loading = false;
-    if (!friendships) return;
+  friendshipsQuery = this.serverActionsService.users.getMyFriendsAsSignal();
+  usersToShareWith = computed(() => {
+    const friendships = this.friendshipsQuery.value();
+    if (!friendships) return undefined;
 
     const toUsersToShareWith = (
       users: UserPublic[],
@@ -87,17 +75,29 @@ export class SelectUsersToShareWithComponent implements OnInit {
         .map((user) => ({ user, status }))
         .sort((a, b) => a.user.name.localeCompare(b.user.name));
 
-    this.usersToShareWith = [
+    return [
       ...toUsersToShareWith(friendships.friends, "friend"),
       ...toUsersToShareWith(friendships.incomingRequests, "requestReceived"),
       ...toUsersToShareWith(friendships.outgoingRequests, "requestSent"),
     ];
-    this.emitSelectedUsers();
+  });
+  selectedUserIds = new Set<string>();
+
+  constructor() {
+    addIcons({ personAddOutline });
+
+    effect(() => {
+      if (this.usersToShareWith()) this.emitSelectedUsers();
+    });
+  }
+
+  ngOnInit() {
+    this.selectedUserIds = new Set(this.initialUserIds);
   }
 
   private emitSelectedUsers() {
     this.selectedUsersChange.emit(
-      this.usersToShareWith?.filter(({ user }) =>
+      this.usersToShareWith()?.filter(({ user }) =>
         this.selectedUserIds.has(user.id),
       ) ?? [],
     );
@@ -105,7 +105,7 @@ export class SelectUsersToShareWithComponent implements OnInit {
 
   get friends() {
     return (
-      this.usersToShareWith?.filter(
+      this.usersToShareWith()?.filter(
         (userToShareWith) => userToShareWith.status === "friend",
       ) ?? []
     );
@@ -149,6 +149,6 @@ export class SelectUsersToShareWithComponent implements OnInit {
     if (!addedUser) return;
 
     this.selectedUserIds.add(addedUser.id);
-    await this.loadUsers();
+    await this.friendshipsQuery.refresh();
   }
 }

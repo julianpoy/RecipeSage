@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   Input,
   inject,
   type OnInit,
@@ -67,10 +68,21 @@ export class SelectShoppingListsAndMealPlansModalComponent implements OnInit {
 
   @Input() initialSelection: ShoppingListOrMealPlanReference[] = [];
 
-  loading = true;
-  listsAndPlans?: ShoppingListOrMealPlan[];
-  shoppingLists: ShoppingListOrMealPlan[] = [];
-  mealPlans: ShoppingListOrMealPlan[] = [];
+  private listsAndPlansQuery =
+    this.sharingService.getShoppingListsAndMealPlansAsSignal();
+  status = this.listsAndPlansQuery.status;
+  myListsAndPlans = computed(() =>
+    this.listsAndPlansQuery.value()?.filter(({ isMine }) => isMine),
+  );
+  shoppingLists = computed(
+    () =>
+      this.myListsAndPlans()?.filter(({ type }) => type === "SHOPPING_LIST") ??
+      [],
+  );
+  mealPlans = computed(
+    () =>
+      this.myListsAndPlans()?.filter(({ type }) => type === "MEAL_PLAN") ?? [],
+  );
   selectedById = new Map<string, ShoppingListOrMealPlanReference>();
 
   constructor() {
@@ -81,19 +93,10 @@ export class SelectShoppingListsAndMealPlansModalComponent implements OnInit {
     this.selectedById = new Map(
       this.initialSelection.map((item) => [item.id, item]),
     );
-    this.load();
   }
 
-  async load() {
-    this.loading = true;
-    const listsAndPlans =
-      await this.sharingService.getShoppingListsAndMealPlans();
-    this.listsAndPlans = listsAndPlans?.filter(({ isMine }) => isMine);
-    this.shoppingLists =
-      this.listsAndPlans?.filter(({ type }) => type === "SHOPPING_LIST") ?? [];
-    this.mealPlans =
-      this.listsAndPlans?.filter(({ type }) => type === "MEAL_PLAN") ?? [];
-    this.loading = false;
+  load() {
+    return this.listsAndPlansQuery.refresh();
   }
 
   toggle(

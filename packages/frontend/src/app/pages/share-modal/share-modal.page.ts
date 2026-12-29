@@ -73,7 +73,7 @@ import {
 import { addIcons } from "ionicons";
 import { serverConfig } from "../../utils/serverConfig";
 
-export type ShareMethod = "link" | "friends" | "account" | "text" | "embed";
+type ShareMethod = "link" | "friends" | "account" | "text" | "embed";
 
 @Component({
   standalone: true,
@@ -125,7 +125,7 @@ export class ShareModalPage {
   })
   scale!: string;
   @Input() unitSystem: UnitSystem = "original";
-  @Input() shareMethod: ShareMethod = "link";
+  shareMethod: ShareMethod = "link";
 
   selectedUser?: UserPublic;
   recipientId?: string;

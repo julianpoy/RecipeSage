@@ -3,15 +3,16 @@
     <ion-label>{{ "pages.shareWithFriends.who" | translate }}</ion-label>
   </ion-list-header>
   <ion-item-group>
-    @if (loading) {
+    @let users = usersToShareWith();
+    @if (!users && friendshipsQuery.status() === "loading") {
       <ion-item>
         <ion-spinner slot="start"></ion-spinner>
         <ion-label>{{
           "pages.shareWithFriends.loading" | translate
         }}</ion-label>
       </ion-item>
-    } @else if (!usersToShareWith) {
-      <load-error (retry)="loadUsers()"></load-error>
+    } @else if (!users) {
+      <load-error (retry)="friendshipsQuery.refresh()"></load-error>
     } @else {
       @if (friends.length > 2) {
         <ion-item>
@@ -27,10 +28,7 @@
           </ion-checkbox>
         </ion-item>
       }
-      @for (
-        userToShareWith of usersToShareWith;
-        track userToShareWith.user.id
-      ) {
+      @for (userToShareWith of users; track userToShareWith.user.id) {
         <ion-item>
           <ion-checkbox
             labelPlacement="end"
@@ -82,7 +80,7 @@
           <ion-text color="primary">
             {{ "pages.shareWithFriends.addUser" | translate }}
           </ion-text>
-          @if (!usersToShareWith.length) {
+          @if (!users.length) {
             <p>
               {{ "pages.shareWithFriends.addUser.description" | translate }}
             </p>

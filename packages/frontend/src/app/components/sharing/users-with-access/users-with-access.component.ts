@@ -23,6 +23,7 @@ import { addIcons } from "ionicons";
 import { personAddOutline } from "ionicons/icons";
 
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import type { RefreshableSignal } from "../../../services/server-actions/actions-base";
 import { SharingModalsService } from "../../../services/sharing/sharing-modals.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
 import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
@@ -57,23 +58,16 @@ export class UsersWithAccessComponent implements OnInit {
 
   @Input({ required: true }) item!: ShareableItem;
 
-  loading = true;
-  usersWithAccess?: UserWithAccess[];
+  usersWithAccessQuery!: RefreshableSignal<UserWithAccess[]>;
 
   constructor() {
     addIcons({ personAddOutline });
   }
 
   ngOnInit() {
-    this.load();
-  }
-
-  async load() {
-    this.loading = true;
-    this.usersWithAccess =
-      (await this.sharingService.getUsersWithAccess(this.item)) ??
-      this.usersWithAccess;
-    this.loading = false;
+    this.usersWithAccessQuery = this.sharingService.getUsersWithAccessAsSignal(
+      this.item,
+    );
   }
 
   async change({ user, recipeShares }: UserWithAccess) {
@@ -94,7 +88,7 @@ export class UsersWithAccessComponent implements OnInit {
       return;
     }
 
-    await this.load();
+    await this.usersWithAccessQuery.refresh();
   }
 
   private async openProfile(user: UserPublic) {
@@ -106,6 +100,6 @@ export class UsersWithAccessComponent implements OnInit {
     const isShared = await this.sharingModalsService.openShareWithFriends({
       content: [this.item],
     });
-    if (isShared) await this.load();
+    if (isShared) await this.usersWithAccessQuery.refresh();
   }
 }

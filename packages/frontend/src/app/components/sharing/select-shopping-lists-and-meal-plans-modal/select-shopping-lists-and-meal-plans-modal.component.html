@@ -15,7 +15,7 @@
 </ion-header>
 
 <ion-content class="grouped-content">
-  @if (shoppingLists.length) {
+  @if (shoppingLists().length) {
     <ion-list inset="true">
       <ion-list-header>
         <ion-label>{{
@@ -24,11 +24,11 @@
       </ion-list-header>
       <ng-container
         [ngTemplateOutlet]="options"
-        [ngTemplateOutletContext]="{ $implicit: shoppingLists }"
+        [ngTemplateOutletContext]="{ $implicit: shoppingLists() }"
       ></ng-container>
     </ion-list>
   }
-  @if (mealPlans.length) {
+  @if (mealPlans().length) {
     <ion-list inset="true">
       <ion-list-header>
         <ion-label>{{
@@ -37,17 +37,17 @@
       </ion-list-header>
       <ng-container
         [ngTemplateOutlet]="options"
-        [ngTemplateOutletContext]="{ $implicit: mealPlans }"
+        [ngTemplateOutletContext]="{ $implicit: mealPlans() }"
       ></ng-container>
     </ion-list>
   }
-  @if (loading) {
+  @if (!myListsAndPlans() && status() === "loading") {
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
     </null-state>
-  } @else if (!listsAndPlans) {
+  } @else if (!myListsAndPlans()) {
     <load-error (retry)="load()"></load-error>
-  } @else if (!listsAndPlans.length) {
+  } @else if (!myListsAndPlans()?.length) {
     <null-state>
       <ion-label virtualSlot="body">
         <p>

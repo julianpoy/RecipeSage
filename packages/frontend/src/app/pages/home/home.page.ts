@@ -165,7 +165,14 @@ export class HomePage implements OnDestroy {
   selectionMode = false;
 
   searchText = "";
-  private hasFriendsSharingWithMe = false;
+  private sharedWithMeQuery =
+    this.serverActionsService.recipeShares.getRecipeSharesAsSignal(
+      { direction: "sharedWithMe" },
+      {
+        "*": () => {},
+      },
+      { lazy: true },
+    );
   readonly searchTermMaxLength = SEARCH_TERM_LENGTH_LIMIT;
 
   folder: "main" | "inbox" = "main";
@@ -605,8 +612,12 @@ export class HomePage implements OnDestroy {
         maybeRequestPersistentStorage();
       }
 
-      if (this.recipeLoadGeneration === generation && !this.recipes.length) {
-        this.loadHasFriendsSharingWithMe();
+      if (
+        this.recipeLoadGeneration === generation &&
+        !this.recipes.length &&
+        this.utilService.isLoggedIn()
+      ) {
+        this.sharedWithMeQuery.refresh();
       }
     } catch (e) {
       if (this.recipeLoadGeneration === generation) {
@@ -661,26 +672,11 @@ export class HomePage implements OnDestroy {
 
   get isMissingFriendsRecipes() {
     return (
-      this.hasFriendsSharingWithMe &&
+      !!this.sharedWithMeQuery.value()?.sharedWithMe.length &&
       !this.userId &&
       this.folder === "main" &&
       !this.isIncludingFriendsRecipes(!!this.searchText)
     );
-  }
-
-  private async loadHasFriendsSharingWithMe() {
-    if (!this.utilService.isLoggedIn()) return;
-
-    const response =
-      await this.serverActionsService.recipeShares.getRecipeShares(
-        { direction: "sharedWithMe" },
-        {
-          "*": () => {},
-        },
-      );
-    if (!response) return;
-
-    this.hasFriendsSharingWithMe = response.sharedWithMe.length > 0;
   }
 
   searchFriendsRecipes() {
@@ -1094,23 +1090,18 @@ export class HomePage implements OnDestroy {
     await processingAlert.present();
   }
 
-  deleteSelectedRecipes() {
-    return this.deletingSelectedRecipes.run(() =>
-      this.confirmAndDeleteSelectedRecipes(),
-    );
-  }
-
-  private async confirmAndDeleteSelectedRecipes() {
+  async deleteSelectedRecipes() {
     if (!this.selectedRecipesById.size) return;
     if (await this.blockedBySelectedRecipesFromOtherUsers()) return;
 
     const recipeNames = this.selectedRecipes
       .map((recipe) => recipe.title)
       .join(", ");
-    const recipeShares =
-      await this.serverActionsService.recipeShares.getRecipeShares({
+    const recipeShares = await this.deletingSelectedRecipes.run(() =>
+      this.serverActionsService.recipeShares.getRecipeShares({
         direction: "sharedByMe",
-      });
+      }),
+    );
     if (!recipeShares) return;
 
     const header = await this.translate
@@ -1148,17 +1139,18 @@ export class HomePage implements OnDestroy {
     if (role !== "destructive") return;
     if (!this.selectedRecipesById.size) return;
 
-    const response = await this.serverActionsService.recipes.deleteRecipesByIds(
-      {
-        ids: this.selectedRecipeIds,
-      },
-    );
-    if (!response) return;
-    for (const id of this.selectedRecipeIds) {
-      this.cookingToolbarService.unpinRecipe(id);
-    }
-    this.clearSelectedRecipes();
-    await this.resetAndLoadAll();
+    await this.deletingSelectedRecipes.run(async () => {
+      const response =
+        await this.serverActionsService.recipes.deleteRecipesByIds({
+          ids: this.selectedRecipeIds,
+        });
+      if (!response) return;
+      for (const id of this.selectedRecipeIds) {
+        this.cookingToolbarService.unpinRecipe(id);
+      }
+      this.clearSelectedRecipes();
+      await this.resetAndLoadAll();
+    });
   }
 
   getCardClass(recipe: RecipeSummaryLite) {

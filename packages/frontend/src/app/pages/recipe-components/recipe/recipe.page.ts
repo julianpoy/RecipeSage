@@ -49,10 +49,7 @@ import {
   type RecipeDetailsPopoverActionTypes,
   type RecipeDetailsPopoverStayOpenAction,
 } from "../recipe-details-popover/recipe-details-popover.page";
-import {
-  ShareModalPage,
-  type ShareMethod,
-} from "../../share-modal/share-modal.page";
+import { ShareModalPage } from "../../share-modal/share-modal.page";
 import { AuthPage } from "../../auth/auth.page";
 import { ImageViewerComponent } from "../../../modals/image-viewer/image-viewer.component";
 import {
@@ -61,7 +58,6 @@ import {
 } from "../../../modals/scale-recipe/scale-recipe.component";
 import { System } from "@recipesage/unitz-ts";
 import type { RecipeSummary, RecipeSummaryLite } from "@recipesage/prisma";
-import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
 import { Title } from "@angular/platform-browser";
@@ -198,7 +194,6 @@ export class RecipePage implements OnDestroy {
   recipeStatus = this.recipeQuery.status;
   recipe: RecipeSummary | null = null;
   private isActive = false;
-  sharedWithNames = "";
   deleting = createBusyState();
   cloning = createBusyState();
   movingToFolder = createBusyState();
@@ -304,32 +299,7 @@ export class RecipePage implements OnDestroy {
         }
       }),
       this._loadSimilarRecipes(),
-      this.loadSharedWithNames(),
     ]);
-  }
-
-  private async loadSharedWithNames() {
-    if (!this.isLoggedIn) return;
-
-    const sharedWithNames = await this.fetchSharedWithNames({
-      "*": () => {},
-    });
-    if (sharedWithNames !== undefined) this.sharedWithNames = sharedWithNames;
-  }
-
-  private async fetchSharedWithNames(errorHandlers?: ErrorHandlers) {
-    const recipients = await this.sharingService.getUsersWithAccess(
-      { type: "RECIPE", id: this.recipeId },
-      errorHandlers,
-    );
-    if (!recipients) return undefined;
-
-    return formatNameList(
-      recipients
-        .filter((recipient) => recipient.isFriendRequestAccepted)
-        .map((recipient) => recipient.user.name),
-      this.utilService.getCurrentLocale(),
-    );
   }
 
   private processRecipe(recipe: RecipeSummary) {
@@ -704,14 +674,21 @@ export class RecipePage implements OnDestroy {
     );
   }
 
-  deleteRecipe() {
-    return this.deleting.run(() => this.confirmAndDeleteRecipe());
-  }
+  async deleteRecipe() {
+    const usersWithAccess = await this.deleting.run(() =>
+      this.sharingService.getUsersWithAccess({
+        type: "RECIPE",
+        id: this.recipeId,
+      }),
+    );
+    if (!usersWithAccess) return;
 
-  private async confirmAndDeleteRecipe() {
-    const names = await this.fetchSharedWithNames();
-    if (names === undefined) return;
-
+    const names = formatNameList(
+      usersWithAccess
+        .filter((userWithAccess) => userWithAccess.isFriendRequestAccepted)
+        .map((userWithAccess) => userWithAccess.user.name),
+      this.utilService.getCurrentLocale(),
+    );
     const header = await this.translate
       .get("pages.recipeDetails.delete.header")
       .toPromise();
@@ -752,9 +729,12 @@ export class RecipePage implements OnDestroy {
   private async _deleteRecipe() {
     if (!this.recipe) return;
 
-    const response = await this.serverActionsService.recipes.deleteRecipe({
-      id: this.recipe.id,
-    });
+    const recipeId = this.recipe.id;
+    const response = await this.deleting.run(() =>
+      this.serverActionsService.recipes.deleteRecipe({
+        id: recipeId,
+      }),
+    );
     if (!response) return;
 
     this.cookingToolbarService.unpinRecipe(this.recipe.id);
@@ -821,20 +801,16 @@ export class RecipePage implements OnDestroy {
     printRecipeModal.present();
   }
 
-  async shareRecipe(shareMethod: ShareMethod = "link") {
+  async shareRecipe() {
     const shareModal = await this.modalCtrl.create({
       component: ShareModalPage,
       componentProps: {
         recipe: this.recipe,
         scale: this.scale,
         unitSystem: this.unitSystem,
-        shareMethod,
       },
     });
-    await shareModal.present();
-    await shareModal.onDidDismiss();
-
-    this.loadSharedWithNames();
+    shareModal.present();
   }
 
   async moveToFolder(folderName: "main" | "inbox") {

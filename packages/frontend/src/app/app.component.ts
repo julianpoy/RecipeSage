@@ -390,11 +390,13 @@ export class AppComponent {
     this.websocketService.on("friendships:updated", () => {
       this.loadFriendRequestCount();
       this.syncService.syncMyFriends();
+      this.syncService.syncMyRecipeShares();
       this.syncService.syncRecipes();
       this.syncService.syncLabels();
     });
 
     this.websocketService.on("recipeshares:updated", () => {
+      this.syncService.syncMyRecipeShares();
       this.syncService.syncRecipes();
       this.syncService.syncLabels();
     });

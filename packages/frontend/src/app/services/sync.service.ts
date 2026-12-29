@@ -160,6 +160,20 @@ export class SyncService {
     });
   }
 
+  async syncMyRecipeShares(): Promise<void> {
+    if (!navigator.onLine) {
+      this.whenOnlineQueue.set("syncMyRecipeShares", () =>
+        this.syncMyRecipeShares(),
+      );
+      return;
+    }
+
+    const manager = await this.managerP;
+    await manager.triggerSyncMyRecipeShares().catch((e) => {
+      this.handleSyncManagerError(e);
+    });
+  }
+
   async syncShoppingLists(): Promise<void> {
     if (!navigator.onLine) {
       this.whenOnlineQueue.set("syncShoppingLists", () =>

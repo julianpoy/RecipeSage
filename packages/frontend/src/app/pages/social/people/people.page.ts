@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  computed,
+} from "@angular/core";
 import { Router } from "@angular/router";
 import { NavController, ModalController } from "@ionic/angular";
 
@@ -14,7 +19,6 @@ import { RouteMap } from "../../../services/util.service";
 import { AddFriendModalPage } from "../add-friend-modal/add-friend-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyStateById } from "../../../utils/createBusyStateById";
-import type { ShoppingListOrMealPlan } from "../../../utils/sharing/ShoppingListOrMealPlan";
 import { getProfilePath } from "../../../utils/getProfilePath";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
@@ -118,12 +122,66 @@ export class PeoplePage {
   removingFriend = createBusyStateById();
   inboxCount?: number;
   showBlockedUsersItem = false;
-  private recipesSharedByMeUserIds = new Set<string>();
-  private recipesSharedWithMeUserIds = new Set<string>();
-  private listsAndPlans: ShoppingListOrMealPlan[] = [];
-  sharedByMeUserIds = new Set<string>();
-  sharedWithMeUserIds = new Set<string>();
-  private listAndPlanUsers: UserPublic[] = [];
+  private recipeSharesQuery =
+    this.serverActionsService.recipeShares.getRecipeSharesAsSignal(
+      {},
+      {
+        "*": () => {},
+      },
+    );
+  private listsAndPlansQuery =
+    this.sharingService.getShoppingListsAndMealPlansAsSignal({
+      "*": () => {},
+    });
+  private listAndPlanUsersSharedByMe = computed(() =>
+    (this.listsAndPlansQuery.value() ?? [])
+      .filter(({ isMine }) => isMine)
+      .flatMap(({ collaboratorUsers }) => collaboratorUsers),
+  );
+  private listAndPlanUsersSharedWithMe = computed(() =>
+    (this.listsAndPlansQuery.value() ?? [])
+      .filter(({ isMine }) => !isMine)
+      .map(({ ownerUser }) => ownerUser),
+  );
+  sharedByMeUserIds = computed(
+    () =>
+      new Set([
+        ...(this.recipeSharesQuery.value()?.sharedByMe ?? []).map(
+          ({ recipientUser }) => recipientUser.id,
+        ),
+        ...this.listAndPlanUsersSharedByMe().map((user) => user.id),
+      ]),
+  );
+  sharedWithMeUserIds = computed(
+    () =>
+      new Set([
+        ...(this.recipeSharesQuery.value()?.sharedWithMe ?? []).map(
+          ({ ownerUser }) => ownerUser.id,
+        ),
+        ...this.listAndPlanUsersSharedWithMe().map((user) => user.id),
+      ]),
+  );
+  otherSharingUsers = computed(() => {
+    const friendships = this.friendships();
+    if (!friendships) return [];
+
+    const listedUserIds = new Set(
+      [
+        ...friendships.friends,
+        ...friendships.incomingRequests,
+        ...friendships.outgoingRequests,
+      ].map((user) => user.id),
+    );
+    const usersById = new Map(
+      [
+        ...this.listAndPlanUsersSharedByMe(),
+        ...this.listAndPlanUsersSharedWithMe(),
+      ]
+        .filter((user) => !listedUserIds.has(user.id))
+        .map((user) => [user.id, user]),
+    );
+    return [...usersById.values()].sort((a, b) => a.name.localeCompare(b.name));
+  });
 
   ionViewWillEnter() {
     this.load();
@@ -162,7 +220,7 @@ export class PeoplePage {
   loadFriendshipsAndBlockedUsersItem = () => {
     this.loadFriendships();
     this.loadRecipeShares();
-    this.loadShoppingListsAndMealPlans();
+    this.listsAndPlansQuery.refresh();
     this.loadShowBlockedUsersItem();
   };
 
@@ -175,72 +233,7 @@ export class PeoplePage {
 
   loadFriendships = () => this.friendshipsQuery.refresh();
 
-  loadRecipeShares = async () => {
-    const recipeShares =
-      await this.serverActionsService.recipeShares.getRecipeShares(
-        {},
-        {
-          "*": () => {},
-        },
-      );
-    if (!recipeShares) return;
-
-    this.recipesSharedByMeUserIds = new Set(
-      recipeShares.sharedByMe.map(({ recipientUser }) => recipientUser.id),
-    );
-    this.recipesSharedWithMeUserIds = new Set(
-      recipeShares.sharedWithMe.map(({ ownerUser }) => ownerUser.id),
-    );
-    this.updateSharingUsers();
-  };
-
-  loadShoppingListsAndMealPlans = async () => {
-    const listsAndPlans =
-      await this.sharingService.getShoppingListsAndMealPlans({
-        "*": () => {},
-      });
-    if (!listsAndPlans) return;
-
-    this.listsAndPlans = listsAndPlans;
-    this.updateSharingUsers();
-  };
-
-  private updateSharingUsers() {
-    const sharedByMe = this.listsAndPlans
-      .filter((listOrPlan) => listOrPlan.isMine)
-      .flatMap((listOrPlan) => listOrPlan.collaboratorUsers);
-    const sharedWithMe = this.listsAndPlans
-      .filter((listOrPlan) => !listOrPlan.isMine)
-      .map((listOrPlan) => listOrPlan.ownerUser);
-
-    this.sharedByMeUserIds = new Set([
-      ...this.recipesSharedByMeUserIds,
-      ...sharedByMe.map((user) => user.id),
-    ]);
-    this.sharedWithMeUserIds = new Set([
-      ...this.recipesSharedWithMeUserIds,
-      ...sharedWithMe.map((user) => user.id),
-    ]);
-    this.listAndPlanUsers = [
-      ...new Map(
-        [...sharedByMe, ...sharedWithMe].map((user) => [user.id, user]),
-      ).values(),
-    ].sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  get otherSharingUsers() {
-    const friendships = this.friendships();
-    if (!friendships) return [];
-
-    const listedUserIds = new Set(
-      [
-        ...friendships.friends,
-        ...friendships.incomingRequests,
-        ...friendships.outgoingRequests,
-      ].map((user) => user.id),
-    );
-    return this.listAndPlanUsers.filter((user) => !listedUserIds.has(user.id));
-  }
+  loadRecipeShares = () => this.recipeSharesQuery.refresh();
 
   async loadShowBlockedUsersItem() {
     const blockedUsers =

@@ -3,6 +3,7 @@ import {
   inject,
   Input,
   ChangeDetectionStrategy,
+  signal,
 } from "@angular/core";
 import {
   ModalController,
@@ -74,17 +75,17 @@ export class NewShoppingListModalPage {
   saving = createBusyState();
   listTitle = "";
 
-  selectedUsers: UserToShareWith[] = [];
+  selectedUsers = signal<UserToShareWith[]>([]);
 
   async save() {
     const response = await this.saving.run(async () => {
       const areRequestsAccepted =
-        await this.sharingService.acceptFriendRequests(this.selectedUsers);
+        await this.sharingService.acceptFriendRequests(this.selectedUsers());
       if (!areRequestsAccepted) return;
 
       return this.serverActionsService.shoppingLists.createShoppingList({
         title: this.listTitle,
-        collaboratorUserIds: this.selectedUsers.map(({ user }) => user.id),
+        collaboratorUserIds: this.selectedUsers().map(({ user }) => user.id),
       });
     });
     if (!response) return;

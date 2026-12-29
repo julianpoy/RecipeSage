@@ -255,23 +255,37 @@ export class ManageLabelModalPage {
   }
 
   async delete() {
+    const usersWithAccess = await this.deleting.run(() =>
+      this.getUsersWithAccess(this.label.id),
+    );
+    if (!usersWithAccess) return;
+    if (!(await this.confirmDeleteLabel(usersWithAccess))) return;
+
     const response = await this.deleting.run(() =>
-      this.confirmAndDeleteLabel(),
+      this.serverActionsService.labels.deleteLabel({
+        id: this.label.id,
+      }),
     );
     if (response) this.modalCtrl.dismiss();
   }
 
   async deleteWithRecipes() {
+    const usersWithAccess = await this.deletingWithRecipes.run(() =>
+      this.getUsersWithAccess(this.label.id),
+    );
+    if (!usersWithAccess) return;
+    if (!(await this.confirmDeleteLabelWithRecipes(usersWithAccess))) return;
+
     const response = await this.deletingWithRecipes.run(() =>
-      this.confirmAndDeleteLabelWithRecipes(),
+      this.serverActionsService.labels.deleteLabel({
+        id: this.label.id,
+        includeAttachedRecipes: true,
+      }),
     );
     if (response) this.modalCtrl.dismiss();
   }
 
-  private async confirmAndDeleteLabel() {
-    const usersWithAccess = await this.getUsersWithAccess(this.label.id);
-    if (!usersWithAccess) return;
-
+  private async confirmDeleteLabel(usersWithAccess: UserWithAccess[]) {
     const names = this.formatUserNames(
       usersWithAccess.filter(
         (userWithAccess) =>
@@ -289,17 +303,12 @@ export class ManageLabelModalPage {
       : await this.translate
           .get("pages.manageLabelModal.delete.message")
           .toPromise();
-    if (!(await this.confirmDelete(header, message))) return;
-
-    return this.serverActionsService.labels.deleteLabel({
-      id: this.label.id,
-    });
+    return this.confirmDelete(header, message);
   }
 
-  private async confirmAndDeleteLabelWithRecipes() {
-    const usersWithAccess = await this.getUsersWithAccess(this.label.id);
-    if (!usersWithAccess) return;
-
+  private async confirmDeleteLabelWithRecipes(
+    usersWithAccess: UserWithAccess[],
+  ) {
     const names = this.formatUserNames(
       usersWithAccess.filter(
         (userWithAccess) => userWithAccess.isFriendRequestAccepted,
@@ -322,12 +331,7 @@ export class ManageLabelModalPage {
             name: this.label.title,
           })
           .toPromise();
-    if (!(await this.confirmDelete(header, message))) return;
-
-    return this.serverActionsService.labels.deleteLabel({
-      id: this.label.id,
-      includeAttachedRecipes: true,
-    });
+    return this.confirmDelete(header, message);
   }
 
   private async confirmMerge(targetLabel: LabelSummary): Promise<boolean> {

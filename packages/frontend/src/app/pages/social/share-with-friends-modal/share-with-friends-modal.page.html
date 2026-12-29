@@ -135,7 +135,7 @@
   <select-users-to-share-with
     [initialUserIds]="initialUserIds"
     [getAccessTextKey]="getExistingAccessKey"
-    (selectedUsersChange)="selectedUsers = $event"
+    (selectedUsersChange)="selectedUsers.set($event)"
   ></select-users-to-share-with>
 </ion-content>
 

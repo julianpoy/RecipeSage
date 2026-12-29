@@ -70,7 +70,7 @@
         </div>
       </div>
 
-      @if (outgoingFriendship && !hasLoadedShares) {
+      @if (outgoingFriendship && hasSharesLoadFailed) {
         <load-error (retry)="load()"></load-error>
       }
       @if (

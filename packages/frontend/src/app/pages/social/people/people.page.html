@@ -179,7 +179,7 @@
         </ion-item-group>
       </ion-list>
 
-      @if (otherSharingUsers.length) {
+      @if (otherSharingUsers().length) {
         <ion-list inset="true">
           <ion-list-header>
             <ion-label class="ion-text-wrap">
@@ -187,7 +187,7 @@
             </ion-label>
           </ion-list-header>
           <ion-item-group>
-            @for (user of otherSharingUsers; track user.id) {
+            @for (user of otherSharingUsers(); track user.id) {
               <ion-item button [detail]="true" (click)="open(user)">
                 <ng-container
                   [ngTemplateOutlet]="avatar"
@@ -255,11 +255,11 @@
 </ng-template>
 
 <ng-template #sharingStatus let-userId>
-  @if (sharedByMeUserIds.has(userId) && sharedWithMeUserIds.has(userId)) {
+  @if (sharedByMeUserIds().has(userId) && sharedWithMeUserIds().has(userId)) {
     <p>{{ "pages.people.friend.sharesBothWays" | translate }}</p>
-  } @else if (sharedByMeUserIds.has(userId)) {
+  } @else if (sharedByMeUserIds().has(userId)) {
     <p>{{ "pages.people.friend.sharedByMe" | translate }}</p>
-  } @else if (sharedWithMeUserIds.has(userId)) {
+  } @else if (sharedWithMeUserIds().has(userId)) {
     <p>{{ "pages.people.friend.sharedWithMe" | translate }}</p>
   }
 </ng-template>

@@ -31,7 +31,7 @@
   </ion-list>
 
   <select-users-to-share-with
-    (selectedUsersChange)="selectedUsers = $event"
+    (selectedUsersChange)="selectedUsers.set($event)"
   ></select-users-to-share-with>
 </ion-content>
 
@@ -46,12 +46,12 @@
     } @else {
       <ion-icon name="list-outline" slot="start"></ion-icon>
     }
-    @if (selectedUsers.length > 0) {
+    @if (selectedUsers().length > 0) {
       <ion-label>
         {{ "pages.newMealPlanModal.createAndShare" | translate }}
       </ion-label>
     }
-    @if (selectedUsers.length === 0) {
+    @if (selectedUsers().length === 0) {
       <ion-label> {{ "pages.newMealPlanModal.create" | translate }} </ion-label>
     }
   </ion-button>

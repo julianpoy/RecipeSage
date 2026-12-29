@@ -44,18 +44,6 @@
                 {{ "pages.recipeDetails.canView" | translate }}
               }
             </p>
-          } @else if (isOwner && sharedWithNames) {
-            <button
-              type="button"
-              class="sharing"
-              (click)="shareRecipe('friends')"
-            >
-              <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
-              <span>{{
-                "pages.recipeDetails.sharedWith"
-                  | translate: { names: sharedWithNames }
-              }}</span>
-            </button>
           }
           @if (
             recipe.rating ||

@@ -160,7 +160,7 @@
                       </span>
                     }
                   </p>
-                  @if (sharedWithNamesByLabelId[label.id]; as names) {
+                  @if (sharedWithNamesByLabelId().get(label.id); as names) {
                     <p>
                       {{
                         "pages.labels.label.sharedWith" | translate: { names }
