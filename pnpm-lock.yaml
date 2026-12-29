@@ -676,7 +676,7 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
       webpack:
-        specifier: ^5.114.2
+        specifier: ^5.114.3
         version: 5.114.3(@swc/core@1.16.32(@swc/helpers@0.5.24))(esbuild@0.28.2)(postcss@8.5.32)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@7.3.3)
       webpack-cli:
         specifier: ^7.3.3
