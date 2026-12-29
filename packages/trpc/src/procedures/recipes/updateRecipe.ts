@@ -163,7 +163,7 @@ export const updateRecipe = authenticatedProcedure
       Object.values(contentChanges).some((value) => value !== undefined);
     if (accessLevel === "VIEWER" && hasContentInput) {
       throw new TRPCError({
-        message: "You can view this recipe, but you can't change it",
+        message: "You can only view this recipe",
         code: "FORBIDDEN",
       });
     }

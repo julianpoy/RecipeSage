@@ -9,7 +9,7 @@ import {
 } from "../../testutils";
 
 describe("labeling shared recipes", () => {
-  test("lets a friend label a shared recipe but not an unshared one", async ({
+  test("lets a friend label only recipes that are shared with them", async ({
     trpc2,
     user,
     user2,

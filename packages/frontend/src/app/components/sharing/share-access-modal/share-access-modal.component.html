@@ -74,9 +74,11 @@
             <ion-icon name="document-text-outline"></ion-icon>
             <div>
               <h2>{{ recipeShare.recipe?.title }}</h2>
-              <p>
-                {{ "components.shareAccess.recipe.description" | translate }}
-              </p>
+              @if (recipeShares.length > 1) {
+                <p>
+                  {{ "components.shareAccess.recipe.description" | translate }}
+                </p>
+              }
             </div>
           }
         }

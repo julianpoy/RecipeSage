@@ -72,7 +72,7 @@ describe("editing shared recipes", () => {
 
     await expect(
       trpc2.recipes.updateRecipe({ id: recipe.id, title: "No" }),
-    ).rejects.toThrow("you can't change it");
+    ).rejects.toThrow("You can only view this recipe");
     await expect(
       trpc2.recipes.getRecipeVersions({ recipeId: recipe.id }),
     ).rejects.toThrow("You can only see past versions");
