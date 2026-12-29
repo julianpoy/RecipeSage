@@ -1,6 +1,6 @@
 import type { UserPublic } from "@recipesage/prisma";
 
-export interface Collaboration {
+export interface ShoppingListOrMealPlan {
   type: "SHOPPING_LIST" | "MEAL_PLAN";
   id: string;
   title: string;

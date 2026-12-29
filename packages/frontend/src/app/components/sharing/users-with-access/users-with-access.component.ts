@@ -25,15 +25,15 @@ import { personAddOutline } from "ionicons/icons";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { SharingModalsService } from "../../../services/sharing/sharing-modals.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
-import type { ShareItem } from "../../../utils/sharing/ShareItem";
-import type { ShareRecipient } from "../../../utils/sharing/ShareRecipient";
-import { getPersonPath } from "../../../utils/getPersonPath";
+import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
+import type { UserWithAccess } from "../../../utils/sharing/UserWithAccess";
+import { getProfilePath } from "../../../utils/getProfilePath";
 import { LoadErrorComponent } from "../../load-error/load-error.component";
 
 @Component({
   standalone: true,
-  selector: "share-recipients",
-  templateUrl: "share-recipients.component.html",
+  selector: "users-with-access",
+  templateUrl: "users-with-access.component.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
@@ -49,16 +49,16 @@ import { LoadErrorComponent } from "../../load-error/load-error.component";
     IonText,
   ],
 })
-export class ShareRecipientsComponent implements OnInit {
+export class UsersWithAccessComponent implements OnInit {
   private modalCtrl = inject(ModalController);
   private navCtrl = inject(NavController);
   private sharingModalsService = inject(SharingModalsService);
   private sharingService = inject(SharingService);
 
-  @Input({ required: true }) target!: ShareItem;
+  @Input({ required: true }) item!: ShareableItem;
 
   loading = true;
-  recipients?: ShareRecipient[];
+  usersWithAccess?: UserWithAccess[];
 
   constructor() {
     addIcons({ personAddOutline });
@@ -70,35 +70,41 @@ export class ShareRecipientsComponent implements OnInit {
 
   async load() {
     this.loading = true;
-    this.recipients =
-      (await this.sharingService.getRecipients(this.target)) ?? this.recipients;
+    this.usersWithAccess =
+      (await this.sharingService.getUsersWithAccess(this.item)) ??
+      this.usersWithAccess;
     this.loading = false;
   }
 
-  async change({ user, recipeShares }: ShareRecipient) {
-    const { target } = this;
-    const { shouldOpenPerson } =
-      await this.sharingModalsService.openShareAccess(
-        target.type === "SHOPPING_LIST" || target.type === "MEAL_PLAN"
-          ? { user, collaboration: target, canOpenPerson: true }
-          : { user, recipeShares, viewedTarget: target, canOpenPerson: true },
+  async change({ user, recipeShares }: UserWithAccess) {
+    const { item } = this;
+    const { shouldOpenProfile } =
+      await this.sharingModalsService.openChangeUserAccess(
+        item.type === "SHOPPING_LIST" || item.type === "MEAL_PLAN"
+          ? { user, listOrPlan: item, canOpenProfile: true }
+          : {
+              user,
+              recipeShares,
+              openedFromItem: item,
+              canOpenProfile: true,
+            },
       );
-    if (shouldOpenPerson) {
-      await this.openPerson(user);
+    if (shouldOpenProfile) {
+      await this.openProfile(user);
       return;
     }
 
     await this.load();
   }
 
-  private async openPerson(user: UserPublic) {
+  private async openProfile(user: UserPublic) {
     await this.modalCtrl.dismiss();
-    this.navCtrl.navigateForward(getPersonPath(user));
+    this.navCtrl.navigateForward(getProfilePath(user));
   }
 
   async share() {
     const isShared = await this.sharingModalsService.openShareWithFriends({
-      targets: [this.target],
+      content: [this.item],
     });
     if (isShared) await this.load();
   }

@@ -46,18 +46,18 @@ import {
   SelectRecipesAndLabelsModalComponent,
   type RecipesAndLabelsSelection,
 } from "../../../components/sharing/select-recipes-and-labels-modal/select-recipes-and-labels-modal.component";
-import { SelectCollaborationsModalComponent } from "../../../components/sharing/select-collaborations-modal/select-collaborations-modal.component";
-import { SelectShareRecipientsComponent } from "../../../components/sharing/select-share-recipients/select-share-recipients.component";
+import { SelectShoppingListsAndMealPlansModalComponent } from "../../../components/sharing/select-shopping-lists-and-meal-plans-modal/select-shopping-lists-and-meal-plans-modal.component";
+import { SelectUsersToShareWithComponent } from "../../../components/sharing/select-users-to-share-with/select-users-to-share-with.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
 import { UtilService } from "../../../services/util.service";
-import type { CollaborationReference } from "../../../utils/sharing/CollaborationReference";
-import type { RecipeShareTarget } from "../../../utils/sharing/RecipeShareTarget";
-import type { ShareItem } from "../../../utils/sharing/ShareItem";
-import type { ShareRecipientOption } from "../../../utils/sharing/ShareRecipientOption";
-import type { ShareTarget } from "../../../utils/sharing/ShareTarget";
+import type { ShoppingListOrMealPlanReference } from "../../../utils/sharing/ShoppingListOrMealPlanReference";
+import type { ShareableRecipes } from "../../../utils/sharing/ShareableRecipes";
+import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
+import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
+import type { ShareableContent } from "../../../utils/sharing/ShareableContent";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
 
@@ -68,7 +68,7 @@ import { formatNameList } from "../../../utils/formatNameList";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    SelectShareRecipientsComponent,
+    SelectUsersToShareWithComponent,
     IonButton,
     IonButtons,
     IonCheckbox,
@@ -97,10 +97,10 @@ export class ShareWithFriendsModalPage implements OnInit {
   private serverActionsService = inject(ServerActionsService);
   private sharingService = inject(SharingService);
 
-  @Input() initialRecipientUserIds: string[] = [];
-  @Input() initialTargets: ShareTarget[] = [];
+  @Input() initialUserIds: string[] = [];
+  @Input() initialContent: ShareableContent[] = [];
 
-  iconByItemType: Record<ShareItem["type"], string> = {
+  iconByItemType: Record<ShareableItem["type"], string> = {
     LABEL: "pricetag-outline",
     RECIPE: "document-text-outline",
     SHOPPING_LIST: "cart-outline",
@@ -108,9 +108,9 @@ export class ShareWithFriendsModalPage implements OnInit {
   };
 
   isSharingAllRecipes = false;
-  items: ShareItem[] = [];
+  items: ShareableItem[] = [];
 
-  selectedPeople: ShareRecipientOption[] = [];
+  selectedUsers: UserToShareWith[] = [];
   private allRecipesAccessKeyByUserId: Record<string, string> = {};
   private itemAccessKeyByUserId: Record<string, string> = {};
 
@@ -135,11 +135,11 @@ export class ShareWithFriendsModalPage implements OnInit {
   }
 
   ngOnInit() {
-    for (const target of this.initialTargets) {
-      if (target.type === "ALL_RECIPES") {
+    for (const content of this.initialContent) {
+      if (content.type === "ALL_RECIPES") {
         this.isSharingAllRecipes = true;
       } else {
-        this.items.push(target);
+        this.items.push(content);
       }
     }
     this.loadExistingAccess();
@@ -175,17 +175,17 @@ export class ShareWithFriendsModalPage implements OnInit {
   }
 
   private async loadItemAccess() {
-    const target = this.onlyInitialTarget;
-    if (!target) return;
+    const item = this.onlyInitialItem;
+    if (!item) return;
 
-    const recipients = await this.sharingService.getRecipients(
-      target,
+    const usersWithAccess = await this.sharingService.getUsersWithAccess(
+      item,
       this.ignoreErrors,
     );
-    const isCollaboration =
-      target.type === "SHOPPING_LIST" || target.type === "MEAL_PLAN";
-    for (const { user, canEdit } of recipients ?? []) {
-      if (isCollaboration) {
+    const isListOrPlan =
+      item.type === "SHOPPING_LIST" || item.type === "MEAL_PLAN";
+    for (const { user, canEdit } of usersWithAccess ?? []) {
+      if (isListOrPlan) {
         this.itemAccessKeyByUserId[user.id] =
           "pages.shareWithFriends.alreadyShared";
         continue;
@@ -196,11 +196,11 @@ export class ShareWithFriendsModalPage implements OnInit {
     }
   }
 
-  private get onlyInitialTarget(): ShareItem | undefined {
-    const target = this.initialTargets.at(0);
-    return this.initialTargets.length > 1 || target?.type === "ALL_RECIPES"
+  private get onlyInitialItem(): ShareableItem | undefined {
+    const content = this.initialContent.at(0);
+    return this.initialContent.length > 1 || content?.type === "ALL_RECIPES"
       ? undefined
-      : target;
+      : content;
   }
 
   get recipeItems() {
@@ -209,14 +209,14 @@ export class ShareWithFriendsModalPage implements OnInit {
     );
   }
 
-  get collaborationItems() {
+  get listsAndPlans() {
     return this.items.filter(
       (item) => item.type === "SHOPPING_LIST" || item.type === "MEAL_PLAN",
     );
   }
 
   get chosenItems() {
-    return this.isSharingAllRecipes ? this.collaborationItems : this.items;
+    return this.isSharingAllRecipes ? this.listsAndPlans : this.items;
   }
 
   get hasChosenRecipes() {
@@ -237,13 +237,13 @@ export class ShareWithFriendsModalPage implements OnInit {
     return (
       !this.isSharingAllRecipes &&
       this.items.length === 1 &&
-      this.items[0].id === this.onlyInitialTarget?.id
+      this.items[0].id === this.onlyInitialItem?.id
     );
   }
 
   get canShare() {
     return (
-      this.selectedPeople.length > 0 &&
+      this.selectedUsers.length > 0 &&
       (this.isSharingAllRecipes || this.items.length > 0)
     );
   }
@@ -258,12 +258,12 @@ export class ShareWithFriendsModalPage implements OnInit {
     this.accessLevel = event.detail.value;
   }
 
-  removeItem(item: ShareItem) {
+  removeItem(item: ShareableItem) {
     this.items = this.items.filter((existing) => existing !== item);
   }
 
   async chooseRecipesAndLabels() {
-    const { recipeItems, collaborationItems } = this;
+    const { recipeItems, listsAndPlans } = this;
     const modal = await this.modalCtrl.create({
       component: SelectRecipesAndLabelsModalComponent,
       componentProps: {
@@ -279,30 +279,31 @@ export class ShareWithFriendsModalPage implements OnInit {
     if (!data) return;
 
     this.items = [
-      ...data.labels.map(({ id, title }): ShareItem => ({
+      ...data.labels.map(({ id, title }): ShareableItem => ({
         type: "LABEL",
         id,
         title,
       })),
-      ...data.recipes.map(({ id, title }): ShareItem => ({
+      ...data.recipes.map(({ id, title }): ShareableItem => ({
         type: "RECIPE",
         id,
         title,
       })),
-      ...collaborationItems,
+      ...listsAndPlans,
     ];
   }
 
-  async chooseCollaborations() {
+  async chooseShoppingListsAndMealPlans() {
     const modal = await this.modalCtrl.create({
-      component: SelectCollaborationsModalComponent,
+      component: SelectShoppingListsAndMealPlansModalComponent,
       componentProps: {
-        initialSelection: this.collaborationItems,
+        initialSelection: this.listsAndPlans,
       },
     });
     await modal.present();
 
-    const { data } = await modal.onDidDismiss<CollaborationReference[]>();
+    const { data } =
+      await modal.onDidDismiss<ShoppingListOrMealPlanReference[]>();
     if (!data) return;
 
     this.items = [...this.recipeItems, ...data];
@@ -311,10 +312,10 @@ export class ShareWithFriendsModalPage implements OnInit {
   async share() {
     if (!this.canShare) return;
 
-    const { selectedPeople } = this;
-    const message = await this.getSharedMessage(selectedPeople);
+    const { selectedUsers } = this;
+    const message = await this.getSharedMessage(selectedUsers);
     const isShared = await this.sharing.run(() =>
-      this.saveShares(selectedPeople),
+      this.saveShares(selectedUsers),
     );
     if (!isShared) return;
 
@@ -326,42 +327,42 @@ export class ShareWithFriendsModalPage implements OnInit {
     toast.present();
   }
 
-  private async saveShares(
-    selectedPeople: ShareRecipientOption[],
-  ): Promise<boolean> {
+  private async saveShares(selectedUsers: UserToShareWith[]): Promise<boolean> {
     const areRequestsAccepted =
-      await this.sharingService.acceptFriendRequests(selectedPeople);
+      await this.sharingService.acceptFriendRequests(selectedUsers);
     if (!areRequestsAccepted) return false;
 
-    const recipientUserIds = selectedPeople.map((person) => person.user.id);
-    const recipeTargets: RecipeShareTarget[] = this.isSharingAllRecipes
+    const userIdsToShareWith = selectedUsers.map(
+      (userToShareWith) => userToShareWith.user.id,
+    );
+    const shareableRecipes: ShareableRecipes[] = this.isSharingAllRecipes
       ? [{ type: "ALL_RECIPES" }]
       : this.recipeItems;
-    const { collaborationItems } = this;
+    const { listsAndPlans } = this;
 
     if (
-      recipeTargets.length &&
+      shareableRecipes.length &&
       !(await this.sharingService.shareRecipes({
-        recipientUserIds,
-        targets: recipeTargets,
+        userIdsToShareWith,
+        shareableRecipes,
         accessLevel: this.accessLevel,
       }))
     ) {
       return false;
     }
 
-    const failedItems: ShareItem[] = [];
-    for (const item of collaborationItems) {
+    const failedItems: ShareableItem[] = [];
+    for (const item of listsAndPlans) {
       const updated = await this.sharingService.updateCollaborators(item, {
-        addUserIds: recipientUserIds,
+        addUserIds: userIdsToShareWith,
       });
       if (!updated) failedItems.push(item);
     }
     if (!failedItems.length) return true;
 
     this.hasSharedSome =
-      recipeTargets.length > 0 ||
-      failedItems.length < collaborationItems.length ||
+      shareableRecipes.length > 0 ||
+      failedItems.length < listsAndPlans.length ||
       this.hasSharedSome;
     this.isSharingAllRecipes = false;
     this.items = failedItems;
@@ -369,26 +370,28 @@ export class ShareWithFriendsModalPage implements OnInit {
   }
 
   private async getSharedMessage(
-    selectedPeople: ShareRecipientOption[],
+    selectedUsers: UserToShareWith[],
   ): Promise<string> {
-    const formatNames = (people: ShareRecipientOption[]) =>
+    const formatNames = (usersToShareWith: UserToShareWith[]) =>
       formatNameList(
-        people.map((person) => person.user.name),
+        usersToShareWith.map((userToShareWith) => userToShareWith.user.name),
         this.utilService.getCurrentLocale(),
       );
-    const waitingPeople = this.hasChosenRecipes
-      ? selectedPeople.filter((person) => person.status === "requestSent")
+    const usersWithoutAnswer = this.hasChosenRecipes
+      ? selectedUsers.filter(
+          (userToShareWith) => userToShareWith.status === "requestSent",
+        )
       : [];
 
-    return waitingPeople.length
+    return usersWithoutAnswer.length
       ? await this.translate
           .get("pages.shareWithFriends.sharedWaiting", {
-            names: formatNames(waitingPeople),
+            names: formatNames(usersWithoutAnswer),
           })
           .toPromise()
       : await this.translate
           .get("pages.shareWithFriends.shared", {
-            names: formatNames(selectedPeople),
+            names: formatNames(selectedUsers),
           })
           .toPromise();
   }

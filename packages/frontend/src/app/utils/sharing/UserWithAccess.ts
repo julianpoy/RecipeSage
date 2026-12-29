@@ -1,6 +1,6 @@
 import type { RecipeShareSummary, UserPublic } from "@recipesage/prisma";
 
-export interface ShareRecipient {
+export interface UserWithAccess {
   user: UserPublic;
   canEdit: boolean;
   isFriendRequestAccepted: boolean;

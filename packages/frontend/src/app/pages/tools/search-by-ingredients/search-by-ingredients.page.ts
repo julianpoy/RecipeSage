@@ -36,7 +36,7 @@ import { InfoBlockComponent } from "../../../components/info-block/info-block.co
 import { TextAreaComponent } from "../../../components/forms/text-area/text-area.component";
 import { RecipeListItemComponent } from "../../../components/recipe-list-item/recipe-list-item.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
-import { getOtherOwnerName } from "../../../utils/getOtherOwnerName";
+import { getOwnerNameIfOtherUser } from "../../../utils/getOwnerNameIfOtherUser";
 
 type IngredientSearchResult =
   RouterOutputs["recipes"]["searchRecipesByIngredients"]["results"][number];
@@ -170,8 +170,8 @@ export class SearchByIngredientsPage {
     this.results = response.results;
   }
 
-  getOtherOwnerName(recipe: RecipeSummaryLite): string | undefined {
-    return getOtherOwnerName(recipe, this.myProfile()?.id);
+  getOwnerNameIfOtherUser(recipe: RecipeSummaryLite): string | undefined {
+    return getOwnerNameIfOtherUser(recipe, this.myProfile()?.id);
   }
 
   openRecipe(recipe: RecipeSummaryLite, event?: MouseEvent | KeyboardEvent) {

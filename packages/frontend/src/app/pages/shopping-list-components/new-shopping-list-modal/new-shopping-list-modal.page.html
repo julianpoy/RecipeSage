@@ -19,9 +19,9 @@
     autocorrect="on"
   ></text-input>
 
-  <select-share-recipients
-    (selectedPeopleChange)="selectedPeople = $event"
-  ></select-share-recipients>
+  <select-users-to-share-with
+    (selectedUsersChange)="selectedUsers = $event"
+  ></select-users-to-share-with>
 </ion-content>
 
 <ion-footer class="ion-padding">
@@ -36,10 +36,10 @@
       <ion-icon name="list-outline" slot="start"></ion-icon>
     }
     <ion-label>
-      @if (selectedPeople.length === 0) {
+      @if (selectedUsers.length === 0) {
         <span> {{ "pages.newShoppingList.create" | translate }} </span>
       }
-      @if (selectedPeople.length > 0) {
+      @if (selectedUsers.length > 0) {
         <span> {{ "pages.newShoppingList.createAndShare" | translate }} </span>
       }
     </ion-label>

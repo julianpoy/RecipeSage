@@ -13,11 +13,11 @@ import {
 import { MessagingService } from "../../../services/messaging.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectShareRecipientsComponent } from "../../../components/sharing/select-share-recipients/select-share-recipients.component";
+import { SelectUsersToShareWithComponent } from "../../../components/sharing/select-users-to-share-with/select-users-to-share-with.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { SharingService } from "../../../services/sharing/sharing.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { ShareRecipientOption } from "../../../utils/sharing/ShareRecipientOption";
+import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
 import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
@@ -42,7 +42,7 @@ import { addIcons } from "ionicons";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    SelectShareRecipientsComponent,
+    SelectUsersToShareWithComponent,
     TextInputComponent,
     IonHeader,
     IonToolbar,
@@ -74,17 +74,17 @@ export class NewShoppingListModalPage {
   saving = createBusyState();
   listTitle = "";
 
-  selectedPeople: ShareRecipientOption[] = [];
+  selectedUsers: UserToShareWith[] = [];
 
   async save() {
     const response = await this.saving.run(async () => {
       const areRequestsAccepted =
-        await this.sharingService.acceptFriendRequests(this.selectedPeople);
+        await this.sharingService.acceptFriendRequests(this.selectedUsers);
       if (!areRequestsAccepted) return;
 
       return this.serverActionsService.shoppingLists.createShoppingList({
         title: this.listTitle,
-        collaboratorUserIds: this.selectedPeople.map(({ user }) => user.id),
+        collaboratorUserIds: this.selectedUsers.map(({ user }) => user.id),
       });
     });
     if (!response) return;

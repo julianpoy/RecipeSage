@@ -1,17 +1,15 @@
-import type { RecipeShareSummary } from "@recipesage/prisma";
-import type { RecipeShareTarget } from "./RecipeShareTarget";
+import type { RouterInputs } from "../../services/server-actions/actions-base";
+import type { ShareableRecipes } from "./ShareableRecipes";
 
-export const getRecipeShareTarget = ({
-  type,
-  recipe,
-  label,
-}: RecipeShareSummary): RecipeShareTarget => {
-  switch (type) {
+export const getRecipeShareTarget = (
+  target: ShareableRecipes,
+): RouterInputs["recipeShares"]["upsertRecipeShares"]["shares"][number]["target"] => {
+  switch (target.type) {
     case "ALL_RECIPES":
-      return { type };
+      return { type: "ALL_RECIPES" };
     case "LABEL":
-      return { type, id: label?.id ?? "", title: label?.title ?? "" };
+      return { type: "LABEL", labelId: target.id };
     case "RECIPE":
-      return { type, id: recipe?.id ?? "", title: recipe?.title ?? "" };
+      return { type: "RECIPE", recipeId: target.id };
   }
 };

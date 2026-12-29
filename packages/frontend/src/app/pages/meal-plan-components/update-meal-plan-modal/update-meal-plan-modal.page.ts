@@ -31,11 +31,11 @@ import {
 
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
-import { ShareRecipientsComponent } from "../../../components/sharing/share-recipients/share-recipients.component";
+import { UsersWithAccessComponent } from "../../../components/sharing/users-with-access/users-with-access.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { UtilService } from "../../../services/util.service";
-import type { ShareItem } from "../../../utils/sharing/ShareItem";
+import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
 import { createBusyState } from "../../../utils/createBusyState";
 import { MealPlanMealOrderModalPage } from "../meal-plan-meal-order-modal/meal-plan-meal-order-modal.page";
 
@@ -47,7 +47,7 @@ import { MealPlanMealOrderModalPage } from "../meal-plan-meal-order-modal/meal-p
   imports: [
     ...SHARED_UI_IMPORTS,
     AlertModalComponent,
-    ShareRecipientsComponent,
+    UsersWithAccessComponent,
     TextInputComponent,
     IonButton,
     IonButtons,
@@ -73,7 +73,7 @@ export class UpdateMealPlanModalPage implements OnInit {
   })
   mealPlan!: Readonly<MealPlanSummary>;
 
-  target!: ShareItem;
+  target!: ShareableItem;
   createdAt = "";
   isRenameModalOpen = false;
   renameInput = "";

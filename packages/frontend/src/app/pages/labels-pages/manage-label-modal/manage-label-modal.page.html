@@ -51,9 +51,9 @@
     </ion-item-group>
   </ion-list>
 
-  <share-recipients
-    [target]="{ type: 'LABEL', id: label.id, title: label.title }"
-  ></share-recipients>
+  <users-with-access
+    [item]="{ type: 'LABEL', id: label.id, title: label.title }"
+  ></users-with-access>
 
   <ion-list inset="true">
     <ion-item-group>

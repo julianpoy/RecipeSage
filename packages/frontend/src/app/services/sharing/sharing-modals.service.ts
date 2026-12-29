@@ -2,24 +2,24 @@ import { Injectable, inject } from "@angular/core";
 import { ModalController } from "@ionic/angular";
 import type { RecipeShareSummary, UserPublic } from "@recipesage/prisma";
 
-import { ShareAccessModalComponent } from "../../components/sharing/share-access-modal/share-access-modal.component";
+import { ChangeUserAccessModalComponent } from "../../components/sharing/change-user-access-modal/change-user-access-modal.component";
 import { ShareWithFriendsModalPage } from "../../pages/social/share-with-friends-modal/share-with-friends-modal.page";
 import { createBusyState } from "../../utils/createBusyState";
-import type { CollaborationReference } from "../../utils/sharing/CollaborationReference";
-import type { RecipeShareTarget } from "../../utils/sharing/RecipeShareTarget";
-import type { ShareTarget } from "../../utils/sharing/ShareTarget";
+import type { ShoppingListOrMealPlanReference } from "../../utils/sharing/ShoppingListOrMealPlanReference";
+import type { ShareableRecipes } from "../../utils/sharing/ShareableRecipes";
+import type { ShareableContent } from "../../utils/sharing/ShareableContent";
 
 interface ShareWithFriendsOptions {
-  recipientUserIds?: string[];
-  targets?: ShareTarget[];
+  userIdsToShareWith?: string[];
+  content?: ShareableContent[];
 }
 
-interface ShareAccessOptions {
+interface ChangeUserAccessOptions {
   user: UserPublic;
   recipeShares?: RecipeShareSummary[];
-  collaboration?: CollaborationReference;
-  viewedTarget?: RecipeShareTarget;
-  canOpenPerson?: boolean;
+  listOrPlan?: ShoppingListOrMealPlanReference;
+  openedFromItem?: ShareableRecipes;
+  canOpenProfile?: boolean;
 }
 
 @Injectable({
@@ -45,8 +45,8 @@ export class SharingModalsService {
     const modal = await this.modalCtrl.create({
       component: ShareWithFriendsModalPage,
       componentProps: {
-        initialRecipientUserIds: options.recipientUserIds ?? [],
-        initialTargets: options.targets ?? [],
+        initialUserIds: options.userIdsToShareWith ?? [],
+        initialContent: options.content ?? [],
       },
     });
     await modal.present();
@@ -55,26 +55,26 @@ export class SharingModalsService {
     return !!data?.isShared;
   }
 
-  async openShareAccess({
+  async openChangeUserAccess({
     user,
     recipeShares = [],
-    collaboration,
-    viewedTarget,
-    canOpenPerson = false,
-  }: ShareAccessOptions): Promise<{ shouldOpenPerson: boolean }> {
+    listOrPlan,
+    openedFromItem,
+    canOpenProfile = false,
+  }: ChangeUserAccessOptions): Promise<{ shouldOpenProfile: boolean }> {
     const modal = await this.modalCtrl.create({
-      component: ShareAccessModalComponent,
+      component: ChangeUserAccessModalComponent,
       componentProps: {
         user,
         initialRecipeShares: recipeShares,
-        collaboration,
-        viewedTarget,
-        canOpenPerson,
+        listOrPlan,
+        openedFromItem,
+        canOpenProfile,
       },
     });
     await modal.present();
 
-    const { data } = await modal.onDidDismiss<{ shouldOpenPerson: boolean }>();
-    return { shouldOpenPerson: !!data?.shouldOpenPerson };
+    const { data } = await modal.onDidDismiss<{ shouldOpenProfile: boolean }>();
+    return { shouldOpenProfile: !!data?.shouldOpenProfile };
   }
 }

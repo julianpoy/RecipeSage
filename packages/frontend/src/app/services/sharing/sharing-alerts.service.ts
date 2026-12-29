@@ -4,9 +4,9 @@ import { TranslateService } from "@ngx-translate/core";
 import type { RecipeShareSummary, UserPublic } from "@recipesage/prisma";
 
 import { formatNameList } from "../../utils/formatNameList";
-import type { Collaboration } from "../../utils/sharing/Collaboration";
-import type { RecipeShareTarget } from "../../utils/sharing/RecipeShareTarget";
-import { getRecipeShareTarget } from "../../utils/sharing/getRecipeShareTarget";
+import type { ShoppingListOrMealPlan } from "../../utils/sharing/ShoppingListOrMealPlan";
+import type { ShareableRecipes } from "../../utils/sharing/ShareableRecipes";
+import { getShareableRecipes } from "../../utils/sharing/getShareableRecipes";
 import { UtilService } from "../util.service";
 
 type ReceivedShareOption = "open" | "leave" | undefined;
@@ -22,15 +22,15 @@ export class SharingAlertsService {
 
   async confirmStopSharing(
     user: UserPublic,
-    targets: RecipeShareTarget[],
-    viewedItemTitle?: string,
+    targets: ShareableRecipes[],
+    openedFromTitle?: string,
   ): Promise<boolean> {
     const { name } = user;
-    const message = viewedItemTitle
+    const message = openedFromTitle
       ? await this.translate
-          .get("services.sharingAlerts.stopSharing.messageBroader", {
+          .get("services.sharingAlerts.stopSharing.messageAllSharedRecipes", {
             name,
-            title: viewedItemTitle,
+            title: openedFromTitle,
           })
           .toPromise()
       : await this.translate
@@ -47,7 +47,7 @@ export class SharingAlertsService {
 
   private async getStopSharingHeader(
     name: string,
-    targets: RecipeShareTarget[],
+    targets: ShareableRecipes[],
   ): Promise<string> {
     if (targets.some((target) => target.type === "ALL_RECIPES")) {
       return this.translate
@@ -68,25 +68,30 @@ export class SharingAlertsService {
           .toPromise();
   }
 
-  async confirmBroaderChange(
+  async confirmChangeForAllSharedRecipes(
     user: UserPublic,
-    targets: RecipeShareTarget[],
-    viewedItemTitle: string,
+    targets: ShareableRecipes[],
+    openedFromTitle: string,
   ): Promise<boolean> {
     const { name } = user;
     const confirm = await this.translate
-      .get("services.sharingAlerts.broaderChange.confirm")
+      .get("services.sharingAlerts.changeForAllSharedRecipes.confirm")
       .toPromise();
     if (targets.some((target) => target.type === "ALL_RECIPES")) {
       return this.confirm({
         header: await this.translate
-          .get("services.sharingAlerts.broaderChange.headerAllRecipes")
+          .get(
+            "services.sharingAlerts.changeForAllSharedRecipes.headerAllRecipes",
+          )
           .toPromise(),
         message: await this.translate
-          .get("services.sharingAlerts.broaderChange.messageAllRecipes", {
-            name,
-            title: viewedItemTitle,
-          })
+          .get(
+            "services.sharingAlerts.changeForAllSharedRecipes.messageAllRecipes",
+            {
+              name,
+              title: openedFromTitle,
+            },
+          )
           .toPromise(),
         confirm,
         isDestructive: false,
@@ -96,13 +101,15 @@ export class SharingAlertsService {
     const label = this.formatTitles(targets);
     return this.confirm({
       header: await this.translate
-        .get("services.sharingAlerts.broaderChange.headerLabel", { label })
+        .get("services.sharingAlerts.changeForAllSharedRecipes.headerLabel", {
+          label,
+        })
         .toPromise(),
       message: await this.translate
-        .get("services.sharingAlerts.broaderChange.messageLabel", {
+        .get("services.sharingAlerts.changeForAllSharedRecipes.messageLabel", {
           name,
           label,
-          title: viewedItemTitle,
+          title: openedFromTitle,
         })
         .toPromise(),
       confirm,
@@ -110,7 +117,7 @@ export class SharingAlertsService {
     });
   }
 
-  private formatTitles(targets: RecipeShareTarget[]) {
+  private formatTitles(targets: ShareableRecipes[]) {
     return formatNameList(
       targets.flatMap((target) =>
         target.type === "ALL_RECIPES" ? [] : target.title,
@@ -136,7 +143,7 @@ export class SharingAlertsService {
   async presentReceivedRecipeShareOptions(
     recipeShare: RecipeShareSummary,
   ): Promise<ReceivedShareOption> {
-    const target = getRecipeShareTarget(recipeShare);
+    const target = getShareableRecipes(recipeShare);
     const title =
       target.type === "ALL_RECIPES"
         ? await this.translate
@@ -158,21 +165,21 @@ export class SharingAlertsService {
     });
   }
 
-  async presentReceivedCollaborationOptions({
+  async presentReceivedShoppingListOrMealPlanOptions({
     title,
     ownerUser,
-  }: Collaboration): Promise<ReceivedShareOption> {
+  }: ShoppingListOrMealPlan): Promise<ReceivedShareOption> {
     return this.presentReceivedOptions(title, {
       header: await this.translate
-        .get("services.sharingAlerts.leaveCollaboration.header", { title })
+        .get("services.sharingAlerts.leaveListOrPlan.header", { title })
         .toPromise(),
       message: await this.translate
-        .get("services.sharingAlerts.leaveCollaboration.message", {
+        .get("services.sharingAlerts.leaveListOrPlan.message", {
           name: ownerUser.name,
         })
         .toPromise(),
       confirm: await this.translate
-        .get("services.sharingAlerts.leaveCollaboration")
+        .get("services.sharingAlerts.leaveListOrPlan")
         .toPromise(),
     });
   }
@@ -214,7 +221,7 @@ export class SharingAlertsService {
 
   async confirmRemoveFriend(
     name: string,
-    shared: { hasRecipes: boolean; hasCollaborations: boolean },
+    shared: { hasRecipes: boolean; hasListsOrPlans: boolean },
   ): Promise<boolean> {
     const messageKey = this.getRemoveFriendMessageKey(shared);
     return this.confirm({
@@ -232,17 +239,17 @@ export class SharingAlertsService {
 
   private getRemoveFriendMessageKey({
     hasRecipes,
-    hasCollaborations,
+    hasListsOrPlans,
   }: {
     hasRecipes: boolean;
-    hasCollaborations: boolean;
+    hasListsOrPlans: boolean;
   }) {
-    if (hasRecipes && hasCollaborations) {
+    if (hasRecipes && hasListsOrPlans) {
       return "services.sharingAlerts.removeFriend.sharingEverythingMessage";
     }
     if (hasRecipes) return "services.sharingAlerts.removeFriend.sharingMessage";
-    if (hasCollaborations) {
-      return "services.sharingAlerts.removeFriend.sharingCollaborationsMessage";
+    if (hasListsOrPlans) {
+      return "services.sharingAlerts.removeFriend.sharingListsOrPlansMessage";
     }
     return undefined;
   }

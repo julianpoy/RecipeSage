@@ -68,7 +68,7 @@ import { Title } from "@angular/platform-browser";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
-import { getPersonPath } from "../../../utils/getPersonPath";
+import { getProfilePath } from "../../../utils/getProfilePath";
 import { RatingComponent } from "../../../components/rating/rating.component";
 import { IngredientsInstructionsLayoutComponent } from "../../../components/ingredients-instructions-layout/ingredients-instructions-layout.component";
 import { RecipeNutritionComponent } from "../../../components/recipe-nutrition/recipe-nutrition.component";
@@ -318,7 +318,7 @@ export class RecipePage implements OnDestroy {
   }
 
   private async fetchSharedWithNames(errorHandlers?: ErrorHandlers) {
-    const recipients = await this.sharingService.getRecipients(
+    const recipients = await this.sharingService.getUsersWithAccess(
       { type: "RECIPE", id: this.recipeId },
       errorHandlers,
     );
@@ -393,7 +393,7 @@ export class RecipePage implements OnDestroy {
   openOwner() {
     if (!this.recipe) return;
 
-    this.navCtrl.navigateForward(getPersonPath(this.recipe.user));
+    this.navCtrl.navigateForward(getProfilePath(this.recipe.user));
   }
 
   openLabel(labelTitle: string) {

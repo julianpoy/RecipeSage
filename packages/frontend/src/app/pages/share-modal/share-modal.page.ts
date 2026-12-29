@@ -32,7 +32,7 @@ import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { SelectUserKnownUserComponent } from "../../components/select-user-knownuser/select-user-knownuser.component";
 import { CopyWithWebshareComponent } from "../../components/copy-with-webshare/copy-with-webshare.component";
 import { RecipePreviewComponent } from "../../components/recipe-preview/recipe-preview.component";
-import { ShareRecipientsComponent } from "../../components/sharing/share-recipients/share-recipients.component";
+import { UsersWithAccessComponent } from "../../components/sharing/users-with-access/users-with-access.component";
 import { TextInputComponent } from "../../components/forms/text-input/text-input.component";
 import { getShareLinkOrigin } from "../../utils/serverConfig";
 import { createBusyState } from "../../utils/createBusyState";
@@ -86,7 +86,7 @@ export type ShareMethod = "link" | "friends" | "account" | "text" | "embed";
     SelectUserKnownUserComponent,
     CopyWithWebshareComponent,
     RecipePreviewComponent,
-    ShareRecipientsComponent,
+    UsersWithAccessComponent,
     TextInputComponent,
     IonHeader,
     IonToolbar,

@@ -2,7 +2,7 @@ import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { NavController } from "@ionic/angular";
 
 import { ServerActionsService } from "../../../services/server-actions.service";
-import { getPersonPath } from "../../../utils/getPersonPath";
+import { getProfilePath } from "../../../utils/getProfilePath";
 import type { RouterOutputs } from "../../../services/server-actions/actions-base";
 import { BlockAndReportUserService } from "../../../services/block-and-report-user.service";
 import { RouteMap } from "../../../services/util.service";
@@ -91,6 +91,6 @@ export class BlockedUsersPage {
   openProfile(
     blockedUser: RouterOutputs["users"]["getMyBlockedUsers"][number],
   ) {
-    this.navCtrl.navigateForward(getPersonPath(blockedUser));
+    this.navCtrl.navigateForward(getProfilePath(blockedUser));
   }
 }

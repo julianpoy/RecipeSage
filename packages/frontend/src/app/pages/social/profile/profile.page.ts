@@ -21,8 +21,8 @@ import { PreferencesService } from "../../../services/preferences.service";
 import { SharingAlertsService } from "../../../services/sharing/sharing-alerts.service";
 import { SharingModalsService } from "../../../services/sharing/sharing-modals.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
-import type { Collaboration } from "../../../utils/sharing/Collaboration";
-import { getCollaborationPath } from "../../../utils/sharing/getCollaborationPath";
+import type { ShoppingListOrMealPlan } from "../../../utils/sharing/ShoppingListOrMealPlan";
+import { getShoppingListOrMealPlanPath } from "../../../utils/sharing/getShoppingListOrMealPlanPath";
 import { getRecipeSharePath } from "../../../utils/sharing/getRecipeSharePath";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
@@ -147,7 +147,10 @@ export class ProfilePage {
     LABEL: "pricetag-outline",
     RECIPE: "document-text-outline",
   };
-  private iconByCollaborationType: Record<Collaboration["type"], string> = {
+  private iconByShoppingListOrMealPlanType: Record<
+    ShoppingListOrMealPlan["type"],
+    string
+  > = {
     SHOPPING_LIST: "cart-outline",
     MEAL_PLAN: "calendar-outline",
   };
@@ -166,8 +169,8 @@ export class ProfilePage {
   hasLoadedShares = false;
   sharedByMe: RecipeShareSummary[] = [];
   sharedWithMe: RecipeShareSummary[] = [];
-  collaborationsSharedByMe: Collaboration[] = [];
-  collaborationsSharedWithMe: Collaboration[] = [];
+  listsAndPlansSharedByMe: ShoppingListOrMealPlan[] = [];
+  listsAndPlansSharedWithMe: ShoppingListOrMealPlan[] = [];
   publishedRecipes: RouterOutputs["discover"]["getDiscoverRecipesByAuthor"]["recipes"] =
     [];
   incomingFriendship = false;
@@ -282,7 +285,7 @@ export class ProfilePage {
     const profileId = this.profile?.id;
     if (!profileId) return;
 
-    this.loadCollaborations();
+    this.loadShoppingListsAndMealPlans();
     const [friends, blockedUsers, items, recipeShares] = await Promise.all([
       this.serverActionsService.users.getMyFriends(),
       this.serverActionsService.users.getMyBlockedUsers(),
@@ -304,29 +307,30 @@ export class ProfilePage {
     if (recipeShares) this.applyRecipeShares(recipeShares);
   };
 
-  loadCollaborations = async () => {
+  loadShoppingListsAndMealPlans = async () => {
     const profileId = this.profile?.id;
     if (!profileId || !this.isLoggedIn()) return;
 
-    const collaborations = await this.fetchCollaborations();
-    if (collaborations) this.applyCollaborations(collaborations, profileId);
+    const listsAndPlans = await this.fetchShoppingListsAndMealPlans();
+    if (listsAndPlans)
+      this.applyShoppingListsAndMealPlans(listsAndPlans, profileId);
   };
 
-  private fetchCollaborations() {
-    return this.sharingService.getCollaborations({
+  private fetchShoppingListsAndMealPlans() {
+    return this.sharingService.getShoppingListsAndMealPlans({
       "*": () => {},
     });
   }
 
-  private applyCollaborations(
-    collaborations: Collaboration[],
+  private applyShoppingListsAndMealPlans(
+    listsAndPlans: ShoppingListOrMealPlan[],
     profileId: string,
   ) {
-    this.collaborationsSharedByMe = collaborations.filter(
+    this.listsAndPlansSharedByMe = listsAndPlans.filter(
       ({ isMine, collaboratorUsers }) =>
         isMine && collaboratorUsers.some((user) => user.id === profileId),
     );
-    this.collaborationsSharedWithMe = collaborations.filter(
+    this.listsAndPlansSharedWithMe = listsAndPlans.filter(
       ({ isMine, ownerUser }) => !isMine && ownerUser.id === profileId,
     );
   }
@@ -414,7 +418,7 @@ export class ProfilePage {
       friends,
       blockedUsers,
       recipeShares,
-      collaborations,
+      listsAndPlans,
       publishedRecipes,
     ] = await Promise.all([
       this.serverActionsService.users.getPublicUserProfileItems({
@@ -431,7 +435,9 @@ export class ProfilePage {
             userId: profileResponse.id,
           })
         : Promise.resolve(undefined),
-      loggedIn ? this.fetchCollaborations() : Promise.resolve(undefined),
+      loggedIn
+        ? this.fetchShoppingListsAndMealPlans()
+        : Promise.resolve(undefined),
       this.enableDiscover
         ? this.serverActionsService.discover.getDiscoverRecipesByAuthor({
             authorId: profileResponse.id,
@@ -448,8 +454,8 @@ export class ProfilePage {
 
     this.applyFriendshipState(friends, profileResponse.id);
     if (recipeShares) this.applyRecipeShares(recipeShares);
-    if (collaborations) {
-      this.applyCollaborations(collaborations, profileResponse.id);
+    if (listsAndPlans) {
+      this.applyShoppingListsAndMealPlans(listsAndPlans, profileResponse.id);
     }
   }
 
@@ -504,7 +510,7 @@ export class ProfilePage {
     if (!this.profile) return;
 
     const isShared = await this.sharingModalsService.openShareWithFriends({
-      recipientUserIds: [this.profile.id],
+      userIdsToShareWith: [this.profile.id],
     });
     if (isShared) this.loadFriendshipStateAndProfileItems();
   }
@@ -514,7 +520,7 @@ export class ProfilePage {
   }
 
   async changeShare(recipeShare: RecipeShareSummary) {
-    await this.sharingModalsService.openShareAccess({
+    await this.sharingModalsService.openChangeUserAccess({
       user: recipeShare.recipientUser,
       recipeShares: [recipeShare],
     });
@@ -536,36 +542,38 @@ export class ProfilePage {
     if (response) this.loadFriendshipStateAndProfileItems();
   }
 
-  getCollaborationIcon(collaboration: Collaboration) {
-    return this.iconByCollaborationType[collaboration.type];
+  getShoppingListOrMealPlanIcon(listOrPlan: ShoppingListOrMealPlan) {
+    return this.iconByShoppingListOrMealPlanType[listOrPlan.type];
   }
 
-  openCollaboration(collaboration: Collaboration) {
-    this.navCtrl.navigateForward(getCollaborationPath(collaboration));
+  openShoppingListOrMealPlan(listOrPlan: ShoppingListOrMealPlan) {
+    this.navCtrl.navigateForward(getShoppingListOrMealPlanPath(listOrPlan));
   }
 
-  async changeCollaboration(collaboration: Collaboration) {
+  async changeShoppingListOrMealPlanAccess(listOrPlan: ShoppingListOrMealPlan) {
     if (!this.profile) return;
 
-    await this.sharingModalsService.openShareAccess({
+    await this.sharingModalsService.openChangeUserAccess({
       user: this.profile,
-      collaboration,
+      listOrPlan,
     });
-    this.loadCollaborations();
+    this.loadShoppingListsAndMealPlans();
   }
 
-  async presentCollaborationOptions(collaboration: Collaboration) {
+  async presentShoppingListOrMealPlanOptions(
+    listOrPlan: ShoppingListOrMealPlan,
+  ) {
     const option =
-      await this.sharingAlertsService.presentReceivedCollaborationOptions(
-        collaboration,
+      await this.sharingAlertsService.presentReceivedShoppingListOrMealPlanOptions(
+        listOrPlan,
       );
-    if (option === "open") this.openCollaboration(collaboration);
+    if (option === "open") this.openShoppingListOrMealPlan(listOrPlan);
     if (option !== "leave") return;
 
-    const response = await this.updatingShare.run(collaboration.id, () =>
-      this.sharingService.leaveCollaboration(collaboration),
+    const response = await this.updatingShare.run(listOrPlan.id, () =>
+      this.sharingService.leaveShoppingListOrMealPlan(listOrPlan),
     );
-    if (response) this.loadCollaborations();
+    if (response) this.loadShoppingListsAndMealPlans();
   }
 
   openDiscoverRecipe(
@@ -614,23 +622,23 @@ export class ProfilePage {
     const profile = this.profile;
     if (!profile) return;
 
-    const [recipeShares, collaborations] = await Promise.all([
+    const [recipeShares, listsAndPlans] = await Promise.all([
       this.serverActionsService.recipeShares.getRecipeShares({
         userId: profile.id,
       }),
-      this.sharingService.getCollaborations(),
+      this.sharingService.getShoppingListsAndMealPlans(),
     ]);
-    if (!recipeShares || !collaborations) return;
+    if (!recipeShares || !listsAndPlans) return;
 
     this.applyRecipeShares(recipeShares);
-    this.applyCollaborations(collaborations, profile.id);
+    this.applyShoppingListsAndMealPlans(listsAndPlans, profile.id);
     const isConfirmed = await this.sharingAlertsService.confirmRemoveFriend(
       profile.name,
       {
         hasRecipes: this.sharedByMe.length > 0 || this.sharedWithMe.length > 0,
-        hasCollaborations:
-          this.collaborationsSharedByMe.length > 0 ||
-          this.collaborationsSharedWithMe.length > 0,
+        hasListsOrPlans:
+          this.listsAndPlansSharedByMe.length > 0 ||
+          this.listsAndPlansSharedWithMe.length > 0,
       },
     );
     if (isConfirmed) await this.deleteFriend();

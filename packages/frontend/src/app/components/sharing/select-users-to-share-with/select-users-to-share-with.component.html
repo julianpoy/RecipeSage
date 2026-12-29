@@ -10,8 +10,8 @@
           "pages.shareWithFriends.loading" | translate
         }}</ion-label>
       </ion-item>
-    } @else if (!people) {
-      <load-error (retry)="loadPeople()"></load-error>
+    } @else if (!usersToShareWith) {
+      <load-error (retry)="loadUsers()"></load-error>
     } @else {
       @if (friends.length > 2) {
         <ion-item>
@@ -27,20 +27,23 @@
           </ion-checkbox>
         </ion-item>
       }
-      @for (person of people; track person.user.id) {
+      @for (
+        userToShareWith of usersToShareWith;
+        track userToShareWith.user.id
+      ) {
         <ion-item>
           <ion-checkbox
             labelPlacement="end"
             justify="start"
-            [checked]="selectedUserIds.has(person.user.id)"
-            (ionChange)="togglePerson(person.user.id, $event)"
+            [checked]="selectedUserIds.has(userToShareWith.user.id)"
+            (ionChange)="toggleUser(userToShareWith.user.id, $event)"
           >
-            <div class="person">
+            <div class="user">
               <ion-avatar>
                 <img
                   [src]="
-                    person.user.profileImages.length
-                      ? (person.user.profileImages[0].image.location
+                    userToShareWith.user.profileImages.length
+                      ? (userToShareWith.user.profileImages[0].image.location
                         | resolveStorageLocation)
                       : 'assets/avatar.svg'
                   "
@@ -48,17 +51,20 @@
                 />
               </ion-avatar>
               <div class="ion-text-wrap ion-checkbox-label">
-                {{ person.user.name }}
-                @if (person.user.handle) {
-                  <p>&commat;{{ person.user.handle }}</p>
+                {{ userToShareWith.user.name }}
+                @if (userToShareWith.user.handle) {
+                  <p>&commat;{{ userToShareWith.user.handle }}</p>
                 }
-                @if (person.status === "requestSent") {
+                @if (userToShareWith.status === "requestSent") {
                   <p>{{ "pages.shareWithFriends.waiting" | translate }}</p>
                 }
-                @if (person.status === "requestReceived") {
+                @if (userToShareWith.status === "requestReceived") {
                   <p>{{ "pages.shareWithFriends.incoming" | translate }}</p>
                 }
-                @if (getAccessTextKey?.(person.user.id); as accessKey) {
+                @if (
+                  getAccessTextKey?.(userToShareWith.user.id);
+                  as accessKey
+                ) {
                   <p>{{ accessKey | translate }}</p>
                 }
               </div>
@@ -66,7 +72,7 @@
           </ion-checkbox>
         </ion-item>
       }
-      <ion-item button [detail]="false" (click)="addPerson()">
+      <ion-item button [detail]="false" (click)="addUser()">
         <ion-icon
           name="person-add-outline"
           color="primary"
@@ -74,11 +80,11 @@
         ></ion-icon>
         <ion-label class="ion-text-wrap">
           <ion-text color="primary">
-            {{ "pages.shareWithFriends.addPerson" | translate }}
+            {{ "pages.shareWithFriends.addUser" | translate }}
           </ion-text>
-          @if (!people.length) {
+          @if (!usersToShareWith.length) {
             <p>
-              {{ "pages.shareWithFriends.addPerson.description" | translate }}
+              {{ "pages.shareWithFriends.addUser.description" | translate }}
             </p>
           }
         </ion-label>

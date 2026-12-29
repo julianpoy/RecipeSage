@@ -4,10 +4,10 @@ import { NavController, ModalController } from "@ionic/angular";
 import { RouteMap } from "../../../services/util.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { ShareRecipientOption } from "../../../utils/sharing/ShareRecipientOption";
+import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
 import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectShareRecipientsComponent } from "../../../components/sharing/select-share-recipients/select-share-recipients.component";
+import { SelectUsersToShareWithComponent } from "../../../components/sharing/select-users-to-share-with/select-users-to-share-with.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { MealPlanMealOrderModalPage } from "../meal-plan-meal-order-modal/meal-plan-meal-order-modal.page";
 import {
@@ -36,7 +36,7 @@ import { addIcons } from "ionicons";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    SelectShareRecipientsComponent,
+    SelectUsersToShareWithComponent,
     TextInputComponent,
     IonHeader,
     IonToolbar,
@@ -66,7 +66,7 @@ export class NewMealPlanModalPage {
   mealPlanTitle = "";
   saving = createBusyState();
   customMealOptions: string | null = null;
-  selectedPeople: ShareRecipientOption[] = [];
+  selectedUsers: UserToShareWith[] = [];
 
   async openCustomMealOptions() {
     const modal = await this.modalCtrl.create({
@@ -87,12 +87,12 @@ export class NewMealPlanModalPage {
   async save() {
     const result = await this.saving.run(async () => {
       const areRequestsAccepted =
-        await this.sharingService.acceptFriendRequests(this.selectedPeople);
+        await this.sharingService.acceptFriendRequests(this.selectedUsers);
       if (!areRequestsAccepted) return;
 
       return this.serverActionsService.mealPlans.createMealPlan({
         title: this.mealPlanTitle,
-        collaboratorUserIds: this.selectedPeople.map(({ user }) => user.id),
+        collaboratorUserIds: this.selectedUsers.map(({ user }) => user.id),
         customMealOptions: this.customMealOptions,
       });
     });

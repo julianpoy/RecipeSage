@@ -3,17 +3,20 @@ import { Injectable, inject } from "@angular/core";
 import type { RecipeShareSummary } from "@recipesage/prisma";
 import { UPSERT_RECIPE_SHARES_PAGINATION_LIMIT } from "@recipesage/util/shared";
 
-import type { Collaboration } from "../../utils/sharing/Collaboration";
-import type { RecipeShareTarget } from "../../utils/sharing/RecipeShareTarget";
-import type { ShareItem } from "../../utils/sharing/ShareItem";
-import type { ShareRecipient } from "../../utils/sharing/ShareRecipient";
-import type { ShareRecipientOption } from "../../utils/sharing/ShareRecipientOption";
+import type { ShoppingListOrMealPlan } from "../../utils/sharing/ShoppingListOrMealPlan";
+import type { ShareableRecipes } from "../../utils/sharing/ShareableRecipes";
+import type { ShareableItem } from "../../utils/sharing/ShareableItem";
+import type { UserWithAccess } from "../../utils/sharing/UserWithAccess";
+import type { UserToShareWith } from "../../utils/sharing/UserToShareWith";
+import { getShareableRecipes } from "../../utils/sharing/getShareableRecipes";
 import { getRecipeShareTarget } from "../../utils/sharing/getRecipeShareTarget";
-import { getRecipeShareTargetInput } from "../../utils/sharing/getRecipeShareTargetInput";
 import type { ErrorHandlers } from "../http-error-handler.service";
 import { ServerActionsService } from "../server-actions.service";
 
-type CollaborationTypeAndId = Pick<Collaboration, "type" | "id">;
+type ShoppingListOrMealPlanTypeAndId = Pick<
+  ShoppingListOrMealPlan,
+  "type" | "id"
+>;
 
 @Injectable({
   providedIn: "root",
@@ -21,8 +24,10 @@ type CollaborationTypeAndId = Pick<Collaboration, "type" | "id">;
 export class SharingService {
   private serverActionsService = inject(ServerActionsService);
 
-  async acceptFriendRequests(people: ShareRecipientOption[]): Promise<boolean> {
-    for (const { user, status } of people) {
+  async acceptFriendRequests(
+    usersToShareWith: UserToShareWith[],
+  ): Promise<boolean> {
+    for (const { user, status } of usersToShareWith) {
       if (status !== "requestReceived") continue;
 
       const accepted = await this.serverActionsService.users.createFriendship({
@@ -33,10 +38,10 @@ export class SharingService {
     return true;
   }
 
-  async getRecipients(
-    { type, id }: Pick<ShareItem, "type" | "id">,
+  async getUsersWithAccess(
+    { type, id }: Pick<ShareableItem, "type" | "id">,
     errorHandlers?: ErrorHandlers,
-  ): Promise<ShareRecipient[] | undefined> {
+  ): Promise<UserWithAccess[] | undefined> {
     if (type === "SHOPPING_LIST" || type === "MEAL_PLAN") {
       const collaboratorUsers = await this.getCollaboratorUsers(
         { type, id },
@@ -76,12 +81,12 @@ export class SharingService {
   }
 
   async shareRecipes({
-    recipientUserIds,
-    targets,
+    userIdsToShareWith,
+    shareableRecipes,
     accessLevel,
   }: {
-    recipientUserIds: string[];
-    targets: RecipeShareTarget[];
+    userIdsToShareWith: string[];
+    shareableRecipes: ShareableRecipes[];
     accessLevel: RecipeShareSummary["accessLevel"];
   }): Promise<boolean> {
     const { recipeShares } = this.serverActionsService;
@@ -90,24 +95,24 @@ export class SharingService {
     });
     if (!response) return false;
 
-    const isAlreadyEditor = (userId: string, target: RecipeShareTarget) =>
+    const isAlreadyEditor = (userId: string, recipes: ShareableRecipes) =>
       response.sharedByMe.some((recipeShare) => {
-        const existingTarget = getRecipeShareTarget(recipeShare);
+        const alreadyShared = getShareableRecipes(recipeShare);
         return (
           recipeShare.recipientUser.id === userId &&
           recipeShare.accessLevel === "EDITOR" &&
-          existingTarget.type === target.type &&
-          (existingTarget.type === "ALL_RECIPES" ||
-            target.type === "ALL_RECIPES" ||
-            existingTarget.id === target.id)
+          alreadyShared.type === recipes.type &&
+          (alreadyShared.type === "ALL_RECIPES" ||
+            recipes.type === "ALL_RECIPES" ||
+            alreadyShared.id === recipes.id)
         );
       });
-    const shares = recipientUserIds.flatMap((recipientUserId) =>
-      targets
-        .filter((target) => !isAlreadyEditor(recipientUserId, target))
-        .map((target) => ({
+    const shares = userIdsToShareWith.flatMap((recipientUserId) =>
+      shareableRecipes
+        .filter((recipes) => !isAlreadyEditor(recipientUserId, recipes))
+        .map((recipes) => ({
           recipientUserId,
-          target: getRecipeShareTargetInput(target),
+          target: getRecipeShareTarget(recipes),
           accessLevel,
         })),
     );
@@ -121,9 +126,9 @@ export class SharingService {
     return true;
   }
 
-  async getCollaborations(
+  async getShoppingListsAndMealPlans(
     errorHandlers?: ErrorHandlers,
-  ): Promise<Collaboration[] | undefined> {
+  ): Promise<ShoppingListOrMealPlan[] | undefined> {
     const [me, shoppingLists, mealPlans] = await Promise.all([
       this.serverActionsService.users.getMe(errorHandlers),
       this.serverActionsService.shoppingLists.getShoppingLists(errorHandlers),
@@ -131,34 +136,36 @@ export class SharingService {
     ]);
     if (!me || !shoppingLists || !mealPlans) return undefined;
 
-    const toCollaborations = (
-      type: Collaboration["type"],
+    const toShoppingListsOrMealPlans = (
+      type: ShoppingListOrMealPlan["type"],
       items: typeof shoppingLists | typeof mealPlans,
     ) =>
       items
-        .map(({ id, title, user, collaboratorUsers }): Collaboration => ({
-          type,
-          id,
-          title,
-          ownerUser: user,
-          collaboratorUsers: collaboratorUsers.map(
-            (collaboratorUser) => collaboratorUser.user,
-          ),
-          isMine: user.id === me.id,
-        }))
+        .map(
+          ({ id, title, user, collaboratorUsers }): ShoppingListOrMealPlan => ({
+            type,
+            id,
+            title,
+            ownerUser: user,
+            collaboratorUsers: collaboratorUsers.map(
+              (collaboratorUser) => collaboratorUser.user,
+            ),
+            isMine: user.id === me.id,
+          }),
+        )
         .sort((a, b) => a.title.localeCompare(b.title));
 
     return [
-      ...toCollaborations("SHOPPING_LIST", shoppingLists),
-      ...toCollaborations("MEAL_PLAN", mealPlans),
+      ...toShoppingListsOrMealPlans("SHOPPING_LIST", shoppingLists),
+      ...toShoppingListsOrMealPlans("MEAL_PLAN", mealPlans),
     ];
   }
 
   private async getCollaboratorUsers(
-    { type, id }: CollaborationTypeAndId,
+    { type, id }: ShoppingListOrMealPlanTypeAndId,
     errorHandlers?: ErrorHandlers,
   ) {
-    const collaboration =
+    const listOrPlan =
       type === "SHOPPING_LIST"
         ? await this.serverActionsService.shoppingLists.getShoppingList(
             { id },
@@ -168,11 +175,11 @@ export class SharingService {
             { id },
             errorHandlers,
           );
-    return collaboration?.collaboratorUsers.map(({ user }) => user);
+    return listOrPlan?.collaboratorUsers.map(({ user }) => user);
   }
 
   async updateCollaborators(
-    { type, id }: CollaborationTypeAndId,
+    { type, id }: ShoppingListOrMealPlanTypeAndId,
     {
       addUserIds = [],
       removeUserIds = [],
@@ -195,7 +202,7 @@ export class SharingService {
         });
   }
 
-  leaveCollaboration({ type, id }: CollaborationTypeAndId) {
+  leaveShoppingListOrMealPlan({ type, id }: ShoppingListOrMealPlanTypeAndId) {
     return type === "SHOPPING_LIST"
       ? this.serverActionsService.shoppingLists.detachShoppingList({ id })
       : this.serverActionsService.mealPlans.detachMealPlan({ id });

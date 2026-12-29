@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>{{
-      "components.selectCollaborations.title" | translate
+      "components.selectShoppingListsAndMealPlans.title" | translate
     }}</ion-title>
     <ion-buttons slot="end">
       <ion-button
@@ -19,7 +19,7 @@
     <ion-list inset="true">
       <ion-list-header>
         <ion-label>{{
-          "components.selectCollaborations.shoppingLists" | translate
+          "components.selectShoppingListsAndMealPlans.shoppingLists" | translate
         }}</ion-label>
       </ion-list-header>
       <ng-container
@@ -32,7 +32,7 @@
     <ion-list inset="true">
       <ion-list-header>
         <ion-label>{{
-          "components.selectCollaborations.mealPlans" | translate
+          "components.selectShoppingListsAndMealPlans.mealPlans" | translate
         }}</ion-label>
       </ion-list-header>
       <ng-container
@@ -45,12 +45,14 @@
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
     </null-state>
-  } @else if (!collaborations) {
+  } @else if (!listsAndPlans) {
     <load-error (retry)="load()"></load-error>
-  } @else if (!collaborations.length) {
+  } @else if (!listsAndPlans.length) {
     <null-state>
       <ion-label virtualSlot="body">
-        <p>{{ "components.selectCollaborations.empty" | translate }}</p>
+        <p>
+          {{ "components.selectShoppingListsAndMealPlans.empty" | translate }}
+        </p>
       </ion-label>
     </null-state>
   }
@@ -60,7 +62,7 @@
   <ion-button expand="block" (click)="done()">
     @if (selectedById.size) {
       {{
-        "components.selectCollaborations.addSelected"
+        "components.selectShoppingListsAndMealPlans.addSelected"
           | translate: { count: selectedById.size }
       }}
     } @else {
@@ -71,16 +73,16 @@
 
 <ng-template #options let-items>
   <ion-item-group>
-    @for (collaboration of items; track collaboration.id) {
+    @for (listOrPlan of items; track listOrPlan.id) {
       <ion-item>
         <ion-checkbox
           labelPlacement="end"
           justify="start"
-          [checked]="selectedById.has(collaboration.id)"
-          (ionChange)="toggle(collaboration, $event)"
+          [checked]="selectedById.has(listOrPlan.id)"
+          (ionChange)="toggle(listOrPlan, $event)"
         >
           <div class="ion-text-wrap ion-checkbox-label">
-            {{ collaboration.title }}
+            {{ listOrPlan.title }}
           </div>
         </ion-checkbox>
       </ion-item>

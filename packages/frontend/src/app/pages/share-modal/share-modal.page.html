@@ -75,9 +75,9 @@
               {{ "pages.share.withFriends.description" | translate }}
             </ion-note>
           </div>
-          <share-recipients
-            [target]="{ type: 'RECIPE', id: recipe.id, title: recipe.title }"
-          ></share-recipients>
+          <users-with-access
+            [item]="{ type: 'RECIPE', id: recipe.id, title: recipe.title }"
+          ></users-with-access>
         }
         @case ("text") {
           <copy-with-webshare

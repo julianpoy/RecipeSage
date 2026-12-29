@@ -80,10 +80,16 @@
           </ion-label>
         </ion-item>
       }
-      <ion-item button [detail]="false" (click)="chooseCollaborations()">
+      <ion-item
+        button
+        [detail]="false"
+        (click)="chooseShoppingListsAndMealPlans()"
+      >
         <ion-icon name="add-outline" color="primary" slot="start"></ion-icon>
         <ion-label color="primary" class="ion-text-wrap">
-          {{ "pages.shareWithFriends.chooseCollaborations" | translate }}
+          {{
+            "pages.shareWithFriends.chooseShoppingListsAndMealPlans" | translate
+          }}
         </ion-label>
       </ion-item>
     </ion-item-group>
@@ -126,11 +132,11 @@
     </ion-list>
   }
 
-  <select-share-recipients
-    [initialUserIds]="initialRecipientUserIds"
+  <select-users-to-share-with
+    [initialUserIds]="initialUserIds"
     [getAccessTextKey]="getExistingAccessKey"
-    (selectedPeopleChange)="selectedPeople = $event"
-  ></select-share-recipients>
+    (selectedUsersChange)="selectedUsers = $event"
+  ></select-users-to-share-with>
 </ion-content>
 
 <ion-footer class="ion-padding">

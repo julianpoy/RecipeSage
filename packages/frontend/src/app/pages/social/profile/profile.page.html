@@ -76,7 +76,7 @@
       @if (
         !isBlockedByMe &&
         hasLoadedShares &&
-        (outgoingFriendship || collaborationsSharedByMe.length)
+        (outgoingFriendship || listsAndPlansSharedByMe.length)
       ) {
         <ion-list inset="true">
           <ion-list-header>
@@ -102,18 +102,15 @@
                 </ion-text>
               </ion-item>
             }
-            @for (
-              collaboration of collaborationsSharedByMe;
-              track collaboration.id
-            ) {
+            @for (listOrPlan of listsAndPlansSharedByMe; track listOrPlan.id) {
               <ion-item
                 button
                 [detail]="false"
-                (click)="changeCollaboration(collaboration)"
+                (click)="changeShoppingListOrMealPlanAccess(listOrPlan)"
               >
                 <ng-container
-                  [ngTemplateOutlet]="collaborationContent"
-                  [ngTemplateOutletContext]="{ $implicit: collaboration }"
+                  [ngTemplateOutlet]="listOrPlanContent"
+                  [ngTemplateOutletContext]="{ $implicit: listOrPlan }"
                 ></ng-container>
                 <ion-text slot="end" color="primary">
                   {{ "pages.profile.changeShare" | translate }}
@@ -152,7 +149,7 @@
       @if (
         !isBlockedByMe &&
         hasLoadedShares &&
-        (isFriend || collaborationsSharedWithMe.length)
+        (isFriend || listsAndPlansSharedWithMe.length)
       ) {
         <ion-list inset="true">
           <ion-list-header>
@@ -206,17 +203,17 @@
               </ion-item>
             }
             @for (
-              collaboration of collaborationsSharedWithMe;
-              track collaboration.id
+              listOrPlan of listsAndPlansSharedWithMe;
+              track listOrPlan.id
             ) {
               <ion-item
                 button
                 [detail]="true"
-                (click)="openCollaboration(collaboration)"
+                (click)="openShoppingListOrMealPlan(listOrPlan)"
               >
                 <ng-container
-                  [ngTemplateOutlet]="collaborationContent"
-                  [ngTemplateOutletContext]="{ $implicit: collaboration }"
+                  [ngTemplateOutlet]="listOrPlanContent"
+                  [ngTemplateOutletContext]="{ $implicit: listOrPlan }"
                 ></ng-container>
                 <ion-button
                   slot="end"
@@ -224,12 +221,12 @@
                   color="medium"
                   (click)="
                     $event.stopPropagation();
-                    presentCollaborationOptions(collaboration)
+                    presentShoppingListOrMealPlanOptions(listOrPlan)
                   "
-                  [disabled]="updatingShare.isBusy(collaboration.id)"
+                  [disabled]="updatingShare.isBusy(listOrPlan.id)"
                   [attr.aria-label]="'generic.options' | translate"
                 >
-                  @if (updatingShare.isBusy(collaboration.id)) {
+                  @if (updatingShare.isBusy(listOrPlan.id)) {
                     <ion-spinner name="crescent"></ion-spinner>
                   } @else {
                     <ion-icon
@@ -240,7 +237,7 @@
                 </ion-button>
               </ion-item>
             }
-            @if (!sharedWithMe.length && !collaborationsSharedWithMe.length) {
+            @if (!sharedWithMe.length && !listsAndPlansSharedWithMe.length) {
               <ion-item>
                 <ion-label class="ion-text-wrap">
                   <p>{{ "pages.profile.nothingShared" | translate }}</p>
@@ -483,15 +480,15 @@
   </ion-label>
 </ng-template>
 
-<ng-template #collaborationContent let-collaboration>
+<ng-template #listOrPlanContent let-listOrPlan>
   <ion-icon
-    [name]="getCollaborationIcon(collaboration)"
+    [name]="getShoppingListOrMealPlanIcon(listOrPlan)"
     slot="start"
   ></ion-icon>
   <ion-label class="ion-text-wrap">
-    <h2>{{ collaboration.title }}</h2>
+    <h2>{{ listOrPlan.title }}</h2>
     <p>
-      @if (collaboration.type === "SHOPPING_LIST") {
+      @if (listOrPlan.type === "SHOPPING_LIST") {
         {{ "pages.profile.shoppingList" | translate }}
       } @else {
         {{ "pages.profile.mealPlan" | translate }}

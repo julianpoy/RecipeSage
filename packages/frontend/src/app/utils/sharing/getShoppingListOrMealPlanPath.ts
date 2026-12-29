@@ -1,10 +1,10 @@
 import { RouteMap } from "../../services/util.service";
-import type { Collaboration } from "./Collaboration";
+import type { ShoppingListOrMealPlan } from "./ShoppingListOrMealPlan";
 
-export const getCollaborationPath = ({
+export const getShoppingListOrMealPlanPath = ({
   type,
   id,
-}: Pick<Collaboration, "type" | "id">) =>
+}: Pick<ShoppingListOrMealPlan, "type" | "id">) =>
   type === "SHOPPING_LIST"
     ? RouteMap.ShoppingListPage.getPath(id)
     : RouteMap.MealPlanPage.getPath(id);

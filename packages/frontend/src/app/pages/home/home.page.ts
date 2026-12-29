@@ -31,7 +31,7 @@ import { ServerActionsService } from "../../services/server-actions.service";
 import { CookingToolbarService } from "../../services/cooking-toolbar.service";
 import { NativeTabBarService } from "../../services/native-tab-bar.service";
 import { SharingModalsService } from "../../services/sharing/sharing-modals.service";
-import type { ShareItem } from "../../utils/sharing/ShareItem";
+import type { ShareableItem } from "../../utils/sharing/ShareableItem";
 import type {
   LabelSummary,
   NutritionFilter,
@@ -46,8 +46,8 @@ import { IS_NATIVE_IOS } from "../../utils/isNativeIOS";
 import { LogoIconComponent } from "../../components/logo-icon/logo-icon.component";
 import { NullStateComponent } from "../../components/null-state/null-state.component";
 import { LoadErrorComponent } from "../../components/load-error/load-error.component";
-import { getOtherOwnerName } from "../../utils/getOtherOwnerName";
-import { getPersonPath } from "../../utils/getPersonPath";
+import { getOwnerNameIfOtherUser } from "../../utils/getOwnerNameIfOtherUser";
+import { getProfilePath } from "../../utils/getProfilePath";
 import { getScrollbarWidth } from "../../utils/getScrollbarWidth";
 import { RecipeListItemComponent } from "../../components/recipe-list-item/recipe-list-item.component";
 import { RatingComponent } from "../../components/rating/rating.component";
@@ -403,7 +403,7 @@ export class HomePage implements OnDestroy {
           const userProfile = profileResponse?.at(0);
           if (!userProfile) return;
           this.otherUserProfile = userProfile;
-          this.defaultBackHref = getPersonPath(userProfile);
+          this.defaultBackHref = getProfilePath(userProfile);
         });
     }
   }
@@ -923,13 +923,13 @@ export class HomePage implements OnDestroy {
     if (!this.selectedRecipesById.size) return;
     if (await this.blockedBySelectedRecipesFromOtherUsers()) return;
 
-    const targets = this.selectedRecipes.map((recipe): ShareItem => ({
+    const content = this.selectedRecipes.map((recipe): ShareableItem => ({
       type: "RECIPE",
       id: recipe.id,
       title: recipe.title,
     }));
     const isShared = await this.sharingModalsService.openShareWithFriends({
-      targets,
+      content,
     });
     if (isShared) this.clearSelectedRecipes();
   }
@@ -1182,10 +1182,10 @@ export class HomePage implements OnDestroy {
       .join(", ");
   }
 
-  getOtherOwnerName(recipe: RecipeSummaryLite): string | undefined {
+  getOwnerNameIfOtherUser(recipe: RecipeSummaryLite): string | undefined {
     return this.userId
       ? undefined
-      : getOtherOwnerName(recipe, this.myProfile()?.id);
+      : getOwnerNameIfOtherUser(recipe, this.myProfile()?.id);
   }
 
   getShouldShowLabelChips() {

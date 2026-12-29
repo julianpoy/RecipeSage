@@ -29,15 +29,15 @@ import { closeOutline } from "ionicons/icons";
 
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { SharingService } from "../../../services/sharing/sharing.service";
-import type { Collaboration } from "../../../utils/sharing/Collaboration";
-import type { CollaborationReference } from "../../../utils/sharing/CollaborationReference";
+import type { ShoppingListOrMealPlan } from "../../../utils/sharing/ShoppingListOrMealPlan";
+import type { ShoppingListOrMealPlanReference } from "../../../utils/sharing/ShoppingListOrMealPlanReference";
 import { LoadErrorComponent } from "../../load-error/load-error.component";
 import { NullStateComponent } from "../../null-state/null-state.component";
 
 @Component({
   standalone: true,
-  selector: "select-collaborations-modal",
-  templateUrl: "select-collaborations-modal.component.html",
+  selector: "select-shopping-lists-and-meal-plans-modal",
+  templateUrl: "select-shopping-lists-and-meal-plans-modal.component.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
@@ -60,18 +60,18 @@ import { NullStateComponent } from "../../null-state/null-state.component";
     IonToolbar,
   ],
 })
-export class SelectCollaborationsModalComponent implements OnInit {
+export class SelectShoppingListsAndMealPlansModalComponent implements OnInit {
   private modalCtrl = inject(ModalController);
 
   private sharingService = inject(SharingService);
 
-  @Input() initialSelection: CollaborationReference[] = [];
+  @Input() initialSelection: ShoppingListOrMealPlanReference[] = [];
 
   loading = true;
-  collaborations?: Collaboration[];
-  shoppingLists: Collaboration[] = [];
-  mealPlans: Collaboration[] = [];
-  selectedById = new Map<string, CollaborationReference>();
+  listsAndPlans?: ShoppingListOrMealPlan[];
+  shoppingLists: ShoppingListOrMealPlan[] = [];
+  mealPlans: ShoppingListOrMealPlan[] = [];
+  selectedById = new Map<string, ShoppingListOrMealPlanReference>();
 
   constructor() {
     addIcons({ closeOutline });
@@ -86,16 +86,20 @@ export class SelectCollaborationsModalComponent implements OnInit {
 
   async load() {
     this.loading = true;
-    const collaborations = await this.sharingService.getCollaborations();
-    this.collaborations = collaborations?.filter(({ isMine }) => isMine);
+    const listsAndPlans =
+      await this.sharingService.getShoppingListsAndMealPlans();
+    this.listsAndPlans = listsAndPlans?.filter(({ isMine }) => isMine);
     this.shoppingLists =
-      this.collaborations?.filter(({ type }) => type === "SHOPPING_LIST") ?? [];
+      this.listsAndPlans?.filter(({ type }) => type === "SHOPPING_LIST") ?? [];
     this.mealPlans =
-      this.collaborations?.filter(({ type }) => type === "MEAL_PLAN") ?? [];
+      this.listsAndPlans?.filter(({ type }) => type === "MEAL_PLAN") ?? [];
     this.loading = false;
   }
 
-  toggle({ type, id, title }: Collaboration, event: CheckboxCustomEvent) {
+  toggle(
+    { type, id, title }: ShoppingListOrMealPlan,
+    event: CheckboxCustomEvent,
+  ) {
     if (event.detail.checked) {
       this.selectedById.set(id, { type, id, title });
     } else {

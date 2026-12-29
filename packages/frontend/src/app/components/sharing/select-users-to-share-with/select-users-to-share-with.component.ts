@@ -28,14 +28,14 @@ import { personAddOutline } from "ionicons/icons";
 import { AddFriendModalPage } from "../../../pages/social/add-friend-modal/add-friend-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { ShareRecipientOption } from "../../../utils/sharing/ShareRecipientOption";
+import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
 import { LoadErrorComponent } from "../../load-error/load-error.component";
 
 @Component({
   standalone: true,
-  selector: "select-share-recipients",
-  templateUrl: "select-share-recipients.component.html",
-  styleUrls: ["select-share-recipients.component.scss"],
+  selector: "select-users-to-share-with",
+  templateUrl: "select-users-to-share-with.component.html",
+  styleUrls: ["select-users-to-share-with.component.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
@@ -52,16 +52,16 @@ import { LoadErrorComponent } from "../../load-error/load-error.component";
     IonText,
   ],
 })
-export class SelectShareRecipientsComponent implements OnInit {
+export class SelectUsersToShareWithComponent implements OnInit {
   private modalCtrl = inject(ModalController);
   private serverActionsService = inject(ServerActionsService);
 
   @Input() initialUserIds: string[] = [];
   @Input() getAccessTextKey?: (userId: string) => string | undefined;
-  @Output() selectedPeopleChange = new EventEmitter<ShareRecipientOption[]>();
+  @Output() selectedUsersChange = new EventEmitter<UserToShareWith[]>();
 
   loading = true;
-  people?: ShareRecipientOption[];
+  usersToShareWith?: UserToShareWith[];
   selectedUserIds = new Set<string>();
 
   constructor() {
@@ -70,55 +70,60 @@ export class SelectShareRecipientsComponent implements OnInit {
 
   ngOnInit() {
     this.selectedUserIds = new Set(this.initialUserIds);
-    this.loadPeople();
+    this.loadUsers();
   }
 
-  async loadPeople() {
+  async loadUsers() {
     this.loading = true;
     const friendships = await this.serverActionsService.users.getMyFriends();
     this.loading = false;
     if (!friendships) return;
 
-    const toPeople = (
+    const toUsersToShareWith = (
       users: UserPublic[],
-      status: ShareRecipientOption["status"],
+      status: UserToShareWith["status"],
     ) =>
       users
         .map((user) => ({ user, status }))
         .sort((a, b) => a.user.name.localeCompare(b.user.name));
 
-    this.people = [
-      ...toPeople(friendships.friends, "friend"),
-      ...toPeople(friendships.incomingRequests, "requestReceived"),
-      ...toPeople(friendships.outgoingRequests, "requestSent"),
+    this.usersToShareWith = [
+      ...toUsersToShareWith(friendships.friends, "friend"),
+      ...toUsersToShareWith(friendships.incomingRequests, "requestReceived"),
+      ...toUsersToShareWith(friendships.outgoingRequests, "requestSent"),
     ];
-    this.emitSelectedPeople();
+    this.emitSelectedUsers();
   }
 
-  private emitSelectedPeople() {
-    this.selectedPeopleChange.emit(
-      this.people?.filter(({ user }) => this.selectedUserIds.has(user.id)) ??
-        [],
+  private emitSelectedUsers() {
+    this.selectedUsersChange.emit(
+      this.usersToShareWith?.filter(({ user }) =>
+        this.selectedUserIds.has(user.id),
+      ) ?? [],
     );
   }
 
   get friends() {
-    return this.people?.filter((person) => person.status === "friend") ?? [];
-  }
-
-  get areAllFriendsSelected() {
-    return this.friends.every((person) =>
-      this.selectedUserIds.has(person.user.id),
+    return (
+      this.usersToShareWith?.filter(
+        (userToShareWith) => userToShareWith.status === "friend",
+      ) ?? []
     );
   }
 
-  togglePerson(userId: string, event: CheckboxCustomEvent) {
+  get areAllFriendsSelected() {
+    return this.friends.every((userToShareWith) =>
+      this.selectedUserIds.has(userToShareWith.user.id),
+    );
+  }
+
+  toggleUser(userId: string, event: CheckboxCustomEvent) {
     this.setSelected([userId], event.detail.checked);
   }
 
   toggleAllFriends(event: CheckboxCustomEvent) {
     this.setSelected(
-      this.friends.map((person) => person.user.id),
+      this.friends.map((userToShareWith) => userToShareWith.user.id),
       event.detail.checked,
     );
   }
@@ -131,10 +136,10 @@ export class SelectShareRecipientsComponent implements OnInit {
         this.selectedUserIds.delete(userId);
       }
     }
-    this.emitSelectedPeople();
+    this.emitSelectedUsers();
   }
 
-  async addPerson() {
+  async addUser() {
     const modal = await this.modalCtrl.create({
       component: AddFriendModalPage,
     });
@@ -144,6 +149,6 @@ export class SelectShareRecipientsComponent implements OnInit {
     if (!addedUser) return;
 
     this.selectedUserIds.add(addedUser.id);
-    await this.loadPeople();
+    await this.loadUsers();
   }
 }

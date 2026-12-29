@@ -1,22 +1,22 @@
-@if (!loading && !recipients) {
+@if (!loading && !usersWithAccess) {
   <load-error (retry)="load()"></load-error>
 } @else {
   <ion-list inset="true">
-    @if (recipients?.length) {
+    @if (usersWithAccess?.length) {
       <ion-list-header>
         <ion-label>{{
-          "components.shareRecipients.title" | translate
+          "components.usersWithAccess.title" | translate
         }}</ion-label>
       </ion-list-header>
     }
     <ion-item-group>
-      @for (recipient of recipients; track recipient.user.id) {
-        <ion-item button [detail]="false" (click)="change(recipient)">
+      @for (userWithAccess of usersWithAccess; track userWithAccess.user.id) {
+        <ion-item button [detail]="false" (click)="change(userWithAccess)">
           <ion-avatar slot="start">
             <img
               [src]="
-                recipient.user.profileImages.length
-                  ? (recipient.user.profileImages[0].image.location
+                userWithAccess.user.profileImages.length
+                  ? (userWithAccess.user.profileImages[0].image.location
                     | resolveStorageLocation)
                   : 'assets/avatar.svg'
               "
@@ -24,46 +24,47 @@
             />
           </ion-avatar>
           <ion-label class="ion-text-wrap">
-            <h2>{{ recipient.user.name }}</h2>
+            <h2>{{ userWithAccess.user.name }}</h2>
             <p>
-              @if (recipient.canEdit) {
+              @if (userWithAccess.canEdit) {
                 {{ "pages.shareWithFriends.canEdit" | translate }}
               } @else {
                 {{ "pages.shareWithFriends.canView" | translate }}
               }
             </p>
-            @for (share of recipient.recipeShares; track share.id) {
+            @for (share of userWithAccess.recipeShares; track share.id) {
               @if (share.type === "ALL_RECIPES") {
                 <p>
                   {{
-                    "components.shareRecipients.throughAllRecipes" | translate
+                    "components.usersWithAccess.throughAllRecipes" | translate
                   }}
                 </p>
-              } @else if (share.label && target.type === "RECIPE") {
+              } @else if (share.label && item.type === "RECIPE") {
                 <p>
                   {{
-                    "components.shareRecipients.throughLabel"
+                    "components.usersWithAccess.throughLabel"
                       | translate: { label: share.label.title }
                   }}
                 </p>
               } @else if (
-                share.type === "RECIPE" && recipient.recipeShares.length > 1
+                share.type === "RECIPE" &&
+                userWithAccess.recipeShares.length > 1
               ) {
                 <p>
-                  {{ "components.shareRecipients.throughRecipe" | translate }}
+                  {{ "components.usersWithAccess.throughRecipe" | translate }}
                 </p>
               }
             }
-            @if (!recipient.isFriendRequestAccepted) {
+            @if (!userWithAccess.isFriendRequestAccepted) {
               <p>{{ "pages.shareWithFriends.waiting" | translate }}</p>
             }
           </ion-label>
           <ion-text slot="end" color="primary">
-            {{ "components.shareRecipients.change" | translate }}
+            {{ "components.usersWithAccess.change" | translate }}
           </ion-text>
         </ion-item>
       }
-      @if (recipients) {
+      @if (usersWithAccess) {
         <ion-item button [detail]="false" (click)="share()">
           <ion-icon
             name="person-add-outline"
@@ -71,10 +72,10 @@
             slot="start"
           ></ion-icon>
           <ion-label color="primary" class="ion-text-wrap">
-            @if (recipients.length) {
-              {{ "components.shareRecipients.shareWithMore" | translate }}
+            @if (usersWithAccess.length) {
+              {{ "components.usersWithAccess.shareWithMore" | translate }}
             } @else {
-              {{ "components.shareRecipients.share" | translate }}
+              {{ "components.usersWithAccess.share" | translate }}
             }
           </ion-label>
         </ion-item>
@@ -82,7 +83,7 @@
         <ion-item>
           <ion-spinner slot="start"></ion-spinner>
           <ion-label>
-            {{ "components.shareRecipients.loading" | translate }}
+            {{ "components.usersWithAccess.loading" | translate }}
           </ion-label>
         </ion-item>
       }

@@ -1,6 +1,6 @@
 import type { RecipeSummaryLite } from "@recipesage/prisma";
 
-export const getOtherOwnerName = (
+export const getOwnerNameIfOtherUser = (
   recipe: RecipeSummaryLite,
   myUserId: string | undefined,
 ): string | undefined =>

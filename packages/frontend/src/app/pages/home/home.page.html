@@ -229,7 +229,7 @@
                   <rating [rating]="recipe.rating"></rating>
                 }
               </div>
-              @if (getOtherOwnerName(recipe); as ownerName) {
+              @if (getOwnerNameIfOtherUser(recipe); as ownerName) {
                 <ion-badge
                   dir="auto"
                   [ngClass]="{
@@ -273,7 +273,7 @@
         [showLabels]="preferences[preferenceKeys.ShowLabels]"
         [showRating]="preferences[preferenceKeys.ShowRating]"
         [selected]="selectedRecipesById.has(recipe.id)"
-        [ownerName]="getOtherOwnerName(recipe)"
+        [ownerName]="getOwnerNameIfOtherUser(recipe)"
         (recipeClick)="
           selectionMode ? selectRecipe(recipe) : openRecipe(recipe, $event)
         "

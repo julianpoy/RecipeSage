@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>
-      {{ "components.shareAccess.title" | translate: { name: user.name } }}
+      {{ "components.changeUserAccess.title" | translate: { name: user.name } }}
     </ion-title>
     <ion-buttons slot="end">
       <ion-button
@@ -18,7 +18,8 @@
   @if (recipeShares.length > 1) {
     <p class="intro">
       {{
-        "components.shareAccess.severalShares" | translate: { name: user.name }
+        "components.changeUserAccess.severalShares"
+          | translate: { name: user.name }
       }}
     </p>
   }
@@ -29,17 +30,19 @@
           @case ("ALL_RECIPES") {
             <ion-icon name="folder-outline"></ion-icon>
             <div>
-              <h2>{{ "components.shareAccess.allRecipes" | translate }}</h2>
+              <h2>
+                {{ "components.changeUserAccess.allRecipes" | translate }}
+              </h2>
               <p>
-                @if (viewedTarget?.type === "RECIPE") {
+                @if (openedFromItem?.type === "RECIPE") {
                   {{
-                    "components.shareAccess.allRecipes.includesRecipe"
-                      | translate: { title: viewedTitle }
+                    "components.changeUserAccess.allRecipes.includesRecipe"
+                      | translate: { title: openedFromTitle }
                   }}
-                } @else if (viewedTarget?.type === "LABEL") {
+                } @else if (openedFromItem?.type === "LABEL") {
                   {{
-                    "components.shareAccess.allRecipes.includesLabel"
-                      | translate: { label: viewedTitle }
+                    "components.changeUserAccess.allRecipes.includesLabel"
+                      | translate: { label: openedFromTitle }
                   }}
                 } @else {
                   {{
@@ -54,18 +57,20 @@
             <div>
               <h2>
                 {{
-                  "components.shareAccess.label"
+                  "components.changeUserAccess.label"
                     | translate: { label: recipeShare.label?.title }
                 }}
               </h2>
               <p>
-                @if (viewedTarget?.type === "RECIPE") {
+                @if (openedFromItem?.type === "RECIPE") {
                   {{
-                    "components.shareAccess.label.includesRecipe"
-                      | translate: { title: viewedTitle }
+                    "components.changeUserAccess.label.includesRecipe"
+                      | translate: { title: openedFromTitle }
                   }}
                 } @else {
-                  {{ "components.shareAccess.label.description" | translate }}
+                  {{
+                    "components.changeUserAccess.label.description" | translate
+                  }}
                 }
               </p>
             </div>
@@ -76,7 +81,9 @@
               <h2>{{ recipeShare.recipe?.title }}</h2>
               @if (recipeShares.length > 1) {
                 <p>
-                  {{ "components.shareAccess.recipe.description" | translate }}
+                  {{
+                    "components.changeUserAccess.recipe.description" | translate
+                  }}
                 </p>
               }
             </div>
@@ -91,18 +98,18 @@
     </section>
   }
 
-  @if (collaboration) {
+  @if (listOrPlan) {
     <section>
       <div class="shared-item">
-        @if (collaboration.type === "SHOPPING_LIST") {
+        @if (listOrPlan.type === "SHOPPING_LIST") {
           <ion-icon name="cart-outline"></ion-icon>
         } @else {
           <ion-icon name="calendar-outline"></ion-icon>
         }
         <div>
-          <h2>{{ collaboration.title }}</h2>
+          <h2>{{ listOrPlan.title }}</h2>
           <p>
-            @if (collaboration.type === "SHOPPING_LIST") {
+            @if (listOrPlan.type === "SHOPPING_LIST") {
               {{ "pages.profile.shoppingList" | translate }}
             } @else {
               {{ "pages.profile.mealPlan" | translate }}
@@ -113,19 +120,19 @@
 
       <ng-container
         [ngTemplateOutlet]="accessLevels"
-        [ngTemplateOutletContext]="{ $implicit: collaboration.id }"
+        [ngTemplateOutletContext]="{ $implicit: listOrPlan.id }"
       ></ng-container>
     </section>
   }
 
-  @if (canOpenPerson) {
+  @if (canOpenProfile) {
     <ion-list inset="true">
       <ion-item-group>
-        <ion-item button [detail]="true" (click)="openPerson()">
+        <ion-item button [detail]="true" (click)="openProfile()">
           <ion-icon name="person-outline" slot="start"></ion-icon>
           <ion-label class="ion-text-wrap">
             {{
-              "components.shareAccess.openPerson"
+              "components.changeUserAccess.openProfile"
                 | translate: { name: user.name }
             }}
           </ion-label>
@@ -153,7 +160,8 @@
     <ion-list-header>
       <ion-label class="ion-text-wrap">
         {{
-          "components.shareAccess.accessLevel" | translate: { name: user.name }
+          "components.changeUserAccess.accessLevel"
+            | translate: { name: user.name }
         }}
       </ion-label>
     </ion-list-header>
@@ -162,7 +170,7 @@
         [value]="accessLevelById[id]"
         (ionChange)="onAccessLevelChange(id, $event)"
       >
-        @if (!collaboration) {
+        @if (!listOrPlan) {
           <ion-item>
             <ion-radio
               value="VIEWER"
@@ -188,7 +196,7 @@
           >
             <div class="ion-text-wrap ion-radio-label">
               {{ "pages.shareWithFriends.canEdit" | translate }}
-              @if (!collaboration) {
+              @if (!listOrPlan) {
                 <p>
                   {{ "pages.shareWithFriends.canEdit.description" | translate }}
                 </p>
@@ -204,16 +212,16 @@
             [disabled]="saving.busy()"
           >
             <div class="ion-text-wrap ion-radio-label">
-              {{ "components.shareAccess.none" | translate }}
+              {{ "components.changeUserAccess.none" | translate }}
               <p>
-                @if (collaboration) {
+                @if (listOrPlan) {
                   {{
-                    "components.shareAccess.none.descriptionCollaboration"
+                    "components.changeUserAccess.none.descriptionListOrPlan"
                       | translate: { name: user.name }
                   }}
                 } @else {
                   {{
-                    "components.shareAccess.none.description"
+                    "components.changeUserAccess.none.description"
                       | translate: { name: user.name }
                   }}
                 }

@@ -17,12 +17,12 @@ import { cleanLabelTitle } from "@recipesage/util/shared";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
-import type { ShareRecipient } from "../../../utils/sharing/ShareRecipient";
+import type { UserWithAccess } from "../../../utils/sharing/UserWithAccess";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
-import { ShareRecipientsComponent } from "../../../components/sharing/share-recipients/share-recipients.component";
+import { UsersWithAccessComponent } from "../../../components/sharing/users-with-access/users-with-access.component";
 import {
   IonHeader,
   IonToolbar,
@@ -57,7 +57,7 @@ import { addIcons } from "ionicons";
     ...SHARED_UI_IMPORTS,
     TextInputComponent,
     AlertModalComponent,
-    ShareRecipientsComponent,
+    UsersWithAccessComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -196,20 +196,20 @@ export class ManageLabelModalPage {
     );
   }
 
-  private getShareRecipients(labelId: string) {
-    return this.sharingService.getRecipients({
+  private getUsersWithAccess(labelId: string) {
+    return this.sharingService.getUsersWithAccess({
       type: "LABEL",
       id: labelId,
     });
   }
 
-  private isOnlySharedThroughLabel(recipient: ShareRecipient) {
-    return recipient.recipeShares.every(({ type }) => type === "LABEL");
+  private isOnlySharedThroughLabel(userWithAccess: UserWithAccess) {
+    return userWithAccess.recipeShares.every(({ type }) => type === "LABEL");
   }
 
-  private formatRecipientNames(recipients: ShareRecipient[]) {
+  private formatUserNames(usersWithAccess: UserWithAccess[]) {
     return formatNameList(
-      recipients.map((recipient) => recipient.user.name),
+      usersWithAccess.map((userWithAccess) => userWithAccess.user.name),
       this.utilService.getCurrentLocale(),
     );
   }
@@ -269,14 +269,14 @@ export class ManageLabelModalPage {
   }
 
   private async confirmAndDeleteLabel() {
-    const recipients = await this.getShareRecipients(this.label.id);
-    if (!recipients) return;
+    const usersWithAccess = await this.getUsersWithAccess(this.label.id);
+    if (!usersWithAccess) return;
 
-    const names = this.formatRecipientNames(
-      recipients.filter(
-        (recipient) =>
-          recipient.isFriendRequestAccepted &&
-          this.isOnlySharedThroughLabel(recipient),
+    const names = this.formatUserNames(
+      usersWithAccess.filter(
+        (userWithAccess) =>
+          userWithAccess.isFriendRequestAccepted &&
+          this.isOnlySharedThroughLabel(userWithAccess),
       ),
     );
     const header = await this.translate
@@ -297,11 +297,13 @@ export class ManageLabelModalPage {
   }
 
   private async confirmAndDeleteLabelWithRecipes() {
-    const recipients = await this.getShareRecipients(this.label.id);
-    if (!recipients) return;
+    const usersWithAccess = await this.getUsersWithAccess(this.label.id);
+    if (!usersWithAccess) return;
 
-    const names = this.formatRecipientNames(
-      recipients.filter((recipient) => recipient.isFriendRequestAccepted),
+    const names = this.formatUserNames(
+      usersWithAccess.filter(
+        (userWithAccess) => userWithAccess.isFriendRequestAccepted,
+      ),
     );
     const header = await this.translate
       .get("pages.manageLabelModal.deleteWithRecipes.header", {
@@ -329,41 +331,43 @@ export class ManageLabelModalPage {
   }
 
   private async confirmMerge(targetLabel: LabelSummary): Promise<boolean> {
-    const [sourceRecipients, targetRecipients] = await Promise.all([
-      this.getShareRecipients(this.label.id),
-      this.getShareRecipients(targetLabel.id),
+    const [sourceUsers, targetUsers] = await Promise.all([
+      this.getUsersWithAccess(this.label.id),
+      this.getUsersWithAccess(targetLabel.id),
     ]);
-    if (!sourceRecipients || !targetRecipients) return false;
+    if (!sourceUsers || !targetUsers) return false;
 
     const sourceUserIds = new Set(
-      sourceRecipients.map((recipient) => recipient.user.id),
+      sourceUsers.map((userWithAccess) => userWithAccess.user.id),
     );
     const targetUserIds = new Set(
-      targetRecipients.map((recipient) => recipient.user.id),
+      targetUsers.map((userWithAccess) => userWithAccess.user.id),
     );
     const sourceEditorUserIds = new Set(
-      sourceRecipients
-        .filter((recipient) => recipient.canEdit)
-        .map((recipient) => recipient.user.id),
+      sourceUsers
+        .filter((userWithAccess) => userWithAccess.canEdit)
+        .map((userWithAccess) => userWithAccess.user.id),
     );
-    const gainingNames = this.formatRecipientNames(
-      targetRecipients.filter(
-        (recipient) =>
-          !sourceUserIds.has(recipient.user.id) ||
-          (recipient.canEdit && !sourceEditorUserIds.has(recipient.user.id)),
+    const gainingNames = this.formatUserNames(
+      targetUsers.filter(
+        (userWithAccess) =>
+          !sourceUserIds.has(userWithAccess.user.id) ||
+          (userWithAccess.canEdit &&
+            !sourceEditorUserIds.has(userWithAccess.user.id)),
       ),
     );
     const targetEditorUserIds = new Set(
-      targetRecipients
-        .filter((recipient) => recipient.canEdit)
-        .map((recipient) => recipient.user.id),
+      targetUsers
+        .filter((userWithAccess) => userWithAccess.canEdit)
+        .map((userWithAccess) => userWithAccess.user.id),
     );
-    const losingNames = this.formatRecipientNames(
-      sourceRecipients.filter(
-        (recipient) =>
-          recipient.isFriendRequestAccepted &&
-          (!targetUserIds.has(recipient.user.id) ||
-            (recipient.canEdit && !targetEditorUserIds.has(recipient.user.id))),
+    const losingNames = this.formatUserNames(
+      sourceUsers.filter(
+        (userWithAccess) =>
+          userWithAccess.isFriendRequestAccepted &&
+          (!targetUserIds.has(userWithAccess.user.id) ||
+            (userWithAccess.canEdit &&
+              !targetEditorUserIds.has(userWithAccess.user.id))),
       ),
     );
     if (!gainingNames && !losingNames) return true;

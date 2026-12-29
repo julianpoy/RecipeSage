@@ -84,7 +84,7 @@
           [showSource]="preferences[preferenceKeys.ShowSource]"
           [showLabels]="preferences[preferenceKeys.ShowLabels]"
           [showRating]="preferences[preferenceKeys.ShowRating]"
-          [ownerName]="getOtherOwnerName(result.recipe)"
+          [ownerName]="getOwnerNameIfOtherUser(result.recipe)"
           (recipeClick)="openRecipe(result.recipe, $event)"
         >
           <p recipeMeta class="match-line" dir="auto">

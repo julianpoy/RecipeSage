@@ -26,11 +26,11 @@ import { cartOutline, closeOutline, createOutline } from "ionicons/icons";
 
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
-import { ShareRecipientsComponent } from "../../../components/sharing/share-recipients/share-recipients.component";
+import { UsersWithAccessComponent } from "../../../components/sharing/users-with-access/users-with-access.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { UtilService } from "../../../services/util.service";
-import type { ShareItem } from "../../../utils/sharing/ShareItem";
+import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
 import { createBusyState } from "../../../utils/createBusyState";
 
 @Component({
@@ -41,7 +41,7 @@ import { createBusyState } from "../../../utils/createBusyState";
   imports: [
     ...SHARED_UI_IMPORTS,
     AlertModalComponent,
-    ShareRecipientsComponent,
+    UsersWithAccessComponent,
     TextInputComponent,
     IonButton,
     IonButtons,
@@ -67,7 +67,7 @@ export class UpdateShoppingListModalPage implements OnInit {
   })
   shoppingList!: Readonly<ShoppingListSummary>;
 
-  target!: ShareItem;
+  target!: ShareableItem;
   createdAt = "";
   isRenameModalOpen = false;
   renameInput = "";
