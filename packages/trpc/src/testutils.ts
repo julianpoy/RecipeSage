@@ -1,7 +1,11 @@
 import { prisma } from "@recipesage/prisma";
 import type { Session, User } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
-import { labelFactory, recipeFactory } from "@recipesage/util/server/general";
+import {
+  generatePasswordHash,
+  labelFactory,
+  recipeFactory,
+} from "@recipesage/util/server/general";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { test as baseTest, expect } from "vitest";
 import { appRouter } from "./index";
@@ -67,6 +71,50 @@ export async function createUser() {
       passwordVersion: 2,
     },
   });
+}
+
+export async function assignPassword(userId: string) {
+  const password = faker.internet.password({ length: 12 });
+  const passwordHashInfo = await generatePasswordHash(password);
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      passwordHash: passwordHashInfo.hash,
+      passwordSalt: passwordHashInfo.salt,
+      passwordVersion: passwordHashInfo.version,
+    },
+  });
+
+  return password;
+}
+
+export async function createAppAccess(userId: string) {
+  await prisma.personalAccessToken.create({
+    data: {
+      userId,
+      name: "Claude",
+      tokenHash: faker.string.alphanumeric(64),
+      scopes: ["recipes:read"],
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    },
+  });
+  await prisma.oAuthRecord.create({
+    data: {
+      model: "Grant",
+      id: faker.string.alphanumeric(32),
+      userId,
+      payload: JSON.stringify({ accountId: userId }),
+    },
+  });
+}
+
+export async function countAppAccess(userId: string) {
+  return {
+    personalAccessTokens: await prisma.personalAccessToken.count({
+      where: { userId },
+    }),
+    oAuthRecords: await prisma.oAuthRecord.count({ where: { userId } }),
+  };
 }
 
 export async function enableProfileForUser(userId: string) {

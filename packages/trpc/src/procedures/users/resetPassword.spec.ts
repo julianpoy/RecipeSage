@@ -5,7 +5,13 @@ import {
   hashPasswordResetToken,
   validatePasswordHash,
 } from "@recipesage/util/server/general";
-import { anonymousTrpc, createSession, test } from "../../testutils";
+import {
+  anonymousTrpc,
+  countAppAccess,
+  createAppAccess,
+  createSession,
+  test,
+} from "../../testutils";
 
 const { sendPasswordChangedEmailMock } = vi.hoisted(() => ({
   sendPasswordChangedEmailMock: vi.fn().mockResolvedValue(undefined),
@@ -96,6 +102,31 @@ describe("resetPassword", () => {
       expect(
         await prisma.passwordResetToken.count({ where: { userId: user.id } }),
       ).toEqual(0);
+    });
+
+    test("removes access tokens and connected apps only when asked to", async ({
+      user,
+    }) => {
+      await createAppAccess(user.id);
+
+      await anonymousTrpc.users.resetPassword({
+        token: await generatePasswordResetToken(user.id),
+        password: faker.internet.password({ length: 12 }),
+      });
+      expect(await countAppAccess(user.id)).toEqual({
+        personalAccessTokens: 1,
+        oAuthRecords: 1,
+      });
+
+      await anonymousTrpc.users.resetPassword({
+        token: await generatePasswordResetToken(user.id),
+        password: faker.internet.password({ length: 12 }),
+        disconnectApps: true,
+      });
+      expect(await countAppAccess(user.id)).toEqual({
+        personalAccessTokens: 0,
+        oAuthRecords: 0,
+      });
     });
 
     test("sends the password changed email", async ({ user }) => {
