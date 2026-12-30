@@ -1180,6 +1180,15 @@ describe("parsers", () => {
             parseIngredientsAuto("0.0001 cup oil", "0.0001")[0].content,
           ).toBe("~0 cup oil");
         });
+        it.each(["1", "2", "1/2"])(
+          "does not bold an amount it cannot scale at %sx",
+          (scale) => {
+            const ingredient = "2 14.5 oz cans tomatoes";
+            const [result] = parseIngredientsAuto(ingredient, scale);
+            expect(result.content).toBe(ingredient);
+            expect(result.htmlContent).toBe(ingredient);
+          },
+        );
       });
 
       describe("decimals without a leading zero", () => {

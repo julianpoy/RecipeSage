@@ -994,12 +994,12 @@ const formatScaledMeasurementPart = (
   targetSystem?: System,
 ): { formatted: string; replacesUnit: boolean } => {
   const authorText = originalNumberText.trim();
+  const plain = localeToPlainMeasurement(authorText, decimalNotationMode);
+  const amount = new FractionJS(plain);
 
   if (scale.equals(1) && targetSystem === undefined) {
     return { formatted: authorText, replacesUnit: false };
   }
-
-  const plain = localeToPlainMeasurement(authorText, decimalNotationMode);
 
   // When a target unit system is requested, try a cross-system conversion
   // before any other path. This returns early only when the original unit is
@@ -1022,7 +1022,7 @@ const formatScaledMeasurementPart = (
     return { formatted: authorText, replacesUnit: false };
   }
 
-  const frac = new FractionJS(plain).mul(scale);
+  const frac = amount.mul(scale);
 
   const wantsDecimal = plain.includes(".") || isMetricUnit(unitText);
   if (wantsDecimal) {
