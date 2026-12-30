@@ -5,6 +5,7 @@ import { unitNames, parseUnit } from "./units";
 import { wrapTimersInHtml } from "./wrapTimersInHtml";
 import {
   type DecimalNotation,
+  addLeadingZeros,
   resolveDecimalNotation,
   inferDecimalNotation,
   localeToPlainMeasurement,
@@ -212,7 +213,21 @@ const multipartQuantifierRegexp = new RegExp(
  * ("2"), and ranges joined by "-", " - ", or " to ".
  */
 const measurementRegexp =
-  /((\d+ )?\d+([/.,]\d+)?((-)|( to )|( - )|( ?– ?)|( ?— ?))(\d+ )?\d+([/.,]\d+)?)|((\d+ )?\d+[/.,]\d+)|\d+/;
+  /(((\d+ )?\d+([/.,]\d+)?|[.,]\d+)((-)|( to )|( - )|( ?– ?)|( ?— ?))((\d+ )?\d+([/.,]\d+)?|[.,]\d+))|((\d+ )?\d+[/.,]\d+)|[.,]?\d+/;
+
+const findMeasurement = (
+  text: string,
+): { measurement: string; index: number } | null => {
+  const index = text.search(measurementRegexp);
+  if (index === -1) return null;
+
+  const separatorEndsWord =
+    /[.,]/.test(text.charAt(index)) &&
+    addLeadingZeros(text.slice(0, index + 2)).length === index + 2;
+  const start = separatorEndsWord ? index + 1 : index;
+  const match = text.slice(start).match(measurementRegexp);
+  return match && { measurement: match[0], index: start };
+};
 
 /**
  * All known unit names sanitized for use within a regex pattern.
@@ -452,7 +467,7 @@ export const parseYieldCount = (
   decimalNotationMode: DecimalNotation,
 ): number | null => {
   if (!yieldText) return null;
-  const match = yieldText.match(/\d+(?:[.,]\d+)*/);
+  const match = addLeadingZeros(yieldText).match(/\d+(?:[.,]\d+)*/);
   if (!match) return null;
   const value = Number(localeToPlainMeasurement(match[0], decimalNotationMode));
   if (!Number.isFinite(value) || value <= 0) return null;
@@ -1111,7 +1126,7 @@ const extractBracesForIngredientLine = (
     (match, content) => {
       // Replace every brace (not just measurements) with a sentinel so
       // the main measurement regex cannot scale digits that happen to sit
-      // inside a non-measurement brace like `{.5 cup}` or `{note}`.
+      // inside a non-measurement brace like `{.5 cup note}` or `{note}`.
       const plain = scaleBraceContent(
         content,
         scale,
@@ -1230,9 +1245,7 @@ export const parseIngredients = (
       new RegExp(multipartQuantifierRegexp, "g"),
     ); // Multipart measurements (1 cup + 1 tablespoon)
     const ingredientParts = line.split(multipartQuantifierRegexp); // Multipart measurements (1 cup + 1 tablespoon)
-    const measurementMatches = ingredientParts.map((linePart) =>
-      linePart.match(measurementRegexp),
-    );
+    const measurementMatches = ingredientParts.map(findMeasurement);
 
     if (headerMatches && headerMatches.length > 0) {
       const header = headerMatches[0];
@@ -1241,16 +1254,16 @@ export const parseIngredients = (
       lines[i].content = headerContent;
       lines[i].htmlContent = `<b class="sectionHeader">${headerContent}</b>`;
       lines[i].isHeader = true;
-    } else if (measurementMatches.find((el) => el && el.length > 0)) {
+    } else if (measurementMatches.some((el) => el !== null)) {
       const processIngredientPart = (
-        el: RegExpMatchArray | null,
+        el: ReturnType<typeof findMeasurement>,
         idx: number,
         wrapInBold: boolean,
       ): string => {
         if (!el) return ingredientParts[idx];
 
         try {
-          const measurement = el[0];
+          const { measurement, index } = el;
           const measurementPartDelimiters =
             measurement.match(/( – )|( — )|( to )|( - )|(-)|(–)|(—)/g) ?? [];
           const measurementParts = measurement.split(/-|to|–|—/);
@@ -1334,9 +1347,10 @@ export const parseIngredients = (
             "",
           );
 
-          return ingredientParts[idx].replace(
-            measurementRegexp,
-            updatedMeasurement,
+          return (
+            ingredientParts[idx].slice(0, index) +
+            updatedMeasurement +
+            ingredientParts[idx].slice(index + measurement.length)
           );
         } catch (e) {
           console.warn("failed to parse", e);
