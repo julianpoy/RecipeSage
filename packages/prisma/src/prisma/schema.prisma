@@ -37,14 +37,17 @@ model FCMToken {
 }
 
 model Friendship {
-  id           String        @id @default(uuid()) @db.Uuid
-  userId       String        @db.Uuid
-  friendId     String        @db.Uuid
-  createdAt    DateTime      @default(now()) @db.Timestamptz(6)
-  updatedAt    DateTime      @updatedAt @db.Timestamptz(6)
-  friend       User          @relation("Friendships_friendIdToUsers", fields: [friendId], references: [id], onDelete: Cascade)
-  user         User          @relation("Friendships_userIdToUsers", fields: [userId], references: [id], onDelete: Cascade)
-  recipeShares RecipeShare[]
+  id                     String        @id @default(uuid()) @db.Uuid
+  userId                 String        @db.Uuid
+  friendId               String        @db.Uuid
+  createdAt              DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt              DateTime      @updatedAt @db.Timestamptz(6)
+  // TODO(old-apps): Drop this column when v4.1.x apps are no longer in use
+  sharesFriendsOnlyItems Boolean       @default(true)
+  friend                 User          @relation("Friendships_friendIdToUsers", fields: [friendId], references: [id], onDelete: Cascade)
+  user                   User          @relation("Friendships_userIdToUsers", fields: [userId], references: [id], onDelete: Cascade)
+  sentRecipeShares       RecipeShare[] @relation("RecipeShares_ownerFriendship")
+  receivedRecipeShares   RecipeShare[] @relation("RecipeShares_recipientFriendship")
 
   @@unique([userId, friendId], map: "Friendships_userId_friendId_uk")
   @@index([friendId], map: "friendships_friend_id")
@@ -431,20 +434,21 @@ model Recipe {
 }
 
 model RecipeShare {
-  id              String                 @id @default(uuid()) @db.Uuid
-  ownerUserId     String                 @db.Uuid
-  recipientUserId String                 @db.Uuid
-  type            RecipeShareType
-  recipeId        String?                @db.Uuid
-  labelId         String?                @db.Uuid
-  accessLevel     RecipeShareAccessLevel
-  createdAt       DateTime               @default(now()) @db.Timestamptz(6)
-  updatedAt       DateTime               @default(now()) @updatedAt @db.Timestamptz(6)
-  ownerUser       User                   @relation("RecipeShares_ownerUserIdToUsers", fields: [ownerUserId], references: [id], onDelete: Cascade)
-  recipientUser   User                   @relation("RecipeShares_recipientUserIdToUsers", fields: [recipientUserId], references: [id], onDelete: Cascade)
-  recipe          Recipe?                @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  label           Label?                 @relation(fields: [labelId], references: [id], onDelete: Cascade)
-  friendship      Friendship             @relation(fields: [ownerUserId, recipientUserId], references: [userId, friendId], onDelete: Cascade)
+  id                  String                 @id @default(uuid()) @db.Uuid
+  ownerUserId         String                 @db.Uuid
+  recipientUserId     String                 @db.Uuid
+  type                RecipeShareType
+  recipeId            String?                @db.Uuid
+  labelId             String?                @db.Uuid
+  accessLevel         RecipeShareAccessLevel
+  createdAt           DateTime               @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime               @default(now()) @updatedAt @db.Timestamptz(6)
+  ownerUser           User                   @relation("RecipeShares_ownerUserIdToUsers", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  recipientUser       User                   @relation("RecipeShares_recipientUserIdToUsers", fields: [recipientUserId], references: [id], onDelete: Cascade)
+  recipe              Recipe?                @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  label               Label?                 @relation(fields: [labelId], references: [id], onDelete: Cascade)
+  ownerFriendship     Friendship             @relation("RecipeShares_ownerFriendship", fields: [ownerUserId, recipientUserId], references: [userId, friendId], onDelete: Cascade)
+  recipientFriendship Friendship             @relation("RecipeShares_recipientFriendship", fields: [recipientUserId, ownerUserId], references: [userId, friendId], onDelete: Cascade)
 
   @@unique([recipientUserId, recipeId])
   @@unique([recipientUserId, labelId])

@@ -7,7 +7,6 @@ import {
 } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
-import { getFriendshipUserIds } from "@recipesage/util/server/db";
 
 export const getRecipeShares = authenticatedProcedure
   .meta({
@@ -52,19 +51,13 @@ export const getRecipeShares = authenticatedProcedure
     }),
   )
   .query(async ({ ctx, input }) => {
-    const { friends } = await getFriendshipUserIds(ctx.session.userId);
-
     const whereByDirection = {
       sharedByMe: {
         ownerUserId: ctx.session.userId,
         recipientUserId: input.userId,
       },
       sharedWithMe: {
-        ownerUserId: {
-          in: friends.filter(
-            (friendId) => !input.userId || friendId === input.userId,
-          ),
-        },
+        ownerUserId: input.userId,
         recipientUserId: ctx.session.userId,
       },
     } satisfies Record<string, Prisma.RecipeShareWhereInput>;
@@ -141,21 +134,12 @@ export const getRecipeShares = authenticatedProcedure
       orderBy: [{ type: "asc" }, { createdAt: "asc" }],
     });
 
-    const friendUserIds = new Set(friends);
     const isSharedByMe = (recipeShare: { ownerUser: { id: string } }) =>
       recipeShare.ownerUser.id === ctx.session.userId;
     return {
-      sharedByMe: recipeShares.filter(isSharedByMe).map((recipeShare) => ({
-        ...recipeShare,
-        isFriendRequestAccepted: friendUserIds.has(
-          recipeShare.recipientUser.id,
-        ),
-      })),
-      sharedWithMe: recipeShares
-        .filter((recipeShare) => !isSharedByMe(recipeShare))
-        .map((recipeShare) => ({
-          ...recipeShare,
-          isFriendRequestAccepted: true,
-        })),
+      sharedByMe: recipeShares.filter(isSharedByMe),
+      sharedWithMe: recipeShares.filter(
+        (recipeShare) => !isSharedByMe(recipeShare),
+      ),
     };
   });

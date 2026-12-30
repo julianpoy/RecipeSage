@@ -43,22 +43,15 @@ export const recipeShareSummary = {
   },
 } satisfies Prisma.RecipeShareFindFirstArgs;
 
-export type PrismaRecipeShareSummary = Prisma.RecipeShareGetPayload<
+export type RecipeShareSummary = Prisma.RecipeShareGetPayload<
   typeof recipeShareSummary
 >;
-
-export type RecipeShareSummary = PrismaRecipeShareSummary & {
-  isFriendRequestAccepted: boolean;
-};
 
 export const recipeShareSummarySchema = z.object({
   id: z.uuid(),
   type: z.enum(RecipeShareType),
   accessLevel: z.enum(RecipeShareAccessLevel),
   createdAt: z.date(),
-  isFriendRequestAccepted: z
-    .boolean()
-    .describe("The recipient only gets access when this is true"),
   ownerUser: userPublicSchema,
   recipientUser: userPublicSchema,
   recipe: z

@@ -1,4 +1,4 @@
-import { prisma, RecipeShareAccessLevel } from "@recipesage/prisma";
+import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -8,7 +8,7 @@ import {
   broadcastRecipeSharesUpdated,
   broadcastWSEventIgnoringErrors,
 } from "@recipesage/util/server/general";
-import { getShareTargetsOfFriendsOnlyItems } from "./getShareTargetsOfFriendsOnlyItems";
+import { shareFriendsOnlyItemsOfNewFriends } from "./shareFriendsOnlyItemsOfNewFriends";
 
 // TODO(old-apps): Remove when v4.1.x apps are no longer in use
 export const createFriendship = authenticatedProcedure
@@ -69,21 +69,11 @@ export const createFriendship = authenticatedProcedure
         });
         if (!createdCount) return [];
 
-        const shareTargets = await getShareTargetsOfFriendsOnlyItems(
+        return shareFriendsOnlyItemsOfNewFriends(
           ctx.session.userId,
+          input.friendId,
           tx,
         );
-        const addedShares = shareTargets.map((target) => ({
-          ...target,
-          ownerUserId: ctx.session.userId,
-          recipientUserId: input.friendId,
-          accessLevel: RecipeShareAccessLevel.VIEWER,
-        }));
-        await tx.recipeShare.createMany({
-          data: addedShares,
-          skipDuplicates: true,
-        });
-        return addedShares;
       },
       {
         timeout: 30000,

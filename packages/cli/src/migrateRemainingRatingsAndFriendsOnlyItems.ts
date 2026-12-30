@@ -66,11 +66,12 @@ export const migrateRemainingRatingsAndFriendsOnlyItems = async (
       FROM "ProfileItems" items
       JOIN "_prisma_migrations" migration ON migration."migration_name" = ${SHARE_PROFILE_ITEMS_MIGRATION}
       JOIN "Users" users ON users."id" = items."userId" AND users."enableProfile"
-      JOIN "Friendships" outgoing ON outgoing."userId" = items."userId"
+      JOIN "Friendships" outgoing ON outgoing."userId" = items."userId" AND outgoing."sharesFriendsOnlyItems"
+      JOIN "Friendships" incoming ON incoming."userId" = outgoing."friendId" AND incoming."friendId" = outgoing."userId"
       LEFT JOIN "Recipes" recipes ON items."type" = 'recipe' AND recipes."id" = items."recipeId" AND recipes."userId" = items."userId"
       LEFT JOIN "Labels" labels ON items."type" = 'label' AND labels."id" = items."labelId" AND labels."userId" = items."userId"
       WHERE items."visibility" = 'friends-only'
-        AND GREATEST(items."createdAt", outgoing."createdAt") >= migration."started_at"
+        AND GREATEST(items."createdAt", outgoing."createdAt", incoming."createdAt") >= migration."started_at"
         AND outgoing."friendId" <> items."userId"
         AND (
           items."type" = 'all-recipes'

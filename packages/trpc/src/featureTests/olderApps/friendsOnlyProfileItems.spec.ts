@@ -1,7 +1,9 @@
 import {
   anonymousTrpc,
+  createCaller,
   createFriendship,
   createLabelledRecipe,
+  createSession,
   createUser,
   test,
 } from "../../testutils";
@@ -53,8 +55,9 @@ describe("friends-only profile items of older apps", () => {
     expect(publicRecipes.totalCount).toEqual(0);
   });
 
-  test("are shared with new friends that an older app adds", async ({
+  test("are shared when someone accepts a request that an older app sent", async ({
     trpc,
+    trpc2,
     user,
     user2,
   }) => {
@@ -68,6 +71,18 @@ describe("friends-only profile items of older apps", () => {
 
     await trpc.users.createFriendship({ friendId: user2.id });
     await trpc.users.createFriendshipV2({ friendId: user3.id });
+    expect(
+      await prisma.recipeShare.count({ where: { ownerUserId: user.id } }),
+    ).toEqual(0);
+
+    const trpc3 = createCaller({
+      session: await createSession(user3.id),
+      language: "",
+      ip: null,
+    });
+    for (const caller of [trpc2, trpc3]) {
+      await caller.users.createFriendshipV2({ friendId: user.id });
+    }
 
     const recipeShares = await prisma.recipeShare.findMany({
       where: { ownerUserId: user.id },

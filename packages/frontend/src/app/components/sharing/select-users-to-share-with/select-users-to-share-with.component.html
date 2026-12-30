@@ -34,7 +34,7 @@
             labelPlacement="end"
             justify="start"
             [checked]="isSelected(userToShareWith)"
-            [disabled]="!canSelect(userToShareWith)"
+            [disabled]="userToShareWith.status === 'requestSent'"
             (ionChange)="toggleUser(userToShareWith.user.id, $event)"
           >
             <div class="user">
@@ -54,13 +54,7 @@
                 @if (userToShareWith.user.handle) {
                   <p>&commat;{{ userToShareWith.user.handle }}</p>
                 }
-                @if (!canSelect(userToShareWith)) {
-                  <p>
-                    {{
-                      "pages.shareWithFriends.needsAcceptedRequest" | translate
-                    }}
-                  </p>
-                } @else if (userToShareWith.status === "requestSent") {
+                @if (userToShareWith.status === "requestSent") {
                   <p>{{ "pages.shareWithFriends.waiting" | translate }}</p>
                 }
                 @if (userToShareWith.status === "requestReceived") {

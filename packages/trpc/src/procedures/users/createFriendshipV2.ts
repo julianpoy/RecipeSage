@@ -5,8 +5,10 @@ import { z } from "zod";
 import { getIsBlockBetweenUsers } from "@recipesage/util/server/db";
 import {
   WSBroadcastEventType,
+  broadcastRecipeSharesUpdated,
   broadcastWSEventIgnoringErrors,
 } from "@recipesage/util/server/general";
+import { shareFriendsOnlyItemsOfNewFriends } from "./shareFriendsOnlyItemsOfNewFriends";
 
 export const createFriendshipV2 = authenticatedProcedure
   .meta({
@@ -51,20 +53,32 @@ export const createFriendshipV2 = authenticatedProcedure
       });
     }
 
-    await prisma.friendship.upsert({
-      where: {
-        userId_friendId: {
-          userId: ctx.session.userId,
-          friendId: input.friendId,
-        },
-      },
-      create: {
-        userId: ctx.session.userId,
-        friendId: input.friendId,
-      },
-      update: {},
-    });
+    const addedShares = await prisma.$transaction(
+      async (tx) => {
+        const { count: createdCount } = await tx.friendship.createMany({
+          data: [
+            {
+              userId: ctx.session.userId,
+              friendId: input.friendId,
+              sharesFriendsOnlyItems: false,
+            },
+          ],
+          skipDuplicates: true,
+        });
+        if (!createdCount) return [];
 
+        return shareFriendsOnlyItemsOfNewFriends(
+          ctx.session.userId,
+          input.friendId,
+          tx,
+        );
+      },
+      {
+        timeout: 30000,
+      },
+    );
+
+    broadcastRecipeSharesUpdated(addedShares);
     for (const subscriberId of [ctx.session.userId, input.friendId]) {
       broadcastWSEventIgnoringErrors(
         subscriberId,

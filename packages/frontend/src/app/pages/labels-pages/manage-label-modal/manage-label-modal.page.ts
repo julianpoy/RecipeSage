@@ -287,10 +287,8 @@ export class ManageLabelModalPage {
 
   private async confirmDeleteLabel(usersWithAccess: UserWithAccess[]) {
     const names = this.formatUserNames(
-      usersWithAccess.filter(
-        (userWithAccess) =>
-          userWithAccess.isFriendRequestAccepted &&
-          this.isOnlySharedThroughLabel(userWithAccess),
+      usersWithAccess.filter((userWithAccess) =>
+        this.isOnlySharedThroughLabel(userWithAccess),
       ),
     );
     const header = await this.translate
@@ -309,11 +307,7 @@ export class ManageLabelModalPage {
   private async confirmDeleteLabelWithRecipes(
     usersWithAccess: UserWithAccess[],
   ) {
-    const names = this.formatUserNames(
-      usersWithAccess.filter(
-        (userWithAccess) => userWithAccess.isFriendRequestAccepted,
-      ),
-    );
+    const names = this.formatUserNames(usersWithAccess);
     const header = await this.translate
       .get("pages.manageLabelModal.deleteWithRecipes.header", {
         name: this.label.title,
@@ -368,10 +362,9 @@ export class ManageLabelModalPage {
     const losingNames = this.formatUserNames(
       sourceUsers.filter(
         (userWithAccess) =>
-          userWithAccess.isFriendRequestAccepted &&
-          (!targetUserIds.has(userWithAccess.user.id) ||
-            (userWithAccess.canEdit &&
-              !targetEditorUserIds.has(userWithAccess.user.id))),
+          !targetUserIds.has(userWithAccess.user.id) ||
+          (userWithAccess.canEdit &&
+            !targetEditorUserIds.has(userWithAccess.user.id)),
       ),
     );
     if (!gainingNames && !losingNames) return true;

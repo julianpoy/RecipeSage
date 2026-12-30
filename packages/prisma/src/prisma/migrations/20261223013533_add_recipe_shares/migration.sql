@@ -4,6 +4,9 @@ CREATE TYPE "RecipeShareType" AS ENUM ('ALL_RECIPES', 'LABEL', 'RECIPE');
 -- CreateEnum
 CREATE TYPE "RecipeShareAccessLevel" AS ENUM ('VIEWER', 'EDITOR');
 
+-- AlterTable
+ALTER TABLE "Friendships" ADD COLUMN     "sharesFriendsOnlyItems" BOOLEAN NOT NULL DEFAULT true;
+
 -- CreateTable
 CREATE TABLE "RecipeShares" (
     "id" UUID NOT NULL,
@@ -73,6 +76,9 @@ ALTER TABLE "RecipePersonalDetails" ADD CONSTRAINT "RecipePersonalDetails_recipe
 
 -- AddForeignKey
 ALTER TABLE "RecipeShares" ADD CONSTRAINT "RecipeShares_ownerUserId_recipientUserId_fkey" FOREIGN KEY ("ownerUserId", "recipientUserId") REFERENCES "Friendships"("userId", "friendId") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "RecipeShares" ADD CONSTRAINT "RecipeShares_recipientUserId_ownerUserId_fkey" FOREIGN KEY ("recipientUserId", "ownerUserId") REFERENCES "Friendships"("userId", "friendId") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE UNIQUE INDEX "RecipeShares_all_recipes_key" ON "RecipeShares"("ownerUserId", "recipientUserId") WHERE "type" = 'ALL_RECIPES';
 

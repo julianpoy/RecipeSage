@@ -683,9 +683,7 @@ export class RecipePage implements OnDestroy {
     if (!usersWithAccess) return;
 
     const names = formatNameList(
-      usersWithAccess
-        .filter((userWithAccess) => userWithAccess.isFriendRequestAccepted)
-        .map((userWithAccess) => userWithAccess.user.name),
+      usersWithAccess.map((userWithAccess) => userWithAccess.user.name),
       this.utilService.getCurrentLocale(),
     );
     const header = await this.translate

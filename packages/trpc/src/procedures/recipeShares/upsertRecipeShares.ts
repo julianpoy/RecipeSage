@@ -57,7 +57,7 @@ export const upsertRecipeShares = authenticatedProcedure
             recipientUserId: z
               .uuid()
               .describe(
-                "A friend, or a user who did not accept your friend request yet. That user gets access when they accept it.",
+                "A friend who accepted your friend request, or whose request you accepted",
               ),
             target: shareTargetSchema,
             accessLevel: z.enum(RecipeShareAccessLevel),
@@ -81,14 +81,11 @@ export const upsertRecipeShares = authenticatedProcedure
 
     await prisma.$transaction(
       async (tx) => {
-        const { friends, outgoingRequests } = await getFriendshipUserIds(
-          ownerUserId,
-          tx,
-        );
-        const allowedUserIds = new Set([...friends, ...outgoingRequests]);
+        const { friends } = await getFriendshipUserIds(ownerUserId, tx);
+        const friendUserIds = new Set(friends);
         if (
           shares.some(
-            ({ recipientUserId }) => !allowedUserIds.has(recipientUserId),
+            ({ recipientUserId }) => !friendUserIds.has(recipientUserId),
           )
         ) {
           throw new TRPCError({

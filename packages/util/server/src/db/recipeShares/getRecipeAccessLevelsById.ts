@@ -79,13 +79,6 @@ export const getRecipeAccessLevelsById = async (
           ownerUserId: {
             in: [...otherUserIds],
           },
-          ownerUser: {
-            incomingFriendships: {
-              some: {
-                userId,
-              },
-            },
-          },
           OR: Object.values(includesRecipesByType),
         },
       })

@@ -228,10 +228,9 @@ export class LabelsPage {
     const namesByUserId = new Map(
       recipeShares
         .filter(
-          ({ label, recipientUser, isFriendRequestAccepted }) =>
+          ({ label, recipientUser }) =>
             label &&
             labelIds.includes(label.id) &&
-            isFriendRequestAccepted &&
             !allRecipesUserIds.includes(recipientUser.id),
         )
         .map(({ recipientUser }) => [recipientUser.id, recipientUser.name]),

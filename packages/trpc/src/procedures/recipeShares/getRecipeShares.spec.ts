@@ -168,34 +168,4 @@ describe("getRecipeShares", () => {
       ).toEqual({ sharedByMe: [], sharedWithMe: [] });
     }
   });
-
-  test("shows a share to the recipient only after they accept the friend request", async ({
-    trpc,
-    trpc2,
-    user,
-    user2,
-  }) => {
-    await trpc.users.createFriendshipV2({ friendId: user2.id });
-    await prisma.recipeShare.create({
-      data: recipeShareFactory({
-        ownerUserId: user.id,
-        recipientUserId: user2.id,
-      }),
-    });
-    const getShares = async () => {
-      const [own, other] = await Promise.all([
-        trpc.recipeShares.getRecipeShares({}),
-        trpc2.recipeShares.getRecipeShares({}),
-      ]);
-      return {
-        accepted: own.sharedByMe.map((share) => share.isFriendRequestAccepted),
-        receivedCount: other.sharedWithMe.length,
-      };
-    };
-
-    expect(await getShares()).toEqual({ accepted: [false], receivedCount: 0 });
-
-    await trpc2.users.createFriendshipV2({ friendId: user.id });
-    expect(await getShares()).toEqual({ accepted: [true], receivedCount: 1 });
-  });
 });

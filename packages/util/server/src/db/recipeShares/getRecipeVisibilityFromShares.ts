@@ -14,13 +14,6 @@ export const getRecipeVisibilityFromShares = async (args: {
       ownerUserId: {
         in: ownerUserIds,
       },
-      ownerUser: {
-        incomingFriendships: {
-          some: {
-            userId: recipientUserId,
-          },
-        },
-      },
     },
     select: {
       ownerUserId: true,

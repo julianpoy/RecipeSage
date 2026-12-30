@@ -72,13 +72,23 @@
         </div>
       </div>
 
-      @if (outgoingFriendship && hasSharesLoadFailed) {
+      @if (outgoingFriendship && !incomingFriendship && !isBlockedByMe) {
+        <div class="ion-padding-horizontal">
+          <ion-note>
+            {{
+              "pages.profile.waitingForAnswer"
+                | translate: { name: profile.name }
+            }}
+          </ion-note>
+        </div>
+      }
+      @if (isFriend && hasSharesLoadFailed) {
         <load-error (retry)="load()"></load-error>
       }
       @if (
         !isBlockedByMe &&
         hasLoadedShares &&
-        (outgoingFriendship || listsAndPlansSharedByMe.length)
+        (isFriend || listsAndPlansSharedByMe.length)
       ) {
         <ion-list inset="true">
           <ion-list-header>
@@ -119,7 +129,7 @@
                 </ion-text>
               </ion-item>
             }
-            @if (outgoingFriendship) {
+            @if (isFriend) {
               <ion-item button [detail]="false" (click)="share()">
                 <ion-icon
                   name="add-outline"
@@ -136,16 +146,6 @@
             }
           </ion-item-group>
         </ion-list>
-        @if (outgoingFriendship && !incomingFriendship) {
-          <div class="ion-padding-horizontal">
-            <ion-note>
-              {{
-                "pages.profile.waitingForAnswer"
-                  | translate: { name: profile.name }
-              }}
-            </ion-note>
-          </div>
-        }
       }
 
       @if (
@@ -386,7 +386,7 @@
               @if (!incomingFriendship && outgoingFriendship) {
                 <ion-button
                   expand="block"
-                  (click)="cancelFriendRequest()"
+                  (click)="deleteFriend()"
                   fill="outline"
                   color="danger"
                   [disabled]="addingFriend.busy() || deletingFriend.busy()"

@@ -7,11 +7,10 @@ export const getUsersWithAccessFromShares = (
 ): UserWithAccess[] => {
   const usersWithAccessById = new Map<string, UserWithAccess>();
   for (const recipeShare of recipeShares) {
-    const { recipientUser, accessLevel, isFriendRequestAccepted } = recipeShare;
+    const { recipientUser, accessLevel } = recipeShare;
     const userWithAccess = usersWithAccessById.get(recipientUser.id) ?? {
       user: recipientUser,
       canEdit: false,
-      isFriendRequestAccepted,
       recipeShares: [],
     };
     usersWithAccessById.set(recipientUser.id, {

@@ -631,19 +631,6 @@ export class ProfilePage {
     if (isConfirmed) await this.deleteFriend();
   }
 
-  async cancelFriendRequest() {
-    const profile = this.profile;
-    if (!profile) return;
-
-    if (
-      this.sharedByMe.length &&
-      !(await this.sharingAlertsService.confirmCancelRequest(profile.name))
-    ) {
-      return;
-    }
-    await this.deleteFriend();
-  }
-
   async deleteFriend() {
     const profile = this.profile;
     if (!profile) return;

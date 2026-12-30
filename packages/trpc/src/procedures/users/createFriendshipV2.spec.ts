@@ -58,6 +58,7 @@ describe("createFriendshipV2", () => {
 
     test("does not share friends-only items that an older app saved", async ({
       trpc,
+      trpc2,
       user,
       user2,
     }) => {
@@ -71,6 +72,7 @@ describe("createFriendshipV2", () => {
       });
 
       await trpc.users.createFriendshipV2({ friendId: user2.id });
+      await trpc2.users.createFriendshipV2({ friendId: user.id });
 
       expect(
         await prisma.recipeShare.count({ where: { ownerUserId: user.id } }),

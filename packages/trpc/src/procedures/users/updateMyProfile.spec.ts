@@ -134,13 +134,12 @@ describe("updateMyProfile", () => {
             where: { ownerUserId: user.id, type: "LABEL" },
           })
         ).map((recipeShare) => recipeShare.labelId);
-      const labelIdForBoth = [label.id, label.id];
 
       await trpc.users.updateMyProfile({
         enableProfile: true,
         profileItems: [labelItem],
       });
-      expect(await getSharedLabelIds()).toEqual(labelIdForBoth);
+      expect(await getSharedLabelIds()).toEqual([label.id]);
       expect(
         await trpc.users.getVisibleUserProfileItems({ userId: user.id }),
       ).toMatchObject([{ title: "Label", visibility: "friends-only" }]);
@@ -149,7 +148,7 @@ describe("updateMyProfile", () => {
       expect(await getSharedLabelIds()).toEqual([]);
 
       await trpc.users.updateMyProfile({ enableProfile: true });
-      expect(await getSharedLabelIds()).toEqual(labelIdForBoth);
+      expect(await getSharedLabelIds()).toEqual([label.id]);
 
       await prisma.recipeShare.updateMany({
         where: { labelId: label.id, recipientUserId: user2.id },

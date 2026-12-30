@@ -59,8 +59,9 @@ describe("createFriendship", () => {
       expect(friendships).toHaveLength(2);
     });
 
-    test("shares the caller's friends-only items with a new friend only once", async ({
+    test("shares friends-only items once the friend request is accepted", async ({
       trpc,
+      trpc2,
       user,
       user2,
     }) => {
@@ -79,6 +80,9 @@ describe("createFriendship", () => {
       const sharesWhere = { ownerUserId: user.id, recipientUserId: user2.id };
 
       await trpc.users.createFriendship({ friendId: user2.id });
+      expect(await prisma.recipeShare.count({ where: sharesWhere })).toEqual(0);
+
+      await trpc2.users.createFriendship({ friendId: user.id });
       expect(
         await prisma.recipeShare.findMany({ where: sharesWhere }),
       ).toMatchObject([{ recipeId: recipe.id, accessLevel: "VIEWER" }]);

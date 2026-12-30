@@ -76,13 +76,6 @@ export const getVisibleUserProfileItems = publicProcedure
       where: {
         ownerUserId: input.userId,
         recipientUserId: callerUserId,
-        ownerUser: {
-          incomingFriendships: {
-            some: {
-              userId: callerUserId,
-            },
-          },
-        },
       },
       ...recipeShareSummary,
       orderBy: [{ type: "asc" }, { createdAt: "asc" }],

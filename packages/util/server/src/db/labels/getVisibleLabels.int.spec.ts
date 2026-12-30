@@ -585,25 +585,9 @@ describe("getVisibleLabels", () => {
       expect(ids.has(hidden.id)).toBe(false);
     });
 
-    it("ignores a share from a user whose friend request is not accepted", async () => {
-      await prisma.friendship.create({
-        data: { userId: stranger.id, friendId: owner.id },
-      });
-      await prisma.recipeShare.create({
-        data: recipeShareFactory({
-          ownerUserId: stranger.id,
-          recipientUserId: owner.id,
-        }),
-      });
-      await prisma.label.create({ data: labelFactory(stranger.id) });
-
-      const labels = await getVisibleLabels(owner.id, [stranger.id]);
-      expect(labels).toEqual([]);
-    });
-
     it("returns nothing for an anonymous viewer when target has no public items", async () => {
-      await prisma.friendship.create({
-        data: { userId: stranger.id, friendId: owner.id },
+      await prisma.friendship.createMany({
+        data: friendshipFactory(stranger.id, owner.id),
       });
       await prisma.recipeShare.create({
         data: recipeShareFactory({

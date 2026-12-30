@@ -45,7 +45,6 @@ const formatRecipeShare = (recipeShare: RecipeShareSummary) => ({
       }
     : null,
   accessLevel: recipeShare.accessLevel,
-  isFriendRequestAccepted: recipeShare.isFriendRequestAccepted,
 });
 
 export const registerSharingTools = (context: McpToolContext) => {
@@ -327,7 +326,7 @@ export const registerSharingTools = (context: McpToolContext) => {
       {
         title: "Get recipe shares",
         description:
-          "Reads which recipes the user shares with one friend, and which recipes that friend shares with the user. Each share covers all recipes, the recipes with one label, or one recipe. While isFriendRequestAccepted is false, the friend can't see the shared recipes yet.",
+          "Reads which recipes the user shares with one friend, and which recipes that friend shares with the user. Each share covers all recipes, the recipes with one label, or one recipe.",
         inputSchema: z.object({
           friendId: userIdSchema,
         }),
@@ -357,7 +356,7 @@ export const registerSharingTools = (context: McpToolContext) => {
       {
         title: "Share recipes",
         description:
-          "Shares recipes with friends, or changes whether friends can edit recipes that are already shared. Friends see the user's recipes themselves and every later change to them. To send a copy, use send_recipe instead. A person who did not accept the user's friend request yet gets access when they accept it.",
+          "Shares recipes with friends, or changes whether friends can edit recipes that are already shared. Friends see the user's recipes themselves and every later change to them. To send a copy, use send_recipe instead. A friend must accept the friend request before you can share with them.",
         inputSchema: z.object({
           friendIds: z.array(userIdSchema).min(1).max(MAX_SHARE_RECIPIENTS),
           allRecipes: z

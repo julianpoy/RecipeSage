@@ -68,7 +68,6 @@ export class SharingService {
           collaboratorUsers.map(({ user }) => ({
             user,
             canEdit: true,
-            isFriendRequestAccepted: true,
             recipeShares: [],
           })),
       );

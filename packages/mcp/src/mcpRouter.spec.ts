@@ -623,7 +623,6 @@ describe("mcpRouter", () => {
           type: "LABEL",
           label: { id: label.id },
           accessLevel: "EDITOR",
-          isFriendRequestAccepted: true,
         },
         { type: "RECIPE", recipe: { id: recipe.id }, accessLevel: "VIEWER" },
       ]);

@@ -295,18 +295,14 @@ export const updateMyProfile = authenticatedProcedure
           },
         });
 
-        const { friends, outgoingRequests } = await getFriendshipUserIds(
-          userId,
-          tx,
-        );
-        const addedShares = [...friends, ...outgoingRequests].flatMap(
-          (recipientUserId) =>
-            addedTargets.map((target) => ({
-              ...target,
-              ownerUserId: userId,
-              recipientUserId,
-              accessLevel: RecipeShareAccessLevel.VIEWER,
-            })),
+        const { friends } = await getFriendshipUserIds(userId, tx);
+        const addedShares = friends.flatMap((recipientUserId) =>
+          addedTargets.map((target) => ({
+            ...target,
+            ownerUserId: userId,
+            recipientUserId,
+            accessLevel: RecipeShareAccessLevel.VIEWER,
+          })),
         );
         await tx.recipeShare.createMany({
           data: addedShares,

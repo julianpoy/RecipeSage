@@ -610,27 +610,6 @@ describe("resolveRecipeVisibility", () => {
       expect(ids).not.toContain(unmatched.id);
     });
 
-    it("ignores a share from a user whose friend request is not accepted", async () => {
-      await prisma.friendship.create({
-        data: { userId: stranger.id, friendId: owner.id },
-      });
-      await prisma.recipeShare.create({
-        data: recipeShareFactory({
-          ownerUserId: stranger.id,
-          recipientUserId: owner.id,
-        }),
-      });
-      await prisma.recipe.create({
-        data: { ...recipeFactory(stranger.id), title: "hidden" },
-      });
-
-      const ids = await materialize({
-        userId: owner.id,
-        userIds: [stranger.id],
-      });
-      expect(ids).toEqual([]);
-    });
-
     it("includes shared recipes when the target is a friend", async () => {
       await prisma.friendship.createMany({
         data: friendshipFactory(owner.id, friendA.id),
@@ -681,8 +660,8 @@ describe("resolveRecipeVisibility", () => {
           labelId: pubLabel.id,
         }),
       });
-      await prisma.friendship.create({
-        data: { userId: stranger.id, friendId: owner.id },
+      await prisma.friendship.createMany({
+        data: friendshipFactory(stranger.id, owner.id),
       });
       await prisma.recipeShare.create({
         data: recipeShareFactory({

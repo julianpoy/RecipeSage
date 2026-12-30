@@ -272,34 +272,15 @@ export class SharingAlertsService {
     return undefined;
   }
 
-  async confirmCancelRequest(name: string): Promise<boolean> {
-    return this.confirm({
-      header: await this.translate
-        .get("services.sharingAlerts.cancelRequest.header")
-        .toPromise(),
-      message: await this.translate
-        .get("services.sharingAlerts.cancelRequest.message", { name })
-        .toPromise(),
-      confirm: await this.translate
-        .get("services.sharingAlerts.cancelRequest.confirm")
-        .toPromise(),
-      cancel: await this.translate
-        .get("services.sharingAlerts.cancelRequest.keep")
-        .toPromise(),
-    });
-  }
-
   private async confirm({
     header,
     message,
     confirm,
-    cancel,
     isDestructive = true,
   }: {
     header: string;
     message?: string;
     confirm: string;
-    cancel?: string;
     isDestructive?: boolean;
   }): Promise<boolean> {
     const alert = await this.alertCtrl.create({
@@ -307,8 +288,7 @@ export class SharingAlertsService {
       message,
       buttons: [
         {
-          text:
-            cancel ?? (await this.translate.get("generic.cancel").toPromise()),
+          text: await this.translate.get("generic.cancel").toPromise(),
           role: "cancel",
         },
         {
