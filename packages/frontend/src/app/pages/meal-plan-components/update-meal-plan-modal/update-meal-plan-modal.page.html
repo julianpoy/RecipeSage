@@ -37,7 +37,7 @@
         [disabled]="renaming.busy()"
       >
         <ion-icon name="create-outline" slot="start"></ion-icon>
-        <ion-label>{{ "pages.manageLabelModal.rename" | translate }}</ion-label>
+        <ion-label>{{ "generic.rename" | translate }}</ion-label>
         @if (renaming.busy()) {
           <ion-spinner slot="end" name="crescent"></ion-spinner>
         }
@@ -64,7 +64,7 @@
 
 <alert-modal
   [(isOpen)]="isRenameModalOpen"
-  header="{{ 'pages.manageLabelModal.rename' | translate }}"
+  header="{{ 'generic.rename' | translate }}"
   confirmLabel="{{ 'generic.save' | translate }}"
   [focusInputOnOpen]="true"
   (confirmed)="submitRename()"

@@ -17,6 +17,7 @@ import {
   SHOPPING_LIST_TITLE_LENGTH_LIMIT,
 } from "@recipesage/util/shared";
 
+// TODO(old-apps): When v4.1.x apps are no longer in use, reject new collaborators who are not friends in createShoppingList, updateShoppingList, createMealPlan and updateMealPlan
 export const updateShoppingList = authenticatedProcedure
   .meta({
     openapi: {

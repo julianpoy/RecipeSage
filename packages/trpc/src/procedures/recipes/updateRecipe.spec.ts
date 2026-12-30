@@ -346,6 +346,34 @@ describe("updateRecipe", () => {
       expect(links.map((link) => link.recipeId)).toEqual([editable.id]);
     });
 
+    test("updates syncUpdatedAt only of the recipes that show the changed recipe as a link", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const friendsRecipe = await createLegacyRecipe(user2.id);
+      await prisma.recipeLink.create({
+        data: { recipeId: recipe.id, linkedRecipeId: friendsRecipe.id },
+      });
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, title: "renamed" });
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([]);
+
+      await prisma.recipe.update({
+        where: { id: recipe.id },
+        data: { syncUpdatedAt: legacyRecipeDate },
+      });
+      await trpc2.recipes.updateRecipe({
+        id: friendsRecipe.id,
+        title: "renamed",
+      });
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        recipe.id,
+      ]);
+    });
+
     test("updates syncUpdatedAt of recipes that are linked and unlinked", async ({
       trpc,
       user,

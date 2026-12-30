@@ -408,7 +408,6 @@ export class RecipePage implements OnDestroy {
       component: RecipeDetailsPopoverPage,
       componentProps: {
         recipe: this.recipe,
-        accessLevel: this.recipe.accessLevel,
         me: this.me(),
         isLoggedIn: this.isLoggedIn,
         runAction: (action: RecipeDetailsPopoverStayOpenAction) =>

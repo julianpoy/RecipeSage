@@ -188,7 +188,7 @@ export class ShareWithFriendsModalPage implements OnInit {
     return this.isSharingAllRecipes || this.recipeItems.length > 0;
   }
 
-  getExistingAccessKey = (userId: string): string | undefined => {
+  getExistingAccessTextKey = (userId: string): string | undefined => {
     const allRecipesShare = this.hasChosenRecipes
       ? this.allRecipesSharesQuery
           .value()

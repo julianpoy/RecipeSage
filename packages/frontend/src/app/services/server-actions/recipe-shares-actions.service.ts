@@ -31,6 +31,16 @@ export class RecipeSharesActionsService extends ActionsBase {
     );
   }
 
+  getRecipeSharesFromServer(
+    input: RouterInputs["recipeShares"]["getRecipeShares"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["recipeShares"]["getRecipeShares"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.recipeShares.getRecipeShares.query(input),
+      errorHandlers,
+    );
+  }
+
   getRecipeSharesAsSignal(
     input: RouterInputs["recipeShares"]["getRecipeShares"],
     errorHandlers?: ErrorHandlers,

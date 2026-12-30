@@ -326,3 +326,21 @@ export async function countPersonalRecipeData(
   ]);
   return labelCount + detailsCount;
 }
+
+export async function expectRecipeNotSharedWith(
+  trpc: ReturnType<typeof createCaller>,
+  recipeId: string,
+) {
+  const { accessLevel } = await trpc.recipes.getRecipe({ id: recipeId });
+  expect(accessLevel).toEqual("PUBLIC");
+
+  const { recipes } = await trpc.recipes.getRecipes({
+    folder: "main",
+    orderBy: "title",
+    orderDirection: "asc",
+    offset: 0,
+    limit: 10,
+    includeAllFriends: true,
+  });
+  expect(recipes.map(({ id }) => id)).not.toContain(recipeId);
+}

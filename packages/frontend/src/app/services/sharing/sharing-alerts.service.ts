@@ -5,6 +5,7 @@ import type { RecipeShareSummary, UserPublic } from "@recipesage/prisma";
 
 import { formatNameList } from "../../utils/formatNameList";
 import type { ShoppingListOrMealPlan } from "../../utils/sharing/ShoppingListOrMealPlan";
+import type { ShoppingListOrMealPlanReference } from "../../utils/sharing/ShoppingListOrMealPlanReference";
 import type { ShareableRecipes } from "../../utils/sharing/ShareableRecipes";
 import { getShareableRecipes } from "../../utils/sharing/getShareableRecipes";
 import { UtilService } from "../util.service";
@@ -39,6 +40,23 @@ export class SharingAlertsService {
     return this.confirm({
       header: await this.getStopSharingHeader(name, targets),
       message,
+      confirm: await this.translate
+        .get("services.sharingAlerts.stopSharing")
+        .toPromise(),
+    });
+  }
+
+  async confirmStopSharingListOrPlan(
+    { name }: UserPublic,
+    { title }: ShoppingListOrMealPlanReference,
+  ): Promise<boolean> {
+    return this.confirm({
+      header: await this.translate
+        .get("services.sharingAlerts.stopSharing.header", { title, name })
+        .toPromise(),
+      message: await this.translate
+        .get("services.sharingAlerts.stopSharing.messageListOrPlan", { name })
+        .toPromise(),
       confirm: await this.translate
         .get("services.sharingAlerts.stopSharing")
         .toPromise(),

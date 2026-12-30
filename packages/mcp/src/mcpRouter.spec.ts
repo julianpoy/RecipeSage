@@ -194,6 +194,20 @@ describe("mcpRouter", () => {
     return result.structuredContent;
   };
 
+  const callToolError = async (
+    token: string,
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<string> => {
+    const response = await callMcp(token, "tools/call", {
+      name,
+      arguments: args,
+    });
+    const { error, result } = parseJsonRpcResponse(response);
+    expect(error || result.isError).toBeTruthy();
+    return error?.message ?? result.content[0].text;
+  };
+
   it("manages labels and label groups", async () => {
     const token = await createToken(["recipes:read", "recipes:write"]);
 
@@ -502,10 +516,22 @@ describe("mcpRouter", () => {
     const { mealPlanId } = await callTool(token, "create_meal_plan", {
       title: "Family dinners",
     });
-    await callTool(token, "set_meal_plan_collaborators", {
+    const collaboratorArgs = {
       mealPlanId,
       collaboratorUserIds: [friend.id],
+    };
+    expect(
+      await callToolError(
+        token,
+        "set_meal_plan_collaborators",
+        collaboratorArgs,
+      ),
+    ).toContain("friends who accepted");
+
+    await prisma.friendship.create({
+      data: { userId: friend.id, friendId: user.id },
     });
+    await callTool(token, "set_meal_plan_collaborators", collaboratorArgs);
     const { mealPlans } = await callTool(token, "list_meal_plans", {});
     expect(
       mealPlans.find((mealPlan: { id: string }) => mealPlan.id === mealPlanId)
@@ -547,20 +573,6 @@ describe("mcpRouter", () => {
     const scopes: OAuthScope[] = ["recipes:read", "recipes:write", "sharing"];
     let friend: User;
     let friendToken: string;
-
-    const callToolError = async (
-      token: string,
-      name: string,
-      args: Record<string, unknown>,
-    ): Promise<string> => {
-      const response = await callMcp(token, "tools/call", {
-        name,
-        arguments: args,
-      });
-      const { error, result } = parseJsonRpcResponse(response);
-      expect(error || result.isError).toBeTruthy();
-      return error?.message ?? result.content[0].text;
-    };
 
     beforeEach(async () => {
       friend = await prisma.user.create({ data: userFactory() });

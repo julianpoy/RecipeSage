@@ -12,7 +12,11 @@ import { TranslateService } from "@ngx-translate/core";
 
 import { IS_SELFHOST } from "../../../../environments/environment";
 
-import type { RecipeShareSummary } from "@recipesage/prisma";
+import type {
+  ProfileItemSummary,
+  RecipeShareSummary,
+  UserPublic,
+} from "@recipesage/prisma";
 import {
   MyRecipesIncludeFriendsOptions,
   MyRecipesPreferenceKey,
@@ -157,18 +161,16 @@ export class ProfilePage {
     SHOPPING_LIST: "cart-outline",
     MEAL_PLAN: "calendar-outline",
   };
-  iconByProfileItemType: Record<
-    RouterOutputs["users"]["getPublicUserProfileItems"][number]["type"],
-    string
-  > = {
+  iconByProfileItemType: Record<ProfileItemSummary["type"], string> = {
     "all-recipes": "folder-outline",
     label: "pricetag-outline",
     recipe: "document-text-outline",
   };
 
   handleOrUserId = "";
-  profile?: RouterOutputs["users"]["getUserProfileByHandle"];
-  profileItems: RouterOutputs["users"]["getPublicUserProfileItems"] = [];
+  profile?: UserPublic;
+  hasLoadFailed = false;
+  profileItems: ProfileItemSummary[] = [];
   private recipeSharesQuery?: RefreshableSignal<
     RouterOutputs["recipeShares"]["getRecipeShares"]
   >;
@@ -415,8 +417,12 @@ export class ProfilePage {
   }
 
   async load() {
+    this.hasLoadFailed = false;
     const profileResponse = await this.loadProfile();
-    if (!profileResponse) return;
+    if (!profileResponse) {
+      this.hasLoadFailed = true;
+      return;
+    }
 
     this.applyProfileId(profileResponse.id);
     this.recipeSharesQuery?.refresh();
@@ -469,7 +475,7 @@ export class ProfilePage {
     imageViewerModal.present();
   }
 
-  open(item: RouterOutputs["users"]["getPublicUserProfileItems"][number]) {
+  open(item: ProfileItemSummary) {
     if (item.type === "all-recipes") {
       this.navCtrl.navigateForward(
         RouteMap.HomePage.getPath("main", { userId: item.userId }),

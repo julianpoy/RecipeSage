@@ -27,7 +27,9 @@
 </ion-header>
 
 <ion-content class="grouped-content">
-  @if (!profile) {
+  @if (!profile && hasLoadFailed) {
+    <load-error (retry)="load()"></load-error>
+  } @else if (!profile) {
     <null-state loading>
       <ion-spinner virtualSlot="header"></ion-spinner>
       <ion-label virtualSlot="body">

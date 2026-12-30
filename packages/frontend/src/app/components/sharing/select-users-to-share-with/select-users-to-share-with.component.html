@@ -33,7 +33,8 @@
           <ion-checkbox
             labelPlacement="end"
             justify="start"
-            [checked]="selectedUserIds.has(userToShareWith.user.id)"
+            [checked]="isSelected(userToShareWith)"
+            [disabled]="!canSelect(userToShareWith)"
             (ionChange)="toggleUser(userToShareWith.user.id, $event)"
           >
             <div class="user">
@@ -53,7 +54,13 @@
                 @if (userToShareWith.user.handle) {
                   <p>&commat;{{ userToShareWith.user.handle }}</p>
                 }
-                @if (userToShareWith.status === "requestSent") {
+                @if (!canSelect(userToShareWith)) {
+                  <p>
+                    {{
+                      "pages.shareWithFriends.needsAcceptedRequest" | translate
+                    }}
+                  </p>
+                } @else if (userToShareWith.status === "requestSent") {
                   <p>{{ "pages.shareWithFriends.waiting" | translate }}</p>
                 }
                 @if (userToShareWith.status === "requestReceived") {

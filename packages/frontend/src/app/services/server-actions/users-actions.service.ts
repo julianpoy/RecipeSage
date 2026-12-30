@@ -281,8 +281,17 @@ export class UsersActionsService extends ActionsBase {
     input: RouterInputs["users"]["getUserProfileByHandle"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["getUserProfileByHandle"] | undefined> {
-    return this.passThrough(
+    return this.executeQuery(
       () => this.trpc.users.getUserProfileByHandle.query(input),
+      async () => {
+        const localDb = await getLocalDb();
+        const userProfiles = await localDb.getAll(ObjectStoreName.UserProfiles);
+        const handle = input.handle.toLowerCase();
+        return userProfiles.find(
+          (userProfile) =>
+            userProfile.enableProfile && userProfile.handle === handle,
+        );
+      },
       errorHandlers,
     );
   }

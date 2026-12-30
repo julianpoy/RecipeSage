@@ -138,6 +138,19 @@ export class ChangeUserAccessModalComponent implements OnInit {
     );
   }
 
+  private get endedRecipeShares() {
+    return this.changedRecipeShares.filter(
+      ({ id }) => this.accessLevelById[id] === "NONE",
+    );
+  }
+
+  private get keptRecipeShares() {
+    return this.changedRecipeShares.flatMap((recipeShare) => {
+      const accessLevel = this.accessLevelById[recipeShare.id];
+      return accessLevel === "NONE" ? [] : { ...recipeShare, accessLevel };
+    });
+  }
+
   private get isListOrPlanShareEnding() {
     return (
       !!this.listOrPlan && this.accessLevelById[this.listOrPlan.id] === "NONE"
@@ -153,12 +166,28 @@ export class ChangeUserAccessModalComponent implements OnInit {
   }
 
   async save() {
+    if (this.saving.busy() || !(await this.confirmChanges())) return;
+
     const isSaved = await this.saving.run(() => this.saveChanges());
     if (isSaved) this.dismiss();
   }
 
+  private async confirmChanges(): Promise<boolean> {
+    if (this.listOrPlan && this.isListOrPlanShareEnding) {
+      return this.sharingAlertsService.confirmStopSharingListOrPlan(
+        this.user,
+        this.listOrPlan,
+      );
+    }
+
+    return (
+      (await this.confirmEnding(this.endedRecipeShares)) &&
+      (await this.confirmChangeForAllSharedRecipes(this.keptRecipeShares))
+    );
+  }
+
   private async saveChanges(): Promise<boolean> {
-    const { listOrPlan, changedRecipeShares } = this;
+    const { listOrPlan, endedRecipeShares, keptRecipeShares } = this;
     if (listOrPlan && this.isListOrPlanShareEnding) {
       const updated = await this.sharingService.updateCollaborators(
         listOrPlan,
@@ -166,18 +195,6 @@ export class ChangeUserAccessModalComponent implements OnInit {
       );
       return !!updated;
     }
-
-    const endedRecipeShares = changedRecipeShares.filter(
-      ({ id }) => this.accessLevelById[id] === "NONE",
-    );
-    const keptRecipeShares = changedRecipeShares.flatMap((recipeShare) => {
-      const accessLevel = this.accessLevelById[recipeShare.id];
-      return accessLevel === "NONE" ? [] : { ...recipeShare, accessLevel };
-    });
-    const isConfirmed =
-      (await this.confirmEnding(endedRecipeShares)) &&
-      (await this.confirmChangeForAllSharedRecipes(keptRecipeShares));
-    if (!isConfirmed) return false;
 
     if (endedRecipeShares.length) {
       const deleted =

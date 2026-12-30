@@ -93,7 +93,7 @@ export class SharingService {
     accessLevel: RecipeShareSummary["accessLevel"];
   }): Promise<boolean> {
     const { recipeShares } = this.serverActionsService;
-    const response = await recipeShares.getRecipeShares({
+    const response = await recipeShares.getRecipeSharesFromServer({
       direction: "sharedByMe",
     });
     if (!response) return false;
@@ -217,26 +217,22 @@ export class SharingService {
       removeUserIds = [],
     }: { addUserIds?: string[]; removeUserIds?: string[] },
   ) {
-    const query = this.getShoppingListOrMealPlanAsSignal({ type, id });
-    await query.refresh();
-    const collaboratorUsers = query.value()?.collaboratorUsers;
-    if (!collaboratorUsers) return undefined;
+    const { shoppingLists, mealPlans } = this.serverActionsService;
+    const listOrPlan =
+      type === "SHOPPING_LIST"
+        ? await shoppingLists.getShoppingListFromServer({ id })
+        : await mealPlans.getMealPlanFromServer({ id });
+    if (!listOrPlan) return undefined;
 
     const collaboratorUserIds = [
       ...new Set([
-        ...collaboratorUsers.map(({ user }) => user.id),
+        ...listOrPlan.collaboratorUsers.map(({ user }) => user.id),
         ...addUserIds,
       ]),
     ].filter((userId) => !removeUserIds.includes(userId));
     return type === "SHOPPING_LIST"
-      ? this.serverActionsService.shoppingLists.updateShoppingList({
-          id,
-          collaboratorUserIds,
-        })
-      : this.serverActionsService.mealPlans.updateMealPlan({
-          id,
-          collaboratorUserIds,
-        });
+      ? shoppingLists.updateShoppingList({ id, collaboratorUserIds })
+      : mealPlans.updateMealPlan({ id, collaboratorUserIds });
   }
 
   leaveShoppingListOrMealPlan({ type, id }: ShoppingListOrMealPlanTypeAndId) {

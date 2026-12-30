@@ -1,7 +1,7 @@
-@if (usersWithAccessQuery.status() === "error") {
+@let usersWithAccess = usersWithAccessQuery.value();
+@if (!usersWithAccess && usersWithAccessQuery.status() !== "loading") {
   <load-error (retry)="usersWithAccessQuery.refresh()"></load-error>
 } @else {
-  @let usersWithAccess = usersWithAccessQuery.value();
   <ion-list inset="true">
     @if (usersWithAccess?.length || isOnPublicProfile()) {
       <ion-list-header>

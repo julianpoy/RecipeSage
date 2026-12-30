@@ -30,7 +30,11 @@
         <ion-label dir="auto">
           <h2 class="recipeTitle ion-text-wrap">{{ recipe.title }}</h2>
           @if (isSharedWithMe) {
-            <button type="button" class="sharing" (click)="openOwner()">
+            <button
+              type="button"
+              class="recipe-owner-link"
+              (click)="openOwner()"
+            >
               <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
               <span>{{
                 "pages.recipeDetails.fromUser"

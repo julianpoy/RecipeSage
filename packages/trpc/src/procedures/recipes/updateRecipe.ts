@@ -326,6 +326,7 @@ export const updateRecipe = authenticatedProcedure
         const isMoved =
           input.folder !== undefined && input.folder !== previousRecipe.folder;
 
+        let recipeIdsLosingLink: string[] = [];
         if (input.linkedRecipeIds !== undefined) {
           const linkedAccessLevelsById = await getRecipeAccessLevelsById(
             ctx.session.userId,
@@ -336,6 +337,8 @@ export const updateRecipe = authenticatedProcedure
             const accessLevel = linkedAccessLevelsById.get(id);
             return accessLevel === "OWNER" || accessLevel === "EDITOR";
           };
+          recipeIdsLosingLink =
+            linkedRecipeIdsToRemove.filter(canEditLinkedRecipe);
           await tx.recipeLink.deleteMany({
             where: {
               OR: [
@@ -347,7 +350,7 @@ export const updateRecipe = authenticatedProcedure
                 },
                 {
                   recipeId: {
-                    in: linkedRecipeIdsToRemove.filter(canEditLinkedRecipe),
+                    in: recipeIdsLosingLink,
                   },
                   linkedRecipeId: input.id,
                 },
@@ -447,12 +450,20 @@ export const updateRecipe = authenticatedProcedure
 
         await markRecipesForResync(
           {
-            id: {
-              in: [
-                ...existingLinkedRecipeIds,
-                ...(input.linkedRecipeIds ?? []),
-              ],
-            },
+            OR: [
+              {
+                recipeLinks: {
+                  some: {
+                    linkedRecipeId: input.id,
+                  },
+                },
+              },
+              {
+                id: {
+                  in: recipeIdsLosingLink,
+                },
+              },
+            ],
           },
           tx,
         );

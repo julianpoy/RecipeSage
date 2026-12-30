@@ -310,10 +310,11 @@ export class AccountPage {
   }
 
   async deleteAccount() {
-    const recipeShares =
-      await this.serverActionsService.recipeShares.getRecipeShares({
+    const recipeShares = await this.deletingAccount.run(() =>
+      this.serverActionsService.recipeShares.getRecipeShares({
         direction: "sharedByMe",
-      });
+      }),
+    );
     if (!recipeShares) return;
 
     const header = await this.translate
@@ -361,10 +362,11 @@ export class AccountPage {
   }
 
   async deleteAllRecipes() {
-    const recipeShares =
-      await this.serverActionsService.recipeShares.getRecipeShares({
+    const recipeShares = await this.deletingAllRecipes.run(() =>
+      this.serverActionsService.recipeShares.getRecipeShares({
         direction: "sharedByMe",
-      });
+      }),
+    );
     if (!recipeShares) return;
 
     const header = await this.translate

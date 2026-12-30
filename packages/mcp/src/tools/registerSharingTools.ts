@@ -22,7 +22,7 @@ const userIdSchema = z
   .describe("A user ID from find_person or list_friends");
 
 const collaboratorUserIdsSchema = z
-  .array(userIdSchema)
+  .array(z.uuid().describe("A user ID from list_friends"))
   .max(MAX_COLLABORATORS)
   .describe(
     "Every user who should collaborate. This replaces the current collaborators, so include the ones to keep. Pass an empty list to stop sharing.",
@@ -52,6 +52,22 @@ export const registerSharingTools = (context: McpToolContext) => {
   const { server, trpc, userId, scopes } = context;
 
   if (!scopes.includes("sharing")) return;
+
+  const assertNewCollaboratorsAreFriends = async (
+    currentCollaborators: { user: Pick<UserPublic, "id"> }[],
+    collaboratorUserIds: string[],
+  ) => {
+    const { friends } = await trpc.users.getMyFriends();
+    const allowedUserIds = new Set([
+      ...currentCollaborators.map(({ user }) => user.id),
+      ...friends.map((friend) => friend.id),
+    ]);
+    if (collaboratorUserIds.some((id) => !allowedUserIds.has(id))) {
+      throw new McpToolError(
+        "You can only add friends who accepted the friend request. Use list_friends to see them.",
+      );
+    }
+  };
 
   server.registerTool(
     "list_friends",
@@ -444,7 +460,7 @@ export const registerSharingTools = (context: McpToolContext) => {
       {
         title: "Set meal plan collaborators",
         description:
-          "Shares a meal plan the user owns with other users, or stops sharing it. Collaborators can see and change the meal plan.",
+          "Shares a meal plan the user owns with friends, or stops sharing it. Collaborators can see and change the meal plan. A friend must accept the friend request before you can add them.",
         inputSchema: z.object({
           mealPlanId: z.uuid().describe("The meal plan ID"),
           collaboratorUserIds: collaboratorUserIdsSchema,
@@ -456,6 +472,13 @@ export const registerSharingTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
+          const { collaboratorUsers } = await trpc.mealPlans.getMealPlan({
+            id: args.mealPlanId,
+          });
+          await assertNewCollaboratorsAreFriends(
+            collaboratorUsers,
+            args.collaboratorUserIds,
+          );
           await trpc.mealPlans.updateMealPlan({
             id: args.mealPlanId,
             collaboratorUserIds: args.collaboratorUserIds,
@@ -501,7 +524,7 @@ export const registerSharingTools = (context: McpToolContext) => {
       {
         title: "Set shopping list collaborators",
         description:
-          "Shares a shopping list the user owns with other users, or stops sharing it. Collaborators can see and change the shopping list.",
+          "Shares a shopping list the user owns with friends, or stops sharing it. Collaborators can see and change the shopping list. A friend must accept the friend request before you can add them.",
         inputSchema: z.object({
           shoppingListId: z.uuid().describe("The shopping list ID"),
           collaboratorUserIds: collaboratorUserIdsSchema,
@@ -513,6 +536,14 @@ export const registerSharingTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
+          const { collaboratorUsers } =
+            await trpc.shoppingLists.getShoppingList({
+              id: args.shoppingListId,
+            });
+          await assertNewCollaboratorsAreFriends(
+            collaboratorUsers,
+            args.collaboratorUserIds,
+          );
           await trpc.shoppingLists.updateShoppingList({
             id: args.shoppingListId,
             collaboratorUserIds: args.collaboratorUserIds,

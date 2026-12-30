@@ -6,6 +6,7 @@ import {
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
+import * as Sentry from "@sentry/browser";
 import {
   NavController,
   AlertController,
@@ -91,6 +92,8 @@ const TWO_COLUMN_TILE_GUTTER = 32;
 const RESIZE_DEBOUNCE_MS = 150;
 const COLLAPSED_LABEL_CHIP_GROUPS_LOCALSTORAGE_KEY =
   "myRecipes.collapsedLabelChipGroups";
+
+class RecipesNotLoadedError extends Error {}
 
 @Component({
   standalone: true,
@@ -623,7 +626,7 @@ export class HomePage implements OnDestroy {
       if (this.recipeLoadGeneration === generation) {
         this.hasLoadFailed = true;
       }
-      throw e;
+      if (!(e instanceof RecipesNotLoadedError)) Sentry.captureException(e);
     } finally {
       if (this.recipeLoadGeneration === generation) {
         this.loading = false;
@@ -659,15 +662,9 @@ export class HomePage implements OnDestroy {
   private isIncludingFriendsRecipes(isSearching: boolean) {
     if (this.userId || this.folder !== "main") return false;
 
-    const includeFriends =
-      this.preferences[MyRecipesPreferenceKey.IncludeFriends];
-    return (
-      includeFriends === MyRecipesIncludeFriendsOptions.Yes ||
-      includeFriends ===
-        (isSearching
-          ? MyRecipesIncludeFriendsOptions.Search
-          : MyRecipesIncludeFriendsOptions.Browse)
-    );
+    return isSearching
+      ? this.preferencesService.includesFriendsRecipesWhenSearching
+      : this.preferencesService.includesFriendsRecipesWhenBrowsing;
   }
 
   get isMissingFriendsRecipes() {
@@ -736,7 +733,7 @@ export class HomePage implements OnDestroy {
     );
 
     if (this.recipeLoadGeneration !== generation) return;
-    if (!result) throw new Error(`Failed to load recipes at offset ${offset}`);
+    if (!result) throw new RecipesNotLoadedError();
 
     this.totalRecipeCount = result.totalCount;
     for (let i = 0; i < result.recipes.length; i++) {
@@ -751,6 +748,7 @@ export class HomePage implements OnDestroy {
           userIds: [this.userId],
         },
         {
+          0: () => {},
           401: () => {},
         },
       );
@@ -845,7 +843,7 @@ export class HomePage implements OnDestroy {
     );
 
     if (this.recipeLoadGeneration !== generation) return;
-    if (!result) throw new Error("Failed to search recipes");
+    if (!result) throw new RecipesNotLoadedError();
 
     this.recipes = result.recipes;
   }

@@ -15,7 +15,7 @@ export const getLabelsByUserId = publicProcedure
   })
   .input(
     z.object({
-      userIds: z.array(z.uuid()),
+      userIds: z.array(z.uuid()).max(10),
     }),
   )
   .output(z.array(labelSummarySchema))

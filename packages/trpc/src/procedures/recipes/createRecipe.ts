@@ -244,8 +244,10 @@ export const createRecipe = authenticatedProcedure
 
           await markRecipesForResync(
             {
-              id: {
-                in: input.linkedRecipeIds,
+              recipeLinks: {
+                some: {
+                  linkedRecipeId: recipe.id,
+                },
               },
             },
             tx,

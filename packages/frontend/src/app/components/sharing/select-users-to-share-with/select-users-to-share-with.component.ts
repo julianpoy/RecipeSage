@@ -7,6 +7,7 @@ import {
   Input,
   Output,
   inject,
+  signal,
   type OnInit,
 } from "@angular/core";
 import {
@@ -60,7 +61,12 @@ export class SelectUsersToShareWithComponent implements OnInit {
 
   @Input() initialUserIds: string[] = [];
   @Input() getAccessTextKey?: (userId: string) => string | undefined;
+  @Input() set requiresAcceptedFriendRequest(isRequired: boolean) {
+    this.isAcceptedFriendRequestRequired.set(isRequired);
+  }
   @Output() selectedUsersChange = new EventEmitter<UserToShareWith[]>();
+
+  private isAcceptedFriendRequestRequired = signal(false);
 
   friendshipsQuery = this.serverActionsService.users.getMyFriendsAsSignal();
   usersToShareWith = computed(() => {
@@ -95,10 +101,21 @@ export class SelectUsersToShareWithComponent implements OnInit {
     this.selectedUserIds = new Set(this.initialUserIds);
   }
 
+  canSelect({ status }: UserToShareWith) {
+    return status !== "requestSent" || !this.isAcceptedFriendRequestRequired();
+  }
+
+  isSelected(userToShareWith: UserToShareWith) {
+    return (
+      this.canSelect(userToShareWith) &&
+      this.selectedUserIds.has(userToShareWith.user.id)
+    );
+  }
+
   private emitSelectedUsers() {
     this.selectedUsersChange.emit(
-      this.usersToShareWith()?.filter(({ user }) =>
-        this.selectedUserIds.has(user.id),
+      this.usersToShareWith()?.filter((userToShareWith) =>
+        this.isSelected(userToShareWith),
       ) ?? [],
     );
   }

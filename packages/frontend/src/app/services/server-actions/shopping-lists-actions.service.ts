@@ -82,6 +82,16 @@ export class ShoppingListsActionsService extends ActionsBase {
     await tx.done;
   }
 
+  getShoppingListFromServer(
+    input: RouterInputs["shoppingLists"]["getShoppingList"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["shoppingLists"]["getShoppingList"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.shoppingLists.getShoppingList.query(input),
+      errorHandlers,
+    );
+  }
+
   getShoppingListAsSignal(
     input: RouterInputs["shoppingLists"]["getShoppingList"],
     errorHandlers?: ErrorHandlers,

@@ -8,12 +8,7 @@ import {
   RouterInputs,
   RouterOutputs,
 } from "./actions-base";
-import {
-  getLocalDb,
-  KVStoreKeys,
-  ObjectStoreName,
-  getKvStoreEntry,
-} from "../../utils/localDb";
+import { getLocalDb, ObjectStoreName } from "../../utils/localDb";
 import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
 
 @Injectable({
@@ -61,26 +56,8 @@ export class LabelsActionsService extends ActionsBase {
     input: RouterInputs["labels"]["getLabelsByUserId"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["labels"]["getLabelsByUserId"] | undefined> {
-    return this.executeQuery(
+    return this.passThrough(
       () => this.trpc.labels.getLabelsByUserId.query(input),
-      async () => {
-        const localDb = await getLocalDb();
-        const session = await appIdbStorageManager.getSession();
-        if (!session) return undefined;
-
-        const friendships = await getKvStoreEntry(KVStoreKeys.MyFriends);
-        const friendUserIds = new Set(
-          friendships?.friends.map((friend) => friend.id) || [],
-        );
-        const allQueriedAreKnown = input.userIds.every(
-          (userId) => userId === session.userId || friendUserIds.has(userId),
-        );
-        if (!allQueriedAreKnown) return undefined;
-
-        const userIdsSet = new Set(input.userIds);
-        const labels = await localDb.getAll(ObjectStoreName.Labels);
-        return labels.filter((label) => userIdsSet.has(label.userId));
-      },
       errorHandlers,
     );
   }

@@ -42,7 +42,7 @@ export const searchRecipesByIngredients = publicProcedure
         )
         .min(1)
         .max(SEARCH_RECIPES_BY_INGREDIENTS_MAX_TERMS),
-      userIds: z.array(z.uuid()).optional(),
+      userIds: z.array(z.uuid()).max(10).optional(),
       includeAllFriends: z.boolean().optional(),
     }),
   )

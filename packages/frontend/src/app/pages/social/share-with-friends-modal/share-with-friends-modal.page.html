@@ -134,7 +134,8 @@
 
   <select-users-to-share-with
     [initialUserIds]="initialUserIds"
-    [getAccessTextKey]="getExistingAccessKey"
+    [requiresAcceptedFriendRequest]="listsAndPlans.length > 0"
+    [getAccessTextKey]="getExistingAccessTextKey"
     (selectedUsersChange)="selectedUsers.set($event)"
   ></select-users-to-share-with>
 </ion-content>

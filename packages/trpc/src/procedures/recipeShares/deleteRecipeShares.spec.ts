@@ -11,6 +11,7 @@ import {
   createLegacyRecipe,
   createSession,
   createUser,
+  expectRecipeNotSharedWith,
   shareWithFriend,
   test,
 } from "../../testutils";
@@ -19,6 +20,7 @@ describe("deleteRecipeShares", () => {
   describe("success", () => {
     test("hides but keeps the friend's personal data", async ({
       trpc,
+      trpc2,
       user,
       user2,
     }) => {
@@ -32,6 +34,7 @@ describe("deleteRecipeShares", () => {
 
       await trpc.recipeShares.deleteRecipeShares({ ids: [id] });
 
+      await expectRecipeNotSharedWith(trpc2, recipe.id);
       expect(await countPersonalRecipeData(user2.id, recipe.id)).toEqual(2);
     });
 
