@@ -102,8 +102,8 @@ importers:
         specifier: ^9.0.1
         version: 9.0.1(@capacitor/core@8.7.2)
       '@erkamyaman/capacitor-foldable':
-        specifier: ^8.7.0
-        version: 8.7.1(@capacitor/core@8.7.2)
+        specifier: ^9.1.1
+        version: 9.2.1(@capacitor/core@8.7.2)
       '@fanoutio/grip':
         specifier: ^4.6.2
         version: 4.6.2
@@ -3150,10 +3150,10 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@erkamyaman/capacitor-foldable@8.7.1':
-    resolution: {integrity: sha512-2oXI3pXTjbfyV4SqPBTTf95hj/a6CHMs/MZGvN/0ZgnijQW+6t3mLwgJUfSI0gfNZ8Bbr/XXjTZjE62ZrVtE/A==}
+  '@erkamyaman/capacitor-foldable@9.2.1':
+    resolution: {integrity: sha512-eu58i7REifXxeIf6hR8nND33YCY6KZxxDDzMtZY8vHh4abKYTTp538at7zcX2F4oTY2NEPZDVShrUa4mnqQV/g==}
     peerDependencies:
-      '@capacitor/core': ^8.0.0
+      '@capacitor/core': ^9.0.0
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -17226,7 +17226,7 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@erkamyaman/capacitor-foldable@8.7.1(@capacitor/core@8.7.2)':
+  '@erkamyaman/capacitor-foldable@9.2.1(@capacitor/core@8.7.2)':
     dependencies:
       '@capacitor/core': 8.7.2
 
