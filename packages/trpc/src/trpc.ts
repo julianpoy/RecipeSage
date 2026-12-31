@@ -7,15 +7,32 @@ import {
   consumeRateLimit,
   RateLimitTier,
 } from "@recipesage/util/server/general";
+import { UserAlertError } from "@recipesage/util/server/trpc";
 import * as Sentry from "@sentry/node";
 
 /**
  * Initialization of tRPC backend
  * Should be done only once per backend!
  */
-const t = initTRPC.context<Context>().meta<OpenApiMeta>().create({
-  transformer: customTrpcTransformer,
-});
+const t = initTRPC
+  .context<Context>()
+  .meta<OpenApiMeta>()
+  .create({
+    transformer: customTrpcTransformer,
+    errorFormatter: ({ shape, error }) => ({
+      ...shape,
+      data: {
+        ...shape.data,
+        alert:
+          error.cause instanceof UserAlertError
+            ? {
+                header: error.cause.header,
+                message: error.cause.message,
+              }
+            : undefined,
+      },
+    }),
+  });
 
 const sentryMiddleware = t.middleware(
   Sentry.trpcMiddleware({
