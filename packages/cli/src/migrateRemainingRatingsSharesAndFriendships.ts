@@ -16,8 +16,8 @@ export const migrateRemainingRatingsSharesAndFriendships = async (
     WHERE migration."migration_name" = ${COPY_RATINGS_MIGRATION}
       AND details."recipeId" = recipes."id"
       AND details."userId" = recipes."userId"
-      AND recipes."updatedAt" >= migration."started_at"
-      AND details."createdAt" BETWEEN migration."started_at" AND migration."finished_at"
+      AND recipes."updatedAt" >= migration."started_at" - INTERVAL '1 minute'
+      AND details."createdAt" BETWEEN migration."started_at" - INTERVAL '1 minute' AND migration."finished_at"
       AND details."updatedAt" = details."createdAt"
       AND (details."rating", details."lastMadeAt") IS DISTINCT FROM (recipes."rating", recipes."lastMadeAt")
   `;
@@ -27,7 +27,7 @@ export const migrateRemainingRatingsSharesAndFriendships = async (
     FROM "Recipes" recipes
     JOIN "Users" users ON users."id" = recipes."userId"
     JOIN "_prisma_migrations" migration ON migration."migration_name" = ${COPY_RATINGS_MIGRATION}
-    WHERE recipes."updatedAt" >= migration."started_at"
+    WHERE recipes."updatedAt" >= migration."started_at" - INTERVAL '1 minute'
       AND (recipes."rating" IS NOT NULL OR recipes."lastMadeAt" IS NOT NULL)
     FOR KEY SHARE OF users, recipes
     ON CONFLICT DO NOTHING
@@ -36,7 +36,7 @@ export const migrateRemainingRatingsSharesAndFriendships = async (
     DELETE FROM "RecipeShares" shares
     USING "_prisma_migrations" migration
     WHERE migration."migration_name" = ${SHARE_PROFILE_ITEMS_MIGRATION}
-      AND shares."createdAt" BETWEEN migration."started_at" AND migration."finished_at"
+      AND shares."createdAt" BETWEEN migration."started_at" - INTERVAL '1 minute' AND migration."finished_at"
       AND shares."accessLevel" = 'VIEWER'
       AND NOT EXISTS (
         SELECT 1
@@ -128,7 +128,7 @@ export const migrateRemainingRatingsSharesAndFriendships = async (
     SELECT recipes."id"
     FROM "Recipes" recipes
     JOIN "_prisma_migrations" migration ON migration."migration_name" = ${COPY_RATINGS_MIGRATION}
-    WHERE recipes."updatedAt" >= migration."started_at"
+    WHERE recipes."updatedAt" >= migration."started_at" - INTERVAL '1 minute'
       AND recipes."syncUpdatedAt" < recipes."updatedAt"
   `;
   const resyncedRecipeCount = await tx.$executeRaw`

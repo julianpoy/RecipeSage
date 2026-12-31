@@ -957,7 +957,7 @@ export class EditRecipePage {
 
   private getRecipeFields() {
     return {
-      title: this.recipe.title || "",
+      title: this.recipe.title?.trim() || "",
       description: this.recipe.description || "",
       yield: this.recipe.yield || "",
       activeTime: this.recipe.activeTime || "",

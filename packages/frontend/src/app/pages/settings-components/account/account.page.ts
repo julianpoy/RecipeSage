@@ -310,22 +310,11 @@ export class AccountPage {
   }
 
   async deleteAccount() {
-    const recipeShares = await this.deletingAccount.run(() =>
-      this.serverActionsService.recipeShares.getRecipeShares({
-        direction: "sharedByMe",
-      }),
-    );
-    if (!recipeShares) return;
-
     const header = await this.translate
       .get("pages.account.deleteAccount.header")
       .toPromise();
     const message = await this.translate
-      .get(
-        recipeShares.sharedByMe.length
-          ? "pages.account.deleteAccount.messageShared"
-          : "pages.account.deleteAccount.message",
-      )
+      .get("pages.account.deleteAccount.message")
       .toPromise();
     const confirm = await this.translate.get("generic.delete").toPromise();
     const cancel = await this.translate.get("generic.cancel").toPromise();

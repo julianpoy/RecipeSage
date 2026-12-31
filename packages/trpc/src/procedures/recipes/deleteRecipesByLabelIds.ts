@@ -9,7 +9,8 @@ export const deleteRecipesByLabelIds = authenticatedProcedure
       method: "POST",
       path: "/recipes/deleteRecipesByLabelIds",
       tags: ["recipes"],
-      summary: "Delete every recipe that has at least one of the given labels",
+      summary:
+        "Delete every recipe of the caller that has at least one of the given labels",
       protect: true,
     },
   })

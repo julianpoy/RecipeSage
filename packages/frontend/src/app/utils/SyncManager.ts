@@ -341,9 +341,23 @@ export class SyncManager {
     const allPendingUpdates = await this.localDb.getAll(
       ObjectStoreName.PendingShoppingListItemUpdates,
     );
+    const shoppingListsWithAccess = allPendingUpdates.length
+      ? await throttle(() => trpc.shoppingLists.getShoppingLists.query())()
+      : [];
+    const shoppingListIdsWithAccess = new Set(
+      shoppingListsWithAccess.map(({ id }) => id),
+    );
 
     const pendingByShoppingListId = new Map<string, typeof allPendingUpdates>();
     for (const pendingUpdate of allPendingUpdates) {
+      if (!shoppingListIdsWithAccess.has(pendingUpdate.shoppingListId)) {
+        await this.localDb.delete(
+          ObjectStoreName.PendingShoppingListItemUpdates,
+          pendingUpdate.id,
+        );
+        continue;
+      }
+
       const group = pendingByShoppingListId.get(pendingUpdate.shoppingListId);
       if (group) {
         group.push(pendingUpdate);
@@ -447,9 +461,23 @@ export class SyncManager {
     const allPendingUpdates = await this.localDb.getAll(
       ObjectStoreName.PendingMealPlanItemUpdates,
     );
+    const mealPlansWithAccess = allPendingUpdates.length
+      ? await throttle(() => trpc.mealPlans.getMealPlans.query())()
+      : [];
+    const mealPlanIdsWithAccess = new Set(
+      mealPlansWithAccess.map(({ id }) => id),
+    );
 
     const pendingByMealPlanId = new Map<string, typeof allPendingUpdates>();
     for (const pendingUpdate of allPendingUpdates) {
+      if (!mealPlanIdsWithAccess.has(pendingUpdate.mealPlanId)) {
+        await this.localDb.delete(
+          ObjectStoreName.PendingMealPlanItemUpdates,
+          pendingUpdate.id,
+        );
+        continue;
+      }
+
       const group = pendingByMealPlanId.get(pendingUpdate.mealPlanId);
       if (group) {
         group.push(pendingUpdate);

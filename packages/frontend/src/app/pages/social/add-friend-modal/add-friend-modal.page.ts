@@ -8,14 +8,19 @@ import {
   IonIcon,
   IonLabel,
   IonSpinner,
-  IonText,
   IonTitle,
   IonToolbar,
   ModalController,
 } from "@ionic/angular";
 import { addIcons } from "ionicons";
-import { closeOutline, personAddOutline } from "ionicons/icons";
+import {
+  closeOutline,
+  personAddOutline,
+  personOutline,
+  searchOutline,
+} from "ionicons/icons";
 
+import { InfoBlockComponent } from "../../../components/info-block/info-block.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
@@ -28,6 +33,7 @@ import { createBusyState } from "../../../utils/createBusyState";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
+    InfoBlockComponent,
     TextInputComponent,
     IonButton,
     IonButtons,
@@ -37,7 +43,6 @@ import { createBusyState } from "../../../utils/createBusyState";
     IonIcon,
     IonLabel,
     IonSpinner,
-    IonText,
     IonTitle,
     IonToolbar,
   ],
@@ -51,7 +56,7 @@ export class AddFriendModalPage {
   adding = createBusyState();
 
   constructor() {
-    addIcons({ closeOutline, personAddOutline });
+    addIcons({ closeOutline, personAddOutline, personOutline, searchOutline });
   }
 
   cancel() {

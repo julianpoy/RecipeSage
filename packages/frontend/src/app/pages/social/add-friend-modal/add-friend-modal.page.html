@@ -16,7 +16,8 @@
 <ion-content class="ion-padding grouped-content">
   <p>{{ "pages.addFriendModal.description" | translate }}</p>
   <text-input
-    label="{{ 'pages.addFriendModal.emailOrHandle' | translate }}"
+    placeholder="{{ 'pages.addFriendModal.emailOrHandle' | translate }}"
+    ariaLabel="{{ 'pages.addFriendModal.emailOrHandle' | translate }}"
     type="email"
     inputmode="email"
     autocapitalize="off"
@@ -25,20 +26,20 @@
     (ngModelChange)="problem = undefined"
     (keydown.enter)="add()"
   ></text-input>
-  @if (problem) {
-    <p>
-      <ion-text color="danger">
-        @switch (problem) {
-          @case ("notFound") {
-            {{ "pages.addFriendModal.notFound" | translate }}
-          }
-          @case ("self") {
-            {{ "pages.addFriendModal.self" | translate }}
-          }
-        }
-      </ion-text>
-    </p>
-  }
+  <div class="ion-margin-top" aria-live="polite">
+    @switch (problem) {
+      @case ("notFound") {
+        <info-block icon="search-outline">
+          <p>{{ "pages.addFriendModal.notFound" | translate }}</p>
+        </info-block>
+      }
+      @case ("self") {
+        <info-block icon="person-outline">
+          <p>{{ "pages.addFriendModal.self" | translate }}</p>
+        </info-block>
+      }
+    }
+  </div>
 </ion-content>
 
 <ion-footer class="ion-padding">

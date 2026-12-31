@@ -170,6 +170,8 @@ export class PeoplePage {
       this.loadFriendshipsAndBlockedUsersItem,
     );
     this.websocketService.on("recipeshares:updated", this.loadRecipeShares);
+    this.websocketService.on("shoppinglist:updated", this.loadListsAndPlans);
+    this.websocketService.on("mealplan:updated", this.loadListsAndPlans);
     this.websocketService.on(
       "connected",
       this.loadFriendshipsAndBlockedUsersItem,
@@ -186,6 +188,8 @@ export class PeoplePage {
       this.loadFriendshipsAndBlockedUsersItem,
     );
     this.websocketService.off("recipeshares:updated", this.loadRecipeShares);
+    this.websocketService.off("shoppinglist:updated", this.loadListsAndPlans);
+    this.websocketService.off("mealplan:updated", this.loadListsAndPlans);
     this.websocketService.off(
       "connected",
       this.loadFriendshipsAndBlockedUsersItem,
@@ -199,7 +203,7 @@ export class PeoplePage {
   loadFriendshipsAndBlockedUsersItem = () => {
     this.loadFriendships();
     this.loadRecipeShares();
-    this.listsAndPlansQuery.refresh();
+    this.loadListsAndPlans();
     this.loadShowBlockedUsersItem();
   };
 
@@ -213,6 +217,8 @@ export class PeoplePage {
   loadFriendships = () => this.friendshipsQuery.refresh();
 
   loadRecipeShares = () => this.recipeSharesQuery.refresh();
+
+  loadListsAndPlans = () => this.listsAndPlansQuery.refresh();
 
   async loadShowBlockedUsersItem() {
     const blockedUsers =

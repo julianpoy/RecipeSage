@@ -53,6 +53,9 @@
                     <h2>
                       {{ user.name }}
                     </h2>
+                    @if (user.handle) {
+                      <p>&commat;{{ user.handle }}</p>
+                    }
                     <p>
                       {{ "components.selectUser.select" | translate }}
                     </p>

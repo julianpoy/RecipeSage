@@ -6,7 +6,6 @@ import {
   NavController,
   ModalController,
   PopoverController,
-  type ToggleCustomEvent,
 } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 
@@ -17,11 +16,6 @@ import type {
   RecipeShareSummary,
   UserPublic,
 } from "@recipesage/prisma";
-import {
-  MyRecipesIncludeFriendsOptions,
-  MyRecipesPreferenceKey,
-} from "@recipesage/util/shared";
-import { PreferencesService } from "../../../services/preferences.service";
 import { SharingAlertsService } from "../../../services/sharing/sharing-alerts.service";
 import { SharingModalsService } from "../../../services/sharing/sharing-modals.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
@@ -75,7 +69,6 @@ import {
   IonButton,
   IonSpinner,
   IonText,
-  IonToggle,
 } from "@ionic/angular";
 import {
   addOutline,
@@ -122,7 +115,6 @@ import { addIcons } from "ionicons";
     IonButton,
     IonSpinner,
     IonText,
-    IonToggle,
   ],
 })
 export class ProfilePage {
@@ -138,7 +130,6 @@ export class ProfilePage {
   popoverCtrl = inject(PopoverController);
   blockAndReportUserService = inject(BlockAndReportUserService);
   websocketService = inject(WebsocketService);
-  private preferencesService = inject(PreferencesService);
   private sharingService = inject(SharingService);
   private sharingAlertsService = inject(SharingAlertsService);
   private sharingModalsService = inject(SharingModalsService);
@@ -256,6 +247,8 @@ export class ProfilePage {
       "recipeshares:updated",
       this.loadFriendshipStateAndProfileItems,
     );
+    this.websocketService.on("shoppinglist:updated", this.loadListsAndPlans);
+    this.websocketService.on("mealplan:updated", this.loadListsAndPlans);
     this.websocketService.on(
       "connected",
       this.loadFriendshipStateAndProfileItems,
@@ -275,6 +268,8 @@ export class ProfilePage {
       "recipeshares:updated",
       this.loadFriendshipStateAndProfileItems,
     );
+    this.websocketService.off("shoppinglist:updated", this.loadListsAndPlans);
+    this.websocketService.off("mealplan:updated", this.loadListsAndPlans);
     this.websocketService.off(
       "connected",
       this.loadFriendshipStateAndProfileItems,
@@ -285,12 +280,16 @@ export class ProfilePage {
     );
   }
 
+  loadListsAndPlans = () => {
+    this.listsAndPlansQuery?.refresh();
+  };
+
   loadFriendshipStateAndProfileItems = async () => {
     const profileId = this.profile?.id;
     if (!profileId) return;
 
     this.recipeSharesQuery?.refresh();
-    this.listsAndPlansQuery?.refresh();
+    this.loadListsAndPlans();
     const [friends, blockedUsers, items] = await Promise.all([
       this.serverActionsService.users.getMyFriends(),
       this.serverActionsService.users.getMyBlockedUsers(),
@@ -361,24 +360,6 @@ export class ProfilePage {
     );
   }
 
-  get isIncludingFriends() {
-    return (
-      this.preferencesService.preferences[
-        MyRecipesPreferenceKey.IncludeFriends
-      ] !== MyRecipesIncludeFriendsOptions.No
-    );
-  }
-
-  onIncludeFriendsChange(event: ToggleCustomEvent) {
-    if (event.detail.checked === this.isIncludingFriends) return;
-
-    this.preferencesService.preferences[MyRecipesPreferenceKey.IncludeFriends] =
-      event.detail.checked
-        ? MyRecipesIncludeFriendsOptions.Yes
-        : MyRecipesIncludeFriendsOptions.No;
-    this.preferencesService.save();
-  }
-
   applyFriendshipState(
     friends: RouterOutputs["users"]["getMyFriends"] | undefined,
     profileId: string,
@@ -426,7 +407,7 @@ export class ProfilePage {
 
     this.applyProfileId(profileResponse.id);
     this.recipeSharesQuery?.refresh();
-    this.listsAndPlansQuery?.refresh();
+    this.loadListsAndPlans();
 
     const loggedIn = this.isLoggedIn();
     const [items, friends, blockedUsers, publishedRecipes] = await Promise.all([

@@ -20,6 +20,7 @@ import { SharingService } from "../../../services/sharing/sharing.service";
 import type { UserWithAccess } from "../../../utils/sharing/UserWithAccess";
 import { createBusyState } from "../../../utils/createBusyState";
 import { formatNameList } from "../../../utils/formatNameList";
+import { isOnPublicProfile } from "../../../utils/sharing/isOnPublicProfile";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { AlertModalComponent } from "../../../components/alert-modal/alert-modal.component";
 import { UsersWithAccessComponent } from "../../../components/sharing/users-with-access/users-with-access.component";
@@ -329,11 +330,14 @@ export class ManageLabelModalPage {
   }
 
   private async confirmMerge(targetLabel: LabelSummary): Promise<boolean> {
-    const [sourceUsers, targetUsers] = await Promise.all([
+    const { users } = this.serverActionsService;
+    const [sourceUsers, targetUsers, me, profileItems] = await Promise.all([
       this.getUsersWithAccess(this.label.id),
       this.getUsersWithAccess(targetLabel.id),
+      users.getMe(),
+      users.getPublicUserProfileItems({ userId: this.label.userId }),
     ]);
-    if (!sourceUsers || !targetUsers) return false;
+    if (!sourceUsers || !targetUsers || !me || !profileItems) return false;
 
     const sourceUserIds = new Set(
       sourceUsers.map((userWithAccess) => userWithAccess.user.id),
@@ -367,7 +371,11 @@ export class ManageLabelModalPage {
             !targetEditorUserIds.has(userWithAccess.user.id)),
       ),
     );
-    if (!gainingNames && !losingNames) return true;
+    const isAddedToPublicProfile =
+      me.enableProfile &&
+      isOnPublicProfile(profileItems, { labelIds: [targetLabel.id] }) &&
+      !isOnPublicProfile(profileItems, { labelIds: [this.label.id] });
+    if (!gainingNames && !losingNames && !isAddedToPublicProfile) return true;
 
     const titles = {
       sourceTitle: this.label.title,
@@ -376,6 +384,11 @@ export class ManageLabelModalPage {
     const header = await this.translate
       .get("pages.manageLabelModal.confirmMerge.header", titles)
       .toPromise();
+    const subHeader = isAddedToPublicProfile
+      ? await this.translate
+          .get("pages.manageLabelModal.confirmMerge.publicProfile", titles)
+          .toPromise()
+      : undefined;
     const message = await this.getConfirmMergeMessage({
       ...titles,
       gainingNames,
@@ -388,6 +401,7 @@ export class ManageLabelModalPage {
 
     const alert = await this.alertCtrl.create({
       header,
+      subHeader,
       message,
       buttons: [
         {
@@ -411,7 +425,7 @@ export class ManageLabelModalPage {
     targetTitle: string;
     gainingNames: string;
     losingNames: string;
-  }): Promise<string> {
+  }): Promise<string> | undefined {
     if (params.gainingNames && params.losingNames) {
       return this.translate
         .get("pages.manageLabelModal.confirmMerge.messageGainAndLoss", params)
@@ -422,9 +436,12 @@ export class ManageLabelModalPage {
         .get("pages.manageLabelModal.confirmMerge.messageGain", params)
         .toPromise();
     }
-    return this.translate
-      .get("pages.manageLabelModal.confirmMerge.messageLoss", params)
-      .toPromise();
+    if (params.losingNames) {
+      return this.translate
+        .get("pages.manageLabelModal.confirmMerge.messageLoss", params)
+        .toPromise();
+    }
+    return undefined;
   }
 
   async _merge(targetTitle: string) {

@@ -4,6 +4,7 @@ import {
   computed,
   Input,
   inject,
+  type OnDestroy,
   type OnInit,
 } from "@angular/core";
 import {
@@ -27,6 +28,7 @@ import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import type { RefreshableSignal } from "../../../services/server-actions/actions-base";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { RouteMap } from "../../../services/util.service";
+import { WebsocketService } from "../../../services/websocket.service";
 import { SharingModalsService } from "../../../services/sharing/sharing-modals.service";
 import { SharingService } from "../../../services/sharing/sharing.service";
 import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
@@ -54,12 +56,13 @@ import { LoadErrorComponent } from "../../load-error/load-error.component";
     IonText,
   ],
 })
-export class UsersWithAccessComponent implements OnInit {
+export class UsersWithAccessComponent implements OnInit, OnDestroy {
   private modalCtrl = inject(ModalController);
   private navCtrl = inject(NavController);
   private sharingModalsService = inject(SharingModalsService);
   private sharingService = inject(SharingService);
   private serverActionsService = inject(ServerActionsService);
+  private websocketService = inject(WebsocketService);
 
   @Input({ required: true }) item!: ShareableItem;
   @Input() recipe?: RecipeSummary;
@@ -96,7 +99,20 @@ export class UsersWithAccessComponent implements OnInit {
     this.usersWithAccessQuery = this.sharingService.getUsersWithAccessAsSignal(
       this.item,
     );
+    this.websocketService.on("friendships:updated", this.refreshUsers);
+    this.websocketService.on("recipeshares:updated", this.refreshUsers);
+    this.websocketService.on("connected", this.refreshUsers);
   }
+
+  ngOnDestroy() {
+    this.websocketService.off("friendships:updated", this.refreshUsers);
+    this.websocketService.off("recipeshares:updated", this.refreshUsers);
+    this.websocketService.off("connected", this.refreshUsers);
+  }
+
+  private refreshUsers = () => {
+    this.usersWithAccessQuery.refresh();
+  };
 
   async change({ user, recipeShares }: UserWithAccess) {
     const { item } = this;

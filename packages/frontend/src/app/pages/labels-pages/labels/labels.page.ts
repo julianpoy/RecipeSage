@@ -21,7 +21,11 @@ import { ManageLabelModalPage } from "../manage-label-modal/manage-label-modal.p
 import { PreferencesService } from "../../../services/preferences.service";
 import { ManageLabelsPreferenceKey } from "@recipesage/util/shared";
 import { ServerActionsService } from "../../../services/server-actions.service";
-import type { LabelGroupSummary, LabelSummary } from "@recipesage/prisma";
+import type {
+  LabelGroupSummary,
+  LabelSummary,
+  RecipeShareSummary,
+} from "@recipesage/prisma";
 import { NewLabelItemModalPage } from "../new-label-item-modal/new-label-item-modal.page";
 import { ManageLabelGroupModalPage } from "../manage-label-group-modal/manage-label-group-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
@@ -220,8 +224,10 @@ export class LabelsPage {
     return formatNameList(names, this.utilService.getCurrentLocale());
   }
 
-  private getNamesLosingLabels(labelIds: string[]) {
-    const recipeShares = this.recipeSharesQuery.value()?.sharedByMe ?? [];
+  private getNamesLosingLabels(
+    recipeShares: RecipeShareSummary[],
+    labelIds: string[],
+  ) {
     const allRecipesUserIds = recipeShares
       .filter(({ type }) => type === "ALL_RECIPES")
       .map(({ recipientUser }) => recipientUser.id);
@@ -358,6 +364,13 @@ export class LabelsPage {
   }
 
   async deleteSelectedLabels() {
+    const recipeShares = await this.deletingSelectedLabels.run(() =>
+      this.serverActionsService.recipeShares.getRecipeShares({
+        direction: "sharedByMe",
+      }),
+    );
+    if (!recipeShares) return;
+
     const labelTitles = this.selectedLabelIds
       .map(
         (labelId) => this.labels.find((label) => label.id === labelId)?.title,
@@ -368,7 +381,10 @@ export class LabelsPage {
     const header = await this.translate
       .get("pages.labels.modal.delete.header")
       .toPromise();
-    const names = this.getNamesLosingLabels(this.selectedLabelIds);
+    const names = this.getNamesLosingLabels(
+      recipeShares.sharedByMe,
+      this.selectedLabelIds,
+    );
     const message = names
       ? await this.translate
           .get("pages.labels.modal.delete.messageShared", {

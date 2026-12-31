@@ -144,7 +144,7 @@ export class ChangeUserAccessModalComponent implements OnInit {
     );
   }
 
-  private get keptRecipeShares() {
+  private get recipeSharesWithNewAccessLevel() {
     return this.changedRecipeShares.flatMap((recipeShare) => {
       const accessLevel = this.accessLevelById[recipeShare.id];
       return accessLevel === "NONE" ? [] : { ...recipeShare, accessLevel };
@@ -182,12 +182,15 @@ export class ChangeUserAccessModalComponent implements OnInit {
 
     return (
       (await this.confirmEnding(this.endedRecipeShares)) &&
-      (await this.confirmChangeForAllSharedRecipes(this.keptRecipeShares))
+      (await this.confirmChangeForAllSharedRecipes(
+        this.recipeSharesWithNewAccessLevel,
+      ))
     );
   }
 
   private async saveChanges(): Promise<boolean> {
-    const { listOrPlan, endedRecipeShares, keptRecipeShares } = this;
+    const { listOrPlan, endedRecipeShares, recipeSharesWithNewAccessLevel } =
+      this;
     if (listOrPlan && this.isListOrPlanShareEnding) {
       const updated = await this.sharingService.updateCollaborators(
         listOrPlan,
@@ -208,11 +211,11 @@ export class ChangeUserAccessModalComponent implements OnInit {
       );
     }
 
-    if (!keptRecipeShares.length) return true;
+    if (!recipeSharesWithNewAccessLevel.length) return true;
 
     const saved =
       await this.serverActionsService.recipeShares.upsertRecipeShares({
-        shares: keptRecipeShares.map((recipeShare) => ({
+        shares: recipeSharesWithNewAccessLevel.map((recipeShare) => ({
           recipientUserId: this.user.id,
           target: getRecipeShareTarget(getShareableRecipes(recipeShare)),
           accessLevel: recipeShare.accessLevel,

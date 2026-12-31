@@ -196,8 +196,8 @@ export class ShareWithFriendsModalPage implements OnInit {
       : undefined;
     if (allRecipesShare) {
       return allRecipesShare.accessLevel === "EDITOR"
-        ? "pages.shareWithFriends.alreadyAll.canEdit"
-        : "pages.shareWithFriends.alreadyAll.canView";
+        ? "pages.shareWithFriends.currentAccess.allRecipes.canEdit"
+        : "pages.shareWithFriends.currentAccess.allRecipes.canView";
     }
 
     const userWithAccess = this.hasOnlyInitialItem
@@ -208,8 +208,8 @@ export class ShareWithFriendsModalPage implements OnInit {
     if (!userWithAccess) return undefined;
     if (!this.hasChosenRecipes) return "pages.shareWithFriends.alreadyShared";
     return userWithAccess.canEdit
-      ? "pages.shareWithFriends.alreadyThis.canEdit"
-      : "pages.shareWithFriends.alreadyThis.canView";
+      ? "pages.shareWithFriends.currentAccess.thisItem.canEdit"
+      : "pages.shareWithFriends.currentAccess.thisItem.canView";
   };
 
   private get hasOnlyInitialItem() {

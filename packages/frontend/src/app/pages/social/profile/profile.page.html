@@ -235,18 +235,6 @@
                 </ion-label>
               </ion-item>
             }
-            @if (sharedWithMe.length) {
-              <ion-item>
-                <ion-toggle
-                  [checked]="isIncludingFriends"
-                  (ionChange)="onIncludeFriendsChange($event)"
-                >
-                  <div class="ion-text-wrap">
-                    {{ "pages.profile.includeFriends" | translate }}
-                  </div>
-                </ion-toggle>
-              </ion-item>
-            }
           </ion-item-group>
         </ion-list>
       }

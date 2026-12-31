@@ -52,7 +52,7 @@ export const getRecipeAccessLevelsById = async (
   const otherUserIds = new Set(recipes.map((recipe) => recipe.userId));
   otherUserIds.delete(userId);
 
-  const includesRecipesByType: Record<
+  const recipesWhereByShareType: Record<
     RecipeShareType,
     Prisma.RecipeShareWhereInput
   > = {
@@ -79,7 +79,7 @@ export const getRecipeAccessLevelsById = async (
           ownerUserId: {
             in: [...otherUserIds],
           },
-          OR: Object.values(includesRecipesByType),
+          OR: Object.values(recipesWhereByShareType),
         },
       })
     : [];

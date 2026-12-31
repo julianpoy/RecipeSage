@@ -14,7 +14,7 @@ export const blockUser = authenticatedProcedure
       path: "/users/blockUser",
       tags: ["users"],
       summary:
-        "Block another user, removing friendships and shared collaborations between the caller and that user",
+        "Block another user, remove the friendship in both directions, and stop sharing recipes, shopping lists and meal plans with each other",
       protect: true,
     },
   })

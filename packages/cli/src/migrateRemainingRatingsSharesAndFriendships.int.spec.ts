@@ -36,12 +36,12 @@ describe("migrateRemainingRatingsSharesAndFriendships", () => {
   });
 
   it("copies ratings and friends-only items that changed after the migrations", async () => {
-    const [{ finished_at: migratedAt }] = await prisma.$queryRaw<
-      { finished_at: Date }[]
-    >`SELECT "finished_at" FROM "_prisma_migrations" WHERE "migration_name" = '20261224210000_copy_ratings_and_last_made_dates'`;
-    const [{ finished_at: sharedAt }] = await prisma.$queryRaw<
-      { finished_at: Date }[]
-    >`SELECT "finished_at" FROM "_prisma_migrations" WHERE "migration_name" = '20261223013534_share_friends_only_profile_items'`;
+    const [{ date: migratedAt }] = await prisma.$queryRaw<
+      { date: Date }[]
+    >`SELECT "started_at" - INTERVAL '1 second' AS "date" FROM "_prisma_migrations" WHERE "migration_name" = '20261224210000_copy_ratings_and_last_made_dates'`;
+    const [{ date: sharedAt }] = await prisma.$queryRaw<
+      { date: Date }[]
+    >`SELECT "started_at" - INTERVAL '1 second' AS "date" FROM "_prisma_migrations" WHERE "migration_name" = '20261223013534_share_friends_only_profile_items'`;
     const createRecipe = async (copiedRating?: number) =>
       prisma.recipe.create({
         data: {

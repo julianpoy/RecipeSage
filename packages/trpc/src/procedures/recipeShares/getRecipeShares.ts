@@ -68,7 +68,7 @@ export const getRecipeShares = authenticatedProcedure
       { type: input.type },
     ];
     if (input.recipeId) {
-      const includesRecipeByType: Record<
+      const recipeWhereByShareType: Record<
         RecipeShareType,
         Prisma.RecipeShareWhereInput
       > = {
@@ -96,11 +96,11 @@ export const getRecipeShares = authenticatedProcedure
             },
           },
         },
-        OR: Object.values(includesRecipeByType),
+        OR: Object.values(recipeWhereByShareType),
       });
     }
     if (input.labelId) {
-      const includesLabelByType: Record<
+      const labelWhereByShareType: Record<
         RecipeShareType,
         Prisma.RecipeShareWhereInput | null
       > = {
@@ -120,7 +120,7 @@ export const getRecipeShares = authenticatedProcedure
             },
           },
         },
-        OR: Object.values(includesLabelByType).filter(
+        OR: Object.values(labelWhereByShareType).filter(
           (where) => where !== null,
         ),
       });
