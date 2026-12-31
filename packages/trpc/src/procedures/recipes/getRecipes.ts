@@ -73,19 +73,14 @@ export const getRecipes = publicProcedure
         code: "UNAUTHORIZED",
       });
 
-    let friendIds: Set<string> | undefined;
-    if (ctx.session?.userId) {
+    if (ctx.session && input.includeAllFriends) {
       const friendships = await getFriendshipUserIds(ctx.session.userId);
-      friendIds = new Set(friendships.friends);
-      if (input.includeAllFriends) {
-        userIds.push(...friendships.friends);
-      }
+      userIds.push(...friendships.friends);
     }
 
     const constraints = {
       sessionUserId: ctx.session?.userId,
       userIds,
-      friendIds,
       folder: input.folder,
       recipeIds: input.recipeIds,
       labelFilter: input.labels && {

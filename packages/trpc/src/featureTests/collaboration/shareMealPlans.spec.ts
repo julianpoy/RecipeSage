@@ -46,7 +46,7 @@ describe("sharing meal plans", () => {
     await expect(addItem()).rejects.toThrow("do not have access");
   });
 
-  test("keeps the plan shared when friends part, and ends it when one blocks the other", async ({
+  test("ends when one of the friends removes the other", async ({
     trpc,
     trpc2,
     user,
@@ -59,9 +59,6 @@ describe("sharing meal plans", () => {
     });
 
     await trpc.users.deleteFriendship({ friendId: user2.id });
-    expect(await trpc2.mealPlans.getMealPlans()).toHaveLength(1);
-
-    await trpc.users.blockUser({ userId: user2.id });
     expect(await trpc2.mealPlans.getMealPlans()).toEqual([]);
   });
 });

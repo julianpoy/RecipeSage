@@ -1,4 +1,4 @@
-import { prisma } from "@recipesage/prisma";
+import { prisma, RecipeShareAccessLevel } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -8,9 +8,8 @@ import {
   broadcastRecipeSharesUpdated,
   broadcastWSEventIgnoringErrors,
 } from "@recipesage/util/server/general";
-import { shareFriendsOnlyItemsOfNewFriends } from "./shareFriendsOnlyItemsOfNewFriends";
+import { getShareTargetsOfFriendsOnlyItems } from "./getShareTargetsOfFriendsOnlyItems";
 
-// TODO(old-apps): Remove when v4.1.x apps are no longer in use
 export const createFriendship = authenticatedProcedure
   .meta({
     openapi: {
@@ -18,9 +17,7 @@ export const createFriendship = authenticatedProcedure
       path: "/users/createFriendship",
       tags: ["users"],
       summary:
-        "Create a friendship from the caller to another user, accepting an incoming request if one exists (deprecated)",
-      description: "Use createFriendshipV2 instead.",
-      deprecated: true,
+        "Create a friendship from the caller to another user, accepting an incoming request if one exists",
       protect: true,
     },
   })
@@ -63,17 +60,52 @@ export const createFriendship = authenticatedProcedure
             {
               userId: ctx.session.userId,
               friendId: input.friendId,
+              sharesFriendsOnlyItemsWhenAccepted: !ctx.appVersion,
             },
           ],
           skipDuplicates: true,
         });
         if (!createdCount) return [];
 
-        return shareFriendsOnlyItemsOfNewFriends(
-          ctx.session.userId,
-          input.friendId,
-          tx,
-        );
+        const friendships = await tx.friendship.findMany({
+          where: {
+            OR: [
+              {
+                userId: ctx.session.userId,
+                friendId: input.friendId,
+              },
+              {
+                userId: input.friendId,
+                friendId: ctx.session.userId,
+              },
+            ],
+          },
+        });
+        const isAccepted = friendships.length === 2;
+        if (!isAccepted) return [];
+
+        const addedShares = [];
+        for (const friendship of friendships) {
+          if (!friendship.sharesFriendsOnlyItemsWhenAccepted) continue;
+
+          const shareTargets = await getShareTargetsOfFriendsOnlyItems(
+            friendship.userId,
+            tx,
+          );
+          addedShares.push(
+            ...shareTargets.map((target) => ({
+              ...target,
+              ownerUserId: friendship.userId,
+              recipientUserId: friendship.friendId,
+              accessLevel: RecipeShareAccessLevel.VIEWER,
+            })),
+          );
+        }
+        await tx.recipeShare.createMany({
+          data: addedShares,
+          skipDuplicates: true,
+        });
+        return addedShares;
       },
       {
         timeout: 30000,

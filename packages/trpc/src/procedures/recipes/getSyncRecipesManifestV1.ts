@@ -26,7 +26,6 @@ export const getSyncRecipesManifestV1 = authenticatedProcedure
     const where = await getRecipeConstraintsWhere({
       sessionUserId: ctx.session.userId,
       userIds,
-      friendIds: new Set(friendships.friends),
     });
 
     if (!where) return [];

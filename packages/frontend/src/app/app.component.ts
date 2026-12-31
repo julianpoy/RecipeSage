@@ -393,6 +393,8 @@ export class AppComponent {
       this.syncService.syncMyRecipeShares();
       this.syncService.syncRecipes();
       this.syncService.syncLabels();
+      this.syncService.syncShoppingLists();
+      this.syncService.syncMealPlans();
     });
 
     this.websocketService.on("recipeshares:updated", () => {

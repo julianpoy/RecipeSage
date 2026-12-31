@@ -621,12 +621,6 @@ export class ProfilePage {
 
     const isConfirmed = await this.sharingAlertsService.confirmRemoveFriend(
       profile.name,
-      {
-        hasRecipes: this.sharedByMe.length > 0 || this.sharedWithMe.length > 0,
-        hasListsOrPlans:
-          this.listsAndPlansSharedByMe.length > 0 ||
-          this.listsAndPlansSharedWithMe.length > 0,
-      },
     );
     if (isConfirmed) await this.deleteFriend();
   }

@@ -9,6 +9,7 @@ import { TRPCError } from "@trpc/server";
 import {
   MealPlanAccessLevel,
   getAccessToMealPlan,
+  getFriendshipUserIds,
   getIsBlockBetweenUsers,
 } from "@recipesage/util/server/db";
 import {
@@ -30,7 +31,12 @@ export const updateMealPlan = authenticatedProcedure
     z.object({
       id: z.uuid(),
       title: z.string().min(1).max(MEAL_PLAN_TITLE_LENGTH_LIMIT).optional(),
-      collaboratorUserIds: z.array(z.uuid()).optional(),
+      collaboratorUserIds: z
+        .array(z.uuid())
+        .optional()
+        .describe(
+          "Every user to share the meal plan with. They must be your friends. This replaces the current collaborators.",
+        ),
       customMealOptions: z
         .string()
         .max(MEAL_PLAN_CUSTOM_MEAL_OPTIONS_LENGTH_LIMIT)
@@ -80,7 +86,34 @@ export const updateMealPlan = authenticatedProcedure
         });
       }
 
+      const { friends } = await getFriendshipUserIds(ctx.session.userId);
+      const nonFriendUserIds = input.collaboratorUserIds.filter(
+        (userId) => userId !== ctx.session.userId && !friends.includes(userId),
+      );
+      if (nonFriendUserIds.length && ctx.appVersion) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "You can only share meal plans with your friends",
+        });
+      }
+
       const updatedMealPlan = await prisma.$transaction(async (tx) => {
+        await tx.friendship.createMany({
+          data: nonFriendUserIds.flatMap((friendId) => [
+            {
+              userId: ctx.session.userId,
+              friendId,
+              sharesFriendsOnlyItemsWhenAccepted: false,
+            },
+            {
+              userId: friendId,
+              friendId: ctx.session.userId,
+              sharesFriendsOnlyItemsWhenAccepted: false,
+            },
+          ]),
+          skipDuplicates: true,
+        });
+
         await tx.mealPlanCollaborator.deleteMany({
           where: {
             mealPlanId: input.id,
@@ -105,6 +138,16 @@ export const updateMealPlan = authenticatedProcedure
           },
         });
       });
+
+      if (nonFriendUserIds.length) {
+        for (const subscriberId of [ctx.session.userId, ...nonFriendUserIds]) {
+          broadcastWSEventIgnoringErrors(
+            subscriberId,
+            WSBroadcastEventType.FriendshipsUpdated,
+            {},
+          );
+        }
+      }
 
       const reference = crypto.randomUUID();
       const subscriberIds = [

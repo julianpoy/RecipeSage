@@ -32,7 +32,6 @@ export const getRecipeConstraintsSql = async (
     tx,
     userId: sessionUserId,
     userIds,
-    friendIds: constraints.friendIds,
   });
 
   if (isRecipeVisibilityEmpty(visibility)) return null;

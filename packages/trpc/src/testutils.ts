@@ -21,6 +21,7 @@ export const anonymousTrpc = createCaller({
   session: null,
   language: "",
   ip: null,
+  appVersion: "development",
 });
 
 interface TrpcFixtures {
@@ -54,12 +55,29 @@ export const test = baseTest.extend<TrpcFixtures>({
     await use(session);
   },
   trpc: async ({ session }, use) => {
-    await use(createCaller({ session, language: "", ip: null }));
+    await use(
+      createCaller({
+        session,
+        language: "",
+        ip: null,
+        appVersion: "development",
+      }),
+    );
   },
   trpc2: async ({ session2 }, use) => {
-    await use(createCaller({ session: session2, language: "", ip: null }));
+    await use(
+      createCaller({
+        session: session2,
+        language: "",
+        ip: null,
+        appVersion: "development",
+      }),
+    );
   },
 });
+
+export const createOlderAppCaller = (session: Session) =>
+  createCaller({ session, language: "", ip: null, appVersion: undefined });
 
 export async function createUser() {
   return prisma.user.create({

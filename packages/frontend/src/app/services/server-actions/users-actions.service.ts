@@ -357,11 +357,11 @@ export class UsersActionsService extends ActionsBase {
   }
 
   createFriendship(
-    input: RouterInputs["users"]["createFriendshipV2"],
+    input: RouterInputs["users"]["createFriendship"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["users"]["createFriendshipV2"] | undefined> {
+  ): Promise<RouterOutputs["users"]["createFriendship"] | undefined> {
     return this.executeMutation(
-      () => this.trpc.users.createFriendshipV2.mutate(input),
+      () => this.trpc.users.createFriendship.mutate(input),
       () => {
         this.syncService.syncMyFriends();
         this.syncService.syncMyRecipeShares();
@@ -379,6 +379,8 @@ export class UsersActionsService extends ActionsBase {
       () => {
         this.syncService.syncMyFriends();
         this.syncService.syncMyRecipeShares();
+        this.syncService.syncShoppingLists();
+        this.syncService.syncMealPlans();
       },
       errorHandlers,
     );

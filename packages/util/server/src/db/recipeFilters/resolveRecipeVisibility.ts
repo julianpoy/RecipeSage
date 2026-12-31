@@ -1,6 +1,5 @@
 import { Prisma, ProfileItem } from "@recipesage/prisma";
 import { prisma } from "@recipesage/prisma";
-import { getFriendshipUserIds } from "../friendships/getFriendshipUserIds";
 import { getRecipeVisibilityFromShares } from "../recipeShares/getRecipeVisibilityFromShares";
 
 export interface RecipeVisibility {
@@ -19,7 +18,6 @@ export const resolveRecipeVisibility = async (args: {
   tx?: Prisma.TransactionClient;
   userId?: string;
   userIds: string[];
-  friendIds?: Set<string>;
 }): Promise<RecipeVisibility> => {
   const { tx = prisma, userId: contextUserId, userIds } = args;
 
@@ -34,17 +32,7 @@ export const resolveRecipeVisibility = async (args: {
     };
   }
 
-  let friendIds: Set<string> = contextUserId
-    ? (args.friendIds ?? new Set())
-    : new Set();
-  if (contextUserId && !args.friendIds) {
-    const friendships = await getFriendshipUserIds(contextUserId, tx);
-    friendIds = new Set(friendships.friends);
-  }
-
-  const friendUserIds = userIds.filter(
-    (userId) => friendIds.has(userId) && userId !== contextUserId,
-  );
+  const otherUserIds = userIds.filter((userId) => userId !== contextUserId);
 
   const [profileItems, sharedWithContextUser] = await Promise.all([
     tx.profileItem.findMany({
@@ -53,16 +41,16 @@ export const resolveRecipeVisibility = async (args: {
           enableProfile: true,
         },
         userId: {
-          in: userIds.filter((userId) => userId !== contextUserId),
+          in: otherUserIds,
         },
         visibility: "public",
       },
     }),
-    contextUserId && friendUserIds.length
+    contextUserId
       ? getRecipeVisibilityFromShares({
           tx,
           recipientUserId: contextUserId,
-          ownerUserIds: friendUserIds,
+          ownerUserIds: otherUserIds,
         })
       : { allRecipesUserIds: [], partialShares: [] },
   ]);

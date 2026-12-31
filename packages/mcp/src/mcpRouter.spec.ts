@@ -526,7 +526,7 @@ describe("mcpRouter", () => {
         "set_meal_plan_collaborators",
         collaboratorArgs,
       ),
-    ).toContain("friends who accepted");
+    ).toContain("with your friends");
 
     await prisma.friendship.create({
       data: { userId: friend.id, friendId: user.id },

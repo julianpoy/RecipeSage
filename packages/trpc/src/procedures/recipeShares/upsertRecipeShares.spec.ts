@@ -134,7 +134,7 @@ describe("upsertRecipeShares", () => {
       expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([]);
     });
 
-    test("shares nothing when two users part and become friends again", async ({
+    test("does not restore shares when two users end their friendship and become friends again", async ({
       trpc,
       trpc2,
       user,
@@ -182,12 +182,12 @@ describe("upsertRecipeShares", () => {
       await expect(share()).rejects.toThrow(
         "You can only share recipes with your friends",
       );
-      await trpc.users.createFriendshipV2({ friendId: user2.id });
+      await trpc.users.createFriendship({ friendId: user2.id });
       await expect(share()).rejects.toThrow(
         "You can only share recipes with your friends",
       );
 
-      await trpc2.users.createFriendshipV2({ friendId: user.id });
+      await trpc2.users.createFriendship({ friendId: user.id });
       expect(await share()).toEqual("Saved");
     });
 

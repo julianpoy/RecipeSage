@@ -7,6 +7,7 @@ import {
   Input,
   Output,
   inject,
+  type OnDestroy,
   type OnInit,
 } from "@angular/core";
 import {
@@ -30,6 +31,7 @@ import { personAddOutline } from "ionicons/icons";
 import { AddFriendModalPage } from "../../../pages/social/add-friend-modal/add-friend-modal.page";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { WebsocketService } from "../../../services/websocket.service";
 import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
 import { LoadErrorComponent } from "../../load-error/load-error.component";
 
@@ -54,9 +56,10 @@ import { LoadErrorComponent } from "../../load-error/load-error.component";
     IonText,
   ],
 })
-export class SelectUsersToShareWithComponent implements OnInit {
+export class SelectUsersToShareWithComponent implements OnInit, OnDestroy {
   private modalCtrl = inject(ModalController);
   private serverActionsService = inject(ServerActionsService);
+  private websocketService = inject(WebsocketService);
 
   @Input() initialUserIds: string[] = [];
   @Input() getAccessTextKey?: (userId: string) => string | undefined;
@@ -93,7 +96,18 @@ export class SelectUsersToShareWithComponent implements OnInit {
 
   ngOnInit() {
     this.selectedUserIds = new Set(this.initialUserIds);
+    this.websocketService.on("friendships:updated", this.refreshFriendships);
+    this.websocketService.on("connected", this.refreshFriendships);
   }
+
+  ngOnDestroy() {
+    this.websocketService.off("friendships:updated", this.refreshFriendships);
+    this.websocketService.off("connected", this.refreshFriendships);
+  }
+
+  private refreshFriendships = () => {
+    this.friendshipsQuery.refresh();
+  };
 
   isSelected({ user, status }: UserToShareWith) {
     return status !== "requestSent" && this.selectedUserIds.has(user.id);

@@ -237,39 +237,18 @@ export class SharingAlertsService {
     return (await this.confirm(leaveTexts)) ? option : undefined;
   }
 
-  async confirmRemoveFriend(
-    name: string,
-    shared: { hasRecipes: boolean; hasListsOrPlans: boolean },
-  ): Promise<boolean> {
-    const messageKey = this.getRemoveFriendMessageKey(shared);
+  async confirmRemoveFriend(name: string): Promise<boolean> {
     return this.confirm({
       header: await this.translate
         .get("services.sharingAlerts.removeFriend.header", { name })
         .toPromise(),
-      message: messageKey
-        ? await this.translate.get(messageKey, { name }).toPromise()
-        : undefined,
+      message: await this.translate
+        .get("services.sharingAlerts.removeFriend.sharingMessage", { name })
+        .toPromise(),
       confirm: await this.translate
         .get("services.sharingAlerts.removeFriend.confirm")
         .toPromise(),
     });
-  }
-
-  private getRemoveFriendMessageKey({
-    hasRecipes,
-    hasListsOrPlans,
-  }: {
-    hasRecipes: boolean;
-    hasListsOrPlans: boolean;
-  }) {
-    if (hasRecipes && hasListsOrPlans) {
-      return "services.sharingAlerts.removeFriend.sharingEverythingMessage";
-    }
-    if (hasRecipes) return "services.sharingAlerts.removeFriend.sharingMessage";
-    if (hasListsOrPlans) {
-      return "services.sharingAlerts.removeFriend.sharingListsOrPlansMessage";
-    }
-    return undefined;
   }
 
   private async confirm({
@@ -279,7 +258,7 @@ export class SharingAlertsService {
     isDestructive = true,
   }: {
     header: string;
-    message?: string;
+    message: string;
     confirm: string;
     isDestructive?: boolean;
   }): Promise<boolean> {

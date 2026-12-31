@@ -1,11 +1,12 @@
+BEGIN;
+
+SET LOCAL lock_timeout = '5s';
+
 -- CreateEnum
 CREATE TYPE "RecipeShareType" AS ENUM ('ALL_RECIPES', 'LABEL', 'RECIPE');
 
 -- CreateEnum
 CREATE TYPE "RecipeShareAccessLevel" AS ENUM ('VIEWER', 'EDITOR');
-
--- AlterTable
-ALTER TABLE "Friendships" ADD COLUMN     "sharesFriendsOnlyItems" BOOLEAN NOT NULL DEFAULT true;
 
 -- CreateTable
 CREATE TABLE "RecipeShares" (
@@ -68,11 +69,8 @@ ALTER TABLE "RecipeShares" ADD CONSTRAINT "RecipeShares_recipeId_fkey" FOREIGN K
 -- AddForeignKey
 ALTER TABLE "RecipeShares" ADD CONSTRAINT "RecipeShares_labelId_fkey" FOREIGN KEY ("labelId") REFERENCES "Labels"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
--- AddForeignKey
-ALTER TABLE "RecipePersonalDetails" ADD CONSTRAINT "RecipePersonalDetails_userId_fkey" FOREIGN KEY ("userId") REFERENCES "Users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "RecipePersonalDetails" ADD CONSTRAINT "RecipePersonalDetails_recipeId_fkey" FOREIGN KEY ("recipeId") REFERENCES "Recipes"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+-- AlterTable
+ALTER TABLE "Friendships" ADD COLUMN     "sharesFriendsOnlyItemsWhenAccepted" BOOLEAN NOT NULL DEFAULT true;
 
 -- AddForeignKey
 ALTER TABLE "RecipeShares" ADD CONSTRAINT "RecipeShares_ownerUserId_recipientUserId_fkey" FOREIGN KEY ("ownerUserId", "recipientUserId") REFERENCES "Friendships"("userId", "friendId") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -87,3 +85,5 @@ ALTER TABLE "RecipeShares" ADD CONSTRAINT "RecipeShares_type_matches_target" CHE
     OR ("type" = 'LABEL' AND "labelId" IS NOT NULL AND "recipeId" IS NULL)
     OR ("type" = 'RECIPE' AND "recipeId" IS NOT NULL AND "labelId" IS NULL)
 );
+
+COMMIT;

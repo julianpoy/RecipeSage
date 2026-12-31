@@ -9,6 +9,7 @@ import { TRPCError } from "@trpc/server";
 import {
   ShoppingListAccessLevel,
   getAccessToShoppingList,
+  getFriendshipUserIds,
   getIsBlockBetweenUsers,
 } from "@recipesage/util/server/db";
 import type { Prisma } from "@recipesage/prisma";
@@ -17,7 +18,6 @@ import {
   SHOPPING_LIST_TITLE_LENGTH_LIMIT,
 } from "@recipesage/util/shared";
 
-// TODO(old-apps): When v4.1.x apps are no longer in use, reject new collaborators who are not friends in createShoppingList, updateShoppingList, createMealPlan and updateMealPlan
 export const updateShoppingList = authenticatedProcedure
   .meta({
     openapi: {
@@ -32,7 +32,12 @@ export const updateShoppingList = authenticatedProcedure
     z.object({
       id: z.uuid(),
       title: z.string().min(1).max(SHOPPING_LIST_TITLE_LENGTH_LIMIT).optional(),
-      collaboratorUserIds: z.array(z.uuid()).optional(),
+      collaboratorUserIds: z
+        .array(z.uuid())
+        .optional()
+        .describe(
+          "Every user to share the shopping list with. They must be your friends. This replaces the current collaborators.",
+        ),
       categoryOrder: z
         .string()
         .max(SHOPPING_LIST_CATEGORY_ORDER_LENGTH_LIMIT)
@@ -56,6 +61,7 @@ export const updateShoppingList = authenticatedProcedure
       });
     }
 
+    let nonFriendUserIds: string[] = [];
     let collaboratorUsersUpdate:
       | Prisma.ShoppingListCollaboratorUncheckedUpdateManyWithoutShoppingListNestedInput
       | undefined = undefined;
@@ -85,6 +91,17 @@ export const updateShoppingList = authenticatedProcedure
         });
       }
 
+      const { friends } = await getFriendshipUserIds(ctx.session.userId);
+      nonFriendUserIds = input.collaboratorUserIds.filter(
+        (userId) => userId !== ctx.session.userId && !friends.includes(userId),
+      );
+      if (nonFriendUserIds.length && ctx.appVersion) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "You can only share shopping lists with your friends",
+        });
+      }
+
       collaboratorUsersUpdate = {
         createMany: {
           data: collaboratorUsers.map((collaboratorUser) => ({
@@ -105,6 +122,22 @@ export const updateShoppingList = authenticatedProcedure
         });
       }
 
+      await tx.friendship.createMany({
+        data: nonFriendUserIds.flatMap((friendId) => [
+          {
+            userId: ctx.session.userId,
+            friendId,
+            sharesFriendsOnlyItemsWhenAccepted: false,
+          },
+          {
+            userId: friendId,
+            friendId: ctx.session.userId,
+            sharesFriendsOnlyItemsWhenAccepted: false,
+          },
+        ]),
+        skipDuplicates: true,
+      });
+
       return tx.shoppingList.update({
         where: {
           id: input.id,
@@ -117,6 +150,16 @@ export const updateShoppingList = authenticatedProcedure
         },
       });
     });
+
+    if (nonFriendUserIds.length) {
+      for (const subscriberId of [ctx.session.userId, ...nonFriendUserIds]) {
+        broadcastWSEventIgnoringErrors(
+          subscriberId,
+          WSBroadcastEventType.FriendshipsUpdated,
+          {},
+        );
+      }
+    }
 
     const reference = crypto.randomUUID();
     const subscriberIds = [

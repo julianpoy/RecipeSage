@@ -51,6 +51,7 @@ export const createMcpServer = ({ authInfo }: McpRequestContext) => {
       },
       language,
       ip,
+      appVersion: process.env.VERSION || "development",
       rateLimitKey: getMcpRateLimitKey(userId),
     }),
     userId,

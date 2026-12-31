@@ -21,8 +21,10 @@ const userIdSchema = z
   .uuid()
   .describe("A user ID from find_person or list_friends");
 
+const friendIdSchema = z.uuid().describe("A user ID from list_friends");
+
 const collaboratorUserIdsSchema = z
-  .array(z.uuid().describe("A user ID from list_friends"))
+  .array(friendIdSchema)
   .max(MAX_COLLABORATORS)
   .describe(
     "Every user who should collaborate. This replaces the current collaborators, so include the ones to keep. Pass an empty list to stop sharing.",
@@ -51,22 +53,6 @@ export const registerSharingTools = (context: McpToolContext) => {
   const { server, trpc, userId, scopes } = context;
 
   if (!scopes.includes("sharing")) return;
-
-  const assertNewCollaboratorsAreFriends = async (
-    currentCollaborators: { user: Pick<UserPublic, "id"> }[],
-    collaboratorUserIds: string[],
-  ) => {
-    const { friends } = await trpc.users.getMyFriends();
-    const allowedUserIds = new Set([
-      ...currentCollaborators.map(({ user }) => user.id),
-      ...friends.map((friend) => friend.id),
-    ]);
-    if (collaboratorUserIds.some((id) => !allowedUserIds.has(id))) {
-      throw new McpToolError(
-        "You can only add friends who accepted the friend request. Use list_friends to see them.",
-      );
-    }
-  };
 
   server.registerTool(
     "list_friends",
@@ -146,7 +132,7 @@ export const registerSharingTools = (context: McpToolContext) => {
     },
     async (args) =>
       runMcpTool(async () => {
-        await trpc.users.createFriendshipV2({
+        await trpc.users.createFriendship({
           friendId: args.friendId,
         });
 
@@ -161,7 +147,7 @@ export const registerSharingTools = (context: McpToolContext) => {
     {
       title: "Remove friend",
       description:
-        "Removes a friend. This also declines a friend request from that user, or cancels a friend request the user sent. Recipes that the two share with each other are no longer shared. Confirm with the user before you call this.",
+        "Removes a friend. This also declines a friend request from that user, or cancels a friend request the user sent. Recipes, shopping lists and meal plans that the two share with each other are no longer shared. Confirm with the user before you call this.",
       inputSchema: z.object({
         friendId: userIdSchema,
       }),
@@ -358,7 +344,7 @@ export const registerSharingTools = (context: McpToolContext) => {
         description:
           "Shares recipes with friends, or changes whether friends can edit recipes that are already shared. Friends see the user's recipes themselves and every later change to them. To send a copy, use send_recipe instead. A friend must accept the friend request before you can share with them.",
         inputSchema: z.object({
-          friendIds: z.array(userIdSchema).min(1).max(MAX_SHARE_RECIPIENTS),
+          friendIds: z.array(friendIdSchema).min(1).max(MAX_SHARE_RECIPIENTS),
           allRecipes: z
             .boolean()
             .optional()
@@ -471,13 +457,6 @@ export const registerSharingTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
-          const { collaboratorUsers } = await trpc.mealPlans.getMealPlan({
-            id: args.mealPlanId,
-          });
-          await assertNewCollaboratorsAreFriends(
-            collaboratorUsers,
-            args.collaboratorUserIds,
-          );
           await trpc.mealPlans.updateMealPlan({
             id: args.mealPlanId,
             collaboratorUserIds: args.collaboratorUserIds,
@@ -535,14 +514,6 @@ export const registerSharingTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
-          const { collaboratorUsers } =
-            await trpc.shoppingLists.getShoppingList({
-              id: args.shoppingListId,
-            });
-          await assertNewCollaboratorsAreFriends(
-            collaboratorUsers,
-            args.collaboratorUserIds,
-          );
           await trpc.shoppingLists.updateShoppingList({
             id: args.shoppingListId,
             collaboratorUserIds: args.collaboratorUserIds,

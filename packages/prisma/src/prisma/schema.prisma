@@ -37,17 +37,17 @@ model FCMToken {
 }
 
 model Friendship {
-  id                     String        @id @default(uuid()) @db.Uuid
-  userId                 String        @db.Uuid
-  friendId               String        @db.Uuid
-  createdAt              DateTime      @default(now()) @db.Timestamptz(6)
-  updatedAt              DateTime      @updatedAt @db.Timestamptz(6)
+  id                                 String        @id @default(uuid()) @db.Uuid
+  userId                             String        @db.Uuid
+  friendId                           String        @db.Uuid
+  createdAt                          DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt                          DateTime      @updatedAt @db.Timestamptz(6)
   // TODO(old-apps): Drop this column when v4.1.x apps are no longer in use
-  sharesFriendsOnlyItems Boolean       @default(true)
-  friend                 User          @relation("Friendships_friendIdToUsers", fields: [friendId], references: [id], onDelete: Cascade)
-  user                   User          @relation("Friendships_userIdToUsers", fields: [userId], references: [id], onDelete: Cascade)
-  sentRecipeShares       RecipeShare[] @relation("RecipeShares_ownerFriendship")
-  receivedRecipeShares   RecipeShare[] @relation("RecipeShares_recipientFriendship")
+  sharesFriendsOnlyItemsWhenAccepted Boolean       @default(true)
+  friend                             User          @relation("Friendships_friendIdToUsers", fields: [friendId], references: [id], onDelete: Cascade)
+  user                               User          @relation("Friendships_userIdToUsers", fields: [userId], references: [id], onDelete: Cascade)
+  outgoingRecipeShares               RecipeShare[] @relation("RecipeShares_ownerFriendship")
+  incomingRecipeShares               RecipeShare[] @relation("RecipeShares_recipientFriendship")
 
   @@unique([userId, friendId], map: "Friendships_userId_friendId_uk")
   @@index([friendId], map: "friendships_friend_id")

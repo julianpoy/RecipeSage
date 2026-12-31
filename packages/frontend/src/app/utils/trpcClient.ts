@@ -3,6 +3,7 @@ import type { AppRouter } from "@recipesage/trpc";
 import { appIdbStorageManager } from "./appIdbStorageManager";
 import { customTrpcTransformer } from "@recipesage/util/shared";
 import { captureTrpcRequest } from "../services/debugStore.service";
+import { getAppVersion } from "./getAppVersion";
 import { serverConfig } from "./serverConfig";
 
 export const trpcClient = createTRPCProxyClient<AppRouter>({
@@ -83,6 +84,8 @@ export const trpcClient = createTRPCProxyClient<AppRouter>({
         if (token) headers.Authorization = `Bearer ${token}`;
         const language = (window as any).currentRSLanguage;
         if (language) headers["X-RecipeSage-Language"] = language;
+        const version = getAppVersion();
+        if (version) headers["X-RecipeSage-Version"] = version;
         return headers;
       },
       transformer: customTrpcTransformer,

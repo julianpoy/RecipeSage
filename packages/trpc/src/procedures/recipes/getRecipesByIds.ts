@@ -31,7 +31,6 @@ export const getRecipesByIds = authenticatedProcedure
     const where = await getRecipeConstraintsWhere({
       sessionUserId: ctx.session.userId,
       userIds,
-      friendIds: new Set(friendships.friends),
       recipeIds: input.ids,
     });
 

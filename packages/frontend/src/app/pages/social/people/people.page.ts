@@ -161,27 +161,6 @@ export class PeoplePage {
         ...this.listAndPlanUsersSharedWithMe().map((user) => user.id),
       ]),
   );
-  otherSharingUsers = computed(() => {
-    const friendships = this.friendships();
-    if (!friendships) return [];
-
-    const listedUserIds = new Set(
-      [
-        ...friendships.friends,
-        ...friendships.incomingRequests,
-        ...friendships.outgoingRequests,
-      ].map((user) => user.id),
-    );
-    const usersById = new Map(
-      [
-        ...this.listAndPlanUsersSharedByMe(),
-        ...this.listAndPlanUsersSharedWithMe(),
-      ]
-        .filter((user) => !listedUserIds.has(user.id))
-        .map((user) => [user.id, user]),
-    );
-    return [...usersById.values()].sort((a, b) => a.name.localeCompare(b.name));
-  });
 
   ionViewWillEnter() {
     this.load();

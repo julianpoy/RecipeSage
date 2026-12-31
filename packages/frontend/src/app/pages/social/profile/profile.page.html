@@ -85,11 +85,7 @@
       @if (isFriend && hasSharesLoadFailed) {
         <load-error (retry)="load()"></load-error>
       }
-      @if (
-        !isBlockedByMe &&
-        hasLoadedShares &&
-        (isFriend || listsAndPlansSharedByMe.length)
-      ) {
+      @if (isFriend && hasLoadedShares) {
         <ion-list inset="true">
           <ion-list-header>
             <ion-label class="ion-text-wrap">
@@ -129,30 +125,23 @@
                 </ion-text>
               </ion-item>
             }
-            @if (isFriend) {
-              <ion-item button [detail]="false" (click)="share()">
-                <ion-icon
-                  name="add-outline"
-                  color="primary"
-                  slot="start"
-                ></ion-icon>
-                <ion-label color="primary" class="ion-text-wrap">
-                  {{
-                    "pages.profile.shareWith"
-                      | translate: { name: profile.name }
-                  }}
-                </ion-label>
-              </ion-item>
-            }
+            <ion-item button [detail]="false" (click)="share()">
+              <ion-icon
+                name="add-outline"
+                color="primary"
+                slot="start"
+              ></ion-icon>
+              <ion-label color="primary" class="ion-text-wrap">
+                {{
+                  "pages.profile.shareWith" | translate: { name: profile.name }
+                }}
+              </ion-label>
+            </ion-item>
           </ion-item-group>
         </ion-list>
       }
 
-      @if (
-        !isBlockedByMe &&
-        hasLoadedShares &&
-        (isFriend || listsAndPlansSharedWithMe.length)
-      ) {
+      @if (isFriend && hasLoadedShares) {
         <ion-list inset="true">
           <ion-list-header>
             <ion-label class="ion-text-wrap">
@@ -294,7 +283,7 @@
             }
           </ion-item-group>
         </ion-list>
-      } @else if (profile.enableProfile && !outgoingFriendship) {
+      } @else if (profile.enableProfile && !isFriend) {
         <null-state>
           <ion-icon
             name="bookmarks-outline"

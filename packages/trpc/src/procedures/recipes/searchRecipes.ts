@@ -62,10 +62,8 @@ export const searchRecipes = publicProcedure
         code: "BAD_REQUEST",
       });
 
-    let friendIds: Set<string> | undefined;
     if (ctx.session?.userId && input.includeAllFriends) {
       const friendships = await getFriendshipUserIds(ctx.session.userId);
-      friendIds = new Set(friendships.friends);
       userIds.push(...friendships.friends);
     }
 
@@ -73,7 +71,6 @@ export const searchRecipes = publicProcedure
       constraints: {
         sessionUserId: ctx.session?.userId,
         userIds,
-        friendIds,
         folder: input.folder,
         labelFilter: input.labels && {
           titles: input.labels,

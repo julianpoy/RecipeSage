@@ -6,7 +6,7 @@ import { activateBonusFeatures } from "./activateBonusFeatures";
 import { categorizeShoppingListItems } from "./categorizeShoppingListItems";
 import { decryptDebugStore } from "./decryptDebugStore";
 import { indexRecipes } from "./indexRecipes";
-import { migrateRemainingRatingsAndFriendsOnlyItems } from "./migrateRemainingRatingsAndFriendsOnlyItems";
+import { migrateRemainingRatingsSharesAndFriendships } from "./migrateRemainingRatingsSharesAndFriendships";
 import { recomputeDiscoverRankScores } from "./recomputeDiscoverRankScores";
 import { remoderateStuckDiscoverRecipes } from "./remoderateStuckDiscoverRecipes";
 import { seed } from "./seeders/seed";
@@ -101,15 +101,13 @@ program
   );
 
 program
-  .command("migrateRemainingRatingsAndFriendsOnlyItems")
+  .command("migrateRemainingRatingsSharesAndFriendships")
   .description(
-    "Copy the ratings, last made dates and friends-only profile items that a v4.1.x server saved after the migrations",
+    "Copy the ratings, last made dates and friends-only profile items that a v4.1.x server saved after the migrations, and create friendships between people who share a shopping list or a meal plan",
   )
   .action(
     runAction(async () => {
-      await prisma.$transaction(migrateRemainingRatingsAndFriendsOnlyItems, {
-        timeout: 60 * 60 * 1000,
-      });
+      await migrateRemainingRatingsSharesAndFriendships(prisma);
     }),
   );
 

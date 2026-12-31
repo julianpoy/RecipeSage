@@ -6,7 +6,7 @@ const SHARE_PROFILE_ITEMS_MIGRATION =
   "20261223013534_share_friends_only_profile_items";
 
 // TODO(ratings-move): Remove before the old rating and lastMadeAt columns are dropped
-export const migrateRemainingRatingsAndFriendsOnlyItems = async (
+export const migrateRemainingRatingsSharesAndFriendships = async (
   tx: PrismaTransactionClient,
 ) => {
   const updatedRatingCount = await tx.$executeRaw`
@@ -24,10 +24,12 @@ export const migrateRemainingRatingsAndFriendsOnlyItems = async (
   const addedRatingCount = await tx.$executeRaw`
     INSERT INTO "RecipePersonalDetails" ("id", "userId", "recipeId", "rating", "lastMadeAt")
     SELECT gen_random_uuid(), recipes."userId", recipes."id", recipes."rating", recipes."lastMadeAt"
-    FROM "Recipes" recipes, "_prisma_migrations" migration
-    WHERE migration."migration_name" = ${COPY_RATINGS_MIGRATION}
-      AND recipes."updatedAt" >= migration."started_at"
+    FROM "Recipes" recipes
+    JOIN "Users" users ON users."id" = recipes."userId"
+    JOIN "_prisma_migrations" migration ON migration."migration_name" = ${COPY_RATINGS_MIGRATION}
+    WHERE recipes."updatedAt" >= migration."started_at"
       AND (recipes."rating" IS NOT NULL OR recipes."lastMadeAt" IS NOT NULL)
+    FOR KEY SHARE OF users, recipes
     ON CONFLICT DO NOTHING
   `;
   const deletedShareCount = await tx.$executeRaw`
@@ -66,12 +68,19 @@ export const migrateRemainingRatingsAndFriendsOnlyItems = async (
       FROM "ProfileItems" items
       JOIN "_prisma_migrations" migration ON migration."migration_name" = ${SHARE_PROFILE_ITEMS_MIGRATION}
       JOIN "Users" users ON users."id" = items."userId" AND users."enableProfile"
-      JOIN "Friendships" outgoing ON outgoing."userId" = items."userId" AND outgoing."sharesFriendsOnlyItems"
+      JOIN "Friendships" outgoing ON outgoing."userId" = items."userId"
       JOIN "Friendships" incoming ON incoming."userId" = outgoing."friendId" AND incoming."friendId" = outgoing."userId"
       LEFT JOIN "Recipes" recipes ON items."type" = 'recipe' AND recipes."id" = items."recipeId" AND recipes."userId" = items."userId"
       LEFT JOIN "Labels" labels ON items."type" = 'label' AND labels."id" = items."labelId" AND labels."userId" = items."userId"
       WHERE items."visibility" = 'friends-only'
-        AND GREATEST(items."createdAt", outgoing."createdAt", incoming."createdAt") >= migration."started_at"
+        AND (
+          items."createdAt" >= migration."started_at"
+          OR (
+            outgoing."sharesFriendsOnlyItemsWhenAccepted"
+            AND incoming."sharesFriendsOnlyItemsWhenAccepted"
+            AND GREATEST(outgoing."createdAt", incoming."createdAt") >= migration."started_at"
+          )
+        )
         AND outgoing."friendId" <> items."userId"
         AND (
           items."type" = 'all-recipes'
@@ -81,16 +90,54 @@ export const migrateRemainingRatingsAndFriendsOnlyItems = async (
     ) shares
     ON CONFLICT DO NOTHING
   `;
-  const resyncedRecipeCount = await tx.$executeRaw`
-    UPDATE "Recipes" recipes
-    SET "syncUpdatedAt" = CURRENT_TIMESTAMP
-    FROM "_prisma_migrations" migration
-    WHERE migration."migration_name" = ${COPY_RATINGS_MIGRATION}
-      AND recipes."updatedAt" >= migration."started_at"
+  const addedFriendshipCount = await tx.$executeRaw`
+    INSERT INTO "Friendships" ("id", "userId", "friendId", "createdAt", "updatedAt", "sharesFriendsOnlyItemsWhenAccepted")
+    SELECT gen_random_uuid(), pairs."userId", pairs."friendId", CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false
+    FROM (
+      SELECT lists."userId", collaborators."userId" AS "friendId"
+      FROM "ShoppingLists" lists
+      JOIN "ShoppingList_Collaborators" collaborators ON collaborators."shoppingListId" = lists."id"
+      UNION
+      SELECT collaborators."userId", lists."userId" AS "friendId"
+      FROM "ShoppingLists" lists
+      JOIN "ShoppingList_Collaborators" collaborators ON collaborators."shoppingListId" = lists."id"
+      UNION
+      SELECT plans."userId", collaborators."userId" AS "friendId"
+      FROM "MealPlans" plans
+      JOIN "MealPlan_Collaborators" collaborators ON collaborators."mealPlanId" = plans."id"
+      UNION
+      SELECT collaborators."userId", plans."userId" AS "friendId"
+      FROM "MealPlans" plans
+      JOIN "MealPlan_Collaborators" collaborators ON collaborators."mealPlanId" = plans."id"
+    ) pairs
+    JOIN "Users" users ON users."id" = pairs."userId"
+    JOIN "Users" friends ON friends."id" = pairs."friendId"
+    WHERE pairs."userId" <> pairs."friendId"
+      AND NOT EXISTS (
+        SELECT 1
+        FROM "UserBlocks" blocks
+        WHERE (blocks."blockerUserId", blocks."blockedUserId") IN (
+          (pairs."userId", pairs."friendId"),
+          (pairs."friendId", pairs."userId")
+        )
+      )
+    FOR KEY SHARE OF users, friends
+    ON CONFLICT DO NOTHING
+  `;
+  const recipesToResync = await tx.$queryRaw<{ id: string }[]>`
+    SELECT recipes."id"
+    FROM "Recipes" recipes
+    JOIN "_prisma_migrations" migration ON migration."migration_name" = ${COPY_RATINGS_MIGRATION}
+    WHERE recipes."updatedAt" >= migration."started_at"
       AND recipes."syncUpdatedAt" < recipes."updatedAt"
+  `;
+  const resyncedRecipeCount = await tx.$executeRaw`
+    UPDATE "Recipes"
+    SET "syncUpdatedAt" = CURRENT_TIMESTAMP
+    WHERE "id" = ANY(${recipesToResync.map(({ id }) => id)}::uuid[])
   `;
 
   console.log(
-    `Ratings and last made dates: ${updatedRatingCount} updated, ${addedRatingCount} added. Shares: ${deletedShareCount} ended, ${addedShareCount} added. Recipes marked for offline sync: ${resyncedRecipeCount}.`,
+    `Ratings and last made dates: ${updatedRatingCount} updated, ${addedRatingCount} added. Shares: ${deletedShareCount} ended, ${addedShareCount} added. Friendships: ${addedFriendshipCount} added. Recipes marked for offline sync: ${resyncedRecipeCount}.`,
   );
 };

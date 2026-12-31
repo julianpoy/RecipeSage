@@ -96,10 +96,13 @@ describe("getRecipeAccessLevelsById", () => {
     expect(await getAccessLevels(friend.id)).toEqual(["EDITOR", "VIEWER"]);
   });
 
-  it("ignores shares until the friendship is accepted", async () => {
+  it("ends a share when one side of the friendship is deleted", async () => {
     await share({}, "EDITOR");
     await prisma.friendship.deleteMany({ where: { userId: friend.id } });
 
+    expect(
+      await prisma.recipeShare.count({ where: { ownerUserId: owner.id } }),
+    ).toEqual(0);
     expect(await getAccessLevels(friend.id)).toEqual(["PUBLIC", "PUBLIC"]);
   });
 });

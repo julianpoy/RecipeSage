@@ -141,6 +141,7 @@ describe("deleteRecipeShares", () => {
           session,
           language: "",
           ip: null,
+          appVersion: "development",
         }).recipeShares.deleteRecipeShares({ ids: [id] }),
       ).rejects.toThrow("Share not found");
       await expect(

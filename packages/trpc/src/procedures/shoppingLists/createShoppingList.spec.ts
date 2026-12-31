@@ -1,6 +1,6 @@
 import { prisma } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
-import { test } from "../../testutils";
+import { createFriendship, test } from "../../testutils";
 
 describe("createShoppingList", () => {
   describe("success", () => {
@@ -24,8 +24,10 @@ describe("createShoppingList", () => {
 
     test("creates a shopping list with collaborators", async ({
       trpc,
+      user,
       user2,
     }) => {
+      await createFriendship(user.id, user2.id);
       const response = await trpc.shoppingLists.createShoppingList({
         title: faker.string.alphanumeric(10),
         collaboratorUserIds: [user2.id],

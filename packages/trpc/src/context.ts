@@ -14,6 +14,7 @@ export interface Context {
   session: ContextSession | null;
   language: string;
   ip: string | null;
+  appVersion: string | undefined;
   rateLimitKey?: string;
 }
 
@@ -45,5 +46,6 @@ export async function createContext({
     session,
     language: getRequestLanguage(req),
     ip: resolveClientIp(req),
+    appVersion: req.get("X-RecipeSage-Version"),
   };
 }

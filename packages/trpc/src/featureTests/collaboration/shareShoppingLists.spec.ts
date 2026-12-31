@@ -35,7 +35,7 @@ describe("sharing shopping lists", () => {
     await expect(addItem("Bread")).rejects.toThrow("do not have access");
   });
 
-  test("keeps the list shared when friends part, and ends it when one blocks the other", async ({
+  test("ends when one of the friends removes the other", async ({
     trpc,
     trpc2,
     user,
@@ -48,9 +48,6 @@ describe("sharing shopping lists", () => {
     });
 
     await trpc.users.deleteFriendship({ friendId: user2.id });
-    expect(await trpc2.shoppingLists.getShoppingLists()).toHaveLength(1);
-
-    await trpc.users.blockUser({ userId: user2.id });
     expect(await trpc2.shoppingLists.getShoppingLists()).toEqual([]);
   });
 });

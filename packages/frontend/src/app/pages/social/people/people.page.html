@@ -178,36 +178,6 @@
         </ion-item-group>
       </ion-list>
 
-      @if (otherSharingUsers().length) {
-        <ion-list inset="true">
-          <ion-list-header>
-            <ion-label class="ion-text-wrap">
-              {{ "pages.people.otherSharingUsers" | translate }}
-            </ion-label>
-          </ion-list-header>
-          <ion-item-group>
-            @for (user of otherSharingUsers(); track user.id) {
-              <ion-item button [detail]="true" (click)="open(user)">
-                <ng-container
-                  [ngTemplateOutlet]="avatar"
-                  [ngTemplateOutletContext]="{ $implicit: user }"
-                ></ng-container>
-                <ion-label class="ion-text-wrap">
-                  <h2>{{ user.name }}</h2>
-                  @if (user.handle) {
-                    <p>&commat;{{ user.handle }}</p>
-                  }
-                  <ng-container
-                    [ngTemplateOutlet]="sharingStatus"
-                    [ngTemplateOutletContext]="{ $implicit: user.id }"
-                  ></ng-container>
-                </ion-label>
-              </ion-item>
-            }
-          </ion-item-group>
-        </ion-list>
-      }
-
       @if (friendshipsValue.outgoingRequests.length) {
         <ion-list inset="true">
           <ion-list-header>
