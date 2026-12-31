@@ -2,7 +2,13 @@ import { IDBPDatabase } from "idb";
 import pThrottle from "p-throttle";
 import type { SearchManager } from "./SearchManager";
 import { trpcClient as trpc } from "./trpcClient";
-import { getLocalDb, KVStoreKeys, ObjectStoreName, RSLocalDB } from "./localDb";
+import {
+  getKvStoreEntry,
+  getLocalDb,
+  KVStoreKeys,
+  ObjectStoreName,
+  RSLocalDB,
+} from "./localDb";
 import { appIdbStorageManager } from "./appIdbStorageManager";
 import {
   DELETE_MEAL_PLAN_ITEMS_PAGINATION_LIMIT,
@@ -61,6 +67,7 @@ export class SyncManager {
 
       const syncStart = new Date();
 
+      await this.syncMyRecipeShares(abortSignal);
       await this.syncRecipes(abortSignal);
       await this.syncLabels(abortSignal);
       await this.syncLabelGroups(abortSignal);
@@ -68,7 +75,6 @@ export class SyncManager {
       await this.syncMealPlans(abortSignal);
       await this.syncMyUserProfile(abortSignal);
       await this.syncMyFriends(abortSignal);
-      await this.syncMyRecipeShares(abortSignal);
       await this.syncMyStats(abortSignal);
       await this.syncMyCapabilities(abortSignal);
 
@@ -587,6 +593,36 @@ export class SyncManager {
       trpc.recipeShares.getRecipeShares.query({}),
     )();
     this.syncCheckAbort(abortSignal);
+
+    const previousRecipeShares = await getKvStoreEntry(
+      KVStoreKeys.MyRecipeShares,
+    );
+    const previousSharedWithMe = previousRecipeShares?.sharedWithMe ?? [];
+    const previousAccessLevelById = new Map(
+      previousSharedWithMe.map(({ id, accessLevel }) => [id, accessLevel]),
+    );
+    const { sharedWithMe } = myRecipeShares;
+    const shareIds = new Set(sharedWithMe.map(({ id }) => id));
+    const changedShares = [
+      ...previousSharedWithMe.filter(({ id }) => !shareIds.has(id)),
+      ...sharedWithMe.filter(
+        ({ id, accessLevel }) =>
+          previousAccessLevelById.get(id) !== accessLevel,
+      ),
+    ];
+    const ownerUserIds = new Set(
+      changedShares.map(({ ownerUser }) => ownerUser.id),
+    );
+    if (ownerUserIds.size) {
+      const recipes = await this.localDb.getAll(ObjectStoreName.Recipes);
+      await this.downloadRecipes(
+        abortSignal,
+        recipes
+          .filter((recipe) => ownerUserIds.has(recipe.userId))
+          .map((recipe) => recipe.id),
+      );
+    }
+
     await this.localDb.put(ObjectStoreName.KV, {
       key: KVStoreKeys.MyRecipeShares,
       value: myRecipeShares,
