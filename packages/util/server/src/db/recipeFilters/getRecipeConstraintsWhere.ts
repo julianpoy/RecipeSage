@@ -124,33 +124,35 @@ export const getRecipeConstraintsWhere = async (
 
   const addLabelFilter = (
     getRecipeLabelsWhere: (
-      labelOwnerUserIds: string[],
+      labelWhere: Prisma.LabelWhereInput,
     ) => Prisma.RecipeLabelListRelationFilter,
   ) => {
     if (labelFilter?.labelOwner === "recipeOwner") {
       where.AND.push({
-        OR: userIds.map((userId) => ({
-          userId,
-          recipeLabels: getRecipeLabelsWhere([userId]),
-        })),
+        OR: [
+          ...visibility.allRecipesUserIds.map((userId) => ({
+            userId,
+            recipeLabels: getRecipeLabelsWhere({ userId }),
+          })),
+          ...visibility.partialShares.map(({ userId, labelIds }) => ({
+            userId,
+            recipeLabels: getRecipeLabelsWhere({ id: { in: labelIds } }),
+          })),
+        ],
       });
     } else {
       where.AND.push({
-        recipeLabels: getRecipeLabelsWhere(
-          sessionUserId ? [sessionUserId] : [],
-        ),
+        recipeLabels: getRecipeLabelsWhere({
+          userId: { in: sessionUserId ? [sessionUserId] : [] },
+        }),
       });
     }
   };
 
   if (mustBeUnlabeled) {
-    addLabelFilter((labelOwnerUserIds) => ({
+    addLabelFilter((labelWhere) => ({
       none: {
-        label: {
-          userId: {
-            in: labelOwnerUserIds, // We do this rather than none:{} due to Prisma perf issues...
-          },
-        },
+        label: labelWhere, // We do this rather than none:{} due to Prisma perf issues...
       },
     }));
   }
@@ -160,12 +162,10 @@ export const getRecipeConstraintsWhere = async (
       ? labelTitles.map((title) => [title])
       : [labelTitles];
     for (const labelTitleGroup of labelTitleGroups) {
-      addLabelFilter((labelOwnerUserIds) => ({
+      addLabelFilter((labelWhere) => ({
         some: {
           label: {
-            userId: {
-              in: labelOwnerUserIds,
-            },
+            ...labelWhere,
             title: {
               in: labelTitleGroup,
             },

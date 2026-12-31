@@ -1,7 +1,9 @@
 import { LabelSummary, labelSummary, prisma } from "@recipesage/prisma";
-import { Prisma } from "@recipesage/prisma";
 import { recipeVisibilityToPrismaWhere } from "../recipeFilters/recipeVisibilityToPrismaWhere";
-import { resolveRecipeVisibility } from "../recipeFilters/resolveRecipeVisibility";
+import {
+  isRecipeVisibilityEmpty,
+  resolveRecipeVisibility,
+} from "../recipeFilters/resolveRecipeVisibility";
 
 /**
  * Fetches labels for a provided list of userIds
@@ -15,59 +17,18 @@ export const getVisibleLabels = async (
     userIds,
   });
 
-  const queryFilters: Prisma.LabelWhereInput[] = [];
-  for (const {
-    userId,
-    labelIds: sharedLabelIds,
-    recipeIds: sharedRecipeIds,
-  } of visibility.partialShares) {
-    const userOrFilters: Prisma.LabelWhereInput[] = [];
-
-    if (sharedLabelIds.length) {
-      userOrFilters.push({ id: { in: sharedLabelIds } });
-      // Includes labels not just explicitly shared, but labels attached to any shared recipes within an explicitly shared label.
-      userOrFilters.push({
-        recipeLabels: {
-          some: {
-            recipe: {
-              recipeLabels: {
-                some: {
-                  labelId: { in: sharedLabelIds },
-                },
-              },
-            },
-          },
-        },
-      });
-    }
-
-    if (sharedRecipeIds.length) {
-      userOrFilters.push({
-        recipeLabels: {
-          some: {
-            recipeId: { in: sharedRecipeIds },
-          },
-        },
-      });
-    }
-
-    if (userOrFilters.length) {
-      queryFilters.push({
-        userId,
-        OR: userOrFilters,
-      });
-    }
-  }
-
-  if (visibility.allRecipesUserIds.length) {
-    queryFilters.push({ userId: { in: visibility.allRecipesUserIds } });
-  }
-
-  if (!queryFilters.length) return [];
+  if (isRecipeVisibilityEmpty(visibility)) return [];
 
   return prisma.label.findMany({
     where: {
-      OR: queryFilters,
+      OR: [
+        { userId: { in: visibility.allRecipesUserIds } },
+        {
+          id: {
+            in: visibility.partialShares.flatMap(({ labelIds }) => labelIds),
+          },
+        },
+      ],
     },
     select: {
       ...labelSummary.select,

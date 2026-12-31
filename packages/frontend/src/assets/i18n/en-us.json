@@ -978,7 +978,7 @@
   "pages.editRecipe.viewOnly.message": "You can still add your own rating, last made date, and labels. Nobody else sees them.",
   "pages.editRecipe.viewOnly.moreAccess": "To change the recipe, ask {{name}} to let you edit it, or make a copy.",
   "pages.editRecipe.personalDetails.header": "Your own rating, last made date, and labels",
-  "pages.editRecipe.personalDetails.message": "Everyone who can see this recipe adds their own. Nobody else sees yours.",
+  "pages.editRecipe.personalDetails.message": "Everyone who can see this recipe adds their own.",
   "pages.editRecipe.clipURL.header": "Autofill recipe from URL",
   "pages.editRecipe.clipURL.message": "Enter a website URL to grab recipe contents",
   "pages.editRecipe.clipURL.placeholder": "Recipe URL",

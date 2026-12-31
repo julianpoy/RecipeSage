@@ -110,8 +110,8 @@ describe("getVisibleLabels", () => {
     });
   });
 
-  describe("friend with label share (nested join semantics)", () => {
-    it("returns the explicit shared label and labels co-attached to recipes with that label", async () => {
+  describe("friend with label share", () => {
+    it("returns only the shared label, and no other labels of its recipes", async () => {
       await prisma.friendship.createMany({
         data: friendshipFactory(owner.id, friendA.id),
       });
@@ -129,7 +129,6 @@ describe("getVisibleLabels", () => {
         data: { ...labelFactory(friendA.id), title: "lonely" },
       });
 
-      // Recipe1: veg + ital → ital co-occurs with veg
       await prisma.recipe.create({
         data: {
           ...recipeFactory(friendA.id),
@@ -138,7 +137,6 @@ describe("getVisibleLabels", () => {
           },
         },
       });
-      // Recipe2: veg + greek → greek co-occurs with veg
       await prisma.recipe.create({
         data: {
           ...recipeFactory(friendA.id),
@@ -147,14 +145,12 @@ describe("getVisibleLabels", () => {
           },
         },
       });
-      // Recipe3: ital only — does NOT bring ital in by itself; ital is already in via Recipe1
       await prisma.recipe.create({
         data: {
           ...recipeFactory(friendA.id),
           recipeLabels: { create: [{ labelId: ital.id }] },
         },
       });
-      // Recipe4: lonely only — lonely never co-occurs with veg
       await prisma.recipe.create({
         data: {
           ...recipeFactory(friendA.id),
@@ -172,11 +168,7 @@ describe("getVisibleLabels", () => {
 
       const labels = await getVisibleLabels(owner.id, [friendA.id]);
 
-      const ids = new Set(labels.map((l) => l.id));
-      expect(ids.has(veg.id)).toBe(true);
-      expect(ids.has(ital.id)).toBe(true);
-      expect(ids.has(greek.id)).toBe(true);
-      expect(ids.has(lonely.id)).toBe(false);
+      expect(labels.map((l) => l.id)).toEqual([veg.id]);
     });
 
     it("counts only the recipes that the context user can see", async () => {
@@ -184,20 +176,13 @@ describe("getVisibleLabels", () => {
         data: friendshipFactory(owner.id, friendA.id),
       });
       const sharedLabel = await prisma.label.create({
-        data: { ...labelFactory(friendA.id), title: "a-shared" },
+        data: labelFactory(friendA.id),
       });
-      const otherLabel = await prisma.label.create({
-        data: { ...labelFactory(friendA.id), title: "b-other" },
-      });
-      const labelIdsOfRecipes = [
-        [sharedLabel.id, otherLabel.id],
-        [otherLabel.id],
-      ];
-      for (const labelIds of labelIdsOfRecipes) {
+      for (const { id } of [friendA, stranger]) {
         await prisma.recipe.create({
           data: {
-            ...recipeFactory(friendA.id),
-            recipeLabels: { create: labelIds.map((labelId) => ({ labelId })) },
+            ...recipeFactory(id),
+            recipeLabels: { create: { labelId: sharedLabel.id } },
           },
         });
       }
@@ -212,11 +197,8 @@ describe("getVisibleLabels", () => {
       const labels = await getVisibleLabels(owner.id, [owner.id, friendA.id]);
 
       expect(
-        labels.map((label) => [label.title, label._count.recipeLabels]),
-      ).toEqual([
-        ["a-shared", 1],
-        ["b-other", 1],
-      ]);
+        labels.map((label) => [label.id, label._count.recipeLabels]),
+      ).toEqual([[sharedLabel.id, 1]]);
     });
 
     it("does not duplicate a label that matches multiple OR clauses", async () => {
@@ -257,67 +239,22 @@ describe("getVisibleLabels", () => {
       expect(ids.filter((id) => id === lA.id)).toHaveLength(1);
       expect(ids.filter((id) => id === lB.id)).toHaveLength(1);
     });
-
-    it("returns no co-occurring labels when shared label is on no recipes", async () => {
-      await prisma.friendship.createMany({
-        data: friendshipFactory(owner.id, friendA.id),
-      });
-      const orphan = await prisma.label.create({
-        data: labelFactory(friendA.id),
-      });
-      const other = await prisma.label.create({
-        data: labelFactory(friendA.id),
-      });
-      await prisma.recipe.create({
-        data: {
-          ...recipeFactory(friendA.id),
-          recipeLabels: { create: [{ labelId: other.id }] },
-        },
-      });
-
-      await prisma.recipeShare.create({
-        data: recipeShareFactory({
-          ownerUserId: friendA.id,
-          recipientUserId: owner.id,
-          labelId: orphan.id,
-        }),
-      });
-
-      const labels = await getVisibleLabels(owner.id, [friendA.id]);
-      const ids = new Set(labels.map((l) => l.id));
-      expect(ids.has(orphan.id)).toBe(true);
-      expect(ids.has(other.id)).toBe(false);
-    });
   });
 
   describe("friend with recipe share", () => {
-    it("returns labels attached to the shared recipe (and only those)", async () => {
+    it("returns no labels of the shared recipe", async () => {
       await prisma.friendship.createMany({
         data: friendshipFactory(owner.id, friendA.id),
       });
-      const lA = await prisma.label.create({
+      const label = await prisma.label.create({
         data: labelFactory(friendA.id),
       });
-      const lB = await prisma.label.create({
-        data: labelFactory(friendA.id),
-      });
-      const lC = await prisma.label.create({
-        data: labelFactory(friendA.id),
-      });
-
       const sharedRecipe = await prisma.recipe.create({
         data: {
           ...recipeFactory(friendA.id),
-          recipeLabels: { create: [{ labelId: lA.id }, { labelId: lB.id }] },
+          recipeLabels: { create: { labelId: label.id } },
         },
       });
-      await prisma.recipe.create({
-        data: {
-          ...recipeFactory(friendA.id),
-          recipeLabels: { create: [{ labelId: lC.id }] },
-        },
-      });
-
       await prisma.recipeShare.create({
         data: recipeShareFactory({
           ownerUserId: friendA.id,
@@ -326,16 +263,12 @@ describe("getVisibleLabels", () => {
         }),
       });
 
-      const labels = await getVisibleLabels(owner.id, [friendA.id]);
-      const ids = new Set(labels.map((l) => l.id));
-      expect(ids.has(lA.id)).toBe(true);
-      expect(ids.has(lB.id)).toBe(true);
-      expect(ids.has(lC.id)).toBe(false);
+      expect(await getVisibleLabels(owner.id, [friendA.id])).toEqual([]);
     });
   });
 
   describe("friend with mixed shares", () => {
-    it("unions explicit label + co-attached + shared-recipe labels", async () => {
+    it("returns only the shared label, and no labels of the shared recipe", async () => {
       await prisma.friendship.createMany({
         data: friendshipFactory(owner.id, friendA.id),
       });
@@ -352,7 +285,6 @@ describe("getVisibleLabels", () => {
         data: { ...labelFactory(friendA.id), title: "unrelated" },
       });
 
-      // veg + ital co-occur
       await prisma.recipe.create({
         data: {
           ...recipeFactory(friendA.id),
@@ -391,11 +323,7 @@ describe("getVisibleLabels", () => {
       });
 
       const labels = await getVisibleLabels(owner.id, [friendA.id]);
-      const ids = new Set(labels.map((l) => l.id));
-      expect(ids.has(veg.id)).toBe(true);
-      expect(ids.has(ital.id)).toBe(true);
-      expect(ids.has(dessert.id)).toBe(true);
-      expect(ids.has(unrelated.id)).toBe(false);
+      expect(labels.map((l) => l.id)).toEqual([veg.id]);
     });
 
     it("all-recipes covers the friend even with redundant label/recipe items", async () => {
@@ -467,7 +395,7 @@ describe("getVisibleLabels", () => {
       const aL1 = await prisma.label.create({ data: labelFactory(friendA.id) });
       const aL2 = await prisma.label.create({ data: labelFactory(friendA.id) });
 
-      // friendB: label share with co-occurrence
+      // friendB: label share
       const bShared = await prisma.label.create({
         data: { ...labelFactory(friendB.id), title: "bshared" },
       });
@@ -535,9 +463,9 @@ describe("getVisibleLabels", () => {
       expect(ids.has(aL1.id)).toBe(true);
       expect(ids.has(aL2.id)).toBe(true);
       expect(ids.has(bShared.id)).toBe(true);
-      expect(ids.has(bCo.id)).toBe(true);
+      expect(ids.has(bCo.id)).toBe(false);
       expect(ids.has(bUnrelated.id)).toBe(false);
-      expect(ids.has(cAttached.id)).toBe(true);
+      expect(ids.has(cAttached.id)).toBe(false);
       expect(ids.has(cOther.id)).toBe(false);
     });
   });
@@ -553,7 +481,6 @@ describe("getVisibleLabels", () => {
       const hidden = await prisma.label.create({
         data: labelFactory(stranger.id),
       });
-      // pubLabel and coLabel co-occur on a recipe
       await prisma.recipe.create({
         data: {
           ...recipeFactory(stranger.id),
@@ -581,7 +508,7 @@ describe("getVisibleLabels", () => {
       const labels = await getVisibleLabels(owner.id, [stranger.id]);
       const ids = new Set(labels.map((l) => l.id));
       expect(ids.has(pubLabel.id)).toBe(true);
-      expect(ids.has(coLabel.id)).toBe(true);
+      expect(ids.has(coLabel.id)).toBe(false);
       expect(ids.has(hidden.id)).toBe(false);
     });
 

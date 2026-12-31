@@ -691,6 +691,49 @@ describe("getRecipeConstraintsWhere", () => {
       ]);
     });
 
+    it("filters a partial share only by the labels that are shared", async () => {
+      const friend = await prisma.user.create({ data: userFactory() });
+      cleanupIds.push(friend.id);
+      await prisma.friendship.createMany({
+        data: friendshipFactory(owner.id, friend.id),
+      });
+      const [sharedLabel, otherLabel] = await Promise.all(
+        ["shared", "other"].map((title) =>
+          prisma.label.create({ data: { ...labelFactory(friend.id), title } }),
+        ),
+      );
+      const [labeledRecipe, sharedRecipe] = await Promise.all(
+        [[sharedLabel, otherLabel], [otherLabel]].map((labels) =>
+          prisma.recipe.create({
+            data: {
+              ...recipeFactory(friend.id),
+              recipeLabels: {
+                create: labels.map(({ id }) => ({ labelId: id })),
+              },
+            },
+          }),
+        ),
+      );
+      const users = { ownerUserId: friend.id, recipientUserId: owner.id };
+      await prisma.recipeShare.createMany({
+        data: [
+          recipeShareFactory({ ...users, labelId: sharedLabel.id }),
+          recipeShareFactory({ ...users, recipeId: sharedRecipe.id }),
+        ],
+      });
+      const getIds = async (title: string) => {
+        const { recipes } = await run({
+          userIds: [friend.id],
+          labelFilter: { titles: [title], labelOwner: "recipeOwner" },
+        });
+        return recipes.map((recipe) => recipe.id);
+      };
+
+      expect(await getIds("shared")).toEqual([labeledRecipe.id]);
+      expect(await getIds("other")).toEqual([]);
+      expect(await getIds("unlabeled")).toEqual([sharedRecipe.id]);
+    });
+
     it("ignores a label of the same title owned by another user", async () => {
       const other = await prisma.user.create({ data: userFactory() });
       cleanupIds.push(other.id);
