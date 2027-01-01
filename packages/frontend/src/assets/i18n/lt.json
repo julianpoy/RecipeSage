@@ -350,8 +350,6 @@
     "pages.account.description": "Čia galite atnaujinti ir keisti savo paskyros aspektus",
     "pages.account.creds.name": "Vardas / slapyvardis",
     "pages.account.creds.name.save": "Išsaugoti vardą",
-    "pages.account.creds.password": "Slaptažodis",
-    "pages.account.creds.instructions": "Norėdami pakeisti aukščiau esantį lauką, palieskite lauką, jį redaguokite ir paspauskite pasirodžiusį išsaugojimo mygtuką.",
     "pages.account.stats.recipeCount": "Receptų skaičius",
     "pages.account.stats.messageCount": "Bendras pranešimų skaičius",
     "pages.account.stats.createdAt": "Paskyra sukurta",
@@ -534,9 +532,7 @@
     "components.selectUser.change": "Spustelėkite, kad pakeistumėte",
     "components.ratingFilter.title": "Filtruoti pagal įvertinimą",
     "pages.editRecipe.clip.failed": "Automatiškai užpildyti nepavyko. Deja, daugelis svetainių blokuoja automatinį užpildymą – rekomenduoju „RecipeSage“ naršyklės plėtinį arba nukopijuoti svetainės tekstą ir naudoti automatinio užpildymo iš teksto parinktį",
-    "pages.account.creds.email": "El. paštas",
     "pages.account.creds.email.save": "Išsaugoti el. paštą",
-    "pages.account.creds.password.confirm": "Patvirtinkite slaptažodį",
     "pages.account.creds.password.save": "Išsaugoti slaptažodį",
     "pages.account.bonus.notEnabled": "Neįjungta",
     "pages.account.bonus.subscriptionExpired": "Baigė galioti {{date}}",
@@ -1071,7 +1067,6 @@
     "pages.newLabelItemModal.label": "Sukurti etiketę",
     "pages.newLabelItemModal.group": "Sukurti etikečių kategoriją (išplėstinė)",
     "pages.account.nameRequired": "Vardas / slapyvardis negali būti tuščias.",
-    "pages.account.emailRequired": "El. pašto laukas negali būti tuščias.",
     "pages.account.deleteAllRecipes.message": "Šis veiksmas yra NEGRĮŽTAMAS. Visi jūsų receptai ir susijusios etiketės bus pašalinti iš „RecipeSage“ sistemos.",
     "pages.account.deleteAllRecipes.confirm": "Taip, tęsti",
     "pages.account.deleteAccount.header": "Ištrinti paskyrą ir visus duomenis",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage slaptažodžio nustatymas iš naujo",
     "pages.forgotPassword.title": "Pamiršote slaptažodį",
     "pages.resetPassword.input.password": "Išsaugoti slaptažodį",
-    "pages.resetPassword.button.save": "Išsaugoti slaptažodį"
+    "pages.resetPassword.button.save": "Išsaugoti slaptažodį",
+    "pages.account.setPassword.title": "Išsaugoti slaptažodį"
 }

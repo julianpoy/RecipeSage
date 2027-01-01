@@ -473,9 +473,7 @@
     "pages.account.dangerZone.description": "Disse handlinger er irreversible og kan tage flere minutter at gennemføre.",
     "pages.account.deleteAccount.message": "Dette er IRREVERSIBELT og vil helt fjerne alle dine data fra RecipeSage. Det kan tage flere minutter.",
     "pages.printRecipeModal.template.standardNoImg": "Standard Intet billede",
-    "pages.account.creds.password.confirm": "Bekræft password",
     "pages.account.creds.password.save": "Gem password",
-    "pages.account.creds.instructions": "Hvis du vil ændre et felt ovenfor, skal du trykke på feltet, redigere det og trykke på gem-knappen, der vises.",
     "pages.account.emailUpdated": "E-mailadressen blev opdateret.",
     "pages.import.title": "Import",
     "pages.auth.or": "ELLER",
@@ -491,9 +489,7 @@
     "pages.account.creds.title": "Legitimationsoplysninger og detaljer",
     "pages.account.creds.name": "Navn/kælenavn",
     "pages.account.creds.name.save": "Gem navn",
-    "pages.account.creds.email": "E-Mail",
     "pages.account.creds.email.save": "Gem e-mail",
-    "pages.account.creds.password": "Password",
     "pages.account.stats.title": "Statistik",
     "pages.account.stats.recipeCount": "Antal opskrifter",
     "pages.account.stats.recipeImageCount": "Antal billeder af opskrifter",
@@ -515,7 +511,6 @@
     "pages.account.dangerZone.deleteAccount": "Slet konto og alle data",
     "pages.account.nameRequired": "Navn/kælenavn må ikke være tomt.",
     "pages.account.nameUpdated": "Profilnavnet blev opdateret.",
-    "pages.account.emailRequired": "E-mail må ikke være tom.",
     "pages.account.emailConflict": "Beklager, der findes allerede en konto med den e-mailadresse.",
     "pages.account.emailInvalid": "Indtast venligst en gyldig e-mailadresse.",
     "pages.account.passwordMatch": "Passwords stemmer ikke overens.",
@@ -2698,5 +2693,6 @@
     "emails.passwordChanged.subject": "Nulstilling af RecipeSage-adgangskode",
     "pages.forgotPassword.title": "Glemt password",
     "pages.resetPassword.input.password": "Gem password",
-    "pages.resetPassword.button.save": "Gem password"
+    "pages.resetPassword.button.save": "Gem password",
+    "pages.account.setPassword.title": "Gem password"
 }

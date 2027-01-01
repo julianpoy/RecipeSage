@@ -560,7 +560,6 @@
     "pages.account.bonus.notEnabled": "Nie włączono",
     "pages.account.nameRequired": "Nazwa/ pseudonim nie może być pusta.",
     "pages.account.nameUpdated": "Nazwa profilu została zaktualizowana.",
-    "pages.account.emailRequired": "Adres e-mail nie może być pusty.",
     "pages.account.passwordUpdated.message": "Twoje hasło zostało zaktualizowane. Konieczne będzie ponowne zalogowanie się na wszystkich urządzeniach, które używają tego konta.",
     "pages.account.deleteAllRecipes.header": "Ostrzeżenie — zamierzasz usunąć wszystkie swoje przepisy!",
     "pages.account.deleteAllRecipes.message": "To działanie jest TRWAŁE. Wszystkie Twoje przepisy i powiązane etykiety zostaną usunięte z systemu RecipeSage.",
@@ -977,12 +976,8 @@
     "pages.homepopover.options.sortBy.lastMadeNewest": "Ostatnio przygotowane (od najnowszych)",
     "pages.homepopover.options.sortBy.lastMadeOldest": "Ostatnio przygotowane (od najstarszych)",
     "pages.account.creds.name.save": "Zapisz imię",
-    "pages.account.creds.email": "E-mail",
     "pages.account.creds.email.save": "Zapisz e-mail",
-    "pages.account.creds.password": "Hasło",
-    "pages.account.creds.password.confirm": "Potwierdź hasło",
     "pages.account.creds.password.save": "Zapisz hasło",
-    "pages.account.creds.instructions": "Aby zmienić powyższe pole, dotknij pola, edytuj je i naciśnij wyświetlony przycisk zapisu.",
     "pages.account.stats.recipeCount": "Liczba przepisów",
     "pages.account.credits.usageValue": "Wykorzystano dziś {{used}} / {{limit}} kredytów kulinarnych",
     "pages.account.bonus.title": "Status wspierającego",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "Resetowanie hasła RecipeSage",
     "pages.forgotPassword.title": "Zapomniałem hasła",
     "pages.resetPassword.input.password": "Zapisz hasło",
-    "pages.resetPassword.button.save": "Zapisz hasło"
+    "pages.resetPassword.button.save": "Zapisz hasło",
+    "pages.account.setPassword.title": "Zapisz hasło"
 }

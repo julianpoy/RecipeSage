@@ -478,10 +478,7 @@
     "pages.editRecipe.input.uncatLabels": "通用",
     "pages.editRecipe.addImage.message": "输入一个图片的URL把图片添加至这个食谱",
     "pages.editRecipe.addImage.invalidUrl": "请输入一个有效的图片URL",
-    "pages.account.creds.email": "Email",
     "pages.account.creds.email.save": "保存Email",
-    "pages.account.creds.password": "密码",
-    "pages.account.creds.password.confirm": "确认密码",
     "pages.account.creds.password.save": "保存密码",
     "pages.account.stats.title": "状态",
     "pages.account.stats.recipeCount": "食谱数量",
@@ -523,12 +520,10 @@
     "pages.importJsonLD.title": "从JSON-LD文件导入食谱",
     "pages.importCookmate.title": "从Cookmate文件导入食谱",
     "pages.importLivingCookbook.title": "从Living Cookbook导入食谱",
-    "pages.account.creds.instructions": "要更改以上几项,点击输入框,编辑,然后点击保存.",
     "pages.account.dangerZone.description": "这些操作将不可逆,约花费几分钟的时间完成.",
     "pages.editRecipe.addImage.placeholder": "图片URL",
     "pages.account.stats.lastLogin": "上一次登录",
     "pages.account.dangerZone.warning1": "请注意 - 这些操作是永久性的.",
-    "pages.account.emailRequired": "Email不能为空.",
     "pages.account.emailInvalid": "请输入一个有效的email地址.",
     "pages.account.passwordUpdated.message": "您的密码已经更新.您在所有设备上需要重新登录.",
     "pages.account.bonus.description": "感谢您帮助承担托管成本最高的部分，贡献者可获得：",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage 密码重置",
     "pages.forgotPassword.title": "忘记密码",
     "pages.resetPassword.input.password": "保存密码",
-    "pages.resetPassword.button.save": "保存密码"
+    "pages.resetPassword.button.save": "保存密码",
+    "pages.account.setPassword.title": "保存密码"
 }

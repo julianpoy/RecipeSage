@@ -562,12 +562,8 @@
     "pages.account.creds.title": "Διαπιστευτήρια και λεπτομέρειες",
     "pages.account.creds.name": "Όνομα/Ψευδώνυμο",
     "pages.account.creds.name.save": "Αποθήκευση ονόματος",
-    "pages.account.creds.email": "Email",
     "pages.account.creds.email.save": "Αποθήκευση Email",
-    "pages.account.creds.password": "Κωδικός πρόσβασης",
-    "pages.account.creds.password.confirm": "Επιβεβαίωση κωδικού πρόσβασης",
     "pages.account.creds.password.save": "Αποθήκευση κωδικού πρόσβασης",
-    "pages.account.creds.instructions": "Για να αλλάξετε μία τιμή, πατήστε το πεδίο, επεξεργαστείτε το και πατήστε το κουμπί αποθήκευσης που εμφανίζεται.",
     "pages.account.stats.title": "Στατιστικά Στοιχεία",
     "pages.account.stats.recipeCount": "Αριθμός συνταγών",
     "pages.account.bonus.multipleImages": "Πολλαπλές εικόνες ανά συνταγή",
@@ -584,7 +580,6 @@
     "pages.account.dangerZone.title": "Επικίνδυνη Περιοχή!",
     "pages.account.dangerZone.warning1": "Να είστε προσεκτικοί με αυτές τις ενέργειες - είναι μόνιμες.",
     "pages.account.dangerZone.warning2": "Θα σας ζητηθεί να επιβεβαιώσετε οποιαδήποτε ενέργεια κάνετε εδώ.",
-    "pages.account.emailRequired": "Το email δεν πρέπει να είναι κενό.",
     "pages.account.emailConflict": "Λυπάμαι, υπάρχει ήδη ένας λογαριασμός με αυτή τη διεύθυνση ηλεκτρονικού ταχυδρομείου.",
     "pages.account.emailInvalid": "Παρακαλούμε εισάγετε μια έγκυρη διεύθυνση ηλεκτρονικού ταχυδρομείου.",
     "pages.account.emailUpdated": "Η διεύθυνση ηλεκτρονικού ταχυδρομείου ενημερώθηκε.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "Επαναφορά κωδικού πρόσβασης RecipeSage",
     "pages.forgotPassword.title": "Ξέχασα τον κωδικό μου",
     "pages.resetPassword.input.password": "Αποθήκευση κωδικού πρόσβασης",
-    "pages.resetPassword.button.save": "Αποθήκευση κωδικού πρόσβασης"
+    "pages.resetPassword.button.save": "Αποθήκευση κωδικού πρόσβασης",
+    "pages.account.setPassword.title": "Αποθήκευση κωδικού πρόσβασης"
 }

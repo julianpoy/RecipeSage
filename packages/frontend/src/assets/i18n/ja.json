@@ -192,7 +192,6 @@
     "pages.account.dangerZone.deleteAllRecipes": "すべてレシピを消えす",
     "pages.account.dangerZone.title": "危険！",
     "pages.account.emailUpdated": "マールは変えました。",
-    "pages.account.emailRequired": "マールは必要です。",
     "pages.import.title": "インポート",
     "generic.labeledPageTitle": "{{title}} - RecipeSage",
     "pages.labelsPopover.title": "オプション",
@@ -383,10 +382,7 @@
     "pages.editRecipePopover.actions": "操作",
     "pages.printRecipeModal.title": "印刷レイアウトを選択",
     "pages.account.creds.name.save": "名前を保存",
-    "pages.account.creds.email": "メールアドレス",
     "pages.account.creds.email.save": "メールアドレスを保存",
-    "pages.account.creds.password": "パスワード",
-    "pages.account.creds.password.confirm": "パスワードを確認",
     "pages.account.creds.password.save": "パスワードを保存",
     "pages.account.stats.createdAt": "アカウント作成日",
     "pages.account.stats.lastLogin": "最終ログイン",
@@ -542,7 +538,6 @@
     "pages.printRecipeModal.template.standardNoImg": "標準（画像なし）",
     "pages.printRecipeModal.template.halfSheetCols": "ハーフシート、列あり",
     "pages.printRecipeModal.template.halfSheetCompactNoCols": "ハーフシート、コンパクト、列なし",
-    "pages.account.creds.instructions": "上の項目を変更するには、その項目をタップして編集し、表示される保存ボタンを押してください。",
     "pages.account.stats.title": "統計",
     "pages.import.jobs.subtitle": "インポートは、一度開始するとアプリを閉じても実行され続けます",
     "pages.import.jobs.status.fail.emptyFile": "送信されたインポートには認識可能なレシピが含まれていません。",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage パスワードのリセット",
     "pages.forgotPassword.title": "パスワードを忘れた場合",
     "pages.resetPassword.input.password": "パスワードを保存",
-    "pages.resetPassword.button.save": "パスワードを保存"
+    "pages.resetPassword.button.save": "パスワードを保存",
+    "pages.account.setPassword.title": "パスワードを保存"
 }

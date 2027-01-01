@@ -681,12 +681,8 @@
     "pages.account.creds.title": "憑證與詳細資料",
     "pages.account.creds.name": "姓名／暱稱",
     "pages.account.creds.name.save": "儲存姓名",
-    "pages.account.creds.email": "電子郵件",
     "pages.account.creds.email.save": "儲存電子郵件",
-    "pages.account.creds.password": "密碼",
-    "pages.account.creds.password.confirm": "確認密碼",
     "pages.account.creds.password.save": "儲存密碼",
-    "pages.account.creds.instructions": "若要變更上方欄位，請點選該欄位、進行編輯，然後按下顯示的儲存按鈕。",
     "pages.account.stats.title": "統計資料",
     "pages.account.stats.recipeCount": "食譜數量",
     "pages.account.stats.recipeImageCount": "食譜圖片數量",
@@ -714,7 +710,6 @@
     "pages.account.dangerZone.description": "這些操作無法復原，且可能需要數分鐘才能完成。",
     "pages.account.nameRequired": "名稱／暱稱不得留空。",
     "pages.account.nameUpdated": "個人資料名稱已更新。",
-    "pages.account.emailRequired": "電子郵件不得留空。",
     "pages.account.emailConflict": "抱歉，使用該電子郵件地址的帳戶已存在。",
     "pages.account.emailInvalid": "請輸入有效的電子郵件地址。",
     "pages.account.emailUpdated": "電子郵件地址已更新。",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage 密碼重設",
     "pages.forgotPassword.title": "忘記密碼",
     "pages.resetPassword.input.password": "儲存密碼",
-    "pages.resetPassword.button.save": "儲存密碼"
+    "pages.resetPassword.button.save": "儲存密碼",
+    "pages.account.setPassword.title": "儲存密碼"
 }

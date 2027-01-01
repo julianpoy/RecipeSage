@@ -209,8 +209,6 @@
     "pages.editRecipe.clipImage.selectMore.header": "Vybrat další obrázek?",
     "pages.account.creds.name.save": "Uložit jméno",
     "pages.account.creds.email.save": "Uložit e-mail",
-    "pages.account.creds.password": "Heslo",
-    "pages.account.creds.password.confirm": "Potvrdit heslo",
     "pages.account.credits.usageValue": "Dnes využito {{used}} / {{limit}} kuchařských kreditů",
     "pages.account.bonus.subscriptionExpires": "Povoleno do {{date}}",
     "pages.account.bonus.subscriptionNeverExpires": "Nikdy nevyprší",
@@ -218,7 +216,6 @@
     "pages.account.dangerZone.description": "Tyto akce jsou nevratné a jejich dokončení může trvat několik minut.",
     "pages.account.nameRequired": "Jméno/přezdívka nesmí být prázdné.",
     "pages.account.nameUpdated": "Název profilu byl aktualizován.",
-    "pages.account.emailRequired": "E-mail nesmí být prázdný.",
     "pages.account.emailConflict": "Litujeme, účet s touto e-mailovou adresou již existuje.",
     "pages.account.emailInvalid": "Zadejte prosím platnou e-mailovou adresu.",
     "pages.account.emailUpdated": "E-mailová adresa byla aktualizována.",
@@ -494,8 +491,6 @@
     "pages.mealPlanPopover.actions.moveDays": "Přesunout vybrané dny",
     "pages.messageThread.sending": "Odesílání...",
     "pages.newMessageModal.title": "Nová konverzace",
-    "pages.account.creds.email": "E-mail",
-    "pages.account.creds.instructions": "Chcete-li změnit pole výše, klepněte na něj, upravte jej a stiskněte tlačítko pro uložení, které se zobrazí.",
     "pages.account.stats.title": "Statistiky",
     "pages.account.stats.recipeCount": "Počet receptů",
     "pages.account.stats.recipeImageCount": "Počet obrázků receptů",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "Obnovení hesla RecipeSage",
     "pages.forgotPassword.title": "Zapomenuté heslo",
     "pages.resetPassword.input.password": "Uložit heslo",
-    "pages.resetPassword.button.save": "Uložit heslo"
+    "pages.resetPassword.button.save": "Uložit heslo",
+    "pages.account.setPassword.title": "Uložit heslo"
 }

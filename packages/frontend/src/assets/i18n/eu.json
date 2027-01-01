@@ -162,7 +162,6 @@
     "pages.account.description": "Hemen zure kontuari buruzko alderdiak eguneratu eta alda ditzakezu",
     "pages.account.creds.title": "Egiaztagiriak eta xehetasunak",
     "pages.account.creds.name.save": "Gorde izena",
-    "pages.account.creds.email": "Posta elektronikoa",
     "pages.account.stats.createdAt": "Kontua sortu da",
     "pages.account.stats.lastLogin": "Azken saio-hasiera",
     "pages.account.bonus.title": "Emailearen egoera",
@@ -179,7 +178,6 @@
     "pages.account.dangerZone.deleteAccount": "Ezabatu kontua eta datu guztiak",
     "pages.account.dangerZone.description": "Ekintza hauek itzulezinak dira, eta osatzeko minutu batzuk behar izan ditzakete.",
     "pages.account.nameUpdated": "Profilaren izena eguneratu da.",
-    "pages.account.emailRequired": "Helbide elektronikoa ezin da hutsik egon.",
     "pages.account.passwordLength": "Pasahitzek 6 karaktere edo gehiago izan behar dituzte.",
     "pages.account.deleteAllRecipes.header": "Abisua - Zure errezeta guztiak ezabatzear zaude!",
     "pages.account.deleteAllRecipes.message": "Ekintza hau BEHIN BETIKOA da. Zure errezeta guztiak eta lotutako etiketak RecipeSage sistematik kenduko dira.",
@@ -510,10 +508,7 @@
     "pages.editRecipe.addImage.message": "Idatzi errezetari gehitzeko irudiaren URL bat",
     "pages.editRecipe.addImage.placeholder": "Irudiaren URLa",
     "pages.account.creds.email.save": "Gorde helbide elektronikoa",
-    "pages.account.creds.password": "Pasahitza",
-    "pages.account.creds.password.confirm": "Berretsi pasahitza",
     "pages.account.creds.password.save": "Gorde pasahitza",
-    "pages.account.creds.instructions": "Goiko eremu bat aldatzeko, sakatu eremua, editatu, eta sakatu agertzen den gordetzeko botoia.",
     "pages.account.stats.title": "Estatistikak",
     "pages.account.stats.recipeCount": "Errezeta kopurua",
     "pages.account.stats.recipeImageCount": "Errezeta-irudien kopurua",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage-ren pasahitza berrezartzea",
     "pages.forgotPassword.title": "Pasahitza ahaztu zait",
     "pages.resetPassword.input.password": "Gorde pasahitza",
-    "pages.resetPassword.button.save": "Gorde pasahitza"
+    "pages.resetPassword.button.save": "Gorde pasahitza",
+    "pages.account.setPassword.title": "Gorde pasahitza"
 }

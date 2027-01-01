@@ -205,7 +205,6 @@
     "pages.panBakewareConverter.reference.colCapacity": "ධාරිතාව",
     "pages.cookingTemperatures.items.smokeAvocadoRefined.state": "ප්‍රායෝගිකව ඉහළම දුම් නඟන උෂ්ණත්වය. වැඩි ගින්දරේ මතුපිට දුඹුරු කිරීම, කලවම් කරමින් බැදීම සහ ගැඹුරු තෙලේ බැදීම සඳහා.",
     "pages.import.jobs": "import කාර්ය තත්ත්වය",
-    "pages.account.creds.password": "මුරපදය",
     "pages.app.nav.labels": "ලේබල කළමනාකරණය",
     "pages.share.byEmbed.columns": "තීරු අක්‍රිය කරන්න",
     "pages.cookingTemperatures.items.lambRare.state": "සිසිල්, රතු පැහැති මැද කොටස",
@@ -773,7 +772,6 @@
     "pages.panBakewareConverter.units.imperial": "අධිරාජ්‍ය (in, °F)",
     "pages.share.byEmbed.width": "පළල (නොපෙන්වයි)",
     "pages.measurementConverter.ingredients.tapiocaStarch": "මඤ්ඤොක්කා පිෂ්ඨය",
-    "pages.account.creds.password.confirm": "මුරපදය තහවුරු කරන්න",
     "pages.measurementConverter.ingredients.chiaSeeds": "චියා බීජ",
     "pages.cookbook.field.subtitle": "උපසිරැසි",
     "pages.addProfileItem.selectVisibility.friends": "මගේ මිතුරන් පමණි",
@@ -871,7 +869,6 @@
     "pages.getStarted.reason": "ඔබගේ වට්ටෝරු, ආහාර සැලසුම් සහ භාණ්ඩ ලැයිස්තු ඔබගේ සියලුම උපාංග හරහා සමමුහුර්ත වන පරිදි ගිණුමක් සාදන්න, එවිට ඔබට ඕනෑම වෙබ් අඩවියකින් ස්වයංක්‍රීයව වට්ටෝරු import කළ හැක.",
     "pages.cookingTemperatures.items.porkWhole.label": "ඌරු මස් (මධ්‍යම ලෙස පිසූ)",
     "pages.cookingTemperatures.items.poultryAll.state": "සම්පූර්ණ සතා, කොටස්, ළය මස්, කලවා, පියාපත්",
-    "pages.account.creds.instructions": "ඉහත ක්ෂේත්‍රයක් වෙනස් කිරීමට, ක්ෂේත්‍රය තට්ටු කර, එය සංස්කරණය කර, පෙනෙන සුරකින්න බොත්තම ඔබන්න.",
     "pages.contact.emailOption": "ඊමේල්:",
     "pages.more.title": "තවත්",
     "pages.serverSettings.preset.beta": "බීටා",
@@ -1138,7 +1135,6 @@
     "pages.shareProfileModal.shareTitle": "{{name}}ගේ RecipeSage පැතිකඩ",
     "pages.recipeDetails.nutritionTotalFat": "මුළු මේදය",
     "pages.cookingTemperatures.items.smokeSunflowerRefined.label": "සූරියකාන්ත තෙල් (පිරිපහදු කළ)",
-    "pages.account.emailRequired": "විද්‍යුත් තැපෑල හිස් නොවිය යුතුය.",
     "webextension.action.clipFailed": "වට්ටෝරුව ක්ලිප් කිරීමට අසමත් විය. මෙය දිගටම පවතී නම්, කරුණාකර දෝෂයක් වාර්තා කරන්න.",
     "pages.recipeDetailsPopover.delete": "වට්ටෝරුව delete කරන්න",
     "pages.editRecipe.input.nutritionClear": "සියලුම පෝෂණය පිරිසිදු කරන්න",
@@ -1832,7 +1828,6 @@
     "pages.printRecipeModal.template.halfSheetCols": "හාෆ් ෂීට්, තීරු",
     "pages.account.creds.title": "අක්තපත්‍ර සහ විස්තර",
     "pages.account.creds.name.save": "නම සුරකින්න",
-    "pages.account.creds.email": "විද්‍යුත් තැපෑල",
     "pages.account.stats.title": "සංඛ්‍යාලේඛන",
     "pages.account.stats.messageCount": "සම්පූර්ණ පණිවිඩ ගණන",
     "pages.account.stats.createdAt": "ගිණුම සාදන ලදී",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage password යළි සැකසීම",
     "pages.forgotPassword.title": "මුරපදය අමතක වී ඇත",
     "pages.resetPassword.input.password": "මුරපදය සුරකින්න",
-    "pages.resetPassword.button.save": "මුරපදය සුරකින්න"
+    "pages.resetPassword.button.save": "මුරපදය සුරකින්න",
+    "pages.account.setPassword.title": "මුරපදය සුරකින්න"
 }

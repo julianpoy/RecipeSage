@@ -490,12 +490,8 @@
     "pages.account.creds.title": "Облікові дані та реквізити",
     "pages.account.creds.name": "Ім'я/псевдо",
     "pages.account.creds.name.save": "Зберегти ім'я",
-    "pages.account.creds.email": "Електронна адреса",
     "pages.account.creds.email.save": "Зберегти електронну адресу",
-    "pages.account.creds.password": "Пароль",
-    "pages.account.creds.password.confirm": "Підтвердження паролю",
     "pages.account.creds.password.save": "Зберегти пароль",
-    "pages.account.creds.instructions": "Щоб змінити поле вище, торкніться поля, відредагуйте його та натисніть кнопку збереження, що з’явиться.",
     "pages.account.stats.title": "Статистика",
     "pages.account.stats.recipeCount": "Кількість рецептів",
     "pages.account.stats.recipeImageCount": "Кількість зображень",
@@ -520,7 +516,6 @@
     "pages.account.dangerZone.description": "Ці дії незворотні та можуть тривати кілька хвилин.",
     "pages.account.nameRequired": "Ім'я/псевдо не може бути порожнім.",
     "pages.account.nameUpdated": "Ім'я профілю оновлене.",
-    "pages.account.emailRequired": "Електронна адреса не може бути порожня.",
     "pages.account.emailConflict": "На жаль, обліковий запис із такою електронною адресою вже існує.",
     "pages.account.emailInvalid": "Будь ласка, вкажіть валідну електронну адресу.",
     "pages.account.emailUpdated": "Електронну адресу оновлено.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "Скидання пароля RecipeSage",
     "pages.forgotPassword.title": "Забули пароль",
     "pages.resetPassword.input.password": "Зберегти пароль",
-    "pages.resetPassword.button.save": "Зберегти пароль"
+    "pages.resetPassword.button.save": "Зберегти пароль",
+    "pages.account.setPassword.title": "Зберегти пароль"
 }

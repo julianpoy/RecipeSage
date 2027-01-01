@@ -474,12 +474,8 @@
     "pages.account.creds.title": "פרטים",
     "pages.account.creds.name": "שם/כינוי",
     "pages.account.creds.name.save": "שמירת שם",
-    "pages.account.creds.email": "מייל",
     "pages.account.creds.email.save": "שמירת מייל",
-    "pages.account.creds.password": "סיסמה",
-    "pages.account.creds.password.confirm": "אישור סיסמה",
     "pages.account.creds.password.save": "שמירת סיסמה",
-    "pages.account.creds.instructions": "כדי לשנות שדה, יש להקליק עליו, לערוך וללחוץ על לחצן שמירה שמופיע.",
     "pages.account.stats.title": "פעילות",
     "pages.account.stats.recipeCount": "מספר מתכונים",
     "pages.account.stats.recipeImageCount": "מספר תמונות",
@@ -504,7 +500,6 @@
     "pages.account.dangerZone.description": "פעולות אלו הן בלתי הפיכות (לא ניתן לבטלן, לא ניתן לשחזרם) ועשויות להימשך מספר דקות.",
     "pages.account.nameRequired": "חובה לספק שם/כינוי.",
     "pages.account.nameUpdated": "שם/כינוי עודכן.",
-    "pages.account.emailRequired": "חובה לספק מייל.",
     "pages.account.emailConflict": "חשבון עם מייל זה כבר קיים במערכת.",
     "pages.account.emailInvalid": "יש להכניס כתובת מייל תקינה בבקשה.",
     "pages.account.emailUpdated": "כתובת מייל עודכנה.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "איפוס סיסמה של RecipeSage",
     "pages.forgotPassword.title": "שכחתי סיסמה",
     "pages.resetPassword.input.password": "שמירת סיסמה",
-    "pages.resetPassword.button.save": "שמירת סיסמה"
+    "pages.resetPassword.button.save": "שמירת סיסמה",
+    "pages.account.setPassword.title": "שמירת סיסמה"
 }

@@ -547,12 +547,8 @@
     "pages.account.creds.title": "Omat tiedot ja kirjautuminen",
     "pages.account.creds.name": "Nimi/Lempinimi",
     "pages.account.creds.name.save": "Tallenna nimi",
-    "pages.account.creds.email": "sähköposti",
     "pages.account.creds.email.save": "Tallenna sähköposti",
-    "pages.account.creds.password": "Salasana",
-    "pages.account.creds.password.confirm": "Vahvista salasana",
     "pages.account.creds.password.save": "Tallenna salasana",
-    "pages.account.creds.instructions": "Muuttaaksesi ylläolevia tietoja, klikkaa haluttua kenttää, muokkaa ja paina Tallenna -nappia, joka ilmestyy muutosten myötä.",
     "pages.account.stats.title": "Tilastot",
     "pages.account.stats.recipeCount": "Reseptien määrä",
     "pages.account.stats.recipeImageCount": "Reseptien kuvien määrä",
@@ -578,7 +574,6 @@
     "pages.account.dangerZone.description": "Nämä toimenpiteet ovat peruuttamattomia ja voivat viedä useita minuutteja.",
     "pages.account.nameRequired": "Nimi/Lempinimi ei voi olla tyhjä.",
     "pages.account.nameUpdated": "Profiilinimi päivitetty.",
-    "pages.account.emailRequired": "Sähköposti ei saa olla tyhjä.",
     "pages.account.emailConflict": "Valitsemasi sähköposti on jo käytössä toisella tilillä.",
     "pages.account.emailInvalid": "Ole hyvä ja syötä voimassaoleva sähköpostiosoite.",
     "pages.account.emailUpdated": "Sähköpostiosoite päivitetty.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage salasanan nollaaminen",
     "pages.forgotPassword.title": "Unohdin salasanani",
     "pages.resetPassword.input.password": "Tallenna salasana",
-    "pages.resetPassword.button.save": "Tallenna salasana"
+    "pages.resetPassword.button.save": "Tallenna salasana",
+    "pages.account.setPassword.title": "Tallenna salasana"
 }

@@ -474,12 +474,8 @@
     "pages.account.creds.title": "Credenziali e Dettagli",
     "pages.account.creds.name": "Nome/Nickname",
     "pages.account.creds.name.save": "Salva Nome",
-    "pages.account.creds.email": "E-mail",
     "pages.account.creds.email.save": "Salva E-mail",
-    "pages.account.creds.password": "Password",
-    "pages.account.creds.password.confirm": "Conferma Password",
     "pages.account.creds.password.save": "Salva Password",
-    "pages.account.creds.instructions": "Per cambiare un campo, cliccalo, modifica e premi il pulsante “Salva” che comparirà.",
     "pages.account.stats.title": "Statistiche",
     "pages.account.stats.recipeCount": "Conteggio Ricette",
     "pages.account.stats.recipeImageCount": "Conteggio Immagini Ricette",
@@ -504,7 +500,6 @@
     "pages.account.dangerZone.description": "Queste azioni sono irreversibili e possono richiedere alcuni minuti per essere completate.",
     "pages.account.nameRequired": "Il campo nome/nickname non può essere vuoto.",
     "pages.account.nameUpdated": "Nome del profilo aggiornato.",
-    "pages.account.emailRequired": "Il campo e-mail non può essere vuota.",
     "pages.account.emailConflict": "Attenzione, esiste già un account con questo indirizzo e-mail.",
     "pages.account.emailInvalid": "Inserisci un indirizzo e-mail valido.",
     "pages.account.emailUpdated": "Indirizzo e-mail aggiornato.",
@@ -2703,5 +2698,6 @@
     "emails.passwordChanged.subject": "Reimpostazione della password di RecipeSage",
     "pages.forgotPassword.title": "Password dimenticata",
     "pages.resetPassword.input.password": "Salva Password",
-    "pages.resetPassword.button.save": "Salva Password"
+    "pages.resetPassword.button.save": "Salva Password",
+    "pages.account.setPassword.title": "Salva Password"
 }
