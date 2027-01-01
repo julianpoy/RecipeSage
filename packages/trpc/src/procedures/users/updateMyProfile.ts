@@ -319,15 +319,13 @@ export const updateMyProfile = authenticatedProcedure
     );
 
     broadcastRecipeSharesUpdated(changedShares);
-    if (input.profileItems || input.enableProfile !== undefined) {
-      const { friends } = await getFriendshipUserIds(userId);
-      for (const friendId of friends) {
-        broadcastWSEventIgnoringErrors(
-          friendId,
-          WSBroadcastEventType.RecipeSharesUpdated,
-          {},
-        );
-      }
+    const { friends } = await getFriendshipUserIds(userId);
+    for (const friendId of friends) {
+      broadcastWSEventIgnoringErrors(
+        friendId,
+        WSBroadcastEventType.FriendshipsUpdated,
+        {},
+      );
     }
 
     if (allowedProfileImageIds) {

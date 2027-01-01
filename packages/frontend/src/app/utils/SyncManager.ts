@@ -295,6 +295,21 @@ export class SyncManager {
     }
   }
 
+  private async refreshStoredRecipesOfUsers(
+    abortSignal: AbortSignal,
+    userIds: Set<string>,
+  ): Promise<void> {
+    if (!userIds.size) return;
+
+    const recipes = await this.localDb.getAll(ObjectStoreName.Recipes);
+    await this.downloadRecipes(
+      abortSignal,
+      recipes
+        .filter((recipe) => userIds.has(recipe.userId))
+        .map((recipe) => recipe.id),
+    );
+  }
+
   private async syncLabels(abortSignal: AbortSignal) {
     this.syncCheckAbort(abortSignal);
 
@@ -597,6 +612,20 @@ export class SyncManager {
     this.syncCheckAbort(abortSignal);
     const myFriends = await throttle(() => trpc.users.getMyFriends.query())();
     this.syncCheckAbort(abortSignal);
+
+    const previousFriends = await getKvStoreEntry(KVStoreKeys.MyFriends);
+    const friendNameById = new Map(
+      myFriends.friends.map(({ id, name }) => [id, name]),
+    );
+    const renamedFriends = (previousFriends?.friends ?? []).filter(
+      ({ id, name }) =>
+        friendNameById.has(id) && friendNameById.get(id) !== name,
+    );
+    await this.refreshStoredRecipesOfUsers(
+      abortSignal,
+      new Set(renamedFriends.map(({ id }) => id)),
+    );
+
     await this.localDb.put(ObjectStoreName.KV, {
       key: KVStoreKeys.MyFriends,
       value: myFriends,
@@ -638,18 +667,10 @@ export class SyncManager {
           previousAccessLevelById.get(id) !== accessLevel,
       ),
     ];
-    const ownerUserIdsOfChangedShares = new Set(
-      changedShares.map(({ ownerUser }) => ownerUser.id),
+    await this.refreshStoredRecipesOfUsers(
+      abortSignal,
+      new Set(changedShares.map(({ ownerUser }) => ownerUser.id)),
     );
-    if (ownerUserIdsOfChangedShares.size) {
-      const recipes = await this.localDb.getAll(ObjectStoreName.Recipes);
-      await this.downloadRecipes(
-        abortSignal,
-        recipes
-          .filter((recipe) => ownerUserIdsOfChangedShares.has(recipe.userId))
-          .map((recipe) => recipe.id),
-      );
-    }
 
     await this.localDb.put(ObjectStoreName.KV, {
       key: KVStoreKeys.MyRecipeShares,

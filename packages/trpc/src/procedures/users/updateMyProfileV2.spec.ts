@@ -49,7 +49,7 @@ describe("updateMyProfileV2", () => {
   });
 
   describe("success", () => {
-    test("notifies friends only when the public items can change", async ({
+    test("notifies the friends of the caller", async ({
       trpc,
       user,
       user2,
@@ -59,11 +59,9 @@ describe("updateMyProfileV2", () => {
       });
 
       await trpc.users.updateMyProfileV2({ name: "New Name" });
-      expect(broadcastWSEventMock).not.toHaveBeenCalled();
 
-      await trpc.users.updateMyProfileV2({ profileItems: [] });
       expect(broadcastWSEventMock.mock.calls).toEqual([
-        [user2.id, "recipeshares:updated", {}],
+        [user2.id, "friendships:updated", {}],
       ]);
     });
 
