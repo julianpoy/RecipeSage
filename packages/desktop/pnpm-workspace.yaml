@@ -1,0 +1,3 @@
+publicHoistPattern:
+  - "@img/*"
+verifyDepsBeforeRun: false
