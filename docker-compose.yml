@@ -49,9 +49,8 @@ services:
     stop_grace_period: 1s
   frontend:
     restart: on-failure
-    build:
-      context: .
-      dockerfile: ./Dockerfile
+    image: ${COMPOSE_PROJECT_NAME}-dev
+    pull_policy: never
     user: "${RS_UID:-1000}:${RS_GID:-1000}"
     volumes:
       - ./packages:/app/packages
@@ -67,9 +66,8 @@ services:
     stop_grace_period: 1s
   www:
     restart: on-failure
-    build:
-      context: .
-      dockerfile: ./Dockerfile
+    image: ${COMPOSE_PROJECT_NAME}-dev
+    pull_policy: never
     user: "${RS_UID:-1000}:${RS_GID:-1000}"
     volumes:
       - ./packages:/app/packages
@@ -84,6 +82,7 @@ services:
       - postgres
       - pushpin
       - grocery-categorizer
+    image: ${COMPOSE_PROJECT_NAME}-dev
     build:
       context: .
       dockerfile: ./Dockerfile
@@ -101,9 +100,8 @@ services:
     restart: on-failure
     depends_on:
       - postgres
-    build:
-      context: .
-      dockerfile: ./Dockerfile
+    image: ${COMPOSE_PROJECT_NAME}-dev
+    pull_policy: never
     user: "${RS_UID:-1000}:${RS_GID:-1000}"
     volumes:
       - ./packages:/app/packages
