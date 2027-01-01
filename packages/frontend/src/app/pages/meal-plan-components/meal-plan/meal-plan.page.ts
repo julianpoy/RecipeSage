@@ -39,6 +39,7 @@ import { MealPlanPopoverPage } from "../meal-plan-popover/meal-plan-popover.page
 import { MealPlanItemDetailsModalPage } from "../meal-plan-item-details-modal/meal-plan-item-details-modal.page";
 import { MealPlanBulkPinModalPage } from "@recipesage/frontend/src/app/pages/meal-plan-components/meal-plan-bulk-pin-modal/meal-plan-bulk-pin-modal.page";
 import { AddRecipeToShoppingListModalPage } from "../../recipe-components/add-recipe-to-shopping-list-modal/add-recipe-to-shopping-list-modal.page";
+import type { ErrorHandlers } from "../../../services/http-error-handler.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { UpdateMealPlanModalPage } from "../update-meal-plan-modal/update-meal-plan-modal.page";
 import type { MealPlanItemSummary } from "@recipesage/prisma";
@@ -284,6 +285,9 @@ export class MealPlanPage {
   loadMealPlan() {
     this.mealPlanQuery.refresh();
     this.mealPlanItemsQuery.refresh();
+    const historyErrorHandlers: ErrorHandlers = {
+      0: () => {},
+    };
     const isListView =
       this.preferences[MealPlanPreferenceKey.ViewType] ===
       MealPlanViewTypeOptions.List;
@@ -292,9 +296,9 @@ export class MealPlanPage {
       const target = this.historyStart?.isBefore(floor)
         ? this.historyStart
         : floor;
-      this.loadHistory(target);
+      this.loadHistory(target, historyErrorHandlers);
     } else {
-      this.loadHistory();
+      this.loadHistory(undefined, historyErrorHandlers);
     }
   }
 
@@ -304,7 +308,10 @@ export class MealPlanPage {
       .startOf("month");
   }
 
-  private async loadHistory(targetStart?: dayjs.Dayjs) {
+  private async loadHistory(
+    targetStart?: dayjs.Dayjs,
+    errorHandlers?: ErrorHandlers,
+  ) {
     const start = targetStart ?? this.historyStart;
     if (!start) {
       if (this.historyItems().length) this.historyItems.set([]);
@@ -319,11 +326,14 @@ export class MealPlanPage {
     this.loadingHistory.set(true);
     try {
       const items =
-        await this.serverActionsService.mealPlans.getMealPlanItemsByDateRange({
-          mealPlanId: this.mealPlanId,
-          startDate,
-          endDate,
-        });
+        await this.serverActionsService.mealPlans.getMealPlanItemsByDateRange(
+          {
+            mealPlanId: this.mealPlanId,
+            startDate,
+            endDate,
+          },
+          errorHandlers,
+        );
       if (seq !== this.historyRequestSeq) return;
       if (!items) return;
       this.historyStart = start;

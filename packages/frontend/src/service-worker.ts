@@ -70,7 +70,7 @@ import {
   NetworkFirst,
   StaleWhileRevalidate,
 } from "workbox-strategies";
-import { ExpirationPlugin } from "workbox-expiration";
+import { CacheExpiration, ExpirationPlugin } from "workbox-expiration";
 import { initializeApp } from "firebase/app";
 import {
   getMessaging,
@@ -86,6 +86,7 @@ precacheAndRoute(self.__WB_MANIFEST || []);
 const MAX_OFFLINE_APP_AGE = 14; // Days
 const MAX_LANGUAGE_AGE = 14; // Days
 const INDEX_NETWORK_TIMEOUT_SECONDS = 1.5;
+const LEGACY_API_CACHE_NAME = "api-cache";
 
 /**
  * We load the full response here to workaround this:
@@ -201,6 +202,19 @@ self.addEventListener("install", async (event) => {
   self.skipWaiting();
 });
 
+const deleteLegacyApiCache = async () => {
+  await caches.delete(LEGACY_API_CACHE_NAME);
+  await new CacheExpiration(LEGACY_API_CACHE_NAME, { maxEntries: 1 }).delete();
+};
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    deleteLegacyApiCache().catch((e) => {
+      console.error(e);
+    }),
+  );
+});
+
 const debugStore = new DebugStoreService();
 
 addEventListener("message", async (event) => {
@@ -232,35 +246,21 @@ registerRoute(/\/app\/index\.html$/, indexStrategy);
 
 registerRoute(/\/app\/assets\/i18n\//, langStrategy);
 
-// API calls should always fetch the newest if available. Fall back on cache for offline support.
-// Limit the maxiumum age so that requests aren't too stale.
-const MAX_OFFLINE_API_AGE = 60; // Days
-registerRoute(
-  /((https:\/\/api(\.beta)?\.recipesage\.com)|(\/api))/,
-  new NetworkFirst({
-    cacheName: "api-cache",
-    plugins: [
-      new ExpirationPlugin({
-        maxAgeSeconds: 60 * 60 * 24 * MAX_OFFLINE_API_AGE,
-      }),
-    ],
-  }),
-);
-
 // S3 assets don't share ID's so we can cache them indefinitely
 // Limit the cache to a maximum number of entries so as not to consume too much storage
-registerRoute(
-  /https:\/\/chefbook-prod.*amazonaws\.com\//,
-  new CacheFirst({
-    cacheName: "s3-image-cache",
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 200,
-        purgeOnQuotaError: true, // Clear the image cache if we exceed the browser cache limit
-      }),
-    ],
-  }),
-);
+const imageStrategy = new CacheFirst({
+  cacheName: "s3-image-cache",
+  plugins: [
+    new ExpirationPlugin({
+      maxEntries: 200,
+      purgeOnQuotaError: true, // Clear the image cache if we exceed the browser cache limit
+    }),
+  ],
+});
+
+registerRoute(/^https:\/\/chefbook-prod[^/]*\.amazonaws\.com\//, imageStrategy);
+
+registerRoute(/\/api\/images\/filesystem\//, imageStrategy);
 
 const initializeFirebase = async () => {
   const firebaseApp = initializeApp({
