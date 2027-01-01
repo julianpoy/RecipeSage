@@ -189,12 +189,12 @@ app.use("/", typesafeExpressIndexRouter);
 app.use("/", index);
 app.use("/trpc", trpcExpressMiddleware);
 
-const mergeOpenApiEntries = <T>(
+const mergeOpenApiEntries = <Base, Extra>(
   label: string,
-  base: Record<string, T> | undefined,
-  extra: Record<string, T> | undefined,
-): Record<string, T> => {
-  const merged: Record<string, T> = { ...base };
+  base: Record<string, Base> | undefined,
+  extra: Record<string, Extra> | undefined,
+): Record<string, Base | Extra> => {
+  const merged: Record<string, Base | Extra> = { ...base };
   for (const [key, value] of Object.entries(extra ?? {})) {
     if (
       key in merged &&

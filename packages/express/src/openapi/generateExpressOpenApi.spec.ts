@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { z } from "zod";
-import { oas31 } from "zod-openapi";
+import { oas32 } from "zod-openapi";
 import "../routes";
 import { generateExpressOpenApiParts } from "./generateExpressOpenApi";
 import { registerOpenApiRoute } from "./registry";
@@ -33,14 +33,18 @@ registerOpenApiRoute({
 const parts = generateExpressOpenApiParts();
 
 const requestSchema = (
-  operation: oas31.OperationObject | undefined,
+  operation: oas32.OperationObject | undefined,
   mediaType: string,
 ) => {
   const requestBody = operation?.requestBody;
   if (!requestBody || !("content" in requestBody)) {
     return undefined;
   }
-  return requestBody.content[mediaType]?.schema;
+  const content = requestBody.content[mediaType];
+  if (!content || !("schema" in content)) {
+    return undefined;
+  }
+  return content.schema;
 };
 
 describe("generateExpressOpenApiParts", () => {
