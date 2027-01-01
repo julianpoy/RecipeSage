@@ -49,6 +49,7 @@ export class HttpErrorHandlerService {
     500: (error) => this.presentUnexpectedError(error, 500),
   };
   isErrorAlertOpen = false;
+  private isServerAlertOpen = false;
 
   presentUnexpectedError(error: Error, statusCode: number) {
     Sentry.captureException(error, {
@@ -145,6 +146,37 @@ export class HttpErrorHandlerService {
     }
   }
 
+  private async presentServerAlert({
+    header,
+    message,
+  }: {
+    header: string;
+    message: string;
+  }) {
+    if (this.isServerAlertOpen) return;
+    this.isServerAlertOpen = true;
+
+    try {
+      const okay = await this.translate.get("generic.okay").toPromise();
+
+      const alert = await this.alertCtrl.create({
+        header,
+        message,
+        buttons: [
+          {
+            text: okay,
+            role: "cancel",
+          },
+        ],
+      });
+
+      await alert.present();
+      await alert.onDidDismiss();
+    } finally {
+      this.isServerAlertOpen = false;
+    }
+  }
+
   async presentAlert(headerKey: string, messageKey: string) {
     if (this.isErrorAlertOpen) return;
     this.isErrorAlertOpen = true;
@@ -238,6 +270,11 @@ export class HttpErrorHandlerService {
     error: TRPCClientError<AppRouter>,
     errorHandlers?: ErrorHandlers,
   ) {
+    if (error.data?.alert) {
+      this.presentServerAlert(error.data.alert);
+      return;
+    }
+
     const statusCode =
       error.data?.httpStatus ?? this.inferTransportFailureStatusCode(error);
 

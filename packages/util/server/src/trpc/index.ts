@@ -3,3 +3,4 @@ export * from "./assertDiscoverRecipeVisible";
 export * from "./assertDiscoverRecipesExist";
 export * from "./assertImagesOwned";
 export * from "./findOrCreateUserByVerifiedEmail";
+export * from "./UserAlertError";
