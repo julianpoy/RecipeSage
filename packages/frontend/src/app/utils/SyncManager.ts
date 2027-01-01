@@ -1,5 +1,6 @@
 import { IDBPDatabase } from "idb";
 import pThrottle from "p-throttle";
+import type { RecipeSummary } from "@recipesage/prisma";
 import type { SearchManager } from "./SearchManager";
 import { trpcClient as trpc } from "./trpcClient";
 import {
@@ -91,11 +92,24 @@ export class SyncManager {
     });
   }
 
-  public async triggerSyncRecipe(recipeId: string) {
-    await this.trigger((abortSignal) => this.syncRecipe(abortSignal, recipeId));
-  }
   public async triggerSyncRecipes() {
     await this.trigger(this.syncRecipes.bind(this));
+  }
+  public async triggerSyncRecipesByIds(recipeIds: string[]) {
+    await this.trigger((abortSignal) =>
+      this.syncRecipesByIds(abortSignal, recipeIds),
+    );
+  }
+  public async removeLocalRecipes(
+    shouldRemove: (recipe: RecipeSummary) => boolean,
+  ) {
+    this.localDb = await getLocalDb();
+    const recipes = await this.localDb.getAll(ObjectStoreName.Recipes);
+    for (const recipe of recipes) {
+      if (!shouldRemove(recipe)) continue;
+      await this.localDb.delete(ObjectStoreName.Recipes, recipe.id);
+      await this.searchManager.unindexRecipe(recipe.id);
+    }
   }
   public async triggerSyncLabels() {
     await this.trigger(this.syncLabels.bind(this));
@@ -174,30 +188,35 @@ export class SyncManager {
     if (signal.aborted) throw new AbortedSyncError();
   }
 
-  private async syncRecipe(
+  private async syncRecipesByIds(
     abortSignal: AbortSignal,
-    recipeId: string,
+    recipeIds: string[],
   ): Promise<void> {
-    const previousRecipe = await this.localDb.get(
-      ObjectStoreName.Recipes,
-      recipeId,
+    const previousLinkedRecipeIds = await this.getLinkedRecipeIds(recipeIds);
+    await this.downloadRecipes(abortSignal, recipeIds);
+    const currentLinkedRecipeIds = await this.getLinkedRecipeIds(recipeIds);
+
+    const linkedRecipeIds = new Set([
+      ...previousLinkedRecipeIds,
+      ...currentLinkedRecipeIds,
+    ]);
+    for (const recipeId of recipeIds) {
+      linkedRecipeIds.delete(recipeId);
+    }
+    await this.downloadRecipes(abortSignal, [...linkedRecipeIds]);
+  }
+
+  private async getLinkedRecipeIds(recipeIds: string[]): Promise<string[]> {
+    const recipes = await Promise.all(
+      recipeIds.map((recipeId) =>
+        this.localDb.get(ObjectStoreName.Recipes, recipeId),
+      ),
     );
-    const recipe = await throttle(() =>
-      trpc.recipes.getRecipe.query({
-        id: recipeId,
-      }),
-    )();
-
-    this.syncCheckAbort(abortSignal);
-    await this.localDb.put(ObjectStoreName.Recipes, recipe);
-    await this.searchManager.indexRecipe(recipe);
-
-    const linkedRecipeIds = new Set(
-      [...(previousRecipe?.recipeLinks ?? []), ...recipe.recipeLinks].map(
+    return recipes.flatMap((recipe) =>
+      (recipe?.recipeLinks ?? []).map(
         (recipeLink) => recipeLink.linkedRecipe.id,
       ),
     );
-    await this.downloadRecipes(abortSignal, [...linkedRecipeIds]);
   }
 
   private async syncRecipes(abortSignal: AbortSignal): Promise<void> {

@@ -3,6 +3,8 @@ import {
   inject,
   OnDestroy,
   ChangeDetectionStrategy,
+  effect,
+  untracked,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
@@ -11,6 +13,7 @@ import {
   NavController,
   AlertController,
   PopoverController,
+  type SearchbarCustomEvent,
 } from "@ionic/angular";
 import { Datasource, UiScrollModule } from "ngx-ui-scroll";
 
@@ -43,6 +46,8 @@ import { countActiveNutritionRanges } from "../../utils/nutritionFilter";
 import { maybeRequestPersistentStorage } from "../../utils/persistentStorage";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { createBusyState } from "../../utils/createBusyState";
+import { createRecipeSearch } from "../../utils/createRecipeSearch";
+import { updateScrollerItems } from "../../utils/updateScrollerItems";
 import { IS_NATIVE_IOS } from "../../utils/isNativeIOS";
 import { LogoIconComponent } from "../../components/logo-icon/logo-icon.component";
 import { NullStateComponent } from "../../components/null-state/null-state.component";
@@ -168,6 +173,7 @@ export class HomePage implements OnDestroy {
   selectionMode = false;
 
   searchText = "";
+  private recipeSearch = createRecipeSearch(this.serverActionsService.recipes);
   private sharedWithMeQuery =
     this.serverActionsService.recipeShares.getRecipeSharesAsSignal(
       { direction: "sharedWithMe" },
@@ -201,7 +207,7 @@ export class HomePage implements OnDestroy {
   tileColCount: number = 1;
   tileWidth = TILE_WIDTH;
 
-  datasource = new Datasource<RecipeSummaryLite>({
+  datasource = new Datasource<RecipeSummaryLite | RecipeSummaryLite[]>({
     get: async (index: number, count: number) => {
       const isTiled =
         this.preferences[MyRecipesPreferenceKey.ViewType] === "tiles";
@@ -255,6 +261,15 @@ export class HomePage implements OnDestroy {
       searchOutline,
       shareSocialOutline,
       trashOutline,
+    });
+
+    effect(() => {
+      const recipes = this.recipeSearch.recipes();
+      const isLoading = this.recipeSearch.isLoading();
+      const hasFailed = this.recipeSearch.hasFailed();
+      if (!recipes) return;
+
+      untracked(() => this.showSearchResults(recipes, isLoading, hasFailed));
     });
 
     this.applyRouteParams();
@@ -600,6 +615,15 @@ export class HomePage implements OnDestroy {
       this.preferences[MyRecipesPreferenceKey.IncludeFriends];
     this.loading = true;
     this.hasLoadFailed = false;
+
+    if (this.searchText) {
+      this.recipes = this.recipes.filter((recipe) => recipe);
+      this.setScrollerStartIndex(scrollToLastPosition);
+      this.recipeSearch.search(this.getSearchInput());
+      return;
+    }
+
+    this.recipeSearch.clear();
     this.resetRecipes();
 
     try {
@@ -637,19 +661,19 @@ export class HomePage implements OnDestroy {
   async _resetAndLoadRecipes(scrollToLastPosition?: boolean) {
     const generation = this.recipeLoadGeneration;
 
-    if (this.searchText && this.searchText.trim().length > 0) {
-      await this.fetchSearchResults(this.searchText, generation);
-    } else {
-      await this.loadRecipes(0);
-    }
+    await this.loadRecipes(0);
 
     if (this.recipeLoadGeneration !== generation) return;
 
+    this.setScrollerStartIndex(scrollToLastPosition);
+    await this.datasource.adapter.reset();
+  }
+
+  private setScrollerStartIndex(scrollToLastPosition?: boolean) {
     const startIndex = scrollToLastPosition
       ? (this.datasource.adapter.firstVisible.$index ?? 0)
       : 0;
     this.datasource.settings!.startIndex = startIndex;
-    await this.datasource.adapter.reset();
   }
 
   resetRecipes() {
@@ -814,38 +838,71 @@ export class HomePage implements OnDestroy {
     this.navCtrl.navigateForward(RouteMap.EditRecipePage.getPath("new"));
   }
 
+  onSearchInput(event: SearchbarCustomEvent) {
+    this.search(event.detail.value ?? "");
+  }
+
   searchFieldEnter(event: any) {
     this.search(event.target.value);
+    this.recipeSearch.submit();
     event.target.blur();
   }
 
   async search(text: string) {
-    this.searchText = text.trim().length === 0 ? "" : text;
+    const searchText = text.trim();
+    if (searchText === this.searchText) return;
+
+    this.searchText = searchText;
     await this.resetAndLoadRecipes();
   }
 
-  private async fetchSearchResults(text: string, generation: number) {
-    const result = await this.serverActionsService.recipes.searchRecipes(
-      {
-        searchTerm: text,
-        folder: this.folder,
-        labels: this.selectedLabels.length ? this.selectedLabels : undefined,
-        labelIntersection:
-          this.preferences[MyRecipesPreferenceKey.EnableLabelIntersection],
-        includeAllFriends: this.isIncludingFriendsRecipes(true),
-        ratings: this.ratingFilter.length ? this.ratingFilter : undefined,
-        nutritionFilter: this.activeNutritionFilter(),
-        userIds: this.userId ? [this.userId] : undefined,
-      },
-      {
-        0: () => {},
-      },
-    );
+  private getSearchInput() {
+    return {
+      searchTerm: this.searchText,
+      folder: this.folder,
+      labels: this.selectedLabels.length ? this.selectedLabels : undefined,
+      labelIntersection:
+        this.preferences[MyRecipesPreferenceKey.EnableLabelIntersection],
+      includeAllFriends: this.isIncludingFriendsRecipes(true),
+      ratings: this.ratingFilter.length ? this.ratingFilter : undefined,
+      nutritionFilter: this.activeNutritionFilter(),
+      userIds: this.userId ? [this.userId] : undefined,
+    };
+  }
 
-    if (this.recipeLoadGeneration !== generation) return;
-    if (!result) throw new RecipesNotLoadedError();
+  private showSearchResults(
+    recipes: RecipeSummaryLite[],
+    isLoading: boolean,
+    hasFailed: boolean,
+  ) {
+    this.loading = isLoading;
+    this.hasLoadFailed = hasFailed;
 
-    this.recipes = result.recipes;
+    if (recipes !== this.recipes) {
+      const isExtended =
+        this.recipes.length > 0 &&
+        this.recipes.every((recipe, i) => recipe.id === recipes[i]?.id);
+      this.recipes = recipes;
+
+      if (isExtended) {
+        updateScrollerItems({
+          adapter: this.datasource.adapter,
+          items: recipes,
+          itemsPerRow:
+            this.preferences[MyRecipesPreferenceKey.ViewType] === "tiles"
+              ? this.tileColCount
+              : undefined,
+          isCurrent: () => this.recipes === recipes,
+        });
+      } else {
+        this.datasource.adapter.reset();
+      }
+    }
+
+    const isEmpty = !isLoading && !hasFailed && !recipes.length;
+    if (isEmpty && this.utilService.isLoggedIn()) {
+      this.sharedWithMeQuery.refresh();
+    }
   }
 
   selectRecipe(recipe: RecipeSummaryLite) {
