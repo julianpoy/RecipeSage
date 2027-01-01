@@ -7,6 +7,7 @@ import {
 } from "./http-error-handler.service";
 import { UtilService } from "./util.service";
 import { TranslateService } from "@ngx-translate/core";
+import { getAppVersion } from "../utils/getAppVersion";
 import { serverConfig } from "../utils/serverConfig";
 
 export interface HttpResponse<ResponseType> {
@@ -64,6 +65,8 @@ export class HttpService {
         "X-RecipeSage-Language",
         this.translate.getCurrentLang(),
       );
+      const version = getAppVersion();
+      if (version) config.headers.set("X-RecipeSage-Version", version);
       return config;
     });
   }

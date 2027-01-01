@@ -7,6 +7,7 @@ export const SPECS_REQUIRING_MODULE_MOCKS = [
   "src/procedures/users/signInWithApple.spec.ts",
   "src/procedures/users/deleteUser.spec.ts",
   "src/procedures/users/updateMyProfile.spec.ts",
+  "src/procedures/users/updateMyProfileV2.spec.ts",
   "src/procedures/recipes/deleteRecipe.spec.ts",
   "src/procedures/recipes/deleteRecipesByIds.spec.ts",
   "src/procedures/recipes/deleteRecipesByLabelIds.spec.ts",

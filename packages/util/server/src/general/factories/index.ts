@@ -6,3 +6,4 @@ export * from "./profileItemFactory";
 export * from "./recipeFactory";
 export * from "./userFactory";
 export * from "./recipeVersionFactory";
+export * from "./recipeShareFactory";

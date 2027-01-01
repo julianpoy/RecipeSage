@@ -1,6 +1,7 @@
-import { labelSummary, labelSummarySchema, prisma } from "@recipesage/prisma";
+import { labelSummarySchema, prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
+import { getLabelSummarySelectWithVisibleRecipeCount } from "@recipesage/util/server/db";
 
 export const getLabels = authenticatedProcedure
   .meta({
@@ -14,15 +15,15 @@ export const getLabels = authenticatedProcedure
   })
   .output(z.array(labelSummarySchema))
   .query(async ({ ctx }) => {
-    const labels = await prisma.label.findMany({
+    return prisma.label.findMany({
       where: {
         userId: ctx.session.userId,
       },
-      ...labelSummary,
+      ...(await getLabelSummarySelectWithVisibleRecipeCount(
+        ctx.session.userId,
+      )),
       orderBy: {
         title: "asc",
       },
     });
-
-    return labels;
   });

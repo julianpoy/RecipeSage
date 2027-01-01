@@ -17,8 +17,6 @@ import type { RecipeSummary } from "@recipesage/prisma";
 import {
   MEAL_PLAN_ITEMS_NOTES_LENGTH_LIMIT,
   MEAL_PLAN_ITEMS_TITLE_LENGTH_LIMIT,
-  MyRecipesIncludeFriendsOptions,
-  MyRecipesPreferenceKey,
 } from "@recipesage/util/shared";
 import type { RecurrenceRule } from "../../../components/recurrence-editor/util/recurrenceRule";
 import { expandRecurrence } from "../../../components/recurrence-editor/util/expandRecurrence";
@@ -89,12 +87,7 @@ export class NewMealPlanItemModalPage {
   private preferencesService = inject(PreferencesService);
 
   includeAllFriends =
-    this.preferencesService.preferences[
-      MyRecipesPreferenceKey.IncludeFriends
-    ] === MyRecipesIncludeFriendsOptions.Yes ||
-    this.preferencesService.preferences[
-      MyRecipesPreferenceKey.IncludeFriends
-    ] === MyRecipesIncludeFriendsOptions.Search;
+    this.preferencesService.includesFriendsRecipesWhenSearching;
 
   @Input() isEditing = false;
   @Input() inputType = "recipe";

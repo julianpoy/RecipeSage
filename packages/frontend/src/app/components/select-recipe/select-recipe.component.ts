@@ -8,11 +8,7 @@ import {
 } from "@angular/core";
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { ServerActionsService } from "../../services/server-actions.service";
-import type {
-  RecipeSummary,
-  RecipeSummaryLite,
-  UserPublic,
-} from "@recipesage/prisma";
+import type { RecipeSummary, RecipeSummaryLite } from "@recipesage/prisma";
 import { SEARCH_TERM_LENGTH_LIMIT } from "@recipesage/util/shared";
 import {
   IonList,
@@ -54,9 +50,6 @@ export class SelectRecipeComponent {
     401: () => {},
   });
   myProfile = this.meQuery.value;
-  friendsById?: {
-    [key: string]: UserPublic;
-  };
 
   searchTimeout?: NodeJS.Timeout;
   searchText = "";
@@ -85,22 +78,6 @@ export class SelectRecipeComponent {
 
   constructor() {
     addIcons({ folderOpenOutline, closeOutline });
-    this.fetchFriends();
-  }
-
-  async fetchFriends() {
-    const response = await this.serverActionsService.users.getMyFriends({
-      401: () => {},
-    });
-    if (!response) return;
-
-    this.friendsById = response.friends.reduce(
-      (acc, friendEntry) => {
-        acc[friendEntry.id] = friendEntry;
-        return acc;
-      },
-      {} as Record<string, UserPublic>,
-    );
   }
 
   async search(text: string) {

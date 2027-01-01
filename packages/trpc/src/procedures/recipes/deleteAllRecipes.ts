@@ -1,10 +1,14 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
-import { enqueueImageDeletion } from "@recipesage/util/server/general";
 import {
+  getImageIdsOwnedByOtherUsers,
   hangingImageWhere,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
+import {
+  broadcastRecipeSharesUpdated,
+  enqueueImageDeletion,
+} from "@recipesage/util/server/general";
 import { z } from "zod";
 
 export const deleteAllRecipes = authenticatedProcedure
@@ -19,6 +23,13 @@ export const deleteAllRecipes = authenticatedProcedure
   })
   .output(z.string())
   .mutation(async ({ ctx }) => {
+    const recipeShares = await prisma.recipeShare.findMany({
+      where: {
+        ownerUserId: ctx.session.userId,
+      },
+      distinct: ["recipientUserId"],
+    });
+
     await prisma.$transaction(
       async (tx) => {
         await markRecipesForResync(
@@ -31,6 +42,11 @@ export const deleteAllRecipes = authenticatedProcedure
               },
             },
           },
+          tx,
+        );
+
+        const otherUsersImageIds = await getImageIdsOwnedByOtherUsers(
+          ctx.session.userId,
           tx,
         );
 
@@ -50,15 +66,17 @@ export const deleteAllRecipes = authenticatedProcedure
           },
         });
 
-        await enqueueImageDeletion(
-          hangingImages.map((image) => image.id),
-          ctx.session.userId,
-        );
+        await enqueueImageDeletion([
+          ...hangingImages.map((image) => image.id),
+          ...otherUsersImageIds,
+        ]);
       },
       {
         timeout: 60000,
       },
     );
+
+    broadcastRecipeSharesUpdated(recipeShares);
 
     return "Ok";
   });

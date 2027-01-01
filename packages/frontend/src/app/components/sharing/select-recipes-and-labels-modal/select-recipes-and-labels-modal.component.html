@@ -1,0 +1,218 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{
+      "components.selectRecipesAndLabels.title" | translate
+    }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        (click)="cancel()"
+        [attr.aria-label]="'generic.close' | translate"
+      >
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment
+      [value]="tab()"
+      (ionChange)="
+        tab.set($event.detail.value === 'labels' ? 'labels' : 'recipes')
+      "
+    >
+      <ion-segment-button value="recipes">
+        {{ "components.selectRecipesAndLabels.recipes" | translate }}
+      </ion-segment-button>
+      <ion-segment-button value="labels">
+        {{ "components.selectRecipesAndLabels.labels" | translate }}
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      clearIcon="close-outline"
+      [placeholder]="
+        (tab() === 'recipes'
+          ? 'components.selectRecipe.search'
+          : 'components.selectLabel.search'
+        ) | translate
+      "
+      autocomplete="off"
+      debounce="300"
+      [attr.maxlength]="searchTermMaxLength"
+      (ionInput)="onSearchInput($event)"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grouped-content">
+  @if (tab() === "recipes") {
+    @if (recipes().length) {
+      <ion-list inset="true">
+        @if (!searchText()) {
+          <ion-list-header>
+            <ion-label>{{
+              "components.selectRecipesAndLabels.recentRecipes" | translate
+            }}</ion-label>
+          </ion-list-header>
+        }
+        <ion-item-group>
+          @for (recipe of recipes(); track recipe.id) {
+            <ion-item>
+              <ion-checkbox
+                labelPlacement="end"
+                justify="start"
+                [checked]="isSelected(recipe.id)"
+                (ionChange)="
+                  toggle(
+                    { type: 'RECIPE', id: recipe.id, title: recipe.title },
+                    $event
+                  )
+                "
+              >
+                <div class="recipe">
+                  @if (recipe.recipeImages.length) {
+                    <img
+                      [cachedSrc]="recipe.recipeImages[0].image.location"
+                      alt=""
+                    />
+                  } @else {
+                    <img
+                      class="placeholder"
+                      src="assets/imgs/logo_green.png"
+                      alt=""
+                    />
+                  }
+                  <div class="ion-text-wrap ion-checkbox-label">
+                    {{ recipe.title }}
+                    @if (recipe.recipeLabels.length) {
+                      <p>
+                        @for (
+                          recipeLabel of recipe.recipeLabels;
+                          track recipeLabel.label.title;
+                          let last = $last
+                        ) {
+                          <span>{{
+                            recipeLabel.label.title + (last ? "" : ", ")
+                          }}</span>
+                        }
+                      </p>
+                    }
+                  </div>
+                </div>
+              </ion-checkbox>
+            </ion-item>
+          }
+        </ion-item-group>
+      </ion-list>
+    } @else if (isLoadingRecipes()) {
+      <null-state loading>
+        <ion-spinner virtualSlot="header"></ion-spinner>
+      </null-state>
+    } @else if (hasLoadFailed()) {
+      <load-error (retry)="loadRecipes()"></load-error>
+    } @else {
+      <null-state>
+        <ion-label virtualSlot="body">
+          @if (searchText()) {
+            <p>
+              {{
+                "components.selectRecipe.null"
+                  | translate: { searchText: searchText() }
+              }}
+            </p>
+          } @else {
+            <p>
+              {{ "components.selectRecipesAndLabels.noRecipes" | translate }}
+            </p>
+          }
+        </ion-label>
+      </null-state>
+    }
+  } @else {
+    @if (matchingLabels().length) {
+      <ion-list inset="true">
+        <ion-item-group>
+          @for (label of matchingLabels(); track label.id) {
+            <ion-item>
+              <ion-checkbox
+                labelPlacement="end"
+                justify="start"
+                [checked]="isSelected(label.id)"
+                (ionChange)="
+                  toggle(
+                    { type: 'LABEL', id: label.id, title: label.title },
+                    $event
+                  )
+                "
+              >
+                <div class="ion-text-wrap ion-checkbox-label">
+                  {{ label.title }}
+                  <p>
+                    {{
+                      "pages.labels.label.recipeCount"
+                        | translate: { count: label._count.recipeLabels }
+                    }}
+                  </p>
+                </div>
+              </ion-checkbox>
+            </ion-item>
+          }
+        </ion-item-group>
+      </ion-list>
+    } @else if (labelsStatus() === "loading") {
+      <null-state loading>
+        <ion-spinner virtualSlot="header"></ion-spinner>
+      </null-state>
+    } @else if (labelsStatus() === "error") {
+      <load-error (retry)="loadLabels()"></load-error>
+    } @else {
+      <null-state>
+        <ion-label virtualSlot="body">
+          @if (searchText()) {
+            <p>
+              {{
+                "components.selectLabel.null"
+                  | translate: { name: searchText() }
+              }}
+            </p>
+          } @else {
+            <p>{{ "pages.labels.label.nullState.1" | translate }}</p>
+          }
+        </ion-label>
+      </null-state>
+    }
+  }
+</ion-content>
+
+<ion-footer class="ion-padding">
+  @if (selectedItems().length) {
+    <div class="selected-items">
+      @for (item of selectedItems(); track item.id) {
+        <ion-chip (click)="remove(item)">
+          <ion-icon
+            [name]="
+              item.type === 'LABEL'
+                ? 'pricetag-outline'
+                : 'document-text-outline'
+            "
+          ></ion-icon>
+          <ion-label>{{ item.title }}</ion-label>
+          <ion-icon
+            name="close-outline"
+            [attr.aria-label]="'pages.shareWithFriends.removeItem' | translate"
+          ></ion-icon>
+        </ion-chip>
+      }
+    </div>
+  }
+  <ion-button expand="block" (click)="done()" [disabled]="!hasChanges()">
+    @if (selectedItems().length) {
+      {{
+        "components.selectRecipesAndLabels.addSelected"
+          | translate: { count: selectedItems().length }
+      }}
+    } @else {
+      {{ "generic.done" | translate }}
+    }
+  </ion-button>
+</ion-footer>

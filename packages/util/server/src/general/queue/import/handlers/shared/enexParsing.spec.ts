@@ -3,7 +3,7 @@ import { mkdtemp, writeFile, rm, readFile, readdir } from "fs/promises";
 import { tmpdir } from "os";
 import path from "path";
 import xmljs from "xml-js";
-import { MAX_IMAGES } from "../../../../../db/index";
+import { MAX_IMAGES } from "../../../../recipes/importStandardizedRecipes";
 import {
   elementText,
   extractText,

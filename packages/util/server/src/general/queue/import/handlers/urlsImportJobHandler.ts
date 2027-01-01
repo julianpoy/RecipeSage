@@ -1,12 +1,12 @@
 import type { ImportJobSummary } from "@recipesage/prisma";
 
-import type { StandardizedRecipeImportEntry } from "../../../../db/index";
 import {
   ClipFetchError,
   ClipTimeoutError,
   clipUrl,
   importJobFinishCommon,
   isRecipeRecognitionSuccess,
+  type StandardizedRecipeImportEntry,
 } from "../../../index";
 import { downloadS3ToTemp } from "./shared/s3Download";
 import { readFile } from "fs/promises";

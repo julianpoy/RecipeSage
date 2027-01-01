@@ -1,0 +1,145 @@
+import {
+  prisma,
+  recipeShareSummary,
+  recipeShareSummarySchema,
+  RecipeShareType,
+  type Prisma,
+} from "@recipesage/prisma";
+import { authenticatedProcedure } from "../../trpc";
+import { z } from "zod";
+
+export const getRecipeShares = authenticatedProcedure
+  .meta({
+    openapi: {
+      method: "GET",
+      path: "/recipeShares/getRecipeShares",
+      tags: ["recipeShares"],
+      summary: "Get the shares you created and the shares you received",
+      protect: true,
+    },
+  })
+  .input(
+    z.object({
+      userId: z
+        .uuid()
+        .optional()
+        .describe("Only get the shares between you and this user"),
+      recipeId: z
+        .uuid()
+        .optional()
+        .describe("Only get the shares that include this recipe"),
+      labelId: z
+        .uuid()
+        .optional()
+        .describe("Only get the shares that include all recipes of this label"),
+      type: z
+        .enum(RecipeShareType)
+        .optional()
+        .describe("Only get the shares of this type"),
+      direction: z
+        .enum(["sharedByMe", "sharedWithMe"])
+        .optional()
+        .describe(
+          "Only get the shares you created or only the shares you received. The other list is then empty.",
+        ),
+    }),
+  )
+  .output(
+    z.object({
+      sharedByMe: z.array(recipeShareSummarySchema),
+      sharedWithMe: z.array(recipeShareSummarySchema),
+    }),
+  )
+  .query(async ({ ctx, input }) => {
+    const whereByDirection = {
+      sharedByMe: {
+        ownerUserId: ctx.session.userId,
+        recipientUserId: input.userId,
+      },
+      sharedWithMe: {
+        ownerUserId: input.userId,
+        recipientUserId: ctx.session.userId,
+      },
+    } satisfies Record<string, Prisma.RecipeShareWhereInput>;
+    const filters: Prisma.RecipeShareWhereInput[] = [
+      input.direction
+        ? whereByDirection[input.direction]
+        : { OR: Object.values(whereByDirection) },
+      { type: input.type },
+    ];
+    if (input.recipeId) {
+      const recipeWhereByShareType: Record<
+        RecipeShareType,
+        Prisma.RecipeShareWhereInput
+      > = {
+        [RecipeShareType.ALL_RECIPES]: {
+          type: RecipeShareType.ALL_RECIPES,
+        },
+        [RecipeShareType.LABEL]: {
+          label: {
+            recipeLabels: {
+              some: {
+                recipeId: input.recipeId,
+              },
+            },
+          },
+        },
+        [RecipeShareType.RECIPE]: {
+          recipeId: input.recipeId,
+        },
+      };
+      filters.push({
+        ownerUser: {
+          recipes: {
+            some: {
+              id: input.recipeId,
+            },
+          },
+        },
+        OR: Object.values(recipeWhereByShareType),
+      });
+    }
+    if (input.labelId) {
+      const labelWhereByShareType: Record<
+        RecipeShareType,
+        Prisma.RecipeShareWhereInput | null
+      > = {
+        [RecipeShareType.ALL_RECIPES]: {
+          type: RecipeShareType.ALL_RECIPES,
+        },
+        [RecipeShareType.LABEL]: {
+          labelId: input.labelId,
+        },
+        [RecipeShareType.RECIPE]: null,
+      };
+      filters.push({
+        ownerUser: {
+          labels: {
+            some: {
+              id: input.labelId,
+            },
+          },
+        },
+        OR: Object.values(labelWhereByShareType).filter(
+          (where) => where !== null,
+        ),
+      });
+    }
+
+    const recipeShares = await prisma.recipeShare.findMany({
+      where: {
+        AND: filters,
+      },
+      ...recipeShareSummary,
+      orderBy: [{ type: "asc" }, { createdAt: "asc" }],
+    });
+
+    const isSharedByMe = (recipeShare: { ownerUser: { id: string } }) =>
+      recipeShare.ownerUser.id === ctx.session.userId;
+    return {
+      sharedByMe: recipeShares.filter(isSharedByMe),
+      sharedWithMe: recipeShares.filter(
+        (recipeShare) => !isSharedByMe(recipeShare),
+      ),
+    };
+  });

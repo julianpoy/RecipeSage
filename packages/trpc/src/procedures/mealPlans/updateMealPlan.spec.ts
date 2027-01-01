@@ -1,5 +1,5 @@
 import { prisma } from "@recipesage/prisma";
-import { test } from "../../testutils";
+import { createFriendship, test } from "../../testutils";
 
 describe("updateMealPlan", () => {
   describe("success", () => {
@@ -16,6 +16,7 @@ describe("updateMealPlan", () => {
         },
       });
 
+      await createFriendship(user.id, user2.id);
       await trpc.mealPlans.updateMealPlan({
         title: "not protein",
         id: mealPlan.id,

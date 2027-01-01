@@ -147,11 +147,9 @@ export const updateDiscoverRecipe = authenticatedProcedure
     const removedImageIds = existing.discoverRecipeImages
       .map((discoverRecipeImage) => discoverRecipeImage.imageId)
       .filter((imageId) => !input.imageIds.includes(imageId));
-    await enqueueImageDeletion(removedImageIds, ctx.session.userId).catch(
-      (e) => {
-        Sentry.captureException(e);
-      },
-    );
+    await enqueueImageDeletion(removedImageIds).catch((e) => {
+      Sentry.captureException(e);
+    });
 
     if (!isModeratorShadowbanned) {
       await enqueueJob(

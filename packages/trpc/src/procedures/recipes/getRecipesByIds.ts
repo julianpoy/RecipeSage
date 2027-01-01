@@ -1,16 +1,11 @@
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import {
-  getFriendshipIds,
+  getFriendshipUserIds,
   getRecipeConstraintsWhere,
-  convertPrismaRecipeSummariesToRecipeSummaries,
 } from "@recipesage/util/server/db";
-import {
-  prisma,
-  recipeSummary,
-  recipeSummarySchema,
-  type RecipeSummary,
-} from "@recipesage/prisma";
+import { convertPrismaRecipeSummariesToRecipeSummaries } from "@recipesage/util/server/general";
+import { prisma, recipeSummary, recipeSummarySchema } from "@recipesage/prisma";
 
 export const getRecipesByIds = authenticatedProcedure
   .meta({
@@ -28,15 +23,14 @@ export const getRecipesByIds = authenticatedProcedure
     }),
   )
   .output(z.array(recipeSummarySchema))
-  .query(async ({ ctx, input }): Promise<RecipeSummary[]> => {
+  .query(async ({ ctx, input }) => {
     const userIds = [ctx.session.userId];
-    const friendships = await getFriendshipIds(ctx.session.userId);
+    const friendships = await getFriendshipUserIds(ctx.session.userId);
     userIds.push(...friendships.friends);
 
     const where = await getRecipeConstraintsWhere({
       sessionUserId: ctx.session.userId,
       userIds,
-      friendIds: new Set(friendships.friends),
       recipeIds: input.ids,
     });
 
@@ -47,5 +41,8 @@ export const getRecipesByIds = authenticatedProcedure
       ...recipeSummary,
     });
 
-    return convertPrismaRecipeSummariesToRecipeSummaries(recipes);
+    return convertPrismaRecipeSummariesToRecipeSummaries(
+      recipes,
+      ctx.session.userId,
+    );
   });

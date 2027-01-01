@@ -41,6 +41,27 @@ h2.recipeTitle {
   margin-top: 0 !important;
 }
 
+.recipe-owner-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 0;
+  background: none;
+  color: var(--ion-color-primary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 1.125rem;
+  }
+}
+
 .ingredients {
   ion-label {
     margin: 0;
@@ -222,6 +243,14 @@ h2.recipeTitle {
 
   @media only screen and (min-width: $desktop-breakpoint) {
     grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  &.shared-recipe-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @media only screen and (min-width: $desktop-breakpoint) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
   }
 }
 

@@ -1,11 +1,13 @@
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import {
-  convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
-  getFriendshipIds,
+  getFriendshipUserIds,
   findRecipesByIngredients,
 } from "@recipesage/util/server/db";
-import { sortRecipeImages } from "@recipesage/util/server/general";
+import {
+  sortRecipeImages,
+  convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
+} from "@recipesage/util/server/general";
 import { TRPCError } from "@trpc/server";
 import {
   prismaReplica,
@@ -40,7 +42,7 @@ export const searchRecipesByIngredients = publicProcedure
         )
         .min(1)
         .max(SEARCH_RECIPES_BY_INGREDIENTS_MAX_TERMS),
-      userIds: z.array(z.uuid()).optional(),
+      userIds: z.array(z.uuid()).max(10).optional(),
       includeAllFriends: z.boolean().optional(),
     }),
   )
@@ -55,6 +57,13 @@ export const searchRecipesByIngredients = publicProcedure
     }),
   )
   .query(async ({ ctx, input }) => {
+    if (input.userIds && input.includeAllFriends) {
+      throw new TRPCError({
+        message: "userIds and includeAllFriends can't be used together",
+        code: "BAD_REQUEST",
+      });
+    }
+
     const userIds: string[] = [];
     if (input.userIds) userIds.push(...input.userIds);
     else if (ctx.session) userIds.push(ctx.session.userId);
@@ -64,10 +73,8 @@ export const searchRecipesByIngredients = publicProcedure
         code: "BAD_REQUEST",
       });
 
-    let friendIds: Set<string> | undefined;
     if (ctx.session?.userId && input.includeAllFriends) {
-      const friendships = await getFriendshipIds(ctx.session.userId);
-      friendIds = new Set(friendships.friends);
+      const friendships = await getFriendshipUserIds(ctx.session.userId);
       userIds.push(...friendships.friends);
     }
 
@@ -75,7 +82,6 @@ export const searchRecipesByIngredients = publicProcedure
       constraints: {
         sessionUserId: ctx.session?.userId,
         userIds,
-        friendIds,
         folder: "main",
       },
       ingredients: input.ingredients,
@@ -91,10 +97,13 @@ export const searchRecipesByIngredients = publicProcedure
       ...recipeSummaryLite,
     });
 
+    const recipeSummaryLites =
+      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+        recipes,
+        ctx.session?.userId,
+      );
     const recipesById = new Map(
-      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes).map(
-        (recipe) => [recipe.id, recipe],
-      ),
+      recipeSummaryLites.map((recipe) => [recipe.id, recipe]),
     );
 
     const results = matches.flatMap((match) => {

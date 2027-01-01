@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { prisma, User } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
 import { processImageDeletionJob } from "./processImageDeletionJob";
-import { exampleRecipeDefinitions } from "../../../db/exampleRecipeDefinitions";
+import { exampleRecipeDefinitions } from "../../recipes/exampleRecipeDefinitions";
 import {
   discoverRecipeFactory,
   recipeFactory,
@@ -57,7 +57,6 @@ describe("processImageDeletionJob", () => {
 
     await processImageDeletionJob({
       imageIds: [image.id],
-      imageOwnerUserId: user.id,
     });
 
     expect(deleteObjectsMock).toHaveBeenCalledWith(expect.anything(), [
@@ -79,7 +78,6 @@ describe("processImageDeletionJob", () => {
 
     await processImageDeletionJob({
       imageIds: [image.id],
-      imageOwnerUserId: user.id,
     });
 
     expect(deleteObjectsMock).not.toHaveBeenCalled();
@@ -104,7 +102,6 @@ describe("processImageDeletionJob", () => {
 
     await processImageDeletionJob({
       imageIds: [image.id],
-      imageOwnerUserId: user.id,
     });
 
     expect(deleteObjectsMock).not.toHaveBeenCalled();
@@ -121,7 +118,6 @@ describe("processImageDeletionJob", () => {
 
     await processImageDeletionJob({
       imageIds: [image.id],
-      imageOwnerUserId: user.id,
     });
 
     expect(deleteObjectsMock).not.toHaveBeenCalled();
@@ -145,7 +141,6 @@ describe("processImageDeletionJob", () => {
 
     await processImageDeletionJob({
       imageIds: [image.id],
-      imageOwnerUserId: user.id,
     });
 
     expect(deleteObjectsMock).not.toHaveBeenCalled();
@@ -154,26 +149,11 @@ describe("processImageDeletionJob", () => {
     ).toEqual(image.id);
   });
 
-  it("keeps an image owned by another user", async () => {
-    const image = await createImage(otherUser.id);
-
-    await processImageDeletionJob({
-      imageIds: [image.id],
-      imageOwnerUserId: user.id,
-    });
-
-    expect(deleteObjectsMock).not.toHaveBeenCalled();
-    expect(
-      (await prisma.image.findUnique({ where: { id: image.id } }))?.id,
-    ).toEqual(image.id);
-  });
-
-  it("deletes an image with no owner when the owner is null", async () => {
+  it("deletes an image with no owner", async () => {
     const image = await createImage(null);
 
     await processImageDeletionJob({
       imageIds: [image.id],
-      imageOwnerUserId: null,
     });
 
     expect(
@@ -201,27 +181,12 @@ describe("processImageDeletionJob", () => {
 
     await processImageDeletionJob({
       imageIds: [exampleImageId],
-      imageOwnerUserId: null,
     });
 
     expect(deleteObjectsMock).not.toHaveBeenCalled();
     expect(
       (await prisma.image.findUnique({ where: { id: exampleImageId } }))?.id,
     ).toEqual(exampleImageId);
-  });
-
-  it("keeps an image that has an owner when the owner is null", async () => {
-    const image = await createImage(user.id);
-
-    await processImageDeletionJob({
-      imageIds: [image.id],
-      imageOwnerUserId: null,
-    });
-
-    expect(deleteObjectsMock).not.toHaveBeenCalled();
-    expect(
-      (await prisma.image.findUnique({ where: { id: image.id } }))?.id,
-    ).toEqual(image.id);
   });
 
   it("keeps the rows of images whose files failed to delete and throws", async () => {
@@ -232,7 +197,6 @@ describe("processImageDeletionJob", () => {
     await expect(
       processImageDeletionJob({
         imageIds: [failedImage.id, deletedImage.id],
-        imageOwnerUserId: user.id,
       }),
     ).rejects.toThrow("Failed to delete 1 of 2 images from storage");
 
@@ -251,7 +215,6 @@ describe("processImageDeletionJob", () => {
     await expect(
       processImageDeletionJob({
         imageIds: [image.id],
-        imageOwnerUserId: user.id,
       }),
     ).rejects.toThrow("SlowDown");
 

@@ -14,6 +14,7 @@ import { closeOutline } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
 import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
+import { PreferencesService } from "../../services/preferences.service";
 import { SelectRecipeComponent } from "../select-recipe/select-recipe.component";
 
 @Component({
@@ -35,6 +36,10 @@ import { SelectRecipeComponent } from "../select-recipe/select-recipe.component"
 })
 export class SelectRecipeModalComponent {
   private modalCtrl = inject(ModalController);
+  private preferencesService = inject(PreferencesService);
+
+  includeAllFriends =
+    this.preferencesService.includesFriendsRecipesWhenSearching;
 
   constructor() {
     addIcons({ closeOutline });

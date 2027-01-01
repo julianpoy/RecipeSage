@@ -78,7 +78,7 @@ describe("getRecipeVersions", () => {
 
       await expect(
         trpc.recipes.getRecipeVersions({ recipeId: recipe.id }),
-      ).rejects.toThrow("Recipe not found");
+      ).rejects.toThrow("You can only see past versions");
     });
   });
 });

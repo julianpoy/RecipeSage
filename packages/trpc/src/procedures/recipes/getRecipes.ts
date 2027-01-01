@@ -2,16 +2,17 @@ import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import {
   getRecipeConstraintsWhere,
-  getFriendshipIds,
-  convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
+  getRecipeIdsByLastMadeAt,
+  getFriendshipUserIds,
+  type RecipeConstraints,
 } from "@recipesage/util/server/db";
+import { convertPrismaRecipeSummaryLitesToRecipeSummaryLites } from "@recipesage/util/server/general";
 import { TRPCError } from "@trpc/server";
 import {
   nutritionFilterSchema,
   recipeSummaryLiteSchema,
   prisma,
   recipeSummaryLite,
-  Prisma,
 } from "@recipesage/prisma";
 
 export const getRecipes = publicProcedure
@@ -33,7 +34,7 @@ export const getRecipes = publicProcedure
   })
   .input(
     z.object({
-      userIds: z.array(z.uuid()).optional(),
+      userIds: z.array(z.uuid()).max(10).optional(),
       folder: z.enum(["main", "inbox"]),
       orderBy: z.enum(["title", "createdAt", "updatedAt", "lastMadeAt"]),
       orderDirection: z.enum(["asc", "desc"]),
@@ -56,6 +57,13 @@ export const getRecipes = publicProcedure
     }),
   )
   .query(async ({ ctx, input }) => {
+    if (input.userIds && input.includeAllFriends) {
+      throw new TRPCError({
+        message: "userIds and includeAllFriends can't be used together",
+        code: "BAD_REQUEST",
+      });
+    }
+
     const userIds: string[] = [];
     if (input.userIds) userIds.push(...input.userIds);
     else if (ctx.session) userIds.push(ctx.session.userId);
@@ -65,47 +73,73 @@ export const getRecipes = publicProcedure
         code: "UNAUTHORIZED",
       });
 
-    let friendIds: Set<string> | undefined;
-    if (ctx.session?.userId) {
-      const friendships = await getFriendshipIds(ctx.session.userId);
-      friendIds = new Set(friendships.friends);
-      if (input.includeAllFriends) {
-        userIds.push(...friendships.friends);
-      }
+    if (ctx.session && input.includeAllFriends) {
+      const friendships = await getFriendshipUserIds(ctx.session.userId);
+      userIds.push(...friendships.friends);
     }
 
-    const where = await getRecipeConstraintsWhere({
+    const constraints = {
       sessionUserId: ctx.session?.userId,
       userIds,
-      friendIds,
       folder: input.folder,
       recipeIds: input.recipeIds,
-      labels: input.labels,
-      labelIntersection: input.labelIntersection,
+      labelFilter: input.labels && {
+        titles: input.labels,
+        mustMatchAll: input.labelIntersection,
+        labelOwner: input.userIds ? "recipeOwner" : "sessionUser",
+      },
       ratings: input.ratings,
       nutritionFilter: input.nutritionFilter,
-    });
+    } satisfies RecipeConstraints;
+
+    const where = await getRecipeConstraintsWhere(constraints);
 
     if (!where) return { recipes: [], totalCount: 0 };
 
-    const primaryOrderBy: Prisma.RecipeOrderByWithRelationInput =
-      input.orderBy === "lastMadeAt"
-        ? { lastMadeAt: { sort: input.orderDirection, nulls: "last" } }
-        : { [input.orderBy]: input.orderDirection };
+    const { orderBy, orderDirection, offset, limit } = input;
+    const getRecipeIds = async (): Promise<string[]> => {
+      if (orderBy === "lastMadeAt") {
+        return getRecipeIdsByLastMadeAt({
+          constraints,
+          orderDirection,
+          offset,
+          limit,
+        });
+      }
 
-    const [totalCount, recipes] = await Promise.all([
-      prisma.recipe.count({ where }),
-      prisma.recipe.findMany({
+      const recipes = await prisma.recipe.findMany({
         where,
-        ...recipeSummaryLite,
-        orderBy: [primaryOrderBy, { id: "asc" }],
-        skip: input.offset,
-        take: input.limit,
-      }),
+        select: {
+          id: true,
+        },
+        orderBy: [{ [orderBy]: orderDirection }, { id: "asc" }],
+        skip: offset,
+        take: limit,
+      });
+      return recipes.map((recipe) => recipe.id);
+    };
+    const [totalCount, recipeIds] = await Promise.all([
+      prisma.recipe.count({ where }),
+      getRecipeIds(),
     ]);
 
+    const recipes = await prisma.recipe.findMany({
+      where: {
+        id: {
+          in: recipeIds,
+        },
+      },
+      ...recipeSummaryLite,
+    });
+    const recipesById = new Map(
+      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+        recipes,
+        ctx.session?.userId,
+      ).map((recipe) => [recipe.id, recipe]),
+    );
+
     return {
-      recipes: convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes),
+      recipes: recipeIds.flatMap((recipeId) => recipesById.get(recipeId) ?? []),
       totalCount,
     };
   });

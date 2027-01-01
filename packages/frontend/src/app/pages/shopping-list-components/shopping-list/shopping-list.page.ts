@@ -36,6 +36,7 @@ import { ShoppingListGroupComponent } from "../../../components/shopping-list-gr
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { UpdateShoppingListModalPage } from "../update-shopping-list-modal/update-shopping-list-modal.page";
 import type {
   ShoppingListItemSummary,
   ShoppingListSummary,
@@ -661,6 +662,16 @@ export class ShoppingListPage {
     if (!data) return;
     if (data.reference) this.reference = data.reference;
     if (data.doNotLoad) return;
+    if (data.manage) {
+      const modal = await this.modalCtrl.create({
+        component: UpdateShoppingListModalPage,
+        componentProps: {
+          shoppingList,
+        },
+      });
+      await modal.present();
+      await modal.onDidDismiss();
+    }
     if (data.reprocessOnly) {
       const shoppingListItems = this.shoppingListItems();
       if (shoppingListItems) {

@@ -21,12 +21,18 @@ export const recipeSummaryLite = {
     folder: true,
     createdAt: true,
     updatedAt: true,
-    lastMadeAt: true,
-    rating: true,
+    recipePersonalDetails: {
+      select: {
+        userId: true,
+        rating: true,
+        lastMadeAt: true,
+      },
+    },
     recipeLabels: {
       select: {
         label: {
           select: {
+            userId: true,
             title: true,
           },
         },
@@ -57,8 +63,9 @@ type InternalRecipeSummaryLite = Prisma.RecipeGetPayload<
  **/
 export type RecipeSummaryLite = Omit<
   InternalRecipeSummaryLite,
-  "lastMadeAt"
+  "recipePersonalDetails"
 > & {
+  rating: number | null;
   lastMadeAt: string | null;
 };
 
@@ -81,6 +88,7 @@ export const recipeSummaryLiteSchema = z.object({
   recipeLabels: z.array(
     z.object({
       label: z.object({
+        userId: z.uuid(),
         title: z.string(),
       }),
     }),

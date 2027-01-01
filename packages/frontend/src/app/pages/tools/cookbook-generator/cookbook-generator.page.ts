@@ -15,6 +15,7 @@ import {
 import { addIcons } from "ionicons";
 
 import { RouteMap } from "../../../services/util.service";
+import { PreferencesService } from "../../../services/preferences.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { InfoBlockComponent } from "../../../components/info-block/info-block.component";
@@ -85,6 +86,7 @@ export class CookbookGeneratorPage {
   private modalCtrl = inject(ModalController);
   private translate = inject(TranslateService);
   private serverActionsService = inject(ServerActionsService);
+  private preferencesService = inject(PreferencesService);
 
   defaultBackHref: string = RouteMap.ToolsPage.getPath();
   exportPath: string = RouteMap.ExportPage.getPath();
@@ -145,6 +147,8 @@ export class CookbookGeneratorPage {
           offset,
           limit: RECIPE_PAGE_SIZE,
           labels: [labelTitle],
+          includeAllFriends:
+            this.preferencesService.includesFriendsRecipesWhenBrowsing,
         });
         if (!response) break;
 

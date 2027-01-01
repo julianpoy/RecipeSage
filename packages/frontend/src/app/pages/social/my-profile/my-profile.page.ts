@@ -59,7 +59,7 @@ import {
   arrowForwardOutline,
   bookmarksOutline,
   folderOutline,
-  keyOutline,
+  globeOutline,
   pencilOutline,
   pricetagOutline,
   shareSocialOutline,
@@ -148,7 +148,7 @@ export class MyProfilePage {
       arrowForwardOutline,
       bookmarksOutline,
       folderOutline,
-      keyOutline,
+      globeOutline,
       pencilOutline,
       pricetagOutline,
       shareSocialOutline,
@@ -179,7 +179,7 @@ export class MyProfilePage {
     }
 
     const profileItems =
-      await this.serverActionsService.users.getVisibleUserProfileItems({
+      await this.serverActionsService.users.getPublicUserProfileItems({
         userId: me.id,
       });
     if (this.myProfile) {
@@ -294,7 +294,7 @@ export class MyProfilePage {
   }
 
   async save() {
-    const update: RouterInputs["users"]["updateMyProfile"] = {
+    const update: RouterInputs["users"]["updateMyProfileV2"] = {
       name: this.updatedProfileFields.name,
       handle: this.updatedProfileFields.handle ?? undefined,
       enableProfile: this.updatedProfileFields.enableProfile,
@@ -310,7 +310,6 @@ export class MyProfilePage {
       update.profileItems = this.updatedProfileFields.profileItems.map(
         (profileItem) => ({
           title: profileItem.title,
-          visibility: profileItem.visibility,
           type: profileItem.type,
           labelId: profileItem.label?.id || null,
           recipeId: profileItem.recipe?.id || null,

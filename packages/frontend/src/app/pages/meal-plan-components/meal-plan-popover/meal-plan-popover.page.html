@@ -97,12 +97,7 @@
       {{ "pages.mealPlanPopover.actions.deleteDays" | translate }}
     </ion-label>
   </ion-item>
-  <ion-item
-    (click)="updateMealPlan()"
-    [disabled]="!isOwner"
-    button
-    [detail]="false"
-  >
+  <ion-item (click)="manage()" [disabled]="!isOwner" button [detail]="false">
     <ion-icon name="pencil-outline" slot="start"></ion-icon>
     <ion-label>
       {{ "pages.mealPlanPopover.actions.update" | translate }}

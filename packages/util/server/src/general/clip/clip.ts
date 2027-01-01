@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import * as Sentry from "@sentry/node";
 import { Prisma, prisma } from "@recipesage/prisma";
-import { StandardizedRecipeImportEntry } from "../../db";
+import { StandardizedRecipeImportEntry } from "../recipes/importStandardizedRecipes";
 import { metrics } from "../metrics";
 import {
   ocrImagesToRecipe,

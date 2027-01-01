@@ -3,6 +3,10 @@ import { z } from "zod";
 import { userPublic, userPublicSchema } from "./userPublic";
 import { labelSummary, labelSummarySchema } from "./labelSummary";
 import {
+  recipeAccessLevelSchema,
+  type RecipeAccessLevel,
+} from "./recipeAccessLevel";
+import {
   recipeSummaryLite,
   recipeSummaryLiteSchema,
 } from "./recipeSummaryLite";
@@ -29,8 +33,13 @@ export const recipeSummary = {
     createdAt: true,
     updatedAt: true,
     syncUpdatedAt: true,
-    lastMadeAt: true,
-    rating: true,
+    recipePersonalDetails: {
+      select: {
+        userId: true,
+        rating: true,
+        lastMadeAt: true,
+      },
+    },
     nutritionServingSize: true,
     nutritionCalories: true,
     nutritionTotalFat: true,
@@ -90,8 +99,23 @@ type InternalRecipeSummary = Prisma.RecipeGetPayload<typeof recipeSummary>;
  * Provides fields necessary for displaying a summary about a recipe,
  * not including ingredients, instructions, notes, etc.
  **/
-export type RecipeSummary = Omit<InternalRecipeSummary, "lastMadeAt"> & {
+export type RecipeSummary = Omit<
+  InternalRecipeSummary,
+  "recipePersonalDetails" | "recipeLinks"
+> & {
+  accessLevel: RecipeAccessLevel;
+  rating: number | null;
   lastMadeAt: string | null;
+  recipeLinks: {
+    id: string;
+    linkedRecipe: Omit<
+      InternalRecipeSummary["recipeLinks"][number]["linkedRecipe"],
+      "recipePersonalDetails"
+    > & {
+      rating: number | null;
+      lastMadeAt: Date | null;
+    };
+  }[];
 };
 
 const linkedRecipeSchema = recipeSummaryLiteSchema.extend({
@@ -116,6 +140,7 @@ export const recipeSummarySchema = z.object({
   createdAt: z.date(),
   updatedAt: z.date(),
   syncUpdatedAt: z.date(),
+  accessLevel: recipeAccessLevelSchema,
   lastMadeAt: z.string().nullable(),
   rating: z.number().int().nullable(),
   nutritionServingSize: z.string().nullable(),

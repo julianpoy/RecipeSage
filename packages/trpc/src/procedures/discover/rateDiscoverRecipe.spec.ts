@@ -89,6 +89,7 @@ describe("rateDiscoverRecipe", () => {
         session: session3,
         language: "",
         ip: null,
+        appVersion: "development",
       });
 
       await trpc2.discover.rateDiscoverRecipe({ id: recipe.id, rating: 4 });

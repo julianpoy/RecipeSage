@@ -1,16 +1,21 @@
 import { z } from "zod";
 import { authenticatedProcedure } from "../../trpc";
 import {
+  broadcastWSEventIgnoringErrors,
   config,
   revokeUserAppAccess,
   revokeUserSessions,
   sanitizeUserEmail,
   saveUserPasswordHash,
   validatePasswordHash,
+  WSBroadcastEventType,
 } from "@recipesage/util/server/general";
 import { prisma } from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
-import { markRecipesForResync } from "@recipesage/util/server/db";
+import {
+  getFriendshipUserIds,
+  markRecipesForResync,
+} from "@recipesage/util/server/db";
 
 export const updateUser = authenticatedProcedure
   .meta({
@@ -166,6 +171,17 @@ export const updateUser = authenticatedProcedure
         timeout: 30000,
       },
     );
+
+    if (input.name) {
+      const { friends } = await getFriendshipUserIds(ctx.session.userId);
+      for (const friendId of friends) {
+        broadcastWSEventIgnoringErrors(
+          friendId,
+          WSBroadcastEventType.FriendshipsUpdated,
+          {},
+        );
+      }
+    }
 
     return "Updated";
   });

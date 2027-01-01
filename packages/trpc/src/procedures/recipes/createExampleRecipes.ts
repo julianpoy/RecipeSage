@@ -1,7 +1,9 @@
 import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
-import { translate } from "@recipesage/util/server/general";
-import { exampleRecipeDefinitions } from "@recipesage/util/server/db";
+import {
+  translate,
+  exampleRecipeDefinitions,
+} from "@recipesage/util/server/general";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
@@ -113,7 +115,14 @@ export const createExampleRecipes = authenticatedProcedure
             notes: recipe.notes,
             ingredients: recipe.ingredients,
             instructions: recipe.instructions,
-            rating: definition.rating,
+            recipePersonalDetails: definition.rating
+              ? {
+                  create: {
+                    userId,
+                    rating: definition.rating,
+                  },
+                }
+              : undefined,
             folder: definition.folder,
             nutritionServingSize: definition.nutrition?.nutritionServingSize,
             nutritionCalories: definition.nutrition?.nutritionCalories,

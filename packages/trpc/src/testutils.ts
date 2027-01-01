@@ -2,9 +2,11 @@ import { prisma } from "@recipesage/prisma";
 import type { Session, User } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
 import {
+  friendshipFactory,
   generatePasswordHash,
   labelFactory,
   recipeFactory,
+  recipeShareFactory,
 } from "@recipesage/util/server/general";
 import { cleanLabelTitle } from "@recipesage/util/shared";
 import { test as baseTest, expect } from "vitest";
@@ -19,6 +21,7 @@ export const anonymousTrpc = createCaller({
   session: null,
   language: "",
   ip: null,
+  appVersion: "development",
 });
 
 interface TrpcFixtures {
@@ -52,12 +55,29 @@ export const test = baseTest.extend<TrpcFixtures>({
     await use(session);
   },
   trpc: async ({ session }, use) => {
-    await use(createCaller({ session, language: "", ip: null }));
+    await use(
+      createCaller({
+        session,
+        language: "",
+        ip: null,
+        appVersion: "development",
+      }),
+    );
   },
   trpc2: async ({ session2 }, use) => {
-    await use(createCaller({ session: session2, language: "", ip: null }));
+    await use(
+      createCaller({
+        session: session2,
+        language: "",
+        ip: null,
+        appVersion: "development",
+      }),
+    );
   },
 });
+
+export const createOlderAppCaller = (session: Session) =>
+  createCaller({ session, language: "", ip: null, appVersion: undefined });
 
 export async function createUser() {
   return prisma.user.create({
@@ -266,4 +286,79 @@ export async function expectLegacyUpdatedAt(recipeId: string) {
     where: { id: recipeId },
   });
   expect(recipe.updatedAt).toEqual(legacyRecipeDate);
+}
+
+export async function createFriendship(userIdA: string, userIdB: string) {
+  await prisma.friendship.createMany({
+    data: friendshipFactory(userIdA, userIdB),
+  });
+}
+
+export async function createLabelledRecipe(userId: string) {
+  const label = await prisma.label.create({ data: labelFactory(userId) });
+  const recipe = await createLegacyRecipe(userId, [label.id]);
+  return { label, recipe };
+}
+
+export async function shareWithFriend(
+  args: Parameters<typeof recipeShareFactory>[0],
+) {
+  await createFriendship(args.ownerUserId, args.recipientUserId);
+  return prisma.recipeShare.create({
+    data: recipeShareFactory(args),
+  });
+}
+
+export async function addPersonalRecipeData(userId: string, recipeId: string) {
+  const label = await prisma.label.create({
+    data: {
+      ...labelFactory(userId),
+      recipeLabels: {
+        create: {
+          recipeId,
+        },
+      },
+    },
+  });
+  await prisma.recipePersonalDetails.create({
+    data: {
+      userId,
+      recipeId,
+      rating: 2,
+    },
+  });
+  return label;
+}
+
+export async function countPersonalRecipeData(
+  userId: string,
+  recipeId: string,
+) {
+  const [labelCount, detailsCount] = await Promise.all([
+    prisma.recipeLabel.count({
+      where: { recipeId, label: { userId } },
+    }),
+    prisma.recipePersonalDetails.count({
+      where: { recipeId, userId },
+    }),
+  ]);
+  return labelCount + detailsCount;
+}
+
+export async function expectRecipeNotSharedWith(
+  trpc: ReturnType<typeof createCaller>,
+  recipeId: string,
+) {
+  const { accessLevel } = await trpc.recipes.getRecipe({ id: recipeId });
+  expect(accessLevel).toEqual("PUBLIC");
+
+  const { recipes } = await trpc.recipes.getRecipes({
+    folder: "main",
+    orderBy: "title",
+    orderDirection: "asc",
+    offset: 0,
+    limit: 10,
+    includeAllFriends: true,
+  });
+  expect(recipes.map(({ id }) => id)).not.toContain(recipeId);
 }

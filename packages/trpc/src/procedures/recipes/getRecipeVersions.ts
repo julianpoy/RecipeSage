@@ -6,7 +6,7 @@ import {
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { recipeVersionAccessWhere } from "@recipesage/util/server/db";
+import { getRecipeAccessLevelsById } from "@recipesage/util/server/db";
 
 export const getRecipeVersions = authenticatedProcedure
   .meta({
@@ -25,27 +25,31 @@ export const getRecipeVersions = authenticatedProcedure
   )
   .output(z.array(recipeVersionSummaryLiteSchema))
   .query(async ({ ctx, input }) => {
-    const recipe = await prisma.recipe.findUnique({
-      where: {
-        id: input.recipeId,
-        ...recipeVersionAccessWhere(ctx.session.userId),
-      },
-      select: {
-        recipeVersions: {
-          ...recipeVersionSummaryLite,
-          orderBy: {
-            replacedAt: "desc",
-          },
-        },
-      },
-    });
-
-    if (!recipe) {
+    const accessLevelsById = await getRecipeAccessLevelsById(
+      ctx.session.userId,
+      [input.recipeId],
+    );
+    const accessLevel = accessLevelsById.get(input.recipeId);
+    if (!accessLevel) {
       throw new TRPCError({
         message: "Recipe not found",
         code: "NOT_FOUND",
       });
     }
+    if (accessLevel !== "OWNER" && accessLevel !== "EDITOR") {
+      throw new TRPCError({
+        message: "You can only see past versions of recipes that you can edit",
+        code: "FORBIDDEN",
+      });
+    }
 
-    return recipe.recipeVersions;
+    return prisma.recipeVersion.findMany({
+      where: {
+        recipeId: input.recipeId,
+      },
+      ...recipeVersionSummaryLite,
+      orderBy: {
+        replacedAt: "desc",
+      },
+    });
   });

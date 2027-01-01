@@ -8,6 +8,7 @@ import { createContext } from "./context";
 import { usersRouter } from "./procedures/users/usersRouter";
 import { shoppingListsRouter } from "./procedures/shoppingLists/shoppingListsRouter";
 import { recipesRouter } from "./procedures/recipes/recipesRouter";
+import { recipeSharesRouter } from "./procedures/recipeShares/recipeSharesRouter";
 import { mealPlansRouter } from "./procedures/mealPlans/mealPlansRouter";
 import { labelsRouter } from "./procedures/labels/labelsRouter";
 import { labelGroupsRouter } from "./procedures/labelGroups/labelGroupsRouter";
@@ -30,6 +31,7 @@ export const appRouter = router({
   payments: paymentsRouter,
   iap: iapRouter,
   recipes: recipesRouter,
+  recipeShares: recipeSharesRouter,
   mealPlans: mealPlansRouter,
   shoppingLists: shoppingListsRouter,
   assistant: assistantRouter,

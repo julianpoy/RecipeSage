@@ -1,7 +1,9 @@
 import type { ImportJobSummary } from "@recipesage/prisma";
 
-import type { StandardizedRecipeImportEntry } from "../../../../db/index";
-import { importJobFinishCommon } from "../../../index";
+import {
+  importJobFinishCommon,
+  type StandardizedRecipeImportEntry,
+} from "../../../index";
 import { pdfToRecipe } from "../../../../ml/index";
 import { downloadS3ToTemp } from "./shared/s3Download";
 import { readSideCarImages } from "./shared/sideCarImages";

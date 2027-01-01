@@ -20,7 +20,7 @@ import { resolveStorageLocationToPublicUrl } from "./resolveStorageLocationToPub
 import { setTimeout } from "node:timers/promises";
 import { translate } from "./translate";
 import { getNutritionDisplayRows } from "./getNutritionDisplayRows";
-import { formatDateUTCLocalized } from "./formatDateUTCLocalized";
+import { formatDateUTCLocalized } from "./dates/formatDateUTCLocalized";
 import { CJK_PDF_FONTS, getCJKPDFFont } from "./getCJKPDFFont";
 import { applyCJKPDFFont } from "./applyCJKPDFFont";
 

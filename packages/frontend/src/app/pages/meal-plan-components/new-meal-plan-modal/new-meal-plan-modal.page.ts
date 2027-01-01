@@ -1,11 +1,18 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  signal,
+} from "@angular/core";
 import { NavController, ModalController } from "@ionic/angular";
 
 import { RouteMap } from "../../../services/util.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
 import { createBusyState } from "../../../utils/createBusyState";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectCollaboratorsComponent } from "../../../components/select-collaborators/select-collaborators.component";
+import { SelectUsersToShareWithComponent } from "../../../components/sharing/select-users-to-share-with/select-users-to-share-with.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
 import { MealPlanMealOrderModalPage } from "../meal-plan-meal-order-modal/meal-plan-meal-order-modal.page";
 import {
@@ -34,7 +41,7 @@ import { addIcons } from "ionicons";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    SelectCollaboratorsComponent,
+    SelectUsersToShareWithComponent,
     TextInputComponent,
     IonHeader,
     IonToolbar,
@@ -58,12 +65,13 @@ export class NewMealPlanModalPage {
 
   private navCtrl = inject(NavController);
   private modalCtrl = inject(ModalController);
+  private sharingService = inject(SharingService);
   private serverActionsService = inject(ServerActionsService);
 
   mealPlanTitle = "";
   saving = createBusyState();
   customMealOptions: string | null = null;
-  selectedCollaboratorIds: any = [];
+  selectedUsers = signal<UserToShareWith[]>([]);
 
   async openCustomMealOptions() {
     const modal = await this.modalCtrl.create({
@@ -82,13 +90,17 @@ export class NewMealPlanModalPage {
   }
 
   async save() {
-    const result = await this.saving.run(() =>
-      this.serverActionsService.mealPlans.createMealPlan({
+    const result = await this.saving.run(async () => {
+      const areRequestsAccepted =
+        await this.sharingService.acceptFriendRequests(this.selectedUsers());
+      if (!areRequestsAccepted) return;
+
+      return this.serverActionsService.mealPlans.createMealPlan({
         title: this.mealPlanTitle,
-        collaboratorUserIds: this.selectedCollaboratorIds,
+        collaboratorUserIds: this.selectedUsers().map(({ user }) => user.id),
         customMealOptions: this.customMealOptions,
-      }),
-    );
+      });
+    });
     if (!result) return;
 
     this.modalCtrl.dismiss({

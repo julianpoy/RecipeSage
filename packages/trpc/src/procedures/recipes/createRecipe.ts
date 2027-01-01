@@ -8,7 +8,8 @@ import { Capabilities } from "@recipesage/util/shared";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
-  getFriendshipIds,
+  getRecipeAccessLevelsById,
+  getFriendshipUserIds,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
 
@@ -91,8 +92,8 @@ export const createRecipe = authenticatedProcedure
     }
 
     if (input.linkedRecipeIds && input.linkedRecipeIds.length > 0) {
-      const friendshipIds = await getFriendshipIds(ctx.session.userId);
-      const allowedUserIds = [ctx.session.userId, ...friendshipIds.friends];
+      const { friends } = await getFriendshipUserIds(ctx.session.userId);
+      const allowedUserIds = [ctx.session.userId, ...friends];
 
       const linkedRecipes = await prisma.recipe.findMany({
         where: {
@@ -164,7 +165,6 @@ export const createRecipe = authenticatedProcedure
             notes: input.notes,
             ingredients: input.ingredients,
             instructions: input.instructions,
-            rating: input.rating,
             nutritionServingSize: input.nutritionServingSize ?? undefined,
             nutritionCalories: input.nutritionCalories ?? undefined,
             nutritionTotalFat: input.nutritionTotalFat ?? undefined,
@@ -187,7 +187,18 @@ export const createRecipe = authenticatedProcedure
             nutritionPotassium: input.nutritionPotassium ?? undefined,
             nutritionOtherDetails: input.nutritionOtherDetails ?? undefined,
             folder: input.folder,
-            lastMadeAt: input.lastMadeAt ? new Date(input.lastMadeAt) : null,
+            recipePersonalDetails:
+              input.rating || input.lastMadeAt
+                ? {
+                    create: {
+                      userId: ctx.session.userId,
+                      rating: input.rating,
+                      lastMadeAt: input.lastMadeAt
+                        ? new Date(input.lastMadeAt)
+                        : null,
+                    },
+                  }
+                : undefined,
             recipeLabels: {
               createMany: {
                 data: recipeLabels,
@@ -202,28 +213,41 @@ export const createRecipe = authenticatedProcedure
         });
 
         if (input.linkedRecipeIds && input.linkedRecipeIds.length > 0) {
-          const bidirectionalLinks = input.linkedRecipeIds.flatMap(
-            (linkedId) => [
-              {
-                recipeId: recipe.id,
-                linkedRecipeId: linkedId,
-              },
-              {
-                recipeId: linkedId,
-                linkedRecipeId: recipe.id,
-              },
-            ],
+          const linkedAccessLevelsById = await getRecipeAccessLevelsById(
+            ctx.session.userId,
+            input.linkedRecipeIds,
+            tx,
           );
+          const canEditLinkedRecipe = (id: string) => {
+            const accessLevel = linkedAccessLevelsById.get(id);
+            return accessLevel === "OWNER" || accessLevel === "EDITOR";
+          };
+          const recipeLinks = input.linkedRecipeIds.flatMap((linkedId) => [
+            {
+              recipeId: recipe.id,
+              linkedRecipeId: linkedId,
+            },
+            ...(canEditLinkedRecipe(linkedId)
+              ? [
+                  {
+                    recipeId: linkedId,
+                    linkedRecipeId: recipe.id,
+                  },
+                ]
+              : []),
+          ]);
 
           await tx.recipeLink.createMany({
-            data: bidirectionalLinks,
+            data: recipeLinks,
             skipDuplicates: true,
           });
 
           await markRecipesForResync(
             {
-              id: {
-                in: input.linkedRecipeIds,
+              recipeLinks: {
+                some: {
+                  linkedRecipeId: recipe.id,
+                },
               },
             },
             tx,

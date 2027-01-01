@@ -9,14 +9,19 @@ import {
 } from "@recipesage/util/server/capabilities";
 import { Capabilities } from "@recipesage/util/shared";
 import {
-  getFriendshipIds,
+  getRecipeAccessLevelsById,
+  getFriendshipUserIds,
   markRecipesForResync,
-  enqueueImageDeletionByOwner,
   getRecipeWithImageIds,
   lockRecipe,
   saveRecipeVersionIfChanged,
-  shouldSaveRecipeVersion,
 } from "@recipesage/util/server/db";
+import {
+  enqueueImageDeletion,
+  hasRecipeContentChanged,
+  shouldSaveRecipeVersion,
+  type RecipeVersionContent,
+} from "@recipesage/util/server/general";
 
 export const updateRecipe = authenticatedProcedure
   .meta({
@@ -70,6 +75,12 @@ export const updateRecipe = authenticatedProcedure
       nutritionIron: z.number().min(0).nullable().optional(),
       nutritionPotassium: z.number().min(0).nullable().optional(),
       nutritionOtherDetails: z.string().nullable().optional(),
+      expectedSyncUpdatedAt: z.iso
+        .datetime()
+        .optional()
+        .describe(
+          "The syncUpdatedAt of the recipe when you loaded it. The update is rejected with a conflict if the recipe was changed since then.",
+        ),
     }),
   )
   .output(
@@ -79,7 +90,8 @@ export const updateRecipe = authenticatedProcedure
   )
   .mutation(async ({ ctx, input }) => {
     const hasPropertyToUpdate = Object.entries(input).some(
-      ([key, value]) => key !== "id" && value !== undefined,
+      ([key, value]) =>
+        key !== "id" && key !== "expectedSyncUpdatedAt" && value !== undefined,
     );
     if (!hasPropertyToUpdate) {
       throw new TRPCError({
@@ -88,33 +100,79 @@ export const updateRecipe = authenticatedProcedure
       });
     }
 
-    const initialRecipe = await prisma.recipe.findUnique({
-      where: {
-        id: input.id,
-        userId: ctx.session.userId,
-      },
-      include: {
-        recipeImages: true,
-      },
-    });
-    if (!initialRecipe) {
+    const [accessLevelsById, initialRecipe] = await Promise.all([
+      getRecipeAccessLevelsById(ctx.session.userId, [input.id]),
+      prisma.recipe.findUnique({
+        where: {
+          id: input.id,
+        },
+        include: {
+          recipeImages: true,
+        },
+      }),
+    ]);
+    const accessLevel = accessLevelsById.get(input.id);
+    if (!initialRecipe || !accessLevel) {
       throw new TRPCError({
         message: "Recipe not found",
         code: "NOT_FOUND",
       });
     }
+    if (accessLevel === "PUBLIC") {
+      throw new TRPCError({
+        message: "This recipe is not shared with you",
+        code: "FORBIDDEN",
+      });
+    }
 
-    const _existingLinkedRecipeIds = await prisma.recipeLink.findMany({
-      where: {
-        recipeId: input.id,
-      },
-      select: {
-        linkedRecipeId: true,
-      },
-    });
-    const existingLinkedRecipeIds = new Set(
-      _existingLinkedRecipeIds.map((link) => link.linkedRecipeId),
-    );
+    const contentChanges = {
+      title: input.title,
+      description: input.description,
+      yield: input.yield,
+      activeTime: input.activeTime,
+      totalTime: input.totalTime,
+      source: input.source,
+      url: input.url,
+      notes: input.notes,
+      ingredients: input.ingredients,
+      instructions: input.instructions,
+      nutritionServingSize: input.nutritionServingSize,
+      nutritionCalories: input.nutritionCalories,
+      nutritionTotalFat: input.nutritionTotalFat,
+      nutritionSaturatedFat: input.nutritionSaturatedFat,
+      nutritionTransFat: input.nutritionTransFat,
+      nutritionPolyunsaturatedFat: input.nutritionPolyunsaturatedFat,
+      nutritionMonounsaturatedFat: input.nutritionMonounsaturatedFat,
+      nutritionCholesterol: input.nutritionCholesterol,
+      nutritionSodium: input.nutritionSodium,
+      nutritionTotalCarbs: input.nutritionTotalCarbs,
+      nutritionDietaryFiber: input.nutritionDietaryFiber,
+      nutritionTotalSugars: input.nutritionTotalSugars,
+      nutritionAddedSugars: input.nutritionAddedSugars,
+      nutritionProtein: input.nutritionProtein,
+      nutritionVitaminD: input.nutritionVitaminD,
+      nutritionCalcium: input.nutritionCalcium,
+      nutritionIron: input.nutritionIron,
+      nutritionPotassium: input.nutritionPotassium,
+      nutritionOtherDetails: input.nutritionOtherDetails,
+    } satisfies Partial<RecipeVersionContent>;
+
+    const hasContentInput =
+      input.imageIds !== undefined ||
+      input.linkedRecipeIds !== undefined ||
+      Object.values(contentChanges).some((value) => value !== undefined);
+    if (accessLevel === "VIEWER" && hasContentInput) {
+      throw new TRPCError({
+        message: "You can only view this recipe",
+        code: "FORBIDDEN",
+      });
+    }
+    if (accessLevel !== "OWNER" && input.folder !== undefined) {
+      throw new TRPCError({
+        message: "Only the owner of a recipe can move it",
+        code: "FORBIDDEN",
+      });
+    }
 
     if (input.labelIds) {
       const doesNotOwnAssignedLabel = !!(await prisma.label.findFirst({
@@ -133,51 +191,6 @@ export const updateRecipe = authenticatedProcedure
           message: "You do not own one of the specified label ids",
           code: "FORBIDDEN",
         });
-      }
-    }
-
-    if (input.linkedRecipeIds) {
-      const newLinkedRecipeIds = input.linkedRecipeIds.filter(
-        (id) => !existingLinkedRecipeIds.has(id),
-      );
-
-      if (newLinkedRecipeIds.length > 0) {
-        const friendshipIds = await getFriendshipIds(ctx.session.userId);
-        const allowedUserIds = [ctx.session.userId, ...friendshipIds.friends];
-
-        const linkedRecipes = await prisma.recipe.findMany({
-          where: {
-            id: {
-              in: newLinkedRecipeIds,
-            },
-          },
-          select: {
-            id: true,
-            userId: true,
-          },
-        });
-
-        const cannotLinkToRecipe = linkedRecipes.find(
-          (recipe) => !allowedUserIds.includes(recipe.userId),
-        );
-
-        if (cannotLinkToRecipe) {
-          throw new TRPCError({
-            message:
-              "You can only link to recipes you own or recipes from friends",
-            code: "FORBIDDEN",
-          });
-        }
-
-        const missingRecipeIds = newLinkedRecipeIds.filter(
-          (id) => !linkedRecipes.find((r) => r.id === id),
-        );
-        if (missingRecipeIds.length > 0) {
-          throw new TRPCError({
-            message: "One or more linked recipes do not exist",
-            code: "NOT_FOUND",
-          });
-        }
       }
     }
 
@@ -207,6 +220,10 @@ export const updateRecipe = authenticatedProcedure
       }
     }
 
+    const lastMadeAt = input.lastMadeAt
+      ? new Date(input.lastMadeAt)
+      : input.lastMadeAt;
+
     const shouldSaveVersion = await shouldSaveRecipeVersion({
       editorUserId: ctx.session.userId,
       ownerUserId: initialRecipe.userId,
@@ -215,37 +232,113 @@ export const updateRecipe = authenticatedProcedure
     const { id, possiblyUnusedImageIds } = await prisma.$transaction(
       async (tx) => {
         await lockRecipe(input.id, tx);
-        const previousRecipeImages = await tx.recipeImage.findMany({
+        const previousRecipe = await getRecipeWithImageIds(input.id, tx);
+        if (
+          input.expectedSyncUpdatedAt &&
+          new Date(input.expectedSyncUpdatedAt).getTime() !==
+            previousRecipe.syncUpdatedAt.getTime()
+        ) {
+          throw new TRPCError({
+            message: "This recipe was changed since you loaded it",
+            code: "CONFLICT",
+          });
+        }
+
+        const removedImageIds = recipeImages
+          ? previousRecipe.imageIds.filter(
+              (imageId) =>
+                !recipeImages.some(
+                  (recipeImage) => recipeImage.imageId === imageId,
+                ),
+            )
+          : [];
+
+        const existingLinks = await tx.recipeLink.findMany({
           where: {
             recipeId: input.id,
           },
           select: {
-            imageId: true,
+            linkedRecipeId: true,
           },
         });
-        const removedImageIds = recipeImages
-          ? previousRecipeImages
-              .map((recipeImage) => recipeImage.imageId)
-              .filter(
-                (imageId) =>
-                  !recipeImages.some(
-                    (recipeImage) => recipeImage.imageId === imageId,
-                  ),
-              )
-          : [];
-        const previousRecipe = shouldSaveVersion
-          ? await getRecipeWithImageIds(input.id, tx)
-          : null;
+        const existingLinkedRecipeIds = new Set(
+          existingLinks.map((link) => link.linkedRecipeId),
+        );
+        const updatedLinkedRecipeIds =
+          input.linkedRecipeIds ?? Array.from(existingLinkedRecipeIds);
+        const linkedRecipeIdsToRemove = Array.from(
+          existingLinkedRecipeIds,
+        ).filter((id) => !updatedLinkedRecipeIds.includes(id));
+        const linkedRecipeIdsToAdd = updatedLinkedRecipeIds.filter(
+          (id) => !existingLinkedRecipeIds.has(id),
+        );
 
-        if (input.linkedRecipeIds !== undefined) {
-          const currentLinkedIds = input.linkedRecipeIds;
-          const linkedRecipeIdsToRemove = Array.from(
-            existingLinkedRecipeIds,
-          ).filter((id) => !currentLinkedIds.includes(id));
-          const linkedRecipeIdsToAdd = currentLinkedIds.filter(
-            (id) => !existingLinkedRecipeIds.has(id),
+        if (linkedRecipeIdsToAdd.length > 0) {
+          const { friends } = await getFriendshipUserIds(
+            ctx.session.userId,
+            tx,
+          );
+          const allowedUserIds = [ctx.session.userId, ...friends];
+
+          const linkedRecipes = await tx.recipe.findMany({
+            where: {
+              id: {
+                in: linkedRecipeIdsToAdd,
+              },
+            },
+            select: {
+              id: true,
+              userId: true,
+            },
+          });
+
+          const cannotLinkToRecipe = linkedRecipes.find(
+            (recipe) => !allowedUserIds.includes(recipe.userId),
           );
 
+          if (cannotLinkToRecipe) {
+            throw new TRPCError({
+              message:
+                "You can only link to recipes you own or recipes from friends",
+              code: "FORBIDDEN",
+            });
+          }
+
+          const missingRecipeIds = linkedRecipeIdsToAdd.filter(
+            (id) => !linkedRecipes.find((r) => r.id === id),
+          );
+          if (missingRecipeIds.length > 0) {
+            throw new TRPCError({
+              message: "One or more linked recipes do not exist",
+              code: "NOT_FOUND",
+            });
+          }
+        }
+
+        const isContentChanged =
+          linkedRecipeIdsToRemove.length > 0 ||
+          linkedRecipeIdsToAdd.length > 0 ||
+          hasRecipeContentChanged(
+            previousRecipe,
+            contentChanges,
+            recipeImages?.map((recipeImage) => recipeImage.imageId),
+          );
+        const isMoved =
+          input.folder !== undefined && input.folder !== previousRecipe.folder;
+
+        let recipeIdsLosingLink: string[] = [];
+        if (input.linkedRecipeIds !== undefined) {
+          const linkedAccessLevelsById = await getRecipeAccessLevelsById(
+            ctx.session.userId,
+            [...linkedRecipeIdsToRemove, ...linkedRecipeIdsToAdd],
+            tx,
+          );
+          const canEditLinkedRecipe = (id: string) => {
+            const accessLevel = linkedAccessLevelsById.get(id);
+            return accessLevel === "OWNER" || accessLevel === "EDITOR";
+          };
+          recipeIdsLosingLink =
+            linkedRecipeIdsToRemove.filter(canEditLinkedRecipe);
           await tx.recipeLink.deleteMany({
             where: {
               OR: [
@@ -257,7 +350,7 @@ export const updateRecipe = authenticatedProcedure
                 },
                 {
                   recipeId: {
-                    in: linkedRecipeIdsToRemove,
+                    in: recipeIdsLosingLink,
                   },
                   linkedRecipeId: input.id,
                 },
@@ -265,22 +358,24 @@ export const updateRecipe = authenticatedProcedure
             },
           });
 
-          const bidirectionalLinks = linkedRecipeIdsToAdd.flatMap(
-            (linkedId) => [
-              {
-                recipeId: input.id,
-                linkedRecipeId: linkedId,
-              },
-              {
-                recipeId: linkedId,
-                linkedRecipeId: input.id,
-              },
-            ],
-          );
+          const recipeLinks = linkedRecipeIdsToAdd.flatMap((linkedId) => [
+            {
+              recipeId: input.id,
+              linkedRecipeId: linkedId,
+            },
+            ...(canEditLinkedRecipe(linkedId)
+              ? [
+                  {
+                    recipeId: linkedId,
+                    linkedRecipeId: input.id,
+                  },
+                ]
+              : []),
+          ]);
 
-          if (bidirectionalLinks.length > 0) {
+          if (recipeLinks.length > 0) {
             await tx.recipeLink.createMany({
-              data: bidirectionalLinks,
+              data: recipeLinks,
               skipDuplicates: true,
             });
           }
@@ -290,6 +385,9 @@ export const updateRecipe = authenticatedProcedure
           await tx.recipeLabel.deleteMany({
             where: {
               recipeId: input.id,
+              label: {
+                userId: ctx.session.userId,
+              },
             },
           });
         }
@@ -302,47 +400,16 @@ export const updateRecipe = authenticatedProcedure
           });
         }
 
+        const now = new Date();
         const recipe = await tx.recipe.update({
           where: {
             id: input.id,
           },
           data: {
-            title: input.title,
-            userId: ctx.session.userId,
-            updatedAt: new Date(),
-            description: input.description,
-            yield: input.yield,
-            activeTime: input.activeTime,
-            totalTime: input.totalTime,
-            source: input.source,
-            url: input.url,
-            notes: input.notes,
-            ingredients: input.ingredients,
-            instructions: input.instructions,
-            rating: input.rating,
-            nutritionServingSize: input.nutritionServingSize,
-            nutritionCalories: input.nutritionCalories,
-            nutritionTotalFat: input.nutritionTotalFat,
-            nutritionSaturatedFat: input.nutritionSaturatedFat,
-            nutritionTransFat: input.nutritionTransFat,
-            nutritionPolyunsaturatedFat: input.nutritionPolyunsaturatedFat,
-            nutritionMonounsaturatedFat: input.nutritionMonounsaturatedFat,
-            nutritionCholesterol: input.nutritionCholesterol,
-            nutritionSodium: input.nutritionSodium,
-            nutritionTotalCarbs: input.nutritionTotalCarbs,
-            nutritionDietaryFiber: input.nutritionDietaryFiber,
-            nutritionTotalSugars: input.nutritionTotalSugars,
-            nutritionAddedSugars: input.nutritionAddedSugars,
-            nutritionProtein: input.nutritionProtein,
-            nutritionVitaminD: input.nutritionVitaminD,
-            nutritionCalcium: input.nutritionCalcium,
-            nutritionIron: input.nutritionIron,
-            nutritionPotassium: input.nutritionPotassium,
-            nutritionOtherDetails: input.nutritionOtherDetails,
+            ...contentChanges,
+            updatedAt: isContentChanged || isMoved ? now : undefined,
+            syncUpdatedAt: now,
             folder: input.folder,
-            lastMadeAt: input.lastMadeAt
-              ? new Date(input.lastMadeAt)
-              : input.lastMadeAt,
             recipeLabels: recipeLabels
               ? {
                   createMany: {
@@ -360,19 +427,48 @@ export const updateRecipe = authenticatedProcedure
           },
         });
 
+        if (input.rating !== undefined || lastMadeAt !== undefined) {
+          await tx.recipePersonalDetails.upsert({
+            where: {
+              userId_recipeId: {
+                userId: ctx.session.userId,
+                recipeId: input.id,
+              },
+            },
+            create: {
+              userId: ctx.session.userId,
+              recipeId: input.id,
+              rating: input.rating,
+              lastMadeAt,
+            },
+            update: {
+              rating: input.rating,
+              lastMadeAt,
+            },
+          });
+        }
+
         await markRecipesForResync(
           {
-            id: {
-              in: [
-                ...existingLinkedRecipeIds,
-                ...(input.linkedRecipeIds ?? []),
-              ],
-            },
+            OR: [
+              {
+                recipeLinks: {
+                  some: {
+                    linkedRecipeId: input.id,
+                  },
+                },
+              },
+              {
+                id: {
+                  in: recipeIdsLosingLink,
+                },
+              },
+            ],
           },
           tx,
         );
 
-        const { possiblyUnusedImageIds } = previousRecipe
+        const { possiblyUnusedImageIds } = shouldSaveVersion
           ? await saveRecipeVersionIfChanged(
               { previousRecipe, changedByUserId: ctx.session.userId },
               tx,
@@ -389,7 +485,7 @@ export const updateRecipe = authenticatedProcedure
       },
     );
 
-    await enqueueImageDeletionByOwner(possiblyUnusedImageIds).catch((e) => {
+    await enqueueImageDeletion(possiblyUnusedImageIds).catch((e) => {
       Sentry.captureException(e);
     });
 

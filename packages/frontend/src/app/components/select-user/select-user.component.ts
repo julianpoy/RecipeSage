@@ -53,9 +53,6 @@ export class SelectUserComponent implements OnInit {
   private serverActionsService = inject(ServerActionsService);
 
   @Input() selectedUser?: UserPublic;
-  @Input() enableSelectedMode = true;
-  @Input() suggestKnownUsers = true;
-  @Input() excludeUserIds: string[] = [];
   @Output() selectedUserChange = new EventEmitter<UserPublic | undefined>();
   @Output() searchInputChange = new EventEmitter<string>();
 
@@ -65,9 +62,7 @@ export class SelectUserComponent implements OnInit {
   searching = false;
 
   ngOnInit() {
-    if (this.suggestKnownUsers) {
-      this.loadKnownUsers();
-    }
+    this.loadKnownUsers();
   }
 
   async loadKnownUsers() {
@@ -140,36 +135,23 @@ export class SelectUserComponent implements OnInit {
 
     if (userResponse) results.push(userResponse);
 
-    let merged = results;
-    if (this.suggestKnownUsers) {
-      const query = handle.toLowerCase();
-      const knownUserMatches = this.knownUsers.filter(
-        (knownUser) =>
-          knownUser.name.toLowerCase().includes(query) ||
-          knownUser.handle?.toLowerCase().includes(query),
-      );
-      const knownUserIds = new Set(
-        knownUserMatches.map((knownUser) => knownUser.id),
-      );
-      merged = [
-        ...knownUserMatches,
-        ...results.filter((result) => !knownUserIds.has(result.id)),
-      ];
-    }
-
-    this.results = merged.filter(
-      (user) => !this.excludeUserIds.includes(user.id),
+    const query = handle.toLowerCase();
+    const knownUserMatches = this.knownUsers.filter(
+      (knownUser) =>
+        knownUser.name.toLowerCase().includes(query) ||
+        knownUser.handle?.toLowerCase().includes(query),
     );
+    const knownUserIds = new Set(
+      knownUserMatches.map((knownUser) => knownUser.id),
+    );
+    this.results = [
+      ...knownUserMatches,
+      ...results.filter((result) => !knownUserIds.has(result.id)),
+    ];
   }
 
   selectUser(user: UserPublic) {
-    if (this.enableSelectedMode) {
-      this.selectedUser = user;
-    } else {
-      this.results = [];
-      this.searchText = "";
-      this.searching = false;
-    }
+    this.selectedUser = user;
     this.selectedUserChange.emit(user);
   }
 

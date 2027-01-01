@@ -1,5 +1,6 @@
 import { prisma } from "@recipesage/prisma";
 import {
+  labelFactory,
   recipeFactory,
   recipeVersionFactory,
 } from "@recipesage/util/server/general";
@@ -13,8 +14,10 @@ import {
   createActiveSubscription,
   createImage,
   createRecipeWithImage,
+  createFriendship,
   createLegacyRecipe,
   linkRecipesBothWays,
+  shareWithFriend,
   getRecipeIdsWithChangedSyncUpdatedAt,
   expectLegacyUpdatedAt,
 } from "../../testutils";
@@ -132,12 +135,13 @@ describe("updateRecipe", () => {
       const updatedRecipe = await prisma.recipe.findUniqueOrThrow({
         where: { id: recipe.id },
       });
-      expect(updatedRecipe.lastMadeAt).toEqual(new Date("2026-11-27"));
       expect(updatedRecipe).toEqual({
         ...recipe,
-        lastMadeAt: updatedRecipe.lastMadeAt,
         updatedAt: updatedRecipe.updatedAt,
         syncUpdatedAt: updatedRecipe.syncUpdatedAt,
+      });
+      expect(await trpc.recipes.getRecipe({ id: recipe.id })).toMatchObject({
+        lastMadeAt: "2026-11-27",
       });
     });
 
@@ -253,7 +257,9 @@ describe("updateRecipe", () => {
       const recipe = await prisma.recipe.create({
         data: {
           ...recipeFactory(user.id),
-          lastMadeAt: new Date("2026-11-27"),
+          recipePersonalDetails: {
+            create: { userId: user.id, lastMadeAt: new Date("2026-11-27") },
+          },
         },
       });
 
@@ -262,17 +268,17 @@ describe("updateRecipe", () => {
         title: "marmalade",
       });
 
-      const updatedRecipe = await prisma.recipe.findUniqueOrThrow({
-        where: { id: recipe.id },
-      });
-      expect(updatedRecipe.lastMadeAt).toEqual(new Date("2026-11-27"));
+      const updatedRecipe = await trpc.recipes.getRecipe({ id: recipe.id });
+      expect(updatedRecipe.lastMadeAt).toEqual("2026-11-27");
     });
 
     test("clears lastMadeAt when set to null", async ({ trpc, user }) => {
       const recipe = await prisma.recipe.create({
         data: {
           ...recipeFactory(user.id),
-          lastMadeAt: new Date("2026-11-27"),
+          recipePersonalDetails: {
+            create: { userId: user.id, lastMadeAt: new Date("2026-11-27") },
+          },
         },
       });
 
@@ -281,9 +287,7 @@ describe("updateRecipe", () => {
         lastMadeAt: null,
       });
 
-      const updatedRecipe = await prisma.recipe.findUniqueOrThrow({
-        where: { id: recipe.id },
-      });
+      const updatedRecipe = await trpc.recipes.getRecipe({ id: recipe.id });
       expect(updatedRecipe.lastMadeAt).toBeNull();
     });
 
@@ -310,6 +314,66 @@ describe("updateRecipe", () => {
       );
     });
 
+    test("shows the link on the other recipe only when the caller can edit it", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const [viewable, editable] = [
+        await createLegacyRecipe(user2.id),
+        await createLegacyRecipe(user2.id),
+      ];
+      await createFriendship(user.id, user2.id);
+      await prisma.recipeShare.createMany({
+        data: [viewable, editable].map(({ id }) => ({
+          ownerUserId: user2.id,
+          recipientUserId: user.id,
+          type: "RECIPE",
+          recipeId: id,
+          accessLevel: id === editable.id ? "EDITOR" : "VIEWER",
+        })),
+      });
+
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        linkedRecipeIds: [viewable.id, editable.id],
+      });
+
+      const links = await prisma.recipeLink.findMany({
+        where: { linkedRecipeId: recipe.id },
+      });
+      expect(links.map((link) => link.recipeId)).toEqual([editable.id]);
+    });
+
+    test("updates syncUpdatedAt only of the recipes that show the changed recipe as a link", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const friendsRecipe = await createLegacyRecipe(user2.id);
+      await prisma.recipeLink.create({
+        data: { recipeId: recipe.id, linkedRecipeId: friendsRecipe.id },
+      });
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, title: "renamed" });
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc2)).toEqual([]);
+
+      await prisma.recipe.update({
+        where: { id: recipe.id },
+        data: { syncUpdatedAt: legacyRecipeDate },
+      });
+      await trpc2.recipes.updateRecipe({
+        id: friendsRecipe.id,
+        title: "renamed",
+      });
+      expect(await getRecipeIdsWithChangedSyncUpdatedAt(trpc)).toEqual([
+        recipe.id,
+      ]);
+    });
+
     test("updates syncUpdatedAt of recipes that are linked and unlinked", async ({
       trpc,
       user,
@@ -328,6 +392,36 @@ describe("updateRecipe", () => {
         [recipe.id, unlinkedRecipe.id, linkedRecipe.id].sort(),
       );
     });
+
+    test("removes a link that another update added while this update waited", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const linkedRecipe = await createLegacyRecipe(user.id);
+
+      const { waitingUpdate } = await prisma.$transaction(async (tx) => {
+        await lockRecipe(recipe.id, tx);
+        const waitingUpdate = trpc.recipes.updateRecipe({
+          id: recipe.id,
+          linkedRecipeIds: [],
+        });
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await tx.recipeLink.createMany({
+          data: [
+            { recipeId: recipe.id, linkedRecipeId: linkedRecipe.id },
+            { recipeId: linkedRecipe.id, linkedRecipeId: recipe.id },
+          ],
+        });
+        return { waitingUpdate };
+      });
+      await waitingUpdate;
+
+      const links = await prisma.recipeLink.count({
+        where: { recipeId: { in: [recipe.id, linkedRecipe.id] } },
+      });
+      expect(links).toEqual(0);
+    });
   });
 
   describe("removed images", () => {
@@ -338,12 +432,12 @@ describe("updateRecipe", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
 
-    test("enqueues a removed image under the user who owns the image", async ({
+    test("enqueues a removed image that another user owns", async ({
       trpc,
       user,
       user2,
@@ -360,7 +454,7 @@ describe("updateRecipe", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user2.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
@@ -390,7 +484,7 @@ describe("updateRecipe", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
@@ -521,9 +615,153 @@ describe("updateRecipe", () => {
       expect(remaining.map(({ id }) => id)).not.toContain(oldestVersion.id);
       expect(remaining.map(({ title }) => title)).toContain(recipe.title);
     });
+
+    test("does not change updatedAt when only personal data changes", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+      });
+      const ownerLabel = await prisma.label.create({
+        data: labelFactory(user.id),
+      });
+
+      await trpc2.recipes.updateRecipe({ id: recipe.id, rating: 3 });
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        title: recipe.title,
+        ingredients: recipe.ingredients,
+        labelIds: [ownerLabel.id],
+        rating: 1,
+      });
+
+      const updated = await prisma.recipe.findUniqueOrThrow({
+        where: { id: recipe.id },
+      });
+      expect(updated.updatedAt).toEqual(legacyRecipeDate);
+      expect(updated.syncUpdatedAt).not.toEqual(legacyRecipeDate);
+      for (const [caller, rating] of [
+        [trpc, 1],
+        [trpc2, 3],
+      ] as const) {
+        expect(await caller.recipes.getRecipe({ id: recipe.id })).toMatchObject(
+          { rating },
+        );
+      }
+    });
+
+    test("does not treat decoded HTML entities as a change", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await prisma.recipe.create({
+        data: {
+          ...recipeFactory(user.id),
+          ingredients: "Salt & <b>pepper</b>",
+          updatedAt: legacyRecipeDate,
+        },
+      });
+
+      await trpc.recipes.updateRecipe({
+        id: recipe.id,
+        ingredients: "Salt & pepper",
+      });
+
+      const updated = await prisma.recipe.findUniqueOrThrow({
+        where: { id: recipe.id },
+      });
+      expect(updated.updatedAt).toEqual(legacyRecipeDate);
+    });
   });
 
   describe("error", () => {
+    test("rejects a save when the recipe was linked from another recipe since it was loaded", async ({
+      trpc,
+      user,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      const otherRecipe = await createLegacyRecipe(user.id);
+
+      await trpc.recipes.updateRecipe({
+        id: otherRecipe.id,
+        linkedRecipeIds: [recipe.id],
+      });
+
+      await expect(
+        trpc.recipes.updateRecipe({
+          id: recipe.id,
+          linkedRecipeIds: [],
+          expectedSyncUpdatedAt: legacyRecipeDate.toISOString(),
+        }),
+      ).rejects.toThrow("This recipe was changed since you loaded it");
+      expect(
+        await prisma.recipeLink.count({ where: { recipeId: recipe.id } }),
+      ).toEqual(1);
+    });
+
+    test("rejects a save when a friend changed the recipe since it was loaded, unless the caller overwrites it", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+        accessLevel: "EDITOR",
+      });
+      const expectedSyncUpdatedAt = legacyRecipeDate.toISOString();
+      const getTitle = async () =>
+        (await prisma.recipe.findUniqueOrThrow({ where: { id: recipe.id } }))
+          .title;
+
+      await trpc2.recipes.updateRecipe({
+        id: recipe.id,
+        title: "First",
+        expectedSyncUpdatedAt,
+      });
+      await expect(
+        trpc.recipes.updateRecipe({
+          id: recipe.id,
+          title: "Second",
+          expectedSyncUpdatedAt,
+        }),
+      ).rejects.toThrow("This recipe was changed since you loaded it");
+      expect(await getTitle()).toEqual("First");
+
+      await trpc.recipes.updateRecipe({ id: recipe.id, title: "Second" });
+      expect(await getTitle()).toEqual("Second");
+    });
+
+    test("rejects a save when a friend rated the recipe since it was loaded", async ({
+      trpc,
+      trpc2,
+      user,
+      user2,
+    }) => {
+      const recipe = await createLegacyRecipe(user.id);
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+      });
+
+      await trpc2.recipes.updateRecipe({ id: recipe.id, rating: 4 });
+
+      await expect(
+        trpc.recipes.updateRecipe({
+          id: recipe.id,
+          title: "changed",
+          expectedSyncUpdatedAt: legacyRecipeDate.toISOString(),
+        }),
+      ).rejects.toThrow("This recipe was changed since you loaded it");
+    });
+
     test("throws when no property to update is given", async ({
       trpc,
       user,
@@ -575,7 +813,7 @@ describe("updateRecipe", () => {
           folder: "main",
           id: recipe.id,
         }),
-      ).rejects.toThrow("Recipe not found");
+      ).rejects.toThrow("This recipe is not shared with you");
     });
 
     test("throws when a label id belongs to another user", async ({

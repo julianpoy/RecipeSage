@@ -8,7 +8,6 @@ export const profileItemTypeSchema = z.enum(PROFILE_ITEM_TYPES);
 export const profileItemVisibilitySchema = z.enum(PROFILE_ITEM_VISIBILITIES);
 
 export type ProfileItemType = (typeof PROFILE_ITEM_TYPES)[number];
-export type ProfileItemVisibility = (typeof PROFILE_ITEM_VISIBILITIES)[number];
 
 export const profileItemSummary = {
   select: {
@@ -16,7 +15,6 @@ export const profileItemSummary = {
     userId: true,
     title: true,
     type: true,
-    visibility: true,
     order: true,
     recipe: {
       select: {
@@ -54,7 +52,6 @@ export interface ProfileItemSummary {
   userId: string;
   title: string;
   type: ProfileItemType;
-  visibility: ProfileItemVisibility;
   order: number;
   recipe: {
     id: string;
@@ -76,7 +73,6 @@ export const profileItemSummarySchema = z.object({
   userId: z.uuid(),
   title: z.string(),
   type: profileItemTypeSchema,
-  visibility: profileItemVisibilitySchema,
   order: z.number().int(),
   recipe: z
     .object({

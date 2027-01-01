@@ -1,0 +1,104 @@
+@let usersWithAccess = usersWithAccessQuery.value();
+@if (!usersWithAccess && usersWithAccessQuery.status() !== "loading") {
+  <load-error (retry)="usersWithAccessQuery.refresh()"></load-error>
+} @else {
+  <ion-list inset="true">
+    @if (usersWithAccess?.length || isOnPublicProfile()) {
+      <ion-list-header>
+        <ion-label>{{
+          "components.usersWithAccess.title" | translate
+        }}</ion-label>
+      </ion-list-header>
+    }
+    <ion-item-group>
+      @if (isOnPublicProfile()) {
+        <ion-item button [detail]="false" (click)="openMyProfile()">
+          <ion-icon name="earth-outline" slot="start"></ion-icon>
+          <ion-label class="ion-text-wrap">
+            <h2>{{ "components.usersWithAccess.everyone" | translate }}</h2>
+            <p>
+              {{ "components.usersWithAccess.onPublicProfile" | translate }}
+            </p>
+          </ion-label>
+          <ion-text slot="end" color="primary">
+            {{ "components.usersWithAccess.change" | translate }}
+          </ion-text>
+        </ion-item>
+      }
+      @for (userWithAccess of usersWithAccess; track userWithAccess.user.id) {
+        <ion-item button [detail]="false" (click)="change(userWithAccess)">
+          <ion-avatar slot="start">
+            <img
+              [src]="
+                userWithAccess.user.profileImages.length
+                  ? (userWithAccess.user.profileImages[0].image.location
+                    | resolveStorageLocation)
+                  : 'assets/avatar.svg'
+              "
+              alt=""
+            />
+          </ion-avatar>
+          <ion-label class="ion-text-wrap">
+            <h2>{{ userWithAccess.user.name }}</h2>
+            <p>
+              @if (userWithAccess.canEdit) {
+                {{ "pages.shareWithFriends.canEdit" | translate }}
+              } @else {
+                {{ "pages.shareWithFriends.canView" | translate }}
+              }
+            </p>
+            @for (share of userWithAccess.recipeShares; track share.id) {
+              @if (share.type === "ALL_RECIPES") {
+                <p>
+                  {{
+                    "components.usersWithAccess.throughAllRecipes" | translate
+                  }}
+                </p>
+              } @else if (share.label && item.type === "RECIPE") {
+                <p>
+                  {{
+                    "components.usersWithAccess.throughLabel"
+                      | translate: { label: share.label.title }
+                  }}
+                </p>
+              } @else if (
+                share.type === "RECIPE" &&
+                userWithAccess.recipeShares.length > 1
+              ) {
+                <p>
+                  {{ "components.usersWithAccess.throughRecipe" | translate }}
+                </p>
+              }
+            }
+          </ion-label>
+          <ion-text slot="end" color="primary">
+            {{ "components.usersWithAccess.change" | translate }}
+          </ion-text>
+        </ion-item>
+      }
+      @if (usersWithAccess) {
+        <ion-item button [detail]="false" (click)="share()">
+          <ion-icon
+            name="person-add-outline"
+            color="primary"
+            slot="start"
+          ></ion-icon>
+          <ion-label color="primary" class="ion-text-wrap">
+            @if (usersWithAccess.length) {
+              {{ "components.usersWithAccess.shareWithMore" | translate }}
+            } @else {
+              {{ "components.usersWithAccess.share" | translate }}
+            }
+          </ion-label>
+        </ion-item>
+      } @else {
+        <ion-item>
+          <ion-spinner slot="start"></ion-spinner>
+          <ion-label>
+            {{ "components.usersWithAccess.loading" | translate }}
+          </ion-label>
+        </ion-item>
+      }
+    </ion-item-group>
+  </ion-list>
+}

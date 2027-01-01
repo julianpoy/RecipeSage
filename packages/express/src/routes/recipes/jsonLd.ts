@@ -7,8 +7,8 @@ import { defineHandler } from "../../defineHandler";
 import {
   recipeToJSONLD,
   sortRecipeImages,
+  convertPrismaRecipeSummaryToRecipeSummary,
 } from "@recipesage/util/server/general";
-import { convertPrismaRecipeSummaryToRecipeSummary } from "@recipesage/util/server/db";
 import { decodeBasicHtmlEntities } from "@recipesage/util/shared";
 
 const schema = {
@@ -20,10 +20,10 @@ const schema = {
 export const recipesJsonLdHandler = defineHandler(
   {
     schema,
-    authentication: AuthenticationEnforcement.None,
+    authentication: AuthenticationEnforcement.Optional,
     beforeHandlers: [cors()],
   },
-  async (req) => {
+  async (req, res) => {
     const recipe = await prisma.recipe.findUnique({
       where: {
         id: req.params.recipeId,
@@ -36,7 +36,10 @@ export const recipesJsonLdHandler = defineHandler(
     }
 
     const sorted = sortRecipeImages(
-      convertPrismaRecipeSummaryToRecipeSummary(recipe),
+      await convertPrismaRecipeSummaryToRecipeSummary(
+        recipe,
+        res.locals.session?.userId,
+      ),
     );
 
     return {

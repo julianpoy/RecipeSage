@@ -3,10 +3,7 @@ import { getImageDeletionQueue } from "./getImageDeletionQueue";
 
 const IMAGE_DELETION_BATCH_SIZE = 500;
 
-export const enqueueImageDeletion = async (
-  imageIds: string[],
-  imageOwnerUserId: string | null,
-) => {
+export const enqueueImageDeletion = async (imageIds: string[]) => {
   const uniqueImageIds = [...new Set(imageIds)];
   if (!uniqueImageIds.length) return;
 
@@ -20,7 +17,6 @@ export const enqueueImageDeletion = async (
       name: `${Date.now()}-${Math.random()}`,
       data: {
         imageIds: uniqueImageIds.slice(idx, idx + IMAGE_DELETION_BATCH_SIZE),
-        imageOwnerUserId,
       },
     });
   }

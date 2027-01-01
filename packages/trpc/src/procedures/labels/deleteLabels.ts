@@ -2,10 +2,11 @@ import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import { markRecipesForResync } from "@recipesage/util/server/db";
 import {
+  broadcastRecipeSharesUpdated,
   deleteRecipesAndEnqueueImageDeletion,
-  markRecipesForResync,
-} from "@recipesage/util/server/db";
+} from "@recipesage/util/server/general";
 
 export const deleteLabels = authenticatedProcedure
   .meta({
@@ -50,8 +51,14 @@ export const deleteLabels = authenticatedProcedure
       });
     }
 
-    await prisma.$transaction(
+    const recipeShares = await prisma.$transaction(
       async (tx) => {
+        const recipeShares = await tx.recipeShare.findMany({
+          where: input.includeAttachedRecipes
+            ? { ownerUserId: ctx.session.userId }
+            : { labelId: { in: input.ids } },
+        });
+
         const recipeLabels = input.includeAttachedRecipes
           ? await tx.recipeLabel.findMany({
               where: {
@@ -96,11 +103,15 @@ export const deleteLabels = authenticatedProcedure
           },
           tx,
         );
+
+        return recipeShares;
       },
       {
         timeout: 60000,
       },
     );
+
+    broadcastRecipeSharesUpdated(recipeShares);
 
     return "Ok";
   });

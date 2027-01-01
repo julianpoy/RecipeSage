@@ -10,6 +10,12 @@
   position: relative;
 }
 
+ion-badge {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 ion-spinner {
   width: 24px;
   height: 24px;

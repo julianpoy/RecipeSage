@@ -44,7 +44,6 @@ export const getImageDeletionQueueWorker = () => {
         queueJobId: job.id,
         attemptsMade: job.attemptsMade,
         imageCount: job.data.imageIds.length,
-        imageOwnerUserId: job.data.imageOwnerUserId,
       },
     });
   });

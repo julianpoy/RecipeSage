@@ -15,7 +15,10 @@ export const getExportJobDownloadUrlById = authenticatedProcedure
       method: "GET",
       path: "/jobs/getExportJobDownloadUrlById",
       tags: ["jobs"],
-      summary: "Get a signed download URL for the result of an export job",
+      summary:
+        "Get a signed download URL for the result of an export job (deprecated)",
+      description: "Use getJobDownloadUrlById instead.",
+      deprecated: true,
       protect: true,
     },
   })

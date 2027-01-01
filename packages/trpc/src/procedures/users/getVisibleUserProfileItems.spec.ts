@@ -3,13 +3,11 @@ import {
   profileItemFactory,
   recipeFactory,
 } from "@recipesage/util/server/general";
-import { test, anonymousTrpc } from "../../testutils";
+import { test, anonymousTrpc, shareWithFriend } from "../../testutils";
 
 describe("getVisibleUserProfileItems", () => {
   describe("success", () => {
-    test("returns only public items to an anonymous caller", async ({
-      user,
-    }) => {
+    test("returns public items to an anonymous caller", async ({ user }) => {
       await prisma.user.update({
         where: { id: user.id },
         data: { enableProfile: true },
@@ -24,7 +22,7 @@ describe("getVisibleUserProfileItems", () => {
           profileItemFactory({
             userId: user.id,
             type: "all-recipes",
-            visibility: "friends-only",
+            visibility: "public",
           }),
         ],
       });
@@ -33,11 +31,10 @@ describe("getVisibleUserProfileItems", () => {
         userId: user.id,
       });
 
-      expect(items).toHaveLength(1);
-      expect(items[0].visibility).toEqual("public");
+      expect(items).toHaveLength(2);
     });
 
-    test("hides friends-only items from a logged-in non-friend", async ({
+    test("returns public items to a logged-in user", async ({
       trpc,
       user2,
     }) => {
@@ -55,42 +52,7 @@ describe("getVisibleUserProfileItems", () => {
           profileItemFactory({
             userId: user2.id,
             type: "all-recipes",
-            visibility: "friends-only",
-          }),
-        ],
-      });
-
-      const items = await trpc.users.getVisibleUserProfileItems({
-        userId: user2.id,
-      });
-
-      expect(items).toHaveLength(1);
-      expect(items[0].visibility).toEqual("public");
-    });
-
-    test("returns friends-only items when the owner has friended the caller", async ({
-      trpc,
-      user,
-      user2,
-    }) => {
-      await prisma.user.update({
-        where: { id: user2.id },
-        data: { enableProfile: true },
-      });
-      await prisma.friendship.create({
-        data: { userId: user2.id, friendId: user.id },
-      });
-      await prisma.profileItem.createMany({
-        data: [
-          profileItemFactory({
-            userId: user2.id,
-            type: "all-recipes",
             visibility: "public",
-          }),
-          profileItemFactory({
-            userId: user2.id,
-            type: "all-recipes",
-            visibility: "friends-only",
           }),
         ],
       });
@@ -100,40 +62,6 @@ describe("getVisibleUserProfileItems", () => {
       });
 
       expect(items).toHaveLength(2);
-    });
-
-    test("hides friends-only items when only the caller has friended the owner", async ({
-      trpc,
-      user,
-      user2,
-    }) => {
-      await prisma.user.update({
-        where: { id: user2.id },
-        data: { enableProfile: true },
-      });
-      await prisma.friendship.create({
-        data: { userId: user.id, friendId: user2.id },
-      });
-      await prisma.profileItem.createMany({
-        data: [
-          profileItemFactory({
-            userId: user2.id,
-            type: "all-recipes",
-            visibility: "public",
-          }),
-          profileItemFactory({
-            userId: user2.id,
-            type: "all-recipes",
-            visibility: "friends-only",
-          }),
-        ],
-      });
-
-      const items = await trpc.users.getVisibleUserProfileItems({
-        userId: user2.id,
-      });
-
-      expect(items).toHaveLength(1);
     });
 
     test("returns all of the caller's own items", async ({ trpc, user }) => {
@@ -147,7 +75,7 @@ describe("getVisibleUserProfileItems", () => {
           profileItemFactory({
             userId: user.id,
             type: "all-recipes",
-            visibility: "friends-only",
+            visibility: "public",
           }),
         ],
       });
@@ -266,6 +194,41 @@ describe("getVisibleUserProfileItems", () => {
       });
 
       expect(items).toEqual([]);
+    });
+
+    test("lists what a friend shares as friends-only items, only for that friend", async ({
+      trpc2,
+      user,
+      user2,
+    }) => {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { enableProfile: true },
+      });
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+        recipeId: recipe.id,
+      });
+
+      expect(
+        await trpc2.users.getVisibleUserProfileItems({ userId: user.id }),
+      ).toMatchObject([
+        {
+          title: recipe.title,
+          type: "recipe",
+          visibility: "friends-only",
+          recipe: { id: recipe.id },
+        },
+      ]);
+      expect(
+        await anonymousTrpc.users.getVisibleUserProfileItems({
+          userId: user.id,
+        }),
+      ).toEqual([]);
     });
 
     test("returns no items for a disabled profile viewed anonymously", async ({

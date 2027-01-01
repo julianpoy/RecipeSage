@@ -15,6 +15,8 @@ export * from "./shoppingListItemSummary";
 export * from "./nutritionFilter";
 export * from "./personalAccessTokenSummary";
 export * from "./profileItemSummary";
+export * from "./recipeAccessLevel";
+export * from "./recipeShareSummary";
 export * from "./recipeSummary";
 export * from "./recipeSummaryLite";
 export * from "./recipeVersionSummary";

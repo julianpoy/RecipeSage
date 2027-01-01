@@ -5,7 +5,7 @@ import {
   ImportNoRecipesError,
   ImportTooManyRecipesError,
 } from "./jobErrors";
-import { ImportStandardizedRecipesTooManyRecipesError } from "../../db/importStandardizedRecipes";
+import { ImportStandardizedRecipesTooManyRecipesError } from "../recipes/importStandardizedRecipes";
 import {
   ZipMalformedError,
   ZipTooLargeError,

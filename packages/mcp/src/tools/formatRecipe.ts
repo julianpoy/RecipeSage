@@ -4,6 +4,8 @@ import { formatRecipeSummaryLite } from "./formatRecipeSummaryLite";
 
 export const formatRecipe = (recipe: RecipeSummary, userId: string) => ({
   ...formatRecipeSummaryLite(recipe, userId),
+  syncUpdatedAt: recipe.syncUpdatedAt,
+  accessLevel: recipe.accessLevel,
   ingredients: recipe.ingredients,
   instructions: recipe.instructions,
   notes: recipe.notes,

@@ -8,7 +8,7 @@ import {
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { convertPrismaMessagesToMessageSummaries } from "@recipesage/util/server/db";
+import { convertPrismaMessagesToMessageSummaries } from "@recipesage/util/server/general";
 
 const DEFAULT_MESSAGE_LIMIT = 100;
 

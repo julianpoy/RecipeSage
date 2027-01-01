@@ -2,7 +2,7 @@ import { readFile } from "fs/promises";
 import { join } from "path";
 import { prisma } from "@recipesage/prisma";
 import { writeBuffer, ObjectTypes } from "@recipesage/util/server/storage";
-import { exampleRecipeDefinitions } from "@recipesage/util/server/db";
+import { exampleRecipeDefinitions } from "@recipesage/util/server/general";
 
 const IMAGES_DIR = join(__dirname, "assets", "exampleRecipeImages");
 

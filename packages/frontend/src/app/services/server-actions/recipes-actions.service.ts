@@ -162,6 +162,8 @@ export class RecipesActionsService extends ActionsBase {
         let recipes = await localDb.getAll(ObjectStoreName.Recipes);
 
         if (userIds) {
+          if (labels?.length) return undefined;
+
           const friendships = await getKvStoreEntry(KVStoreKeys.MyFriends);
           if (!friendships) return undefined;
           const friendUserIds = new Set(
@@ -416,6 +418,8 @@ export class RecipesActionsService extends ActionsBase {
         );
 
         if (userIds) {
+          if (labels?.length) return undefined;
+
           const friendships = await getKvStoreEntry(KVStoreKeys.MyFriends);
           if (!friendships) return undefined;
           const friendUserIds = new Set(

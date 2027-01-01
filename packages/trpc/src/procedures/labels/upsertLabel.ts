@@ -1,15 +1,13 @@
-import {
-  LabelSummary,
-  labelSummary,
-  labelSummarySchema,
-  prisma,
-} from "@recipesage/prisma";
+import { LabelSummary, labelSummarySchema, prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { cleanLabelTitle } from "@recipesage/util/shared";
-import { assertRecipesOwned } from "@recipesage/util/server/trpc";
-import { markRecipesForResync } from "@recipesage/util/server/db";
+import {
+  getLabelSummarySelectWithVisibleRecipeCount,
+  getRecipeAccessLevelsById,
+  markRecipesForResync,
+} from "@recipesage/util/server/db";
 
 export const upsertLabel = authenticatedProcedure
   .meta({
@@ -69,6 +67,26 @@ export const upsertLabel = authenticatedProcedure
 
     return await prisma.$transaction(
       async (tx) => {
+        const recipeIds = [...new Set(input.addToRecipeIds)];
+        const accessLevelsById = await getRecipeAccessLevelsById(
+          ctx.session.userId,
+          recipeIds,
+          tx,
+        );
+        if (accessLevelsById.size !== recipeIds.length) {
+          throw new TRPCError({
+            message: "One or more recipes could not be found",
+            code: "NOT_FOUND",
+          });
+        }
+        if ([...accessLevelsById.values()].includes("PUBLIC")) {
+          throw new TRPCError({
+            message:
+              "You can only label your own recipes and recipes that are shared with you",
+            code: "FORBIDDEN",
+          });
+        }
+
         let id = "";
         if (existingLabel) {
           await tx.label.update({
@@ -108,15 +126,9 @@ export const upsertLabel = authenticatedProcedure
           id = _label.id;
         }
 
-        if (input.addToRecipeIds?.length) {
-          const recipeIds = new Set(input.addToRecipeIds);
-          await assertRecipesOwned(
-            Array.from(recipeIds),
-            ctx.session.userId,
-            tx,
-          );
+        if (recipeIds.length) {
           await tx.recipeLabel.createMany({
-            data: Array.from(recipeIds).map((recipeId) => ({
+            data: recipeIds.map((recipeId) => ({
               recipeId,
               labelId: id,
             })),
@@ -125,21 +137,22 @@ export const upsertLabel = authenticatedProcedure
           await markRecipesForResync(
             {
               id: {
-                in: Array.from(recipeIds),
+                in: recipeIds,
               },
             },
             tx,
           );
         }
 
-        const label = await tx.label.findUniqueOrThrow({
+        return tx.label.findUniqueOrThrow({
           where: {
             id,
           },
-          ...labelSummary,
+          ...(await getLabelSummarySelectWithVisibleRecipeCount(
+            ctx.session.userId,
+            tx,
+          )),
         });
-
-        return label;
       },
       {
         timeout: 30000,

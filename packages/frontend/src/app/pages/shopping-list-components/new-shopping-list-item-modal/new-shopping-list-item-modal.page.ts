@@ -8,8 +8,6 @@ import { TextAreaComponent } from "../../../components/forms/text-area/text-area
 import type { RecipeSummary } from "@recipesage/prisma";
 import {
   SHOPPING_LIST_ITEMS_TITLE_LENGTH_LIMIT,
-  MyRecipesIncludeFriendsOptions,
-  MyRecipesPreferenceKey,
   ParsedIngredient,
 } from "@recipesage/util/shared";
 import {
@@ -61,12 +59,7 @@ export class NewShoppingListItemModalPage {
   private preferencesService = inject(PreferencesService);
 
   includeAllFriends =
-    this.preferencesService.preferences[
-      MyRecipesPreferenceKey.IncludeFriends
-    ] === MyRecipesIncludeFriendsOptions.Yes ||
-    this.preferencesService.preferences[
-      MyRecipesPreferenceKey.IncludeFriends
-    ] === MyRecipesIncludeFriendsOptions.Search;
+    this.preferencesService.includesFriendsRecipesWhenSearching;
 
   inputType = "items";
 

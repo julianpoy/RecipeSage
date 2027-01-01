@@ -11,9 +11,11 @@
     }
 
     <ion-buttons slot="end">
-      <ion-button (click)="presentPopover($event)">
-        <ion-icon name="options-outline" slot="icon-only"></ion-icon>
-      </ion-button>
+      @if (canEditContent) {
+        <ion-button (click)="presentPopover($event)">
+          <ion-icon name="options-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      }
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -27,15 +29,66 @@
       </ion-label>
     </null-state>
   }
+  @if (cannotEdit) {
+    <null-state>
+      <ion-icon
+        name="alert-circle-outline"
+        class="big-icon"
+        virtualSlot="header"
+      ></ion-icon>
+      <ion-label virtualSlot="body">
+        <p>{{ "pages.editRecipe.cannotEdit" | translate }}</p>
+      </ion-label>
+    </null-state>
+  } @else if (hasLoadFailed) {
+    <load-error (retry)="load()"></load-error>
+  }
+
+  @if (isReady && !isOwner && fullRecipe) {
+    <div class="ion-padding edit-contents-container">
+      @if (canEditContent) {
+        <info-block icon="people-outline">
+          <ng-container virtualSlot="title">{{
+            "pages.editRecipe.sharedRecipe.header"
+              | translate: { name: fullRecipe.user.name }
+          }}</ng-container>
+          <p>
+            {{
+              "pages.editRecipe.sharedRecipe.message"
+                | translate: { name: fullRecipe.user.name }
+            }}
+          </p>
+        </info-block>
+      } @else {
+        <info-block icon="lock-closed-outline">
+          <ng-container virtualSlot="title">{{
+            "pages.editRecipe.viewOnly.header"
+              | translate: { name: fullRecipe.user.name }
+          }}</ng-container>
+          <p>{{ "pages.editRecipe.viewOnly.message" | translate }}</p>
+          <p>
+            {{
+              "pages.editRecipe.viewOnly.moreAccess"
+                | translate: { name: fullRecipe.user.name }
+            }}
+          </p>
+        </info-block>
+      }
+    </div>
+  }
 
   <multi-image-upload
-    [hidden]="loading"
+    [hidden]="!isReady || !canEditContent"
     [images]="images"
     (imageUpdate)="markAsDirty()"
     (uploadingChange)="imageUploading = $event"
   ></multi-image-upload>
 
-  <div class="ion-padding edit-contents-container" [hidden]="loading">
+  <div
+    class="ion-padding edit-contents-container"
+    [class.view-only]="!canEditContent"
+    [hidden]="!isReady"
+  >
     @if (!recipe.id) {
       <ion-button id="autoclip-popover-trigger">
         <ion-icon name="cut-outline" slot="start"></ion-icon>
@@ -159,479 +212,471 @@
       </ng-template>
     </alert-modal>
 
-    <br />
-    <br />
-    <br />
-    <text-input
-      class="recipe-input"
-      label="{{ 'pages.editRecipe.input.title' | translate }}"
-      [(ngModel)]="recipe.title"
-      (ngModelChange)="markAsDirty()"
-      type="text"
-      [maxlength]="254"
-      autocapitalize="on"
-      autocorrect="on"
-    ></text-input>
-
-    <text-area
-      class="recipe-input"
-      label="{{ 'pages.editRecipe.input.description' | translate }}"
-      [(ngModel)]="recipe.description"
-      (ngModelChange)="markAsDirty()"
-      [autoGrow]="true"
-      autocapitalize="on"
-      autocorrect="on"
-    ></text-area>
-
-    <div class="miniflex">
+    @if (canEditContent) {
+      <br />
+      <br />
+      <br />
       <text-input
         class="recipe-input"
-        label="{{ 'pages.editRecipe.input.yield' | translate }}"
-        [(ngModel)]="recipe.yield"
+        label="{{ 'pages.editRecipe.input.title' | translate }}"
+        [(ngModel)]="recipe.title"
         (ngModelChange)="markAsDirty()"
         type="text"
+        [maxlength]="254"
         autocapitalize="on"
         autocorrect="on"
       ></text-input>
 
+      <text-area
+        class="recipe-input"
+        label="{{ 'pages.editRecipe.input.description' | translate }}"
+        [(ngModel)]="recipe.description"
+        (ngModelChange)="markAsDirty()"
+        [autoGrow]="true"
+        autocapitalize="on"
+        autocorrect="on"
+      ></text-area>
+    } @else {
       <text-input
         class="recipe-input"
-        label="{{ 'pages.editRecipe.input.activeTime' | translate }}"
-        [(ngModel)]="recipe.activeTime"
-        (ngModelChange)="markAsDirty()"
-        type="text"
-        autocapitalize="on"
-        autocorrect="on"
+        label="{{ 'pages.editRecipe.input.title' | translate }}"
+        [ngModel]="recipe.title"
+        [disabled]="true"
       ></text-input>
+    }
 
-      <text-input
-        class="recipe-input"
-        label="{{ 'pages.editRecipe.input.totalTime' | translate }}"
-        [(ngModel)]="recipe.totalTime"
-        (ngModelChange)="markAsDirty()"
-        type="text"
-        autocapitalize="on"
-        autocorrect="on"
-      ></text-input>
+    @if (canEditContent) {
+      <div class="miniflex">
+        <text-input
+          class="recipe-input"
+          label="{{ 'pages.editRecipe.input.yield' | translate }}"
+          [(ngModel)]="recipe.yield"
+          (ngModelChange)="markAsDirty()"
+          type="text"
+          autocapitalize="on"
+          autocorrect="on"
+        ></text-input>
 
-      <text-input
-        class="recipe-input"
-        label="{{ 'pages.editRecipe.input.source' | translate }}"
-        [(ngModel)]="recipe.source"
-        (ngModelChange)="markAsDirty()"
-        type="text"
-        autocapitalize="on"
-        autocorrect="on"
-      ></text-input>
+        <text-input
+          class="recipe-input"
+          label="{{ 'pages.editRecipe.input.activeTime' | translate }}"
+          [(ngModel)]="recipe.activeTime"
+          (ngModelChange)="markAsDirty()"
+          type="text"
+          autocapitalize="on"
+          autocorrect="on"
+        ></text-input>
 
-      <text-input
-        class="recipe-input"
-        label="{{ 'pages.editRecipe.input.sourceUrl' | translate }}"
-        [(ngModel)]="recipe.url"
-        (ngModelChange)="markAsDirty()"
-        type="url"
-        autocapitalize="on"
-        autocorrect="on"
-      ></text-input>
+        <text-input
+          class="recipe-input"
+          label="{{ 'pages.editRecipe.input.totalTime' | translate }}"
+          [(ngModel)]="recipe.totalTime"
+          (ngModelChange)="markAsDirty()"
+          type="text"
+          autocapitalize="on"
+          autocorrect="on"
+        ></text-input>
 
-      <div class="rating-lastMadeAt recipe-input">
-        <div class="rating">
-          <div class="rating-title">
-            {{ "pages.editRecipe.input.rating" | translate }}
-          </div>
-          <rating
-            [rating]="recipe.rating"
-            (ratingChanged)="recipe.rating = $event; markAsDirty()"
-            [enableEdit]="true"
-          ></rating>
-        </div>
+        <text-input
+          class="recipe-input"
+          label="{{ 'pages.editRecipe.input.source' | translate }}"
+          [(ngModel)]="recipe.source"
+          (ngModelChange)="markAsDirty()"
+          type="text"
+          autocapitalize="on"
+          autocorrect="on"
+        ></text-input>
 
-        @if (recipe.lastMadeAt) {
-          <text-input
-            label="{{ 'pages.editRecipe.input.lastMadeAt' | translate }}"
-            type="date"
-            [(ngModel)]="recipe.lastMadeAt"
-            (ngModelChange)="markAsDirty()"
-          ></text-input>
+        <text-input
+          class="recipe-input"
+          label="{{ 'pages.editRecipe.input.sourceUrl' | translate }}"
+          [(ngModel)]="recipe.url"
+          (ngModelChange)="markAsDirty()"
+          type="url"
+          autocapitalize="on"
+          autocorrect="on"
+        ></text-input>
+
+        @if (isOwner) {
+          <ng-container [ngTemplateOutlet]="ratingAndLastMadeAt"></ng-container>
         }
-        @if (!recipe.lastMadeAt) {
-          <div class="lastMadeAt">
-            <div class="lastMadeAt-title">
-              {{ "pages.editRecipe.input.lastMadeAt" | translate }}
-            </div>
-            <div>
+      </div>
+
+      <text-area
+        #ingredientsInput
+        class="recipe-input"
+        label="{{ 'pages.editRecipe.input.ingredients' | translate }}"
+        [(ngModel)]="recipe.ingredients"
+        (ngModelChange)="markAsDirty()"
+        [autoGrow]="true"
+        autocapitalize="on"
+        autocorrect="on"
+      >
+        <recipe-format-toolbar
+          field="ingredients"
+          [target]="ingredientsInput"
+        ></recipe-format-toolbar>
+      </text-area>
+
+      <text-area
+        #instructionsInput
+        class="recipe-input"
+        label="{{ 'pages.editRecipe.input.instructions' | translate }}"
+        [(ngModel)]="recipe.instructions"
+        (ngModelChange)="markAsDirty()"
+        [autoGrow]="true"
+        autocapitalize="on"
+        autocorrect="on"
+      >
+        <recipe-format-toolbar
+          field="instructions"
+          [target]="instructionsInput"
+          [imageCount]="images.length"
+        ></recipe-format-toolbar>
+      </text-area>
+
+      <text-area
+        #notesInput
+        class="recipe-input"
+        label="{{ 'pages.editRecipe.input.notes' | translate }}"
+        [(ngModel)]="recipe.notes"
+        (ngModelChange)="markAsDirty()"
+        [autoGrow]="true"
+        autocapitalize="on"
+        autocorrect="on"
+      >
+        <recipe-format-toolbar
+          field="notes"
+          [target]="notesInput"
+          [imageCount]="images.length"
+        ></recipe-format-toolbar>
+      </text-area>
+
+      <ion-accordion-group
+        [value]="nutritionAccordionValue"
+        (ionChange)="onNutritionAccordionChange($event)"
+      >
+        <ion-accordion value="nutrition">
+          <ion-item slot="header">
+            <ion-label>
+              {{ "pages.editRecipe.input.nutrition" | translate }}
+            </ion-label>
+            @if (hasNutrition()) {
+              <ion-badge slot="end" color="primary" class="nutrition-badge">
+                {{ nutritionFieldCount() }}
+              </ion-badge>
+            }
+          </ion-item>
+          <div slot="content" class="ion-padding-bottom">
+            <div class="nutrition-actions">
               <ion-button
-                (click)="setLastMadeAtToday()"
-                fill="clear"
                 size="small"
-                mode="ios"
+                fill="clear"
+                (click)="autofillNutritionFromText()"
               >
-                {{ "pages.editRecipe.input.lastMadeAt.never" | translate }}
+                {{ "pages.editRecipe.input.nutritionAutofill" | translate }}
+              </ion-button>
+              <ion-button
+                size="small"
+                fill="clear"
+                color="danger"
+                (click)="confirmClearNutrition()"
+              >
+                {{ "pages.editRecipe.input.nutritionClear" | translate }}
               </ion-button>
             </div>
+            <div class="miniflex-nutrition">
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionServingSize' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionServingSize"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionCalories' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionCalories"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionTotalFat' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionTotalFat"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionSaturatedFat' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionSaturatedFat"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionTransFat' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionTransFat"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionPolyunsaturatedFat'
+                    | translate
+                }}"
+                [(ngModel)]="recipe.nutritionPolyunsaturatedFat"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionMonounsaturatedFat'
+                    | translate
+                }}"
+                [(ngModel)]="recipe.nutritionMonounsaturatedFat"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionCholesterol' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionCholesterol"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionSodium' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionSodium"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionTotalCarbs' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionTotalCarbs"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionDietaryFiber' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionDietaryFiber"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionTotalSugars' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionTotalSugars"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionAddedSugars' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionAddedSugars"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionProtein' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionProtein"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionVitaminD' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionVitaminD"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionCalcium' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionCalcium"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{ 'pages.editRecipe.input.nutritionIron' | translate }}"
+                [(ngModel)]="recipe.nutritionIron"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-input
+                class="recipe-input"
+                label="{{
+                  'pages.editRecipe.input.nutritionPotassium' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionPotassium"
+                (ngModelChange)="markAsDirty()"
+                type="text"
+                inputmode="decimal"
+              ></text-input>
+
+              <text-area
+                class="recipe-input full-width"
+                label="{{
+                  'pages.editRecipe.input.nutritionOtherDetails' | translate
+                }}"
+                [(ngModel)]="recipe.nutritionOtherDetails"
+                (ngModelChange)="markAsDirty()"
+                [autoGrow]="true"
+                [rows]="2"
+              ></text-area>
+            </div>
           </div>
-        }
-      </div>
-    </div>
+        </ion-accordion>
+      </ion-accordion-group>
 
-    <text-area
-      #ingredientsInput
-      class="recipe-input"
-      label="{{ 'pages.editRecipe.input.ingredients' | translate }}"
-      [(ngModel)]="recipe.ingredients"
-      (ngModelChange)="markAsDirty()"
-      [autoGrow]="true"
-      autocapitalize="on"
-      autocorrect="on"
-    >
-      <recipe-format-toolbar
-        field="ingredients"
-        [target]="ingredientsInput"
-      ></recipe-format-toolbar>
-    </text-area>
+      <br />
 
-    <text-area
-      #instructionsInput
-      class="recipe-input"
-      label="{{ 'pages.editRecipe.input.instructions' | translate }}"
-      [(ngModel)]="recipe.instructions"
-      (ngModelChange)="markAsDirty()"
-      [autoGrow]="true"
-      autocapitalize="on"
-      autocorrect="on"
-    >
-      <recipe-format-toolbar
-        field="instructions"
-        [target]="instructionsInput"
-        [imageCount]="images.length"
-      ></recipe-format-toolbar>
-    </text-area>
-
-    <text-area
-      #notesInput
-      class="recipe-input"
-      label="{{ 'pages.editRecipe.input.notes' | translate }}"
-      [(ngModel)]="recipe.notes"
-      (ngModelChange)="markAsDirty()"
-      [autoGrow]="true"
-      autocapitalize="on"
-      autocorrect="on"
-    >
-      <recipe-format-toolbar
-        field="notes"
-        [target]="notesInput"
-        [imageCount]="images.length"
-      ></recipe-format-toolbar>
-    </text-area>
-
-    <ion-accordion-group
-      [value]="nutritionAccordionValue"
-      (ionChange)="onNutritionAccordionChange($event)"
-    >
-      <ion-accordion value="nutrition">
-        <ion-item slot="header">
+      <div>
+        <ion-item lines="none">
           <ion-label>
-            {{ "pages.editRecipe.input.nutrition" | translate }}
+            <h2>{{ "pages.editRecipe.input.linkedRecipes" | translate }}</h2>
           </ion-label>
-          @if (hasNutrition()) {
-            <ion-badge slot="end" color="primary" class="nutrition-badge">
-              {{ nutritionFieldCount() }}
-            </ion-badge>
-          }
         </ion-item>
-        <div slot="content" class="ion-padding-bottom">
-          <div class="nutrition-actions">
-            <ion-button
-              size="small"
-              fill="clear"
-              (click)="autofillNutritionFromText()"
-            >
-              {{ "pages.editRecipe.input.nutritionAutofill" | translate }}
-            </ion-button>
-            <ion-button
-              size="small"
-              fill="clear"
-              color="danger"
-              (click)="confirmClearNutrition()"
-            >
-              {{ "pages.editRecipe.input.nutritionClear" | translate }}
-            </ion-button>
-          </div>
-          <div class="miniflex-nutrition">
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionServingSize' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionServingSize"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-            ></text-input>
 
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionCalories' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionCalories"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
+        <div class="recipelinks-container">
+          @if (selectedLinkedRecipes.length === 0) {
+            <ion-item lines="none">
+              <ion-label class="ion-text-wrap">
+                <p>
+                  {{ "pages.editRecipe.input.linkedRecipes.none" | translate }}
+                </p>
+              </ion-label>
+            </ion-item>
+          }
 
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionTotalFat' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionTotalFat"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
+          @if (selectedLinkedRecipes.length > 0) {
+            <div>
+              @for (
+                linkedRecipe of selectedLinkedRecipes;
+                track linkedRecipe.id
+              ) {
+                <ion-item lines="none">
+                  @if (linkedRecipe.recipeImages.length) {
+                    <ion-avatar slot="start">
+                      <img
+                        src="{{
+                          linkedRecipe.recipeImages[0].image.location
+                            | resolveStorageLocation
+                        }}"
+                      />
+                    </ion-avatar>
+                  }
+                  @if (!linkedRecipe.recipeImages.length) {
+                    <ion-avatar slot="start">
+                      <img src="assets/imgs/logo_green_padded.png" />
+                    </ion-avatar>
+                  }
+                  <ion-label>
+                    <h2>{{ linkedRecipe.title }}</h2>
+                  </ion-label>
+                  <ion-button
+                    slot="end"
+                    fill="clear"
+                    (click)="removeLinkedRecipe(linkedRecipe.id)"
+                  >
+                    <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+                  </ion-button>
+                </ion-item>
+              }
+            </div>
+          }
 
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionSaturatedFat' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionSaturatedFat"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionTransFat' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionTransFat"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionPolyunsaturatedFat' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionPolyunsaturatedFat"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionMonounsaturatedFat' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionMonounsaturatedFat"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionCholesterol' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionCholesterol"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{ 'pages.editRecipe.input.nutritionSodium' | translate }}"
-              [(ngModel)]="recipe.nutritionSodium"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionTotalCarbs' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionTotalCarbs"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionDietaryFiber' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionDietaryFiber"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionTotalSugars' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionTotalSugars"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionAddedSugars' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionAddedSugars"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionProtein' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionProtein"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionVitaminD' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionVitaminD"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionCalcium' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionCalcium"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{ 'pages.editRecipe.input.nutritionIron' | translate }}"
-              [(ngModel)]="recipe.nutritionIron"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-input
-              class="recipe-input"
-              label="{{
-                'pages.editRecipe.input.nutritionPotassium' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionPotassium"
-              (ngModelChange)="markAsDirty()"
-              type="text"
-              inputmode="decimal"
-            ></text-input>
-
-            <text-area
-              class="recipe-input full-width"
-              label="{{
-                'pages.editRecipe.input.nutritionOtherDetails' | translate
-              }}"
-              [(ngModel)]="recipe.nutritionOtherDetails"
-              (ngModelChange)="markAsDirty()"
-              [autoGrow]="true"
-              [rows]="2"
-            ></text-area>
-          </div>
+          <select-recipe
+            (selectedRecipeChange)="linkedRecipeSelected($event)"
+            [includeAllFriends]="true"
+            [enableSelectedState]="false"
+          ></select-recipe>
         </div>
-      </ion-accordion>
-    </ion-accordion-group>
-
-    <br />
-
-    <div>
-      <ion-item lines="none">
-        <ion-label>
-          <h2>{{ "pages.editRecipe.input.linkedRecipes" | translate }}</h2>
-        </ion-label>
-      </ion-item>
-
-      <div class="recipelinks-container">
-        @if (selectedLinkedRecipes.length === 0) {
-          <ion-item lines="none">
-            <ion-label class="ion-text-wrap">
-              <p>
-                {{ "pages.editRecipe.input.linkedRecipes.none" | translate }}
-              </p>
-            </ion-label>
-          </ion-item>
-        }
-
-        @if (selectedLinkedRecipes.length > 0) {
-          <div>
-            @for (
-              linkedRecipe of selectedLinkedRecipes;
-              track linkedRecipe.id
-            ) {
-              <ion-item lines="none">
-                @if (linkedRecipe.recipeImages.length) {
-                  <ion-avatar slot="start">
-                    <img
-                      src="{{
-                        linkedRecipe.recipeImages[0].image.location
-                          | resolveStorageLocation
-                      }}"
-                    />
-                  </ion-avatar>
-                }
-                @if (!linkedRecipe.recipeImages.length) {
-                  <ion-avatar slot="start">
-                    <img src="assets/imgs/logo_green_padded.png" />
-                  </ion-avatar>
-                }
-                <ion-label>
-                  <h2>{{ linkedRecipe.title }}</h2>
-                </ion-label>
-                <ion-button
-                  slot="end"
-                  fill="clear"
-                  (click)="removeLinkedRecipe(linkedRecipe.id)"
-                >
-                  <ion-icon name="close-outline" slot="icon-only"></ion-icon>
-                </ion-button>
-              </ion-item>
-            }
-          </div>
-        }
-
-        <select-recipe
-          (selectedRecipeChange)="linkedRecipeSelected($event)"
-          [includeAllFriends]="true"
-          [enableSelectedState]="false"
-        ></select-recipe>
       </div>
-    </div>
 
-    <br />
+      <br />
+    }
+
+    @if (!isOwner) {
+      @if (canEditContent) {
+        <info-block icon="person-outline" class="recipe-input">
+          <ng-container virtualSlot="title">{{
+            "pages.editRecipe.personalDetails.header" | translate
+          }}</ng-container>
+          <p>{{ "pages.editRecipe.personalDetails.message" | translate }}</p>
+        </info-block>
+      }
+      <ng-container [ngTemplateOutlet]="ratingAndLastMadeAt"></ng-container>
+    }
 
     <ion-item lines="none">
       <ion-label>
@@ -736,3 +781,44 @@
     </div>
   </div>
 </ion-content>
+
+<ng-template #ratingAndLastMadeAt>
+  <div class="rating-lastMadeAt recipe-input">
+    <div class="rating">
+      <div class="rating-title">
+        {{ "pages.editRecipe.input.rating" | translate }}
+      </div>
+      <rating
+        [rating]="recipe.rating"
+        (ratingChanged)="recipe.rating = $event; markAsDirty()"
+        [enableEdit]="true"
+      ></rating>
+    </div>
+
+    @if (recipe.lastMadeAt) {
+      <text-input
+        label="{{ 'pages.editRecipe.input.lastMadeAt' | translate }}"
+        type="date"
+        [(ngModel)]="recipe.lastMadeAt"
+        (ngModelChange)="markAsDirty()"
+      ></text-input>
+    }
+    @if (!recipe.lastMadeAt) {
+      <div class="lastMadeAt">
+        <div class="lastMadeAt-title">
+          {{ "pages.editRecipe.input.lastMadeAt" | translate }}
+        </div>
+        <div>
+          <ion-button
+            (click)="setLastMadeAtToday()"
+            fill="clear"
+            size="small"
+            mode="ios"
+          >
+            {{ "pages.editRecipe.input.lastMadeAt.never" | translate }}
+          </ion-button>
+        </div>
+      </div>
+    }
+  </div>
+</ng-template>

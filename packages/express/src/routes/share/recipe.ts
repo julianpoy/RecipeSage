@@ -9,8 +9,8 @@ import {
   resolveStorageLocationToPublicUrl,
   sanitizeRemoveHtmlFromString,
   sortRecipeImages,
+  convertPrismaRecipeSummaryToRecipeSummary,
 } from "@recipesage/util/server/general";
-import { convertPrismaRecipeSummaryToRecipeSummary } from "@recipesage/util/server/db";
 
 const schema = {
   params: z.object({
@@ -36,7 +36,7 @@ export const shareRecipeHandler = defineHandler(
     }
 
     const sorted = sortRecipeImages(
-      convertPrismaRecipeSummaryToRecipeSummary(recipe),
+      await convertPrismaRecipeSummaryToRecipeSummary(recipe, undefined),
     );
     const imageLocation = sorted.recipeImages[0]?.image.location;
     const image = imageLocation

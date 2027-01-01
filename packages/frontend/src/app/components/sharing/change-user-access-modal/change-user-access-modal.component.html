@@ -1,0 +1,235 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      {{ "components.changeUserAccess.title" | translate: { name: user.name } }}
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        (click)="close()"
+        [attr.aria-label]="'generic.close' | translate"
+      >
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grouped-content">
+  @if (recipeShares.length > 1) {
+    <p class="intro">
+      {{
+        "components.changeUserAccess.severalShares"
+          | translate: { name: user.name }
+      }}
+    </p>
+  }
+  @for (recipeShare of recipeShares; track recipeShare.id) {
+    <section>
+      <div class="shared-item">
+        @switch (recipeShare.type) {
+          @case ("ALL_RECIPES") {
+            <ion-icon name="folder-outline"></ion-icon>
+            <div>
+              <h2>
+                {{ "components.changeUserAccess.allRecipes" | translate }}
+              </h2>
+              <p>
+                @if (openedFromItem?.type === "RECIPE") {
+                  {{
+                    "components.changeUserAccess.allRecipes.includesRecipe"
+                      | translate: { title: openedFromTitle }
+                  }}
+                } @else if (openedFromItem?.type === "LABEL") {
+                  {{
+                    "components.changeUserAccess.allRecipes.includesLabel"
+                      | translate: { label: openedFromTitle }
+                  }}
+                } @else {
+                  {{
+                    "pages.shareWithFriends.allRecipes.description" | translate
+                  }}
+                }
+              </p>
+            </div>
+          }
+          @case ("LABEL") {
+            <ion-icon name="pricetag-outline"></ion-icon>
+            <div>
+              <h2>
+                {{
+                  "components.changeUserAccess.label"
+                    | translate: { label: recipeShare.label?.title }
+                }}
+              </h2>
+              <p>
+                @if (openedFromItem?.type === "RECIPE") {
+                  {{
+                    "components.changeUserAccess.label.includesRecipe"
+                      | translate: { title: openedFromTitle }
+                  }}
+                } @else {
+                  {{
+                    "components.changeUserAccess.label.description" | translate
+                  }}
+                }
+              </p>
+            </div>
+          }
+          @case ("RECIPE") {
+            <ion-icon name="document-text-outline"></ion-icon>
+            <div>
+              <h2>{{ recipeShare.recipe?.title }}</h2>
+              @if (recipeShares.length > 1) {
+                <p>
+                  {{
+                    "components.changeUserAccess.recipe.description" | translate
+                  }}
+                </p>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <ng-container
+        [ngTemplateOutlet]="accessLevels"
+        [ngTemplateOutletContext]="{ $implicit: recipeShare.id }"
+      ></ng-container>
+    </section>
+  }
+
+  @if (listOrPlan) {
+    <section>
+      <div class="shared-item">
+        @if (listOrPlan.type === "SHOPPING_LIST") {
+          <ion-icon name="cart-outline"></ion-icon>
+        } @else {
+          <ion-icon name="calendar-outline"></ion-icon>
+        }
+        <div>
+          <h2>{{ listOrPlan.title }}</h2>
+          <p>
+            @if (listOrPlan.type === "SHOPPING_LIST") {
+              {{ "pages.profile.shoppingList" | translate }}
+            } @else {
+              {{ "pages.profile.mealPlan" | translate }}
+            }
+          </p>
+        </div>
+      </div>
+
+      <ng-container
+        [ngTemplateOutlet]="accessLevels"
+        [ngTemplateOutletContext]="{ $implicit: listOrPlan.id }"
+      ></ng-container>
+    </section>
+  }
+
+  @if (canOpenProfile) {
+    <ion-list inset="true">
+      <ion-item-group>
+        <ion-item button [detail]="true" (click)="openProfile()">
+          <ion-icon name="person-outline" slot="start"></ion-icon>
+          <ion-label class="ion-text-wrap">
+            {{
+              "components.changeUserAccess.openProfile"
+                | translate: { name: user.name }
+            }}
+          </ion-label>
+        </ion-item>
+      </ion-item-group>
+    </ion-list>
+  }
+</ion-content>
+
+<ion-footer class="ion-padding">
+  <ion-button
+    expand="block"
+    (click)="save()"
+    [disabled]="!hasChanges || saving.busy()"
+  >
+    @if (saving.busy()) {
+      <ion-spinner slot="start" name="crescent"></ion-spinner>
+    }
+    {{ "generic.save" | translate }}
+  </ion-button>
+</ion-footer>
+
+<ng-template #accessLevels let-id>
+  <ion-list inset="true">
+    <ion-list-header>
+      <ion-label class="ion-text-wrap">
+        {{
+          "components.changeUserAccess.accessLevel"
+            | translate: { name: user.name }
+        }}
+      </ion-label>
+    </ion-list-header>
+    <ion-item-group>
+      <ion-radio-group
+        [value]="accessLevelById[id]"
+        (ionChange)="onAccessLevelChange(id, $event)"
+      >
+        @if (!listOrPlan) {
+          <ion-item>
+            <ion-radio
+              value="VIEWER"
+              labelPlacement="end"
+              justify="start"
+              [disabled]="saving.busy()"
+            >
+              <div class="ion-text-wrap ion-radio-label">
+                {{ "pages.shareWithFriends.canView" | translate }}
+                <p>
+                  {{ "pages.shareWithFriends.canView.description" | translate }}
+                </p>
+              </div>
+            </ion-radio>
+          </ion-item>
+        }
+        <ion-item>
+          <ion-radio
+            value="EDITOR"
+            labelPlacement="end"
+            justify="start"
+            [disabled]="saving.busy()"
+          >
+            <div class="ion-text-wrap ion-radio-label">
+              {{ "pages.shareWithFriends.canEdit" | translate }}
+              @if (!listOrPlan) {
+                <p>
+                  {{ "pages.shareWithFriends.canEdit.description" | translate }}
+                </p>
+              }
+            </div>
+          </ion-radio>
+        </ion-item>
+        <ion-item>
+          <ion-radio
+            value="NONE"
+            labelPlacement="end"
+            justify="start"
+            [disabled]="saving.busy()"
+          >
+            <div class="ion-text-wrap ion-radio-label">
+              {{ "components.changeUserAccess.none" | translate }}
+              <p>
+                @if (listOrPlan) {
+                  {{
+                    "components.changeUserAccess.none.descriptionListOrPlan"
+                      | translate: { name: user.name }
+                  }}
+                } @else {
+                  {{
+                    "components.changeUserAccess.none.description"
+                      | translate: { name: user.name }
+                  }}
+                }
+              </p>
+            </div>
+          </ion-radio>
+        </ion-item>
+      </ion-radio-group>
+    </ion-item-group>
+  </ion-list>
+</ng-template>

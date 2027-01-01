@@ -2,7 +2,7 @@ import { prisma, recipeSummary, recipeSummarySchema } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { convertPrismaRecipeSummaryToRecipeSummary } from "@recipesage/util/server/db";
+import { convertPrismaRecipeSummaryToRecipeSummary } from "@recipesage/util/server/general";
 
 export const getRecipe = publicProcedure
   .meta({
@@ -20,7 +20,7 @@ export const getRecipe = publicProcedure
     }),
   )
   .output(recipeSummarySchema)
-  .query(async ({ input }) => {
+  .query(async ({ ctx, input }) => {
     const recipe = await prisma.recipe.findUnique({
       where: {
         id: input.id,
@@ -35,5 +35,8 @@ export const getRecipe = publicProcedure
       });
     }
 
-    return convertPrismaRecipeSummaryToRecipeSummary(recipe);
+    return convertPrismaRecipeSummaryToRecipeSummary(
+      recipe,
+      ctx.session?.userId,
+    );
   });

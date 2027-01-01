@@ -3,6 +3,7 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { markRecipesForResync } from "@recipesage/util/server/db";
+import { broadcastRecipeSharesUpdated } from "@recipesage/util/server/general";
 
 export const mergeLabels = authenticatedProcedure
   .meta({
@@ -29,7 +30,7 @@ export const mergeLabels = authenticatedProcedure
       });
     }
 
-    await prisma.$transaction(
+    const endedShares = await prisma.$transaction(
       async (tx) => {
         const sourceLabel = await tx.label.findUnique({
           where: {
@@ -109,16 +110,26 @@ export const mergeLabels = authenticatedProcedure
           },
         });
 
+        const endedShares = await tx.recipeShare.findMany({
+          where: {
+            labelId: input.sourceId,
+          },
+        });
+
         await tx.label.deleteMany({
           where: {
             id: input.sourceId,
           },
         });
+
+        return endedShares;
       },
       {
         timeout: 30000,
       },
     );
+
+    broadcastRecipeSharesUpdated(endedShares);
 
     return "ok";
   });

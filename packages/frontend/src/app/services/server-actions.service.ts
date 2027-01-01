@@ -1,6 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 
 import { RecipesActionsService } from "./server-actions/recipes-actions.service";
+import { RecipeSharesActionsService } from "./server-actions/recipe-shares-actions.service";
 import { ShoppingListsActionsService } from "./server-actions/shopping-lists-actions.service";
 import { MealPlansActionsService } from "./server-actions/meal-plans-actions.service";
 import { LabelsActionsService } from "./server-actions/labels-actions.service";
@@ -24,6 +25,7 @@ import { PersonalAccessTokensActionsService } from "./server-actions/personal-ac
 export class ServerActionsService {
   discover = inject(DiscoverActionsService);
   recipes = inject(RecipesActionsService);
+  recipeShares = inject(RecipeSharesActionsService);
   shoppingLists = inject(ShoppingListsActionsService);
   mealPlans = inject(MealPlansActionsService);
   labels = inject(LabelsActionsService);

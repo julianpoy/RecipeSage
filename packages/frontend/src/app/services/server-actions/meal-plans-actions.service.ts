@@ -73,6 +73,16 @@ export class MealPlansActionsService extends ActionsBase {
     await tx.done;
   }
 
+  getMealPlanFromServer(
+    input: RouterInputs["mealPlans"]["getMealPlan"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["mealPlans"]["getMealPlan"] | undefined> {
+    return this.passThrough(
+      () => this.trpc.mealPlans.getMealPlan.query(input),
+      errorHandlers,
+    );
+  }
+
   getMealPlanAsSignal(
     input: RouterInputs["mealPlans"]["getMealPlan"],
     errorHandlers?: ErrorHandlers,

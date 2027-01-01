@@ -3,6 +3,7 @@ import {
   recipeFactory,
   friendshipFactory,
   profileItemFactory,
+  recipeShareFactory,
   labelFactory,
 } from "@recipesage/util/server/general";
 import {
@@ -96,11 +97,10 @@ describe("searchRecipesByIngredients", () => {
       data: friendshipFactory(user.id, user2.id),
     });
     await enableProfileForUser(user2.id);
-    await prisma.profileItem.create({
-      data: profileItemFactory({
-        userId: user2.id,
-        type: "all-recipes",
-        visibility: "friends-only",
+    await prisma.recipeShare.create({
+      data: recipeShareFactory({
+        ownerUserId: user2.id,
+        recipientUserId: user.id,
       }),
     });
     await createRecipe(user2.id, "Friend recipe", "1 onion");
@@ -181,12 +181,11 @@ describe("searchRecipesByIngredients", () => {
       data: labelFactory(user2.id),
     });
     await enableProfileForUser(user2.id);
-    await prisma.profileItem.create({
-      data: profileItemFactory({
-        userId: user2.id,
-        type: "label",
+    await prisma.recipeShare.create({
+      data: recipeShareFactory({
+        ownerUserId: user2.id,
+        recipientUserId: user.id,
         labelId: label.id,
-        visibility: "friends-only",
       }),
     });
 

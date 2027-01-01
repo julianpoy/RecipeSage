@@ -1,11 +1,13 @@
 import { prisma } from "@recipesage/prisma";
 import {
+  friendshipFactory,
   recipeFactory,
   discoverRecipeFactory,
 } from "@recipesage/util/server/general";
 import {
   test,
   anonymousTrpc,
+  createImage,
   createRecipeWithImage,
   createLegacyRecipe,
   linkRecipesBothWays,
@@ -24,8 +26,14 @@ vi.mock("apple-signin-auth", () => ({
   },
 }));
 
-const { addBulkMock } = vi.hoisted(() => ({
+const { addBulkMock, broadcastWSEventMock } = vi.hoisted(() => ({
   addBulkMock: vi.fn(),
+  broadcastWSEventMock: vi.fn(),
+}));
+
+vi.mock("@recipesage/util/server/general", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@recipesage/util/server/general")>()),
+  broadcastWSEventIgnoringErrors: broadcastWSEventMock,
 }));
 
 vi.mock("bullmq", async (importOriginal) => ({
@@ -39,8 +47,27 @@ vi.mock("bullmq", async (importOriginal) => ({
 describe("deleteUser", () => {
   beforeEach(() => {
     revokeAuthorizationTokenMock.mockReset();
+    broadcastWSEventMock.mockReset();
     addBulkMock.mockReset();
     addBulkMock.mockResolvedValue([]);
+  });
+
+  describe("friends", () => {
+    test("notifies the friends of the caller", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      await prisma.friendship.createMany({
+        data: friendshipFactory(user.id, user2.id),
+      });
+
+      await trpc.users.deleteUser();
+
+      expect(broadcastWSEventMock.mock.calls).toEqual([
+        [user2.id, "friendships:updated", {}],
+      ]);
+    });
   });
 
   describe("apple auth token", () => {
@@ -107,6 +134,28 @@ describe("deleteUser", () => {
       expect(deleted).toBeNull();
     });
 
+    test("enqueues a friend's photo on the caller's recipe", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const image = await createImage(user2.id);
+      await prisma.recipe.create({
+        data: {
+          ...recipeFactory(user.id),
+          recipeImages: { create: { imageId: image.id, order: 0 } },
+        },
+      });
+
+      await trpc.users.deleteUser();
+
+      expect(addBulkMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          data: { imageIds: [image.id] },
+        }),
+      ]);
+    });
+
     test("deletes the caller's recipes", async ({ trpc, user }) => {
       const recipe = await prisma.recipe.create({
         data: recipeFactory(user.id),
@@ -160,7 +209,7 @@ describe("deleteUser", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: null },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });

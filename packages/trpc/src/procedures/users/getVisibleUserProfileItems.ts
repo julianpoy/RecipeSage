@@ -2,11 +2,16 @@ import {
   prisma,
   profileItemSummary,
   profileItemSummarySchema,
+  profileItemTypeSchema,
+  profileItemVisibilitySchema,
+  recipeShareSummary,
 } from "@recipesage/prisma";
 import { publicProcedure } from "../../trpc";
-import { convertPrismaProfileItemsToProfileItemSummaries } from "@recipesage/util/server/db";
+import { translate } from "@recipesage/util/server/general";
 import { z } from "zod";
+import { PROFILE_ITEM_TYPE_BY_SHARE_TYPE } from "./PROFILE_ITEM_TYPE_BY_SHARE_TYPE";
 
+// TODO(old-apps): Remove when v4.1.x apps are no longer in use
 export const getVisibleUserProfileItems = publicProcedure
   .meta({
     openapi: {
@@ -14,7 +19,9 @@ export const getVisibleUserProfileItems = publicProcedure
       path: "/users/getVisibleUserProfileItems",
       tags: ["users"],
       summary:
-        "Get the showcased profile items for a user, filtered by what the caller is allowed to see",
+        "Get the profile items of a user that the caller can see (deprecated)",
+      description: "Use getPublicUserProfileItems instead.",
+      deprecated: true,
       protect: false,
     },
   })
@@ -23,50 +30,88 @@ export const getVisibleUserProfileItems = publicProcedure
       userId: z.uuid(),
     }),
   )
-  .output(z.array(profileItemSummarySchema))
+  .output(
+    z.array(
+      profileItemSummarySchema.extend({
+        visibility: profileItemVisibilitySchema,
+      }),
+    ),
+  )
   .query(async ({ input, ctx }) => {
-    const contextUserId = ctx.session?.userId;
-    const isOwnProfile = contextUserId === input.userId;
+    const callerUserId = ctx.session?.userId;
+    const isOwnProfile = callerUserId === input.userId;
 
-    if (!isOwnProfile) {
-      const profileUser = await prisma.user.findUnique({
-        where: {
-          id: input.userId,
-        },
-        select: {
-          enableProfile: true,
-        },
-      });
-
-      if (!profileUser?.enableProfile) {
-        return [];
-      }
-    }
-
-    let canSeeFriendsOnlyItems = isOwnProfile;
-    if (contextUserId && !isOwnProfile) {
-      const incomingFriendship = await prisma.friendship.findFirst({
-        where: {
-          userId: input.userId,
-          friendId: contextUserId,
-        },
-        select: {
-          id: true,
-        },
-      });
-      canSeeFriendsOnlyItems = !!incomingFriendship;
-    }
+    const profileUser = await prisma.user.findUnique({
+      where: {
+        id: input.userId,
+      },
+      select: {
+        enableProfile: true,
+      },
+    });
+    if (!isOwnProfile && !profileUser?.enableProfile) return [];
 
     const profileItems = await prisma.profileItem.findMany({
       where: {
         userId: input.userId,
-        ...(canSeeFriendsOnlyItems ? {} : { visibility: "public" }),
       },
       orderBy: {
         order: "asc",
       },
-      ...profileItemSummary,
+      select: {
+        ...profileItemSummary.select,
+        visibility: true,
+      },
     });
+    const visibleItems = profileItems
+      .filter((item) => isOwnProfile || item.visibility === "public")
+      .map((item) => ({
+        ...item,
+        type: profileItemTypeSchema.parse(item.type),
+        visibility: profileItemVisibilitySchema.parse(item.visibility),
+      }));
+    if (isOwnProfile || !callerUserId) return visibleItems;
 
-    return convertPrismaProfileItemsToProfileItemSummaries(profileItems);
+    const recipeShares = await prisma.recipeShare.findMany({
+      where: {
+        ownerUserId: input.userId,
+        recipientUserId: callerUserId,
+      },
+      ...recipeShareSummary,
+      orderBy: [{ type: "asc" }, { createdAt: "asc" }],
+    });
+    const allRecipesTitle = await translate(
+      ctx.language,
+      "pages.addProfileItem.type.allRecipes",
+    );
+    const friendsOnlyItems = profileItems.filter(
+      (item) => item.visibility === "friends-only",
+    );
+
+    return [
+      ...visibleItems,
+      ...recipeShares.map(({ id, type, recipe, label }, idx) => {
+        const itemType = PROFILE_ITEM_TYPE_BY_SHARE_TYPE[type];
+        const friendsOnlyItem = friendsOnlyItems.find(
+          (item) =>
+            item.type === itemType &&
+            item.recipe?.id === recipe?.id &&
+            item.label?.id === label?.id,
+        );
+        return {
+          id,
+          userId: input.userId,
+          title:
+            friendsOnlyItem?.title ??
+            recipe?.title ??
+            label?.title ??
+            allRecipesTitle,
+          type: itemType,
+          visibility: "friends-only" as const,
+          order: visibleItems.length + idx,
+          recipe,
+          label,
+        };
+      }),
+    ];
   });

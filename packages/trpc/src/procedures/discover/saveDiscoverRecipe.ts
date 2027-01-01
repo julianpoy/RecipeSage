@@ -2,10 +2,8 @@ import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { prisma } from "@recipesage/prisma";
 import { TRPCError } from "@trpc/server";
-import {
-  saveDiscoverRecipeToUser,
-  discoverRecipeVisibilitySelect,
-} from "@recipesage/util/server/db";
+import { discoverRecipeVisibilitySelect } from "@recipesage/util/server/db";
+import { saveDiscoverRecipeToUser } from "@recipesage/util/server/general";
 import { assertDiscoverRecipeVisible } from "@recipesage/util/server/trpc";
 
 export const saveDiscoverRecipe = authenticatedProcedure

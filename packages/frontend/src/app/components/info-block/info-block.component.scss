@@ -9,6 +9,10 @@
   border: 1px solid var(--ion-color-step-150, #e0e0e0);
   border-radius: 8px;
   background: var(--ion-color-step-50, #f7f7f7);
+
+  &:has(.info-block-title:empty) {
+    align-items: center;
+  }
 }
 
 .info-block--danger {
@@ -44,6 +48,10 @@
     line-height: 1.4;
     font-weight: 700;
     color: var(--ion-text-color, #1f1f1f);
+
+    &:empty {
+      display: none;
+    }
   }
 }
 
@@ -56,6 +64,12 @@
   &:last-child {
     margin-bottom: 0;
   }
+}
+
+:host ::ng-deep .info-block-title:empty ~ p {
+  font-size: 1rem;
+  line-height: normal;
+  text-wrap: balance;
 }
 
 :host ::ng-deep .info-block-text > [virtualSlot="source"] {

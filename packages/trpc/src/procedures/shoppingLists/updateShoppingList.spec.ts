@@ -1,6 +1,6 @@
 import { prisma } from "@recipesage/prisma";
 import { faker } from "@faker-js/faker";
-import { test } from "../../testutils";
+import { createFriendship, test } from "../../testutils";
 
 describe("updateShoppingList", () => {
   describe("success", () => {
@@ -80,6 +80,7 @@ describe("updateShoppingList", () => {
         },
       });
 
+      await createFriendship(user.id, user2.id);
       await trpc.shoppingLists.updateShoppingList({
         id: shoppingList.id,
         title: "combined",
@@ -110,6 +111,7 @@ describe("updateShoppingList", () => {
         },
       });
 
+      await createFriendship(user.id, user2.id);
       await trpc.shoppingLists.updateShoppingList({
         id: shoppingList.id,
         collaboratorUserIds: [user2.id],

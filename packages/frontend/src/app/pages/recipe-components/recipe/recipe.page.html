@@ -29,6 +29,26 @@
         }
         <ion-label dir="auto">
           <h2 class="recipeTitle ion-text-wrap">{{ recipe.title }}</h2>
+          @if (isSharedWithMe) {
+            <button
+              type="button"
+              class="recipe-owner-link"
+              (click)="openOwner()"
+            >
+              <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+              <span>{{
+                "pages.recipeDetails.fromUser"
+                  | translate: { name: recipe.user.name }
+              }}</span>
+            </button>
+            <p class="ion-text-wrap">
+              @if (recipe.accessLevel === "EDITOR") {
+                {{ "pages.recipeDetails.canEdit" | translate }}
+              } @else {
+                {{ "pages.recipeDetails.canView" | translate }}
+              }
+            </p>
+          }
           @if (
             recipe.rating ||
             recipe.source ||
@@ -390,7 +410,7 @@
                     track recipeLabelTrackBy($index, recipeLabel)
                   ) {
                     <ion-chip
-                      [class.clickable]="isOwner"
+                      class="clickable"
                       (click)="openLabel(recipeLabel.label.title)"
                     >
                       {{ recipeLabel.label.title }}
@@ -410,7 +430,7 @@
                     track recipeLabel
                   ) {
                     <ion-chip
-                      [class.clickable]="isOwner"
+                      class="clickable"
                       (click)="openLabel(recipeLabel.label.title)"
                     >
                       {{ recipeLabel.label.title }}
@@ -513,7 +533,7 @@
           </ion-grid>
         </div>
       }
-      @if (recipe.userId !== me()?.id && isLoggedIn) {
+      @if (!isOwner && !isSharedWithMe && isLoggedIn) {
         <div class="ion-padding">
           <ion-item lines="none" class="ion-no-padding">
             <ion-label>
@@ -569,8 +589,11 @@
         </ion-label>
       </ion-item>
       <br />
-      @if (recipe.userId === me()?.id && recipe.folder === "main") {
-        <div class="action-tiles">
+      @if (isSharedWithMe || (isOwner && recipe.folder === "main")) {
+        <div
+          class="action-tiles"
+          [class.shared-recipe-actions]="isSharedWithMe"
+        >
           <button type="button" class="action-tile" (click)="editRecipe()">
             <ion-icon name="create-outline"></ion-icon>
             <span>{{ "pages.recipeDetails.edit" | translate }}</span>
@@ -593,10 +616,12 @@
             <ion-icon name="calendar-outline"></ion-icon>
             <span>{{ "pages.recipeDetails.addToMealPlan" | translate }}</span>
           </button>
-          <button type="button" class="action-tile" (click)="shareRecipe()">
-            <ion-icon name="share-outline"></ion-icon>
-            <span>{{ "pages.recipeDetails.share" | translate }}</span>
-          </button>
+          @if (isOwner) {
+            <button type="button" class="action-tile" (click)="shareRecipe()">
+              <ion-icon name="share-outline"></ion-icon>
+              <span>{{ "pages.recipeDetails.share" | translate }}</span>
+            </button>
+          }
           <button type="button" class="action-tile" (click)="printRecipe()">
             <ion-icon name="print-outline"></ion-icon>
             <span>{{ "pages.recipeDetails.print" | translate }}</span>
@@ -631,19 +656,21 @@
               <span>{{ "pages.recipeDetails.unPinRecipe" | translate }}</span>
             }
           </button>
-          <button
-            type="button"
-            class="action-tile action-tile-danger"
-            (click)="deleteRecipe()"
-            [disabled]="deleting.busy()"
-          >
-            @if (deleting.busy()) {
-              <ion-spinner name="crescent"></ion-spinner>
-            } @else {
-              <ion-icon name="trash-outline"></ion-icon>
-            }
-            <span>{{ "pages.recipeDetails.delete" | translate }}</span>
-          </button>
+          @if (isOwner) {
+            <button
+              type="button"
+              class="action-tile action-tile-danger"
+              (click)="deleteRecipe()"
+              [disabled]="deleting.busy()"
+            >
+              @if (deleting.busy()) {
+                <ion-spinner name="crescent"></ion-spinner>
+              } @else {
+                <ion-icon name="trash-outline"></ion-icon>
+              }
+              <span>{{ "pages.recipeDetails.delete" | translate }}</span>
+            </button>
+          }
         </div>
         <br />
       }

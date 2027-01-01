@@ -1,6 +1,6 @@
 import { decode } from "he";
 import type { Result } from "htmlmetaparser";
-import type { StandardizedRecipeImportEntry } from "../../db";
+import type { StandardizedRecipeImportEntry } from "../recipes/importStandardizedRecipes";
 import { JsonLD, jsonLDToStandardizedRecipeImportEntry } from "../jsonLD";
 import { collectRecipeNodes } from "../collectRecipeNodes";
 import { recipeGroundingScore } from "./isRecipeGrounded";

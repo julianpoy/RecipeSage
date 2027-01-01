@@ -3,6 +3,7 @@ import {
   inject,
   Input,
   ChangeDetectionStrategy,
+  signal,
 } from "@angular/core";
 import {
   ModalController,
@@ -13,9 +14,11 @@ import {
 import { MessagingService } from "../../../services/messaging.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
-import { SelectCollaboratorsComponent } from "../../../components/select-collaborators/select-collaborators.component";
+import { SelectUsersToShareWithComponent } from "../../../components/sharing/select-users-to-share-with/select-users-to-share-with.component";
 import { TextInputComponent } from "../../../components/forms/text-input/text-input.component";
+import { SharingService } from "../../../services/sharing/sharing.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
 import { createBusyState } from "../../../utils/createBusyState";
 import {
   IonHeader,
@@ -40,7 +43,7 @@ import { addIcons } from "ionicons";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
-    SelectCollaboratorsComponent,
+    SelectUsersToShareWithComponent,
     TextInputComponent,
     IonHeader,
     IonToolbar,
@@ -62,6 +65,7 @@ export class NewShoppingListModalPage {
   modalCtrl = inject(ModalController);
   navCtrl = inject(NavController);
   utilService = inject(UtilService);
+  private sharingService = inject(SharingService);
   serverActionsService = inject(ServerActionsService);
   messagingService = inject(MessagingService);
   toastCtrl = inject(ToastController);
@@ -71,15 +75,19 @@ export class NewShoppingListModalPage {
   saving = createBusyState();
   listTitle = "";
 
-  selectedCollaboratorIds: string[] = [];
+  selectedUsers = signal<UserToShareWith[]>([]);
 
   async save() {
-    const response = await this.saving.run(() =>
-      this.serverActionsService.shoppingLists.createShoppingList({
+    const response = await this.saving.run(async () => {
+      const areRequestsAccepted =
+        await this.sharingService.acceptFriendRequests(this.selectedUsers());
+      if (!areRequestsAccepted) return;
+
+      return this.serverActionsService.shoppingLists.createShoppingList({
         title: this.listTitle,
-        collaboratorUserIds: this.selectedCollaboratorIds,
-      }),
-    );
+        collaboratorUserIds: this.selectedUsers().map(({ user }) => user.id),
+      });
+    });
     if (!response) return;
 
     this.modalCtrl.dismiss({

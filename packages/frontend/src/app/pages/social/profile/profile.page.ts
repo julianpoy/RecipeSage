@@ -11,9 +11,24 @@ import { TranslateService } from "@ngx-translate/core";
 
 import { IS_SELFHOST } from "../../../../environments/environment";
 
+import type {
+  ProfileItemSummary,
+  RecipeShareSummary,
+  UserPublic,
+} from "@recipesage/prisma";
+import { SharingAlertsService } from "../../../services/sharing/sharing-alerts.service";
+import { SharingModalsService } from "../../../services/sharing/sharing-modals.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
+import type { ShoppingListOrMealPlan } from "../../../utils/sharing/ShoppingListOrMealPlan";
+import { getShoppingListOrMealPlanPath } from "../../../utils/sharing/getShoppingListOrMealPlanPath";
+import { getRecipeSharePath } from "../../../utils/sharing/getRecipeSharePath";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { createBusyState } from "../../../utils/createBusyState";
-import type { RouterOutputs } from "../../../services/server-actions/actions-base";
+import { createBusyStateById } from "../../../utils/createBusyStateById";
+import type {
+  RefreshableSignal,
+  RouterOutputs,
+} from "../../../services/server-actions/actions-base";
 import { WebsocketService } from "../../../services/websocket.service";
 import { EventName, EventService } from "../../../services/event.service";
 import { UtilService, RouteMap } from "../../../services/util.service";
@@ -27,6 +42,7 @@ import {
 } from "../user-actions-popover/user-actions-popover.page";
 import { BlockAndReportUserService } from "../../../services/block-and-report-user.service";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import { LoadErrorComponent } from "../../../components/load-error/load-error.component";
 import { NullStateComponent } from "../../../components/null-state/null-state.component";
 import { SelfhostWarningItemComponent } from "../../../components/selfhost-warning-item/selfhost-warning-item.component";
 import {
@@ -41,25 +57,31 @@ import {
   IonBackButton,
   IonTitle,
   IonContent,
-  IonThumbnail,
   IonItem,
+  IonItemGroup,
   IonIcon,
   IonLabel,
   IonList,
+  IonListHeader,
+  IonNote,
   IonAvatar,
   IonFooter,
   IonButton,
   IonSpinner,
+  IonText,
 } from "@ionic/angular";
 import {
+  addOutline,
   bookmarksOutline,
+  calendarOutline,
+  cartOutline,
   compassOutline,
+  documentTextOutline,
+  ellipsisVertical,
   folderOutline,
-  keyOutline,
   mailOutline,
   optionsOutline,
   pricetagOutline,
-  shareSocialOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
 
@@ -71,6 +93,7 @@ import { addIcons } from "ionicons";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ...SHARED_UI_IMPORTS,
+    LoadErrorComponent,
     NullStateComponent,
     SelfhostWarningItemComponent,
     IonHeader,
@@ -80,15 +103,18 @@ import { addIcons } from "ionicons";
     IonBackButton,
     IonTitle,
     IonContent,
-    IonThumbnail,
     IonItem,
+    IonItemGroup,
     IonIcon,
     IonLabel,
     IonList,
+    IonListHeader,
+    IonNote,
     IonAvatar,
     IonFooter,
     IonButton,
     IonSpinner,
+    IonText,
   ],
 })
 export class ProfilePage {
@@ -104,6 +130,9 @@ export class ProfilePage {
   popoverCtrl = inject(PopoverController);
   blockAndReportUserService = inject(BlockAndReportUserService);
   websocketService = inject(WebsocketService);
+  private sharingService = inject(SharingService);
+  private sharingAlertsService = inject(SharingAlertsService);
+  private sharingModalsService = inject(SharingModalsService);
   events = inject(EventService);
 
   defaultBackHref: string = RouteMap.PeoplePage.getPath();
@@ -111,9 +140,32 @@ export class ProfilePage {
   enableDiscover =
     this.featureFlagService.flags[FeatureFlagKeys.EnableDiscover];
 
-  handle: string = "";
-  profile?: RouterOutputs["users"]["getUserProfileByHandle"];
-  profileItems: RouterOutputs["users"]["getVisibleUserProfileItems"] = [];
+  private iconByShareType: Record<RecipeShareSummary["type"], string> = {
+    ALL_RECIPES: "folder-outline",
+    LABEL: "pricetag-outline",
+    RECIPE: "document-text-outline",
+  };
+  private iconByShoppingListOrMealPlanType: Record<
+    ShoppingListOrMealPlan["type"],
+    string
+  > = {
+    SHOPPING_LIST: "cart-outline",
+    MEAL_PLAN: "calendar-outline",
+  };
+  iconByProfileItemType: Record<ProfileItemSummary["type"], string> = {
+    "all-recipes": "folder-outline",
+    label: "pricetag-outline",
+    recipe: "document-text-outline",
+  };
+
+  handleOrUserId = "";
+  profile?: UserPublic;
+  hasLoadFailed = false;
+  profileItems: ProfileItemSummary[] = [];
+  private recipeSharesQuery?: RefreshableSignal<
+    RouterOutputs["recipeShares"]["getRecipeShares"]
+  >;
+  private listsAndPlansQuery?: RefreshableSignal<ShoppingListOrMealPlan[]>;
   publishedRecipes: RouterOutputs["discover"]["getDiscoverRecipesByAuthor"]["recipes"] =
     [];
   incomingFriendship = false;
@@ -122,6 +174,7 @@ export class ProfilePage {
   addingFriend = createBusyState();
   deletingFriend = createBusyState();
   unblocking = createBusyState();
+  updatingShare = createBusyStateById();
 
   private meQuery = this.serverActionsService.users.getMeAsSignal({
     401: () => {},
@@ -130,27 +183,30 @@ export class ProfilePage {
 
   constructor() {
     addIcons({
+      addOutline,
       bookmarksOutline,
+      calendarOutline,
+      cartOutline,
       compassOutline,
+      documentTextOutline,
+      ellipsisVertical,
       folderOutline,
-      keyOutline,
       mailOutline,
       optionsOutline,
       pricetagOutline,
-      shareSocialOutline,
     });
     this.applyRouteParams();
   }
 
   private applyRouteParams() {
-    const handle = this.route.snapshot.paramMap.get("handle")?.substring(1);
+    const handleOrUserId = this.route.snapshot.paramMap.get("handle");
 
-    if (!handle) {
+    if (!handleOrUserId) {
       this.navCtrl.navigateRoot(RouteMap.PeoplePage.getPath());
       return;
     }
 
-    this.handle = handle;
+    this.handleOrUserId = handleOrUserId;
   }
 
   async profileDisabledError() {
@@ -178,20 +234,7 @@ export class ProfilePage {
   }
 
   ionViewWillEnter() {
-    const snapshotHandle = this.route.snapshot.paramMap
-      .get("handle")
-      ?.substring(1);
-    if (snapshotHandle && snapshotHandle !== this.handle) {
-      this.applyRouteParams();
-      this.profile = undefined;
-      this.publishedRecipes = [];
-      this.profileItems = [];
-      this.incomingFriendship = false;
-      this.outgoingFriendship = false;
-      this.isBlockedByMe = false;
-    }
-
-    if (!this.handle) return;
+    if (!this.handleOrUserId) return;
 
     this.meQuery.refresh();
     this.load();
@@ -200,6 +243,12 @@ export class ProfilePage {
       "friendships:updated",
       this.loadFriendshipStateAndProfileItems,
     );
+    this.websocketService.on(
+      "recipeshares:updated",
+      this.loadFriendshipStateAndProfileItems,
+    );
+    this.websocketService.on("shoppinglist:updated", this.loadListsAndPlans);
+    this.websocketService.on("mealplan:updated", this.loadListsAndPlans);
     this.websocketService.on(
       "connected",
       this.loadFriendshipStateAndProfileItems,
@@ -216,6 +265,12 @@ export class ProfilePage {
       this.loadFriendshipStateAndProfileItems,
     );
     this.websocketService.off(
+      "recipeshares:updated",
+      this.loadFriendshipStateAndProfileItems,
+    );
+    this.websocketService.off("shoppinglist:updated", this.loadListsAndPlans);
+    this.websocketService.off("mealplan:updated", this.loadListsAndPlans);
+    this.websocketService.off(
       "connected",
       this.loadFriendshipStateAndProfileItems,
     );
@@ -225,18 +280,23 @@ export class ProfilePage {
     );
   }
 
+  loadListsAndPlans = () => {
+    this.listsAndPlansQuery?.refresh();
+  };
+
   loadFriendshipStateAndProfileItems = async () => {
     const profileId = this.profile?.id;
     if (!profileId) return;
 
+    this.recipeSharesQuery?.refresh();
+    this.loadListsAndPlans();
     const [friends, blockedUsers, items] = await Promise.all([
       this.serverActionsService.users.getMyFriends(),
       this.serverActionsService.users.getMyBlockedUsers(),
-      this.serverActionsService.users.getVisibleUserProfileItems({
+      this.serverActionsService.users.getPublicUserProfileItems({
         userId: profileId,
       }),
     ]);
-    if (this.profile?.id !== profileId) return;
 
     if (friends) this.applyFriendshipState(friends, profileId);
     if (blockedUsers) {
@@ -246,6 +306,59 @@ export class ProfilePage {
     }
     if (items) this.profileItems = items;
   };
+
+  private applyProfileId(profileId: string) {
+    if (!this.isLoggedIn()) return;
+
+    this.recipeSharesQuery ??=
+      this.serverActionsService.recipeShares.getRecipeSharesAsSignal({
+        userId: profileId,
+      });
+    this.listsAndPlansQuery ??=
+      this.sharingService.getShoppingListsAndMealPlansAsSignal({
+        "*": () => {},
+      });
+  }
+
+  get hasLoadedShares() {
+    return !!this.recipeSharesQuery?.value();
+  }
+
+  get hasSharesLoadFailed() {
+    return this.recipeSharesQuery?.status() === "error";
+  }
+
+  get sharedByMe() {
+    return this.recipeSharesQuery?.value()?.sharedByMe ?? [];
+  }
+
+  get sharedWithMe() {
+    return this.recipeSharesQuery?.value()?.sharedWithMe ?? [];
+  }
+
+  get listsAndPlansSharedByMe() {
+    return (this.listsAndPlansQuery?.value() ?? []).filter(
+      ({ isMine, collaboratorUsers }) =>
+        isMine &&
+        collaboratorUsers.some((user) => user.id === this.profile?.id),
+    );
+  }
+
+  get listsAndPlansSharedWithMe() {
+    return (this.listsAndPlansQuery?.value() ?? []).filter(
+      ({ isMine, ownerUser }) => !isMine && ownerUser.id === this.profile?.id,
+    );
+  }
+
+  get isFriend() {
+    return this.incomingFriendship && this.outgoingFriendship;
+  }
+
+  get sharesAllRecipesWithMe() {
+    return this.sharedWithMe.some(
+      (recipeShare) => recipeShare.type === "ALL_RECIPES",
+    );
+  }
 
   applyFriendshipState(
     friends: RouterOutputs["users"]["getMyFriends"] | undefined,
@@ -264,20 +377,41 @@ export class ProfilePage {
       friends.outgoingRequests.some((friend) => friend.id === profileId);
   }
 
-  async load() {
-    const profileResponse =
-      await this.serverActionsService.users.getUserProfileByHandle(
-        { handle: this.handle },
+  private async loadProfile() {
+    if (this.handleOrUserId.startsWith("@")) {
+      return this.serverActionsService.users.getUserProfileByHandle(
+        { handle: this.handleOrUserId.substring(1) },
         {
           404: () => this.profileDisabledError(),
         },
       );
+    }
 
-    if (!profileResponse) return;
+    const profiles = await this.serverActionsService.users.getUserProfilesById(
+      { ids: [this.handleOrUserId] },
+      {
+        400: () => this.profileDisabledError(),
+      },
+    );
+    if (profiles && !profiles.length) this.profileDisabledError();
+    return profiles?.at(0);
+  }
+
+  async load() {
+    this.hasLoadFailed = false;
+    const profileResponse = await this.loadProfile();
+    if (!profileResponse) {
+      this.hasLoadFailed = true;
+      return;
+    }
+
+    this.applyProfileId(profileResponse.id);
+    this.recipeSharesQuery?.refresh();
+    this.loadListsAndPlans();
 
     const loggedIn = this.isLoggedIn();
     const [items, friends, blockedUsers, publishedRecipes] = await Promise.all([
-      this.serverActionsService.users.getVisibleUserProfileItems({
+      this.serverActionsService.users.getPublicUserProfileItems({
         userId: profileResponse.id,
       }),
       loggedIn
@@ -308,7 +442,7 @@ export class ProfilePage {
   }
 
   async openImageViewer() {
-    if (!this.profile) return;
+    if (!this.profile?.profileImages.length) return;
 
     const imageViewerModal = await this.modalCtrl.create({
       component: ImageViewerComponent,
@@ -322,7 +456,7 @@ export class ProfilePage {
     imageViewerModal.present();
   }
 
-  open(item: RouterOutputs["users"]["getVisibleUserProfileItems"][number]) {
+  open(item: ProfileItemSummary) {
     if (item.type === "all-recipes") {
       this.navCtrl.navigateForward(
         RouteMap.HomePage.getPath("main", { userId: item.userId }),
@@ -337,6 +471,87 @@ export class ProfilePage {
     } else if (item.type === "recipe" && item.recipe) {
       this.navCtrl.navigateForward(RouteMap.RecipePage.getPath(item.recipe.id));
     }
+  }
+
+  openShared(recipeShare: RecipeShareSummary) {
+    this.navCtrl.navigateForward(getRecipeSharePath(recipeShare));
+  }
+
+  openAllShared() {
+    if (!this.profile) return;
+    this.navCtrl.navigateForward(
+      RouteMap.HomePage.getPath("main", { userId: this.profile.id }),
+    );
+  }
+
+  async share() {
+    if (!this.profile) return;
+
+    const isShared = await this.sharingModalsService.openShareWithFriends({
+      userIdsToShareWith: [this.profile.id],
+    });
+    if (isShared) this.loadFriendshipStateAndProfileItems();
+  }
+
+  getShareIcon(recipeShare: RecipeShareSummary) {
+    return this.iconByShareType[recipeShare.type];
+  }
+
+  async changeShare(recipeShare: RecipeShareSummary) {
+    await this.sharingModalsService.openChangeUserAccess({
+      user: recipeShare.recipientUser,
+      recipeShares: [recipeShare],
+    });
+    this.loadFriendshipStateAndProfileItems();
+  }
+
+  async presentSharedOptions(recipeShare: RecipeShareSummary) {
+    const { id } = recipeShare;
+    const option =
+      await this.sharingAlertsService.presentReceivedRecipeShareOptions(
+        recipeShare,
+      );
+    if (option === "open") this.openShared(recipeShare);
+    if (option !== "leave") return;
+
+    const response = await this.updatingShare.run(id, () =>
+      this.serverActionsService.recipeShares.deleteRecipeShares({ ids: [id] }),
+    );
+    if (response) this.loadFriendshipStateAndProfileItems();
+  }
+
+  getShoppingListOrMealPlanIcon(listOrPlan: ShoppingListOrMealPlan) {
+    return this.iconByShoppingListOrMealPlanType[listOrPlan.type];
+  }
+
+  openShoppingListOrMealPlan(listOrPlan: ShoppingListOrMealPlan) {
+    this.navCtrl.navigateForward(getShoppingListOrMealPlanPath(listOrPlan));
+  }
+
+  async changeShoppingListOrMealPlanAccess(listOrPlan: ShoppingListOrMealPlan) {
+    if (!this.profile) return;
+
+    await this.sharingModalsService.openChangeUserAccess({
+      user: this.profile,
+      listOrPlan,
+    });
+    this.listsAndPlansQuery?.refresh();
+  }
+
+  async presentShoppingListOrMealPlanOptions(
+    listOrPlan: ShoppingListOrMealPlan,
+  ) {
+    const option =
+      await this.sharingAlertsService.presentReceivedShoppingListOrMealPlanOptions(
+        listOrPlan,
+      );
+    if (option === "open") this.openShoppingListOrMealPlan(listOrPlan);
+    if (option !== "leave") return;
+
+    const response = await this.updatingShare.run(listOrPlan.id, () =>
+      this.sharingService.leaveShoppingListOrMealPlan(listOrPlan),
+    );
+    if (response) this.listsAndPlansQuery?.refresh();
   }
 
   openDiscoverRecipe(
@@ -381,6 +596,16 @@ export class ProfilePage {
     this.load();
   }
 
+  async unfriend() {
+    const profile = this.profile;
+    if (!profile) return;
+
+    const isConfirmed = await this.sharingAlertsService.confirmRemoveFriend(
+      profile.name,
+    );
+    if (isConfirmed) await this.deleteFriend();
+  }
+
   async deleteFriend() {
     const profile = this.profile;
     if (!profile) return;
@@ -422,6 +647,8 @@ export class ProfilePage {
       component: UserActionsPopoverPage,
       componentProps: {
         isBlockedByMe: this.isBlockedByMe,
+        isFriend: this.isFriend,
+        canShareProfile: this.profile.enableProfile,
         runAction: (action: UserActionsPopoverAction) =>
           this.runPopoverAction(action),
       },
@@ -435,6 +662,10 @@ export class ProfilePage {
     if (!data || !data.action) return;
 
     switch (data.action) {
+      case "shareProfile":
+        return this.shareProfile();
+      case "removeFriend":
+        return this.unfriend();
       case "report":
         return this.blockAndReportUserService.reportUser(this.profile);
       case "block":
@@ -493,41 +724,6 @@ export class ProfilePage {
     return this.utilService.isLoggedIn();
   }
 
-  setupMyProfile() {
-    this.navCtrl.navigateForward(RouteMap.MyProfilePage.getPath());
-  }
-
-  async setupMyProfileAlert() {
-    const header = await this.translate
-      .get("pages.profile.setup.header")
-      .toPromise();
-    const message = await this.translate
-      .get("pages.profile.setup.message")
-      .toPromise();
-    const cancel = await this.translate.get("generic.cancel").toPromise();
-    const setup = await this.translate
-      .get("pages.profile.setup.confirm")
-      .toPromise();
-
-    const alert = await this.alertCtrl.create({
-      header,
-      message,
-      buttons: [
-        {
-          text: cancel,
-        },
-        {
-          text: setup,
-          handler: () => {
-            this.setupMyProfile();
-          },
-        },
-      ],
-    });
-    await alert.present();
-    await alert.onDidDismiss();
-  }
-
   async auth() {
     const authModal = await this.modalCtrl.create({
       component: AuthPage,
@@ -555,11 +751,6 @@ export class ProfilePage {
         duration: 3000,
       });
       await tst.present();
-      return;
-    }
-
-    if (!this.me()?.enableProfile) {
-      this.setupMyProfileAlert();
       return;
     }
 

@@ -5,7 +5,7 @@ import {
   recipeSummaryLite,
   recipeSummaryLiteSchema,
 } from "@recipesage/prisma";
-import { convertPrismaRecipeSummaryLitesToRecipeSummaryLites } from "@recipesage/util/server/db";
+import { convertPrismaRecipeSummaryLitesToRecipeSummaryLites } from "@recipesage/util/server/general";
 
 export const getRecipesByTitle = authenticatedProcedure
   .meta({
@@ -32,5 +32,8 @@ export const getRecipesByTitle = authenticatedProcedure
       ...recipeSummaryLite,
     });
 
-    return convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes);
+    return convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+      recipes,
+      ctx.session.userId,
+    );
   });

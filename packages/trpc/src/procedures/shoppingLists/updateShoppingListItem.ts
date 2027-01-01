@@ -20,6 +20,8 @@ export const updateShoppingListItem = authenticatedProcedure
       path: "/shoppingLists/updateShoppingListItem",
       tags: ["shoppingLists"],
       summary: "Update a single shopping list item (deprecated)",
+      description: "Use updateShoppingListItems instead.",
+      deprecated: true,
       protect: true,
     },
   })

@@ -59,9 +59,12 @@ import {
 import { System } from "@recipesage/unitz-ts";
 import type { RecipeSummary, RecipeSummaryLite } from "@recipesage/prisma";
 import { ServerActionsService } from "../../../services/server-actions.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
 import { Title } from "@angular/platform-browser";
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyState } from "../../../utils/createBusyState";
+import { formatNameList } from "../../../utils/formatNameList";
+import { getProfilePath } from "../../../utils/getProfilePath";
 import { RatingComponent } from "../../../components/rating/rating.component";
 import { IngredientsInstructionsLayoutComponent } from "../../../components/ingredients-instructions-layout/ingredients-instructions-layout.component";
 import { RecipeNutritionComponent } from "../../../components/recipe-nutrition/recipe-nutrition.component";
@@ -98,6 +101,7 @@ import {
   linkOutline,
   listOutline,
   optionsOutline,
+  peopleOutline,
   pinOutline,
   pricetagOutline,
   printOutline,
@@ -156,6 +160,7 @@ export class RecipePage implements OnDestroy {
   cookingToolbarService = inject(CookingToolbarService);
   private translate = inject(TranslateService);
   private serverActionsService = inject(ServerActionsService);
+  private sharingService = inject(SharingService);
   private titleService = inject(Title);
   private events = inject(EventService);
   timerService = inject(TimerService);
@@ -229,6 +234,7 @@ export class RecipePage implements OnDestroy {
       linkOutline,
       listOutline,
       optionsOutline,
+      peopleOutline,
       pinOutline,
       pricetagOutline,
       printOutline,
@@ -347,9 +353,20 @@ export class RecipePage implements OnDestroy {
     return !!this.recipe && this.recipe.userId === this.me()?.id;
   }
 
-  openLabel(labelTitle: string) {
-    if (!this.isOwner) return;
+  get isSharedWithMe() {
+    return (
+      this.recipe?.accessLevel === "VIEWER" ||
+      this.recipe?.accessLevel === "EDITOR"
+    );
+  }
 
+  openOwner() {
+    if (!this.recipe) return;
+
+    this.navCtrl.navigateForward(getProfilePath(this.recipe.user));
+  }
+
+  openLabel(labelTitle: string) {
     this.navCtrl.navigateForward(
       RouteMap.HomePage.getPath("main", { selectedLabels: [labelTitle] }),
       {
@@ -657,12 +674,28 @@ export class RecipePage implements OnDestroy {
   }
 
   async deleteRecipe() {
+    const usersWithAccess = await this.deleting.run(() =>
+      this.sharingService.getUsersWithAccess({
+        type: "RECIPE",
+        id: this.recipeId,
+      }),
+    );
+    if (!usersWithAccess) return;
+
+    const names = formatNameList(
+      usersWithAccess.map((userWithAccess) => userWithAccess.user.name),
+      this.utilService.getCurrentLocale(),
+    );
     const header = await this.translate
       .get("pages.recipeDetails.delete.header")
       .toPromise();
-    const message = await this.translate
-      .get("pages.recipeDetails.delete.message")
-      .toPromise();
+    const message = names
+      ? await this.translate
+          .get("pages.recipeDetails.delete.messageShared", { names })
+          .toPromise()
+      : await this.translate
+          .get("pages.recipeDetails.delete.message")
+          .toPromise();
     const cancel = await this.translate.get("generic.cancel").toPromise();
     const del = await this.translate.get("generic.delete").toPromise();
 
@@ -796,11 +829,6 @@ export class RecipePage implements OnDestroy {
     if (!this.recipe) return;
 
     const recipe = this.recipe;
-    const labelIds =
-      recipe.userId === this.me()?.id
-        ? recipe.recipeLabels.map((recipeLabel) => recipeLabel.label.id)
-        : [];
-
     const response = await this.cloning.run(() =>
       this.serverActionsService.recipes.createRecipe({
         title: recipe.title,
@@ -814,8 +842,10 @@ export class RecipePage implements OnDestroy {
         ingredients: decodeBasicHtmlEntities(recipe.ingredients),
         instructions: decodeBasicHtmlEntities(recipe.instructions),
         rating: recipe.rating || null,
-        folder: recipe.folder as "main" | "inbox",
-        labelIds,
+        folder: this.isOwner && recipe.folder === "inbox" ? "inbox" : "main",
+        labelIds: recipe.recipeLabels.map(
+          (recipeLabel) => recipeLabel.label.id,
+        ),
         imageIds: recipe.recipeImages.map((recipeImage) => recipeImage.imageId),
       }),
     );

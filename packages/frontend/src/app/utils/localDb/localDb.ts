@@ -42,6 +42,8 @@ export enum KVStoreKeys {
   LastSessionUserId = "lastSessionUserId",
   MyUserProfile = "myUserProfile",
   MyFriends = "myFriends",
+  MyRecipeShares = "myRecipeShares",
+  MyPublicProfileItems = "myPublicProfileItems",
   MyStats = "myStats",
   MyCapabilities = "myCapabilities",
   PersistenceRequested = "persistenceRequested",
@@ -81,6 +83,14 @@ export interface KVMyFriends {
   key: KVStoreKeys.MyFriends;
   value: Awaited<ReturnType<typeof trpc.users.getMyFriends.query>>;
 }
+export interface KVMyRecipeShares {
+  key: KVStoreKeys.MyRecipeShares;
+  value: Awaited<ReturnType<typeof trpc.recipeShares.getRecipeShares.query>>;
+}
+export interface KVMyPublicProfileItems {
+  key: KVStoreKeys.MyPublicProfileItems;
+  value: Awaited<ReturnType<typeof trpc.users.getPublicUserProfileItems.query>>;
+}
 export interface KVMyStats {
   key: KVStoreKeys.MyStats;
   value: Awaited<ReturnType<typeof trpc.users.getMyStats.query>>;
@@ -103,6 +113,8 @@ export type KVStoreValue = {
   [KVStoreKeys.LastSessionUserId]: KVLastSessionUserId;
   [KVStoreKeys.MyUserProfile]: KVMyUserProfile;
   [KVStoreKeys.MyFriends]: KVMyFriends;
+  [KVStoreKeys.MyRecipeShares]: KVMyRecipeShares;
+  [KVStoreKeys.MyPublicProfileItems]: KVMyPublicProfileItems;
   [KVStoreKeys.MyStats]: KVMyStats;
   [KVStoreKeys.MyCapabilities]: KVMyCapabilities;
   [KVStoreKeys.PersistenceRequested]: KVPersistenceRequested;

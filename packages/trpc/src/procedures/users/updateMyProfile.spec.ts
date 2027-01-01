@@ -4,9 +4,12 @@ import {
   test,
   anonymousTrpc,
   uniqueHandle,
+  createLabelledRecipe,
   createLegacyRecipe,
+  createUser,
   getRecipeIdsWithChangedSyncUpdatedAt,
   expectLegacyUpdatedAt,
+  shareWithFriend,
 } from "../../testutils";
 
 const createOwnImage = (userId: string) =>
@@ -71,7 +74,7 @@ describe("updateMyProfile", () => {
             title: "A recipe",
             type: "recipe",
             recipeId: recipe.id,
-            visibility: "friends-only",
+            visibility: "public",
           },
         ],
       });
@@ -100,6 +103,70 @@ describe("updateMyProfile", () => {
         where: { userId: user.id },
       });
       expect(itemsAfter.map((item) => item.title)).toEqual(["Only this now"]);
+    });
+
+    test("shares friends-only items with the current friends until they are removed or the profile is turned off", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const { label } = await createLabelledRecipe(user.id);
+      const editableRecipe = await createLegacyRecipe(user.id);
+      await shareWithFriend({
+        ownerUserId: user.id,
+        recipientUserId: user2.id,
+        recipeId: editableRecipe.id,
+        accessLevel: "EDITOR",
+      });
+      const invitedUser = await createUser();
+      await prisma.friendship.create({
+        data: { userId: user.id, friendId: invitedUser.id },
+      });
+      const labelItem = {
+        title: "Label",
+        type: "label" as const,
+        labelId: label.id,
+        visibility: "friends-only" as const,
+      };
+      const getSharedLabelIds = async () =>
+        (
+          await prisma.recipeShare.findMany({
+            where: { ownerUserId: user.id, type: "LABEL" },
+          })
+        ).map((recipeShare) => recipeShare.labelId);
+
+      await trpc.users.updateMyProfile({
+        enableProfile: true,
+        profileItems: [labelItem],
+      });
+      expect(await getSharedLabelIds()).toEqual([label.id]);
+      expect(
+        await trpc.users.getVisibleUserProfileItems({ userId: user.id }),
+      ).toMatchObject([{ title: "Label", visibility: "friends-only" }]);
+
+      await trpc.users.updateMyProfile({ enableProfile: false });
+      expect(await getSharedLabelIds()).toEqual([]);
+
+      await trpc.users.updateMyProfile({ enableProfile: true });
+      expect(await getSharedLabelIds()).toEqual([label.id]);
+
+      await prisma.recipeShare.updateMany({
+        where: { labelId: label.id, recipientUserId: user2.id },
+        data: { accessLevel: "EDITOR" },
+      });
+      await trpc.users.updateMyProfile({ profileItems: [] });
+      const remainingShares = await prisma.recipeShare.findMany({
+        where: { ownerUserId: user.id },
+      });
+      expect(remainingShares).toHaveLength(2);
+      for (const { recipientUserId, accessLevel } of remainingShares) {
+        expect({ recipientUserId, accessLevel }).toEqual({
+          recipientUserId: user2.id,
+          accessLevel: "EDITOR",
+        });
+      }
+
+      await prisma.user.delete({ where: { id: invitedUser.id } });
     });
 
     test("sets a single profile image", async ({ trpc, user }) => {
@@ -186,7 +253,7 @@ describe("updateMyProfile", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [removedImage.id], imageOwnerUserId: user.id },
+          data: { imageIds: [removedImage.id] },
         }),
       ]);
     });

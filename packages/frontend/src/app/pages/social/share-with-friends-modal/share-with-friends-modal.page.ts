@@ -1,0 +1,365 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  inject,
+  signal,
+  type OnInit,
+} from "@angular/core";
+import {
+  AlertController,
+  IonButton,
+  IonButtons,
+  IonCheckbox,
+  IonContent,
+  IonFooter,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonItemGroup,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonRadio,
+  IonRadioGroup,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+  ModalController,
+  type CheckboxCustomEvent,
+  type RadioGroupCustomEvent,
+} from "@ionic/angular";
+import { TranslateService } from "@ngx-translate/core";
+import type { RecipeShareSummary } from "@recipesage/prisma";
+import { addIcons } from "ionicons";
+import {
+  addOutline,
+  calendarOutline,
+  cartOutline,
+  closeOutline,
+  documentTextOutline,
+  pricetagOutline,
+  shareSocialOutline,
+} from "ionicons/icons";
+
+import { SelectRecipesAndLabelsModalComponent } from "../../../components/sharing/select-recipes-and-labels-modal/select-recipes-and-labels-modal.component";
+import { SelectShoppingListsAndMealPlansModalComponent } from "../../../components/sharing/select-shopping-lists-and-meal-plans-modal/select-shopping-lists-and-meal-plans-modal.component";
+import { SelectUsersToShareWithComponent } from "../../../components/sharing/select-users-to-share-with/select-users-to-share-with.component";
+import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
+import type { ErrorHandlers } from "../../../services/http-error-handler.service";
+import type { RefreshableSignal } from "../../../services/server-actions/actions-base";
+import { ServerActionsService } from "../../../services/server-actions.service";
+import { SharingService } from "../../../services/sharing/sharing.service";
+import type { ShoppingListOrMealPlanReference } from "../../../utils/sharing/ShoppingListOrMealPlanReference";
+import type { ShareableRecipes } from "../../../utils/sharing/ShareableRecipes";
+import type { ShareableItem } from "../../../utils/sharing/ShareableItem";
+import type { UserToShareWith } from "../../../utils/sharing/UserToShareWith";
+import type { UserWithAccess } from "../../../utils/sharing/UserWithAccess";
+import type { ShareableContent } from "../../../utils/sharing/ShareableContent";
+import { createBusyState } from "../../../utils/createBusyState";
+
+@Component({
+  standalone: true,
+  selector: "page-share-with-friends-modal",
+  templateUrl: "share-with-friends-modal.page.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    ...SHARED_UI_IMPORTS,
+    SelectUsersToShareWithComponent,
+    IonButton,
+    IonButtons,
+    IonCheckbox,
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonItemGroup,
+    IonLabel,
+    IonList,
+    IonListHeader,
+    IonRadio,
+    IonRadioGroup,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
+  ],
+})
+export class ShareWithFriendsModalPage implements OnInit {
+  private alertCtrl = inject(AlertController);
+  private modalCtrl = inject(ModalController);
+  private translate = inject(TranslateService);
+  private serverActionsService = inject(ServerActionsService);
+  private sharingService = inject(SharingService);
+
+  @Input() initialUserIds: string[] = [];
+  @Input() initialContent: ShareableContent[] = [];
+
+  iconByItemType: Record<ShareableItem["type"], string> = {
+    LABEL: "pricetag-outline",
+    RECIPE: "document-text-outline",
+    SHOPPING_LIST: "cart-outline",
+    MEAL_PLAN: "calendar-outline",
+  };
+
+  isSharingAllRecipes = false;
+  items: ShareableItem[] = [];
+
+  selectedUsers = signal<UserToShareWith[]>([]);
+
+  private modal?: HTMLIonModalElement;
+  accessLevel: RecipeShareSummary["accessLevel"] = "VIEWER";
+  sharing = createBusyState();
+  private hasSharedSome = false;
+  private ignoreErrors: ErrorHandlers = {
+    "*": () => {},
+  };
+  private allRecipesSharesQuery =
+    this.serverActionsService.recipeShares.getRecipeSharesAsSignal(
+      { type: "ALL_RECIPES", direction: "sharedByMe" },
+      this.ignoreErrors,
+    );
+  private initialItemUsersQuery?: RefreshableSignal<UserWithAccess[]>;
+
+  constructor() {
+    addIcons({
+      addOutline,
+      calendarOutline,
+      cartOutline,
+      closeOutline,
+      documentTextOutline,
+      pricetagOutline,
+      shareSocialOutline,
+    });
+  }
+
+  ngOnInit() {
+    for (const content of this.initialContent) {
+      if (content.type === "ALL_RECIPES") {
+        this.isSharingAllRecipes = true;
+      } else {
+        this.items.push(content);
+      }
+    }
+    if (this.onlyInitialItem) {
+      this.initialItemUsersQuery =
+        this.sharingService.getUsersWithAccessAsSignal(
+          this.onlyInitialItem,
+          this.ignoreErrors,
+        );
+    }
+  }
+
+  async ionViewDidEnter() {
+    this.modal = await this.modalCtrl.getTop();
+    if (!this.modal) return;
+
+    this.modal.canDismiss = async (_data, role) => {
+      if (role === "shared" || role === "closed") return true;
+      this.close();
+      return false;
+    };
+  }
+
+  private get onlyInitialItem(): ShareableItem | undefined {
+    const content = this.initialContent.at(0);
+    return this.initialContent.length > 1 || content?.type === "ALL_RECIPES"
+      ? undefined
+      : content;
+  }
+
+  get recipeItems() {
+    return this.items.filter(
+      (item) => item.type === "LABEL" || item.type === "RECIPE",
+    );
+  }
+
+  get listsAndPlans() {
+    return this.items.filter(
+      (item) => item.type === "SHOPPING_LIST" || item.type === "MEAL_PLAN",
+    );
+  }
+
+  get chosenItems() {
+    return this.isSharingAllRecipes ? this.listsAndPlans : this.items;
+  }
+
+  get hasChosenRecipes() {
+    return this.isSharingAllRecipes || this.recipeItems.length > 0;
+  }
+
+  getExistingAccessTextKey = (userId: string): string | undefined => {
+    const allRecipesShare = this.hasChosenRecipes
+      ? this.allRecipesSharesQuery
+          .value()
+          ?.sharedByMe.find(({ recipientUser }) => recipientUser.id === userId)
+      : undefined;
+    if (allRecipesShare) {
+      return allRecipesShare.accessLevel === "EDITOR"
+        ? "pages.shareWithFriends.currentAccess.allRecipes.canEdit"
+        : "pages.shareWithFriends.currentAccess.allRecipes.canView";
+    }
+
+    const userWithAccess = this.hasOnlyInitialItem
+      ? this.initialItemUsersQuery
+          ?.value()
+          ?.find(({ user }) => user.id === userId)
+      : undefined;
+    if (!userWithAccess) return undefined;
+    if (!this.hasChosenRecipes) return "pages.shareWithFriends.alreadyShared";
+    return userWithAccess.canEdit
+      ? "pages.shareWithFriends.currentAccess.thisItem.canEdit"
+      : "pages.shareWithFriends.currentAccess.thisItem.canView";
+  };
+
+  private get hasOnlyInitialItem() {
+    return (
+      !this.isSharingAllRecipes &&
+      this.items.length === 1 &&
+      this.items[0].id === this.onlyInitialItem?.id
+    );
+  }
+
+  get canShare() {
+    return (
+      this.selectedUsers().length > 0 &&
+      (this.isSharingAllRecipes || this.items.length > 0)
+    );
+  }
+
+  onAllRecipesChange(event: CheckboxCustomEvent) {
+    this.isSharingAllRecipes = event.detail.checked;
+  }
+
+  onAccessLevelChange(
+    event: RadioGroupCustomEvent<RecipeShareSummary["accessLevel"]>,
+  ) {
+    this.accessLevel = event.detail.value;
+  }
+
+  removeItem(item: ShareableItem) {
+    this.items = this.items.filter((existing) => existing !== item);
+  }
+
+  async chooseRecipesAndLabels() {
+    const { recipeItems, listsAndPlans } = this;
+    const modal = await this.modalCtrl.create({
+      component: SelectRecipesAndLabelsModalComponent,
+      componentProps: {
+        initialItems: recipeItems,
+      },
+    });
+    await modal.present();
+
+    const { data } = await modal.onDidDismiss<ShareableItem[]>();
+    if (!data) return;
+
+    this.items = [...data, ...listsAndPlans];
+  }
+
+  async chooseShoppingListsAndMealPlans() {
+    const modal = await this.modalCtrl.create({
+      component: SelectShoppingListsAndMealPlansModalComponent,
+      componentProps: {
+        initialSelection: this.listsAndPlans,
+      },
+    });
+    await modal.present();
+
+    const { data } =
+      await modal.onDidDismiss<ShoppingListOrMealPlanReference[]>();
+    if (!data) return;
+
+    this.items = [...this.recipeItems, ...data];
+  }
+
+  async share() {
+    if (!this.canShare) return;
+
+    const selectedUsers = this.selectedUsers();
+    const isShared = await this.sharing.run(() =>
+      this.saveShares(selectedUsers),
+    );
+    if (isShared) this.modal?.dismiss({ isShared: true }, "shared");
+  }
+
+  private async saveShares(selectedUsers: UserToShareWith[]): Promise<boolean> {
+    const areRequestsAccepted =
+      await this.sharingService.acceptFriendRequests(selectedUsers);
+    if (!areRequestsAccepted) return false;
+
+    const userIdsToShareWith = selectedUsers.map(
+      (userToShareWith) => userToShareWith.user.id,
+    );
+    const shareableRecipes: ShareableRecipes[] = this.isSharingAllRecipes
+      ? [{ type: "ALL_RECIPES" }]
+      : this.recipeItems;
+    const { listsAndPlans } = this;
+
+    if (
+      shareableRecipes.length &&
+      !(await this.sharingService.shareRecipes({
+        userIdsToShareWith,
+        shareableRecipes,
+        accessLevel: this.accessLevel,
+      }))
+    ) {
+      return false;
+    }
+
+    const failedItems: ShareableItem[] = [];
+    for (const item of listsAndPlans) {
+      const updated = await this.sharingService.updateCollaborators(item, {
+        addUserIds: userIdsToShareWith,
+      });
+      if (!updated) failedItems.push(item);
+    }
+    if (!failedItems.length) return true;
+
+    this.hasSharedSome =
+      shareableRecipes.length > 0 ||
+      failedItems.length < listsAndPlans.length ||
+      this.hasSharedSome;
+    this.isSharingAllRecipes = false;
+    this.items = failedItems;
+    return false;
+  }
+
+  async close() {
+    if (this.sharing.busy()) return;
+    if (this.canShare && !(await this.confirmClose())) return;
+    this.modal?.dismiss({ isShared: this.hasSharedSome }, "closed");
+  }
+
+  private async confirmClose() {
+    const header = await this.translate
+      .get("pages.shareWithFriends.discard.header")
+      .toPromise();
+    const message = await this.translate
+      .get("pages.shareWithFriends.discard.message")
+      .toPromise();
+    const goBack = await this.translate
+      .get("pages.shareWithFriends.discard.goBack")
+      .toPromise();
+    const close = await this.translate.get("generic.close").toPromise();
+
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      buttons: [
+        {
+          text: goBack,
+          role: "cancel",
+        },
+        {
+          text: close,
+          role: "confirm",
+        },
+      ],
+    });
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    return role === "confirm";
+  }
+}

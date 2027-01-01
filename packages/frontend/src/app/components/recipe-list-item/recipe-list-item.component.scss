@@ -12,7 +12,7 @@ ion-badge {
   border-radius: 999px;
   padding: 4px 8px;
 
-  max-width: 90px;
+  max-width: 120px;
   text-overflow: ellipsis;
   overflow: hidden;
 
@@ -69,6 +69,10 @@ ion-badge {
         max-width: 30%;
       }
     }
+  }
+
+  &.compact.has-owner .recipe-item-content {
+    padding-inline-end: 138px;
   }
 
   &.list {

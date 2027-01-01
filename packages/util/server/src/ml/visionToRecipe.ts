@@ -1,5 +1,5 @@
 import { ocrFormatRecipeModelSchema } from "../ml/chatFunctionsVercel";
-import { StandardizedRecipeImportEntry } from "../db";
+import { StandardizedRecipeImportEntry } from "../general";
 import { generateText, Output, type FilePart, type TextPart } from "ai";
 import { aiProvider } from "./vercel";
 import { AI_REQUEST_TIMEOUT_MS } from "./AI_REQUEST_TIMEOUT_MS";

@@ -18,6 +18,7 @@ import {
 import { addIcons } from "ionicons";
 
 import { RouteMap, UtilService } from "../../../services/util.service";
+import { PreferencesService } from "../../../services/preferences.service";
 import { ServerActionsService } from "../../../services/server-actions.service";
 import { EventName, EventService } from "../../../services/event.service";
 import { TranslateService } from "@ngx-translate/core";
@@ -182,6 +183,7 @@ export class NutritionCalculatorPage implements OnInit, OnDestroy {
   private router = inject(Router);
   private events = inject(EventService);
   private translate = inject(TranslateService);
+  private preferencesService = inject(PreferencesService);
 
   private presetRecipeIds: string[] = [];
   private reloadPending = false;
@@ -359,6 +361,8 @@ export class NutritionCalculatorPage implements OnInit, OnDestroy {
         offset,
         limit: RECIPE_PAGE_SIZE,
         labels: [labelTitle],
+        includeAllFriends:
+          this.preferencesService.includesFriendsRecipesWhenBrowsing,
       });
       if (!response) break;
 

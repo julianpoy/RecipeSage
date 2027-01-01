@@ -32,6 +32,7 @@ import { SHARED_UI_IMPORTS } from "../../providers/shared-ui.provider";
 import { SelectUserKnownUserComponent } from "../../components/select-user-knownuser/select-user-knownuser.component";
 import { CopyWithWebshareComponent } from "../../components/copy-with-webshare/copy-with-webshare.component";
 import { RecipePreviewComponent } from "../../components/recipe-preview/recipe-preview.component";
+import { UsersWithAccessComponent } from "../../components/sharing/users-with-access/users-with-access.component";
 import { TextInputComponent } from "../../components/forms/text-input/text-input.component";
 import { getShareLinkOrigin } from "../../utils/serverConfig";
 import { createBusyState } from "../../utils/createBusyState";
@@ -54,7 +55,6 @@ import {
   IonItemGroup,
   IonNote,
   IonSpinner,
-  type SegmentCustomEvent,
 } from "@ionic/angular";
 import {
   calendarOutline,
@@ -73,6 +73,8 @@ import {
 import { addIcons } from "ionicons";
 import { serverConfig } from "../../utils/serverConfig";
 
+type ShareMethod = "link" | "friends" | "account" | "text" | "embed";
+
 @Component({
   standalone: true,
   selector: "page-share-modal",
@@ -84,6 +86,7 @@ import { serverConfig } from "../../utils/serverConfig";
     SelectUserKnownUserComponent,
     CopyWithWebshareComponent,
     RecipePreviewComponent,
+    UsersWithAccessComponent,
     TextInputComponent,
     IonHeader,
     IonToolbar,
@@ -122,12 +125,11 @@ export class ShareModalPage {
   })
   scale!: string;
   @Input() unitSystem: UnitSystem = "original";
+  shareMethod: ShareMethod = "link";
 
   selectedUser?: UserPublic;
   recipientId?: string;
   sendingMessage = createBusyState();
-
-  shareMethod = "link";
 
   recipeURL?: string;
   recipeText?: string;
@@ -352,9 +354,5 @@ export class ShareModalPage {
     this.navCtrl.navigateForward(
       RouteMap.MessageThreadPage.getPath(recipientId),
     );
-  }
-
-  shareMethodChanged(event: SegmentCustomEvent) {
-    this.shareMethod = String(event.detail.value);
   }
 }

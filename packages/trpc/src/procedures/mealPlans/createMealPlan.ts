@@ -6,7 +6,10 @@ import {
 import { prisma } from "@recipesage/prisma";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { getIsBlockBetweenUsers } from "@recipesage/util/server/db";
+import {
+  getFriendshipUserIds,
+  getIsBlockBetweenUsers,
+} from "@recipesage/util/server/db";
 import {
   MEAL_PLAN_CUSTOM_MEAL_OPTIONS_LENGTH_LIMIT,
   MEAL_PLAN_TITLE_LENGTH_LIMIT,
@@ -25,7 +28,11 @@ export const createMealPlan = authenticatedProcedure
   .input(
     z.object({
       title: z.string().min(1).max(MEAL_PLAN_TITLE_LENGTH_LIMIT),
-      collaboratorUserIds: z.array(z.uuid()),
+      collaboratorUserIds: z
+        .array(z.uuid())
+        .describe(
+          "The users to share the meal plan with. They must be your friends.",
+        ),
       customMealOptions: z
         .string()
         .max(MEAL_PLAN_CUSTOM_MEAL_OPTIONS_LENGTH_LIMIT)
@@ -64,20 +71,59 @@ export const createMealPlan = authenticatedProcedure
       });
     }
 
-    const createdMealPlan = await prisma.mealPlan.create({
-      data: {
-        title: input.title,
-        customMealOptions: input.customMealOptions,
-        userId: ctx.session.userId,
-        collaboratorUsers: {
-          createMany: {
-            data: collaboratorUsers.map((collaboratorUser) => ({
-              userId: collaboratorUser.id,
-            })),
+    const { friends } = await getFriendshipUserIds(ctx.session.userId);
+    const nonFriendUserIds = input.collaboratorUserIds.filter(
+      (userId) => userId !== ctx.session.userId && !friends.includes(userId),
+    );
+    if (nonFriendUserIds.length && ctx.appVersion) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "You can only share meal plans with your friends",
+      });
+    }
+
+    const createdMealPlan = await prisma.$transaction(async (tx) => {
+      await tx.friendship.createMany({
+        data: nonFriendUserIds.flatMap((friendId) => [
+          {
+            userId: ctx.session.userId,
+            friendId,
+            sharesFriendsOnlyItemsWhenAccepted: false,
+          },
+          {
+            userId: friendId,
+            friendId: ctx.session.userId,
+            sharesFriendsOnlyItemsWhenAccepted: false,
+          },
+        ]),
+        skipDuplicates: true,
+      });
+
+      return tx.mealPlan.create({
+        data: {
+          title: input.title,
+          customMealOptions: input.customMealOptions,
+          userId: ctx.session.userId,
+          collaboratorUsers: {
+            createMany: {
+              data: collaboratorUsers.map((collaboratorUser) => ({
+                userId: collaboratorUser.id,
+              })),
+            },
           },
         },
-      },
+      });
     });
+
+    if (nonFriendUserIds.length) {
+      for (const subscriberId of [ctx.session.userId, ...nonFriendUserIds]) {
+        broadcastWSEventIgnoringErrors(
+          subscriberId,
+          WSBroadcastEventType.FriendshipsUpdated,
+          {},
+        );
+      }
+    }
 
     const reference = crypto.randomUUID();
     const notifyUsers = [createdMealPlan.userId, ...input.collaboratorUserIds];

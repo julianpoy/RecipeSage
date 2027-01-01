@@ -19,6 +19,8 @@ export const deleteMealPlanItem = authenticatedProcedure
       path: "/mealPlans/deleteMealPlanItem",
       tags: ["mealPlans"],
       summary: "Delete a single meal plan item (deprecated)",
+      description: "Use deleteMealPlanItems instead.",
+      deprecated: true,
       protect: true,
     },
   })

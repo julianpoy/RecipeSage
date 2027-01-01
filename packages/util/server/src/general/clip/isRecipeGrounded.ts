@@ -1,4 +1,4 @@
-import { StandardizedRecipeImportEntry } from "../../db";
+import { StandardizedRecipeImportEntry } from "../recipes/importStandardizedRecipes";
 
 const MATCH_WINDOW = 10;
 

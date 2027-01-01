@@ -22,6 +22,7 @@ import {
   sanitizeRemoveHtmlFromString,
   sortRecipeImages,
   translate,
+  applyPersonalRecipeDetails,
 } from "@recipesage/util/server/general";
 import { getLanguageDirection } from "@recipesage/util/shared";
 import { System } from "@recipesage/unitz-ts";
@@ -79,11 +80,10 @@ export const printRecipeHandler = defineHandler(
       throw new NotFoundError("Recipe not found");
     }
 
-    const sorted = sortRecipeImages(recipe);
-
-    const isOwner = res.locals.session
-      ? res.locals.session.userId === recipe.userId
-      : false;
+    const viewerUserId = res.locals.session?.userId;
+    const sorted = sortRecipeImages(
+      applyPersonalRecipeDetails(recipe, viewerUserId ?? recipe.userId),
+    );
 
     const scale =
       typeof req.query.scale === "string" && req.query.scale.trim()
@@ -137,9 +137,9 @@ export const printRecipeHandler = defineHandler(
       url: ri.image.location,
     }));
 
-    const labels = isOwner ? sorted.recipeLabels.map((rl) => rl.label) : [];
-
-    const labelsText = labels.map((label) => label.title).join(" · ");
+    const labelsText = viewerUserId
+      ? sorted.recipeLabels.map(({ label }) => label.title).join(" · ")
+      : "";
 
     const linkedRecipes = sorted.recipeLinks.map((link) => ({
       title: link.linkedRecipe.title,

@@ -107,6 +107,7 @@ export class RecipeVersionPage {
         id: this.versionId,
       },
       {
+        403: () => {},
         404: () => {},
       },
     );

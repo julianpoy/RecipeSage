@@ -1,4 +1,36 @@
 <ion-list no-border>
+  @if (canShareProfile) {
+    <ion-item
+      (click)="closeWithAction('shareProfile')"
+      button
+      [detail]="false"
+      [disabled]="runningAction.isAnyBusy()"
+    >
+      <ion-icon name="link-outline" slot="start"></ion-icon>
+      <ion-label>
+        {{ "pages.userActionsPopover.shareProfile" | translate }}
+      </ion-label>
+    </ion-item>
+  }
+
+  @if (isFriend) {
+    <ion-item
+      (click)="closeWithAction('removeFriend')"
+      button
+      [detail]="false"
+      [disabled]="runningAction.isAnyBusy()"
+    >
+      <ion-icon
+        color="danger"
+        name="person-remove-outline"
+        slot="start"
+      ></ion-icon>
+      <ion-label color="danger">
+        {{ "pages.userActionsPopover.removeFriend" | translate }}
+      </ion-label>
+    </ion-item>
+  }
+
   <ion-item
     (click)="closeWithAction('report')"
     button

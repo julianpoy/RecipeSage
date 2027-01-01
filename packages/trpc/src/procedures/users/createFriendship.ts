@@ -1,15 +1,14 @@
-import { prisma } from "@recipesage/prisma";
+import { prisma, RecipeShareAccessLevel } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { getIsBlockBetweenUsers } from "@recipesage/util/server/db";
-
-// Change here
-
 import {
   WSBroadcastEventType,
+  broadcastRecipeSharesUpdated,
   broadcastWSEventIgnoringErrors,
 } from "@recipesage/util/server/general";
+import { getShareTargetsOfFriendsOnlyItems } from "./getShareTargetsOfFriendsOnlyItems";
 
 export const createFriendship = authenticatedProcedure
   .meta({
@@ -54,20 +53,66 @@ export const createFriendship = authenticatedProcedure
       });
     }
 
-    await prisma.friendship.upsert({
-      where: {
-        userId_friendId: {
-          userId: ctx.session.userId,
-          friendId: input.friendId,
-        },
-      },
-      create: {
-        userId: ctx.session.userId,
-        friendId: input.friendId,
-      },
-      update: {},
-    });
+    const addedShares = await prisma.$transaction(
+      async (tx) => {
+        const { count: createdCount } = await tx.friendship.createMany({
+          data: [
+            {
+              userId: ctx.session.userId,
+              friendId: input.friendId,
+              sharesFriendsOnlyItemsWhenAccepted: !ctx.appVersion,
+            },
+          ],
+          skipDuplicates: true,
+        });
+        if (!createdCount) return [];
 
+        const friendships = await tx.friendship.findMany({
+          where: {
+            OR: [
+              {
+                userId: ctx.session.userId,
+                friendId: input.friendId,
+              },
+              {
+                userId: input.friendId,
+                friendId: ctx.session.userId,
+              },
+            ],
+          },
+        });
+        const isAccepted = friendships.length === 2;
+        if (!isAccepted) return [];
+
+        const addedShares = [];
+        for (const friendship of friendships) {
+          if (!friendship.sharesFriendsOnlyItemsWhenAccepted) continue;
+
+          const shareTargets = await getShareTargetsOfFriendsOnlyItems(
+            friendship.userId,
+            tx,
+          );
+          addedShares.push(
+            ...shareTargets.map((target) => ({
+              ...target,
+              ownerUserId: friendship.userId,
+              recipientUserId: friendship.friendId,
+              accessLevel: RecipeShareAccessLevel.VIEWER,
+            })),
+          );
+        }
+        await tx.recipeShare.createMany({
+          data: addedShares,
+          skipDuplicates: true,
+        });
+        return addedShares;
+      },
+      {
+        timeout: 30000,
+      },
+    );
+
+    broadcastRecipeSharesUpdated(addedShares);
     for (const subscriberId of [ctx.session.userId, input.friendId]) {
       broadcastWSEventIgnoringErrors(
         subscriberId,

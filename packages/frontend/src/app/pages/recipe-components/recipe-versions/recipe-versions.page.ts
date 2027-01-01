@@ -94,10 +94,12 @@ export class RecipeVersionsPage {
         recipeId: this.recipeId,
       },
       {
+        403: () => {},
         404: () => {},
       },
     );
   versions = this.versionsQuery.value;
+  me = this.serverActionsService.users.getMeAsSignal().value;
   status = this.versionsQuery.status;
 
   constructor() {

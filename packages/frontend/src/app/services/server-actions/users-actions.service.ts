@@ -8,7 +8,13 @@ import {
   RouterInputs,
   RouterOutputs,
 } from "./actions-base";
-import { getKvStoreEntry, KVStoreKeys } from "../../utils/localDb";
+import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
+import {
+  getKvStoreEntry,
+  getLocalDb,
+  KVStoreKeys,
+  ObjectStoreName,
+} from "../../utils/localDb";
 
 @Injectable({
   providedIn: "root",
@@ -253,8 +259,20 @@ export class UsersActionsService extends ActionsBase {
     input: RouterInputs["users"]["getUserProfilesById"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["getUserProfilesById"] | undefined> {
-    return this.passThrough(
+    return this.executeQuery(
       () => this.trpc.users.getUserProfilesById.query(input),
+      async () => {
+        const localDb = await getLocalDb();
+        const userProfiles = await Promise.all(
+          input.ids.map((id) => localDb.get(ObjectStoreName.UserProfiles, id)),
+        );
+        const knownUserProfiles = userProfiles.filter(
+          (userProfile) => userProfile !== undefined,
+        );
+        if (knownUserProfiles.length !== input.ids.length) return undefined;
+
+        return knownUserProfiles;
+      },
       errorHandlers,
     );
   }
@@ -263,8 +281,17 @@ export class UsersActionsService extends ActionsBase {
     input: RouterInputs["users"]["getUserProfileByHandle"],
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["users"]["getUserProfileByHandle"] | undefined> {
-    return this.passThrough(
+    return this.executeQuery(
       () => this.trpc.users.getUserProfileByHandle.query(input),
+      async () => {
+        const localDb = await getLocalDb();
+        const userProfiles = await localDb.getAll(ObjectStoreName.UserProfiles);
+        const handle = input.handle.toLowerCase();
+        return userProfiles.find(
+          (userProfile) =>
+            userProfile.enableProfile && userProfile.handle === handle,
+        );
+      },
       errorHandlers,
     );
   }
@@ -279,12 +306,12 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  getVisibleUserProfileItems(
-    input: RouterInputs["users"]["getVisibleUserProfileItems"],
+  getPublicUserProfileItems(
+    input: RouterInputs["users"]["getPublicUserProfileItems"],
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["users"]["getVisibleUserProfileItems"] | undefined> {
+  ): Promise<RouterOutputs["users"]["getPublicUserProfileItems"] | undefined> {
     return this.passThrough(
-      () => this.trpc.users.getVisibleUserProfileItems.query(input),
+      () => this.trpc.users.getPublicUserProfileItems.query(input),
       errorHandlers,
     );
   }
@@ -299,12 +326,29 @@ export class UsersActionsService extends ActionsBase {
     );
   }
 
-  updateMyProfile(
-    input: RouterInputs["users"]["updateMyProfile"],
+  getMyPublicProfileItemsAsSignal(
     errorHandlers?: ErrorHandlers,
-  ): Promise<RouterOutputs["users"]["updateMyProfile"] | undefined> {
+  ): RefreshableSignal<RouterOutputs["users"]["getPublicUserProfileItems"]> {
+    return this.executeQueryAsSignal(
+      async () => {
+        const session = await appIdbStorageManager.getSession();
+        if (!session) return [];
+
+        return this.trpc.users.getPublicUserProfileItems.query({
+          userId: session.userId,
+        });
+      },
+      async () => getKvStoreEntry(KVStoreKeys.MyPublicProfileItems),
+      errorHandlers,
+    );
+  }
+
+  updateMyProfile(
+    input: RouterInputs["users"]["updateMyProfileV2"],
+    errorHandlers?: ErrorHandlers,
+  ): Promise<RouterOutputs["users"]["updateMyProfileV2"] | undefined> {
     return this.executeMutation(
-      () => this.trpc.users.updateMyProfile.mutate(input),
+      () => this.trpc.users.updateMyProfileV2.mutate(input),
       () => {
         this.syncService.syncMyUserProfile();
       },
@@ -320,6 +364,7 @@ export class UsersActionsService extends ActionsBase {
       () => this.trpc.users.createFriendship.mutate(input),
       () => {
         this.syncService.syncMyFriends();
+        this.syncService.syncMyRecipeShares();
       },
       errorHandlers,
     );
@@ -333,6 +378,9 @@ export class UsersActionsService extends ActionsBase {
       () => this.trpc.users.deleteFriendship.mutate(input),
       () => {
         this.syncService.syncMyFriends();
+        this.syncService.syncMyRecipeShares();
+        this.syncService.syncShoppingLists();
+        this.syncService.syncMealPlans();
       },
       errorHandlers,
     );
@@ -355,6 +403,7 @@ export class UsersActionsService extends ActionsBase {
       () => this.trpc.users.blockUser.mutate(input),
       () => {
         this.syncService.syncMyFriends();
+        this.syncService.syncMyRecipeShares();
         this.syncService.syncShoppingLists();
         this.syncService.syncMealPlans();
       },

@@ -16,10 +16,16 @@ import {
 import { SHARED_UI_IMPORTS } from "../../../providers/shared-ui.provider";
 import { createBusyStateById } from "../../../utils/createBusyStateById";
 import { preventPopoverBackdropDismissWhileBusy } from "../../../utils/preventPopoverBackdropDismissWhileBusy";
-import { banOutline, flagOutline } from "ionicons/icons";
+import {
+  banOutline,
+  flagOutline,
+  linkOutline,
+  personRemoveOutline,
+} from "ionicons/icons";
 import { addIcons } from "ionicons";
 
-export type UserActionsPopoverAction = "report" | "block" | "unblock";
+export type UserActionsPopoverAction =
+  "shareProfile" | "removeFriend" | "report" | "block" | "unblock";
 
 @Component({
   standalone: true,
@@ -40,6 +46,8 @@ export class UserActionsPopoverPage {
   private popoverCtrl = inject(PopoverController);
 
   @Input() isBlockedByMe = false;
+  @Input() isFriend = false;
+  @Input() canShareProfile = false;
   @Input({ required: true }) runAction!: (
     action: UserActionsPopoverAction,
   ) => Promise<void>;
@@ -47,7 +55,7 @@ export class UserActionsPopoverPage {
   runningAction = createBusyStateById();
 
   constructor() {
-    addIcons({ banOutline, flagOutline });
+    addIcons({ banOutline, flagOutline, linkOutline, personRemoveOutline });
     preventPopoverBackdropDismissWhileBusy(() =>
       this.runningAction.isAnyBusy(),
     );

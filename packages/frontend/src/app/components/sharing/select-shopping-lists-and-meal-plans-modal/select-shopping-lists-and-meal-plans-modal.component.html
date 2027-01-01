@@ -1,0 +1,91 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{
+      "components.selectShoppingListsAndMealPlans.title" | translate
+    }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        (click)="cancel()"
+        [attr.aria-label]="'generic.close' | translate"
+      >
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="grouped-content">
+  @if (shoppingLists().length) {
+    <ion-list inset="true">
+      <ion-list-header>
+        <ion-label>{{
+          "components.selectShoppingListsAndMealPlans.shoppingLists" | translate
+        }}</ion-label>
+      </ion-list-header>
+      <ng-container
+        [ngTemplateOutlet]="options"
+        [ngTemplateOutletContext]="{ $implicit: shoppingLists() }"
+      ></ng-container>
+    </ion-list>
+  }
+  @if (mealPlans().length) {
+    <ion-list inset="true">
+      <ion-list-header>
+        <ion-label>{{
+          "components.selectShoppingListsAndMealPlans.mealPlans" | translate
+        }}</ion-label>
+      </ion-list-header>
+      <ng-container
+        [ngTemplateOutlet]="options"
+        [ngTemplateOutletContext]="{ $implicit: mealPlans() }"
+      ></ng-container>
+    </ion-list>
+  }
+  @if (!myListsAndPlans() && status() === "loading") {
+    <null-state loading>
+      <ion-spinner virtualSlot="header"></ion-spinner>
+    </null-state>
+  } @else if (!myListsAndPlans()) {
+    <load-error (retry)="load()"></load-error>
+  } @else if (!myListsAndPlans()?.length) {
+    <null-state>
+      <ion-label virtualSlot="body">
+        <p>
+          {{ "components.selectShoppingListsAndMealPlans.empty" | translate }}
+        </p>
+      </ion-label>
+    </null-state>
+  }
+</ion-content>
+
+<ion-footer class="ion-padding">
+  <ion-button expand="block" (click)="done()">
+    @if (selectedById.size) {
+      {{
+        "components.selectShoppingListsAndMealPlans.addSelected"
+          | translate: { count: selectedById.size }
+      }}
+    } @else {
+      {{ "generic.done" | translate }}
+    }
+  </ion-button>
+</ion-footer>
+
+<ng-template #options let-items>
+  <ion-item-group>
+    @for (listOrPlan of items; track listOrPlan.id) {
+      <ion-item>
+        <ion-checkbox
+          labelPlacement="end"
+          justify="start"
+          [checked]="selectedById.has(listOrPlan.id)"
+          (ionChange)="toggle(listOrPlan, $event)"
+        >
+          <div class="ion-text-wrap ion-checkbox-label">
+            {{ listOrPlan.title }}
+          </div>
+        </ion-checkbox>
+      </ion-item>
+    }
+  </ion-item-group>
+</ng-template>

@@ -30,7 +30,9 @@
             >
               <div class="ion-radio-label">
                 {{ friendship.name }}
-                <p>&commat;{{ friendship.handle }}</p>
+                @if (friendship.handle) {
+                  <p>&commat;{{ friendship.handle }}</p>
+                }
               </div>
             </ion-radio>
           </ion-item>

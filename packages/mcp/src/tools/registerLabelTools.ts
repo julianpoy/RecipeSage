@@ -124,7 +124,7 @@ export const registerLabelTools = (context: McpToolContext) => {
       {
         title: "Add label to recipes",
         description:
-          "Adds a label to one or more of the user's recipes. The label is created if it does not exist yet.",
+          "Adds a label to one or more of the user's recipes. The label is created if it does not exist yet. If the user shares the label with friends, those friends also get access to the user's own recipes in it.",
         inputSchema: z.object({
           label: labelTitleSchema,
           recipeIds: z.array(z.uuid()).min(1).max(200),
@@ -187,7 +187,7 @@ export const registerLabelTools = (context: McpToolContext) => {
       {
         title: "Merge labels",
         description:
-          "Moves every recipe from one label to another label, then deletes the first label. Use this to combine duplicate labels. Confirm with the user before you call this.",
+          "Moves every recipe from one label to another label, then deletes the first label. Use this to combine duplicate labels. If the first label is shared, that share ends. If the label to keep is shared, those friends also get access to the moved recipes. Confirm with the user before you call this.",
         inputSchema: z.object({
           sourceLabelId: labelIdSchema.describe(
             "The label to merge away. It is deleted after the merge.",
@@ -217,7 +217,7 @@ export const registerLabelTools = (context: McpToolContext) => {
       {
         title: "Delete label",
         description:
-          "Deletes one of the user's labels. The recipes that had the label are kept. Confirm with the user before you call this.",
+          "Deletes one of the user's labels. The recipes that had the label are kept. If the label is shared, this also stops sharing its recipes, unless they are also shared in another way. Confirm with the user before you call this.",
         inputSchema: z.object({
           id: labelIdSchema,
         }),

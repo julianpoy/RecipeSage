@@ -6,6 +6,7 @@ import {
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
+import * as Sentry from "@sentry/browser";
 import {
   NavController,
   AlertController,
@@ -19,6 +20,7 @@ import { RouteMap, UtilService } from "../../services/util.service";
 
 import { PreferencesService } from "../../services/preferences.service";
 import {
+  MyRecipesIncludeFriendsOptions,
   MyRecipesPreferenceKey,
   GlobalPreferenceKey,
   isRtlText,
@@ -29,6 +31,8 @@ import { HomeSearchFilterPopoverPage } from "../home-search-popover/home-search-
 import { ServerActionsService } from "../../services/server-actions.service";
 import { CookingToolbarService } from "../../services/cooking-toolbar.service";
 import { NativeTabBarService } from "../../services/native-tab-bar.service";
+import { SharingModalsService } from "../../services/sharing/sharing-modals.service";
+import type { ShareableItem } from "../../utils/sharing/ShareableItem";
 import type {
   LabelSummary,
   NutritionFilter,
@@ -42,6 +46,9 @@ import { createBusyState } from "../../utils/createBusyState";
 import { IS_NATIVE_IOS } from "../../utils/isNativeIOS";
 import { LogoIconComponent } from "../../components/logo-icon/logo-icon.component";
 import { NullStateComponent } from "../../components/null-state/null-state.component";
+import { LoadErrorComponent } from "../../components/load-error/load-error.component";
+import { getOwnerNameIfOtherUser } from "../../utils/getOwnerNameIfOtherUser";
+import { getProfilePath } from "../../utils/getProfilePath";
 import { getScrollbarWidth } from "../../utils/getScrollbarWidth";
 import { RecipeListItemComponent } from "../../components/recipe-list-item/recipe-list-item.component";
 import { RatingComponent } from "../../components/rating/rating.component";
@@ -73,6 +80,7 @@ import {
   optionsOutline,
   pricetagOutline,
   searchOutline,
+  shareSocialOutline,
   trashOutline,
 } from "ionicons/icons";
 import { addIcons } from "ionicons";
@@ -85,6 +93,8 @@ const RESIZE_DEBOUNCE_MS = 150;
 const COLLAPSED_LABEL_CHIP_GROUPS_LOCALSTORAGE_KEY =
   "myRecipes.collapsedLabelChipGroups";
 
+class RecipesNotLoadedError extends Error {}
+
 @Component({
   standalone: true,
   selector: "page-home",
@@ -95,6 +105,7 @@ const COLLAPSED_LABEL_CHIP_GROUPS_LOCALSTORAGE_KEY =
     ...SHARED_UI_IMPORTS,
     LogoIconComponent,
     NullStateComponent,
+    LoadErrorComponent,
     RecipeListItemComponent,
     RatingComponent,
     UiScrollModule,
@@ -129,6 +140,7 @@ export class HomePage implements OnDestroy {
   private utilService = inject(UtilService);
   private cookingToolbarService = inject(CookingToolbarService);
   private nativeTabBarService = inject(NativeTabBarService);
+  private sharingModalsService = inject(SharingModalsService);
 
   isNativeIOS = IS_NATIVE_IOS;
 
@@ -149,12 +161,21 @@ export class HomePage implements OnDestroy {
   inFlightFetches = new Map<number, Promise<void>>();
 
   loading = true;
+  hasLoadFailed = false;
   labelingSelectedRecipes = createBusyState();
   deletingSelectedRecipes = createBusyState();
-  selectedRecipeIds: string[] = [];
+  selectedRecipesById = new Map<string, RecipeSummaryLite>();
   selectionMode = false;
 
   searchText = "";
+  private sharedWithMeQuery =
+    this.serverActionsService.recipeShares.getRecipeSharesAsSignal(
+      { direction: "sharedWithMe" },
+      {
+        "*": () => {},
+      },
+      { lazy: true },
+    );
   readonly searchTermMaxLength = SEARCH_TERM_LENGTH_LIMIT;
 
   folder: "main" | "inbox" = "main";
@@ -162,6 +183,7 @@ export class HomePage implements OnDestroy {
   preferences = this.preferencesService.preferences;
   preferenceKeys = MyRecipesPreferenceKey;
 
+  private loadedIncludeFriends?: MyRecipesIncludeFriendsOptions;
   reloadPending = true;
   recipeLoadGeneration = 0;
 
@@ -171,9 +193,6 @@ export class HomePage implements OnDestroy {
     401: () => {},
   });
   myProfile = this.meQuery.value;
-  friendsById?: {
-    [key: string]: UserPublic;
-  };
   otherUserProfile?: UserPublic;
 
   ratingFilter: (number | null)[] = [];
@@ -234,6 +253,7 @@ export class HomePage implements OnDestroy {
       optionsOutline,
       pricetagOutline,
       searchOutline,
+      shareSocialOutline,
       trashOutline,
     });
 
@@ -243,6 +263,8 @@ export class HomePage implements OnDestroy {
     }
 
     this.websocketService.on("messages:new", this.onWSEvent);
+    this.websocketService.on("recipeshares:updated", this.setReloadPending);
+    this.websocketService.on("friendships:updated", this.setReloadPending);
     this.events.subscribe(
       [
         EventName.RecipeCreated,
@@ -263,6 +285,8 @@ export class HomePage implements OnDestroy {
 
   ngOnDestroy() {
     this.websocketService.off("messages:new", this.onWSEvent);
+    this.websocketService.off("recipeshares:updated", this.setReloadPending);
+    this.websocketService.off("friendships:updated", this.setReloadPending);
     this.events.unsubscribe(
       [
         EventName.RecipeCreated,
@@ -316,11 +340,11 @@ export class HomePage implements OnDestroy {
       this.reloadPending = true;
     }
 
-    if (this.reloadPending) {
+    const includeFriends =
+      this.preferences[MyRecipesPreferenceKey.IncludeFriends];
+    if (this.reloadPending || includeFriends !== this.loadedIncludeFriends) {
       this.resetAndLoadAll(true);
     }
-
-    this.fetchFriends();
   }
 
   ionViewWillLeave() {
@@ -374,9 +398,14 @@ export class HomePage implements OnDestroy {
     if (this.userId) {
       const expectedUserId = this.userId;
       this.serverActionsService.users
-        .getUserProfilesById({
-          ids: [expectedUserId],
-        })
+        .getUserProfilesById(
+          {
+            ids: [expectedUserId],
+          },
+          {
+            0: () => {},
+          },
+        )
         .then((profileResponse) => {
           // Guard against stale pageload
           if (this.userId !== expectedUserId) return;
@@ -384,9 +413,7 @@ export class HomePage implements OnDestroy {
           const userProfile = profileResponse?.at(0);
           if (!userProfile) return;
           this.otherUserProfile = userProfile;
-          this.defaultBackHref = RouteMap.ProfilePage.getPath(
-            `@${userProfile.handle}`,
-          );
+          this.defaultBackHref = getProfilePath(userProfile);
         });
     }
   }
@@ -569,7 +596,10 @@ export class HomePage implements OnDestroy {
 
   async resetAndLoadRecipes(scrollToLastPosition?: boolean) {
     const generation = ++this.recipeLoadGeneration;
+    this.loadedIncludeFriends =
+      this.preferences[MyRecipesPreferenceKey.IncludeFriends];
     this.loading = true;
+    this.hasLoadFailed = false;
     this.resetRecipes();
 
     try {
@@ -584,6 +614,19 @@ export class HomePage implements OnDestroy {
       ) {
         maybeRequestPersistentStorage();
       }
+
+      if (
+        this.recipeLoadGeneration === generation &&
+        !this.recipes.length &&
+        this.utilService.isLoggedIn()
+      ) {
+        this.sharedWithMeQuery.refresh();
+      }
+    } catch (e) {
+      if (this.recipeLoadGeneration === generation) {
+        this.hasLoadFailed = true;
+      }
+      if (!(e instanceof RecipesNotLoadedError)) Sentry.captureException(e);
     } finally {
       if (this.recipeLoadGeneration === generation) {
         this.loading = false;
@@ -616,13 +659,38 @@ export class HomePage implements OnDestroy {
     this.inFlightFetches.clear();
   }
 
-  isIncludeFriendsEnabled() {
-    const includeAllFriends =
-      !this.userId &&
-      (this.preferences[MyRecipesPreferenceKey.IncludeFriends] === "yes" ||
-        this.preferences[MyRecipesPreferenceKey.IncludeFriends] === "browse");
+  private isIncludingFriendsRecipes(isSearching: boolean) {
+    if (this.userId || this.folder !== "main") return false;
 
-    return includeAllFriends;
+    return isSearching
+      ? this.preferencesService.includesFriendsRecipesWhenSearching
+      : this.preferencesService.includesFriendsRecipesWhenBrowsing;
+  }
+
+  get isMissingFriendsRecipes() {
+    return (
+      !!this.sharedWithMeQuery.value()?.sharedWithMe.length &&
+      !this.userId &&
+      this.folder === "main" &&
+      !this.isIncludingFriendsRecipes(!!this.searchText)
+    );
+  }
+
+  searchFriendsRecipes() {
+    this.preferences[MyRecipesPreferenceKey.IncludeFriends] =
+      this.preferences[MyRecipesPreferenceKey.IncludeFriends] ===
+      MyRecipesIncludeFriendsOptions.Browse
+        ? MyRecipesIncludeFriendsOptions.Yes
+        : MyRecipesIncludeFriendsOptions.Search;
+    this.preferencesService.save();
+    this.resetAndLoadRecipes();
+  }
+
+  showFriendsRecipes() {
+    this.preferences[MyRecipesPreferenceKey.IncludeFriends] =
+      MyRecipesIncludeFriendsOptions.Yes;
+    this.preferencesService.save();
+    this.resetAndLoadRecipes();
   }
 
   loadRecipes(offset: number): Promise<void> {
@@ -643,24 +711,29 @@ export class HomePage implements OnDestroy {
 
     const sortPreference = this.preferences[MyRecipesPreferenceKey.SortBy];
 
-    const result = await this.serverActionsService.recipes.getRecipes({
-      folder: this.folder,
-      orderBy: sortPreference.replace("-", "") as
-        "title" | "createdAt" | "updatedAt",
-      orderDirection: sortPreference.startsWith("-") ? "desc" : "asc",
-      offset,
-      limit: this.fetchPerPage,
-      labels: this.selectedLabels.length ? this.selectedLabels : undefined,
-      labelIntersection:
-        this.preferences[MyRecipesPreferenceKey.EnableLabelIntersection],
-      includeAllFriends: this.isIncludeFriendsEnabled(),
-      ratings: this.ratingFilter.length ? this.ratingFilter : undefined,
-      nutritionFilter: this.activeNutritionFilter(),
-      userIds: this.userId ? [this.userId] : undefined,
-    });
+    const result = await this.serverActionsService.recipes.getRecipes(
+      {
+        folder: this.folder,
+        orderBy: sortPreference.replace("-", "") as
+          "title" | "createdAt" | "updatedAt",
+        orderDirection: sortPreference.startsWith("-") ? "desc" : "asc",
+        offset,
+        limit: this.fetchPerPage,
+        labels: this.selectedLabels.length ? this.selectedLabels : undefined,
+        labelIntersection:
+          this.preferences[MyRecipesPreferenceKey.EnableLabelIntersection],
+        includeAllFriends: this.isIncludingFriendsRecipes(false),
+        ratings: this.ratingFilter.length ? this.ratingFilter : undefined,
+        nutritionFilter: this.activeNutritionFilter(),
+        userIds: this.userId ? [this.userId] : undefined,
+      },
+      {
+        0: () => {},
+      },
+    );
 
     if (this.recipeLoadGeneration !== generation) return;
-    if (!result) throw new Error(`Failed to load recipes at offset ${offset}`);
+    if (!result) throw new RecipesNotLoadedError();
 
     this.totalRecipeCount = result.totalCount;
     for (let i = 0; i < result.recipes.length; i++) {
@@ -675,17 +748,10 @@ export class HomePage implements OnDestroy {
           userIds: [this.userId],
         },
         {
+          0: () => {},
           401: () => {},
         },
       );
-      if (!response) return;
-
-      this.setLabels(response);
-    } else if (this.isIncludeFriendsEnabled()) {
-      const response =
-        await this.serverActionsService.labels.getAllVisibleLabels({
-          401: () => {},
-        });
       if (!response) return;
 
       this.setLabels(response);
@@ -697,21 +763,6 @@ export class HomePage implements OnDestroy {
 
       this.setLabels(response);
     }
-  }
-
-  async fetchFriends() {
-    const response = await this.serverActionsService.users.getMyFriends({
-      401: () => {},
-    });
-    if (!response) return;
-
-    this.friendsById = response.friends.reduce(
-      (acc, friendEntry) => {
-        acc[friendEntry.id] = friendEntry;
-        return acc;
-      },
-      {} as Record<string, UserPublic>,
-    );
   }
 
   toggleLabel(labelTitle: string) {
@@ -774,40 +825,48 @@ export class HomePage implements OnDestroy {
   }
 
   private async fetchSearchResults(text: string, generation: number) {
-    const includeAllFriends =
-      !this.userId &&
-      (this.preferences[MyRecipesPreferenceKey.IncludeFriends] === "yes" ||
-        this.preferences[MyRecipesPreferenceKey.IncludeFriends] === "search");
-
-    const result = await this.serverActionsService.recipes.searchRecipes({
-      searchTerm: text,
-      folder: this.folder,
-      labels: this.selectedLabels.length ? this.selectedLabels : undefined,
-      labelIntersection:
-        this.preferences[MyRecipesPreferenceKey.EnableLabelIntersection],
-      includeAllFriends,
-      ratings: this.ratingFilter.length ? this.ratingFilter : undefined,
-      nutritionFilter: this.activeNutritionFilter(),
-      userIds: this.userId ? [this.userId] : undefined,
-    });
+    const result = await this.serverActionsService.recipes.searchRecipes(
+      {
+        searchTerm: text,
+        folder: this.folder,
+        labels: this.selectedLabels.length ? this.selectedLabels : undefined,
+        labelIntersection:
+          this.preferences[MyRecipesPreferenceKey.EnableLabelIntersection],
+        includeAllFriends: this.isIncludingFriendsRecipes(true),
+        ratings: this.ratingFilter.length ? this.ratingFilter : undefined,
+        nutritionFilter: this.activeNutritionFilter(),
+        userIds: this.userId ? [this.userId] : undefined,
+      },
+      {
+        0: () => {},
+      },
+    );
 
     if (this.recipeLoadGeneration !== generation) return;
+    if (!result) throw new RecipesNotLoadedError();
 
-    this.recipes = result?.recipes || [];
+    this.recipes = result.recipes;
   }
 
   selectRecipe(recipe: RecipeSummaryLite) {
-    const index = this.selectedRecipeIds.indexOf(recipe.id);
-    if (index > -1) {
-      this.selectedRecipeIds.splice(index, 1);
+    if (this.selectedRecipesById.has(recipe.id)) {
+      this.selectedRecipesById.delete(recipe.id);
     } else {
-      this.selectedRecipeIds.push(recipe.id);
+      this.selectedRecipesById.set(recipe.id, recipe);
     }
+  }
+
+  private get selectedRecipes() {
+    return [...this.selectedRecipesById.values()];
+  }
+
+  private get selectedRecipeIds() {
+    return [...this.selectedRecipesById.keys()];
   }
 
   clearSelectedRecipes() {
     this.selectionMode = false;
-    this.selectedRecipeIds = [];
+    this.selectedRecipesById.clear();
   }
 
   isRtlText(text: string, firstWordOnly = false): boolean {
@@ -818,11 +877,8 @@ export class HomePage implements OnDestroy {
     const myProfileValue = this.myProfile();
     if (!myProfileValue) return false;
 
-    const fromOtherUsers = this.recipes.filter(
-      (recipe) =>
-        !!recipe &&
-        this.selectedRecipeIds.includes(recipe.id) &&
-        recipe.userId !== myProfileValue.id,
+    const fromOtherUsers = this.selectedRecipes.filter(
+      (recipe) => recipe.userId !== myProfileValue.id,
     );
     if (!fromOtherUsers.length) return false;
 
@@ -833,6 +889,52 @@ export class HomePage implements OnDestroy {
     const message = await this.translate
       .get("pages.home.selectionNotOwned.message", { recipeNames })
       .toPromise();
+    const cancel = await this.translate.get("generic.cancel").toPromise();
+    const deselect = await this.translate
+      .get("pages.home.selectionNotOwned.deselect")
+      .toPromise();
+
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      buttons: [
+        { text: cancel, role: "cancel" },
+        { text: deselect, role: "deselect" },
+      ],
+    });
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    if (role !== "deselect") return true;
+
+    for (const recipe of fromOtherUsers) {
+      this.selectedRecipesById.delete(recipe.id);
+    }
+    return !this.selectedRecipesById.size;
+  }
+
+  async shareSelectedRecipes() {
+    if (!this.selectedRecipesById.size) return;
+    if (await this.blockedBySelectedRecipesFromOtherUsers()) return;
+
+    const content = this.selectedRecipes.map((recipe): ShareableItem => ({
+      type: "RECIPE",
+      id: recipe.id,
+      title: recipe.title,
+    }));
+    const isShared = await this.sharingModalsService.openShareWithFriends({
+      content,
+    });
+    if (isShared) this.clearSelectedRecipes();
+  }
+
+  private async presentCannotLabelAlert() {
+    const header = await this.translate
+      .get("pages.home.cannotLabelRecipes.header")
+      .toPromise();
+    const message = await this.translate
+      .get("pages.home.cannotLabelRecipes.message")
+      .toPromise();
     const okay = await this.translate.get("generic.okay").toPromise();
 
     const alert = await this.alertCtrl.create({
@@ -841,13 +943,10 @@ export class HomePage implements OnDestroy {
       buttons: [{ text: okay }],
     });
     alert.present();
-
-    return true;
   }
 
   async addLabelToSelectedRecipes() {
-    if (!this.selectedRecipeIds.length) return;
-    if (await this.blockedBySelectedRecipesFromOtherUsers()) return;
+    if (!this.selectedRecipesById.size) return;
 
     const header = await this.translate
       .get("pages.home.addLabel.header")
@@ -886,21 +985,27 @@ export class HomePage implements OnDestroy {
       values: { labelName: string };
     }>();
     if (role !== "confirm" || !data) return;
-    if (!this.selectedRecipeIds.length) return;
+    if (!this.selectedRecipesById.size) return;
 
     const labelName = data.values.labelName;
     await this.labelingSelectedRecipes.run(async () => {
-      const response = await this.serverActionsService.labels.upsertLabel({
-        title: labelName.toLowerCase(),
-        addToRecipeIds: this.selectedRecipeIds,
-      });
+      const response = await this.serverActionsService.labels.upsertLabel(
+        {
+          title: labelName.toLowerCase(),
+          addToRecipeIds: this.selectedRecipeIds,
+        },
+        {
+          403: () => this.presentCannotLabelAlert(),
+        },
+      );
       if (!response) return;
       await this.resetAndLoadAll();
     });
   }
 
   async exportSelectedRecipes() {
-    if (!this.selectedRecipeIds.length) return;
+    if (!this.selectedRecipesById.size) return;
+    if (await this.blockedBySelectedRecipesFromOtherUsers()) return;
 
     const header = await this.translate
       .get("pages.home.exportSelected.header")
@@ -984,23 +1089,29 @@ export class HomePage implements OnDestroy {
   }
 
   async deleteSelectedRecipes() {
-    if (!this.selectedRecipeIds.length) return;
+    if (!this.selectedRecipesById.size) return;
     if (await this.blockedBySelectedRecipesFromOtherUsers()) return;
 
-    const recipeNames = this.selectedRecipeIds
-      .map(
-        (recipeId) =>
-          this.recipes.find((recipe) => recipe?.id === recipeId)?.title,
-      )
-      .filter((title): title is string => !!title)
+    const recipeNames = this.selectedRecipes
+      .map((recipe) => recipe.title)
       .join(", ");
+    const recipeShares = await this.deletingSelectedRecipes.run(() =>
+      this.serverActionsService.recipeShares.getRecipeShares({
+        direction: "sharedByMe",
+      }),
+    );
+    if (!recipeShares) return;
 
     const header = await this.translate
       .get("pages.home.deleteSelected.header")
       .toPromise();
-    const message = await this.translate
-      .get("pages.home.deleteSelected.message", { recipeNames })
-      .toPromise();
+    const message = recipeShares.sharedByMe.length
+      ? await this.translate
+          .get("pages.home.deleteSelected.messageShared", { recipeNames })
+          .toPromise()
+      : await this.translate
+          .get("pages.home.deleteSelected.message", { recipeNames })
+          .toPromise();
     const cancel = await this.translate.get("generic.cancel").toPromise();
     const del = await this.translate.get("generic.delete").toPromise();
 
@@ -1024,7 +1135,7 @@ export class HomePage implements OnDestroy {
 
     const { role } = await alert.onDidDismiss();
     if (role !== "destructive") return;
-    if (!this.selectedRecipeIds.length) return;
+    if (!this.selectedRecipesById.size) return;
 
     await this.deletingSelectedRecipes.run(async () => {
       const response =
@@ -1042,7 +1153,7 @@ export class HomePage implements OnDestroy {
 
   getCardClass(recipe: RecipeSummaryLite) {
     return {
-      selected: this.selectedRecipeIds.includes(recipe.id),
+      selected: this.selectedRecipesById.has(recipe.id),
 
       // The following should be generic to all recipes listed for height consistency
       showImage: this.preferences[this.preferenceKeys.ShowImages],
@@ -1061,20 +1172,10 @@ export class HomePage implements OnDestroy {
       .join(", ");
   }
 
-  private isFromAnotherUser(recipe: RecipeSummaryLite): boolean {
-    const myProfileValue = this.myProfile();
-    if (!myProfileValue) return false;
-    return !this.userId && myProfileValue.id !== recipe.userId;
-  }
-
-  getRecipeBadgeHandle(recipe: RecipeSummaryLite): string | undefined {
-    if (!this.isFromAnotherUser(recipe)) return undefined;
-    return this.friendsById?.[recipe.userId]?.handle ?? undefined;
-  }
-
-  isFromSharedCollection(recipe: RecipeSummaryLite): boolean {
-    if (!this.isFromAnotherUser(recipe)) return false;
-    return !this.friendsById?.[recipe.userId]?.handle;
+  getOwnerNameIfOtherUser(recipe: RecipeSummaryLite): string | undefined {
+    return this.userId
+      ? undefined
+      : getOwnerNameIfOtherUser(recipe, this.myProfile()?.id);
   }
 
   getShouldShowLabelChips() {

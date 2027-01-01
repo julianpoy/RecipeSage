@@ -25,12 +25,6 @@ import {
 } from "@recipesage/trpc";
 
 import {
-  setupInvalidateStaleJobsInterval,
-  setupPurgeExpiredRecipeVersionsInterval,
-} from "@recipesage/util/server/db";
-setupInvalidateStaleJobsInterval();
-setupPurgeExpiredRecipeVersionsInterval();
-import {
   metrics,
   config,
   Environment,
@@ -39,10 +33,14 @@ import {
   setupPurgeStaleOAuthRecordsAndPersonalAccessTokensInterval,
   setupPurgeExpiredPrintTokensInterval,
   setupPurgeExpiredPasswordResetTokensInterval,
+  setupInvalidateStaleJobsInterval,
+  setupPurgeExpiredRecipeVersionsInterval,
 } from "@recipesage/util/server/general";
 setupPurgeStaleOAuthRecordsAndPersonalAccessTokensInterval();
 setupPurgeExpiredPrintTokensInterval();
 setupPurgeExpiredPasswordResetTokensInterval();
+setupInvalidateStaleJobsInterval();
+setupPurgeExpiredRecipeVersionsInterval();
 
 // Routes
 import index from "./routes/index.js";

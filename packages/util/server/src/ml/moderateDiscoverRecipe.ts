@@ -22,8 +22,8 @@ import {
   computeDiscoverRankScore,
   MIN_QUALITY_SCORE,
   MAX_QUALITY_SCORE,
-} from "../db/computeDiscoverRankScore";
-import { computeDiscoverRatingScore } from "../db/computeDiscoverRatingScore";
+} from "../general/discover/computeDiscoverRankScore";
+import { computeDiscoverRatingScore } from "../general/discover/computeDiscoverRatingScore";
 
 const CATEGORY_GROUP_PROMPT_NAMES: Record<DiscoverCategoryGroup, string> = {
   course: "Course",

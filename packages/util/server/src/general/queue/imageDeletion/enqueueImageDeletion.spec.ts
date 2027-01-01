@@ -27,25 +27,22 @@ describe("enqueueImageDeletion", () => {
   it("splits image ids into jobs of at most 500", async () => {
     const imageIds = Array.from({ length: 1200 }, (_, idx) => `image-${idx}`);
 
-    await enqueueImageDeletion(imageIds, "user-id");
+    await enqueueImageDeletion(imageIds);
 
     const jobImageIds = enqueuedImageIds();
     expect(jobImageIds.map((ids: string[]) => ids.length)).toEqual([
       500, 500, 200,
     ]);
-    expect(addBulkMock.mock.calls[0][0][0].data.imageOwnerUserId).toEqual(
-      "user-id",
-    );
   });
 
   it("removes duplicate image ids", async () => {
-    await enqueueImageDeletion(["a", "a", "b"], null);
+    await enqueueImageDeletion(["a", "a", "b"]);
 
     expect(enqueuedImageIds()).toEqual([["a", "b"]]);
   });
 
   it("does not enqueue anything when there are no image ids", async () => {
-    await enqueueImageDeletion([], null);
+    await enqueueImageDeletion([]);
 
     expect(addBulkMock).not.toHaveBeenCalled();
   });
@@ -53,7 +50,7 @@ describe("enqueueImageDeletion", () => {
   it("throws when the queue is unavailable", async () => {
     addBulkMock.mockRejectedValue(new Error("Connection is closed"));
 
-    await expect(enqueueImageDeletion(["a"], null)).rejects.toThrow(
+    await expect(enqueueImageDeletion(["a"])).rejects.toThrow(
       "Connection is closed",
     );
   });

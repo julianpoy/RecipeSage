@@ -1,5 +1,4 @@
 import { prisma } from "@recipesage/prisma";
-import { faker } from "@faker-js/faker";
 import { recipeFactory } from "@recipesage/util/server/general";
 import {
   test,
@@ -69,7 +68,6 @@ describe("deleteLabel", () => {
               data: [{ labelId: label.id }],
             },
           },
-          rating: faker.number.int({ min: 1, max: 5 }),
         },
       });
 
@@ -97,7 +95,7 @@ describe("deleteLabel", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });

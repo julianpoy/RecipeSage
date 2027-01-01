@@ -1,15 +1,27 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  beforeEach,
+  afterAll,
+  afterEach,
+  vi,
+} from "vitest";
 import express from "express";
 import request from "supertest";
 import { faker } from "@faker-js/faker";
 import { prisma, User } from "@recipesage/prisma";
 import {
   config,
+  friendshipFactory,
   generatePersonalAccessToken,
   generateSession,
   getOAuthProvider,
+  labelFactory,
   OAUTH_IDLE_CONNECTION_LIFETIME_SECONDS,
   recipeFactory,
+  recipeShareFactory,
   SessionType,
   userFactory,
 } from "@recipesage/util/server/general";
@@ -182,6 +194,20 @@ describe("mcpRouter", () => {
     return result.structuredContent;
   };
 
+  const callToolError = async (
+    token: string,
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<string> => {
+    const response = await callMcp(token, "tools/call", {
+      name,
+      arguments: args,
+    });
+    const { error, result } = parseJsonRpcResponse(response);
+    expect(error || result.isError).toBeTruthy();
+    return error?.message ?? result.content[0].text;
+  };
+
   it("manages labels and label groups", async () => {
     const token = await createToken(["recipes:read", "recipes:write"]);
 
@@ -258,6 +284,7 @@ describe("mcpRouter", () => {
     const { recipe: unlinked } = await callTool(token, "update_recipe", {
       id: pasta.id,
       linkedRecipeIds: [],
+      expectedSyncUpdatedAt: pasta.syncUpdatedAt,
     });
     expect(unlinked.linkedRecipes).toEqual([]);
   });
@@ -489,10 +516,22 @@ describe("mcpRouter", () => {
     const { mealPlanId } = await callTool(token, "create_meal_plan", {
       title: "Family dinners",
     });
-    await callTool(token, "set_meal_plan_collaborators", {
+    const collaboratorArgs = {
       mealPlanId,
       collaboratorUserIds: [friend.id],
+    };
+    expect(
+      await callToolError(
+        token,
+        "set_meal_plan_collaborators",
+        collaboratorArgs,
+      ),
+    ).toContain("with your friends");
+
+    await prisma.friendship.create({
+      data: { userId: friend.id, friendId: user.id },
     });
+    await callTool(token, "set_meal_plan_collaborators", collaboratorArgs);
     const { mealPlans } = await callTool(token, "list_meal_plans", {});
     expect(
       mealPlans.find((mealPlan: { id: string }) => mealPlan.id === mealPlanId)
@@ -528,6 +567,202 @@ describe("mcpRouter", () => {
     ).toEqual(0);
 
     await prisma.user.delete({ where: { id: friend.id } });
+  });
+
+  describe("sharing recipes with a friend", () => {
+    const scopes: OAuthScope[] = ["recipes:read", "recipes:write", "sharing"];
+    let friend: User;
+    let friendToken: string;
+
+    beforeEach(async () => {
+      friend = await prisma.user.create({ data: userFactory() });
+      await prisma.friendship.createMany({
+        data: friendshipFactory(user.id, friend.id),
+      });
+      const { token, tokenHash } = generatePersonalAccessToken();
+      await prisma.personalAccessToken.create({
+        data: {
+          userId: friend.id,
+          name: "test",
+          tokenHash,
+          scopes,
+          expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        },
+      });
+      friendToken = token;
+    });
+
+    afterEach(async () => {
+      await prisma.user.delete({ where: { id: friend.id } });
+    });
+
+    it("shares, reads and stops sharing", async () => {
+      const token = await createToken(scopes);
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+      const label = await prisma.label.create({ data: labelFactory(user.id) });
+      const friendIds = [friend.id];
+
+      await callTool(token, "share_recipes", {
+        friendIds,
+        recipeIds: [recipe.id],
+        accessLevel: "VIEWER",
+      });
+      await callTool(token, "share_recipes", {
+        friendIds,
+        labelIds: [label.id],
+        accessLevel: "EDITOR",
+      });
+
+      const { sharedByUser } = await callTool(token, "get_recipe_shares", {
+        friendId: friend.id,
+      });
+      expect(sharedByUser).toMatchObject([
+        {
+          type: "LABEL",
+          label: { id: label.id },
+          accessLevel: "EDITOR",
+        },
+        { type: "RECIPE", recipe: { id: recipe.id }, accessLevel: "VIEWER" },
+      ]);
+      const { sharedByFriend } = await callTool(
+        friendToken,
+        "get_recipe_shares",
+        { friendId: user.id },
+      );
+      expect(sharedByFriend).toEqual(sharedByUser);
+
+      await callTool(token, "share_recipes", {
+        friendIds,
+        allRecipes: true,
+        accessLevel: "EDITOR",
+      });
+      const { sharedByUser: allShares } = await callTool(
+        token,
+        "get_recipe_shares",
+        { friendId: friend.id },
+      );
+      expect(allShares).toHaveLength(sharedByFriend.length + 1);
+      expect(allShares[0]).toMatchObject({
+        type: "ALL_RECIPES",
+        accessLevel: "EDITOR",
+      });
+
+      await callTool(friendToken, "stop_sharing_recipes", {
+        shareIds: allShares.map((share: { id: string }) => share.id),
+      });
+      expect(
+        await prisma.recipeShare.count({ where: { ownerUserId: user.id } }),
+      ).toEqual(0);
+      expect(
+        await callToolError(token, "share_recipes", {
+          friendIds,
+          accessLevel: "EDITOR",
+        }),
+      ).toContain("Pass allRecipes");
+    });
+
+    it("lets a friend with view access change only their own labels, rating and last made date", async () => {
+      const recipe = await prisma.recipe.create({
+        data: {
+          ...recipeFactory(user.id),
+          recipePersonalDetails: { create: { userId: user.id, rating: 5 } },
+        },
+      });
+      const recipeShare = await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: user.id,
+          recipientUserId: friend.id,
+          recipeId: recipe.id,
+        }),
+      });
+
+      const { recipe: updated } = await callTool(friendToken, "update_recipe", {
+        id: recipe.id,
+        labels: ["weekend"],
+        rating: 2,
+        lastMadeAt: "2026-05-05",
+      });
+      expect(updated).toMatchObject({
+        accessLevel: "VIEWER",
+        labels: ["weekend"],
+        rating: 2,
+        lastMadeAt: "2026-05-05",
+      });
+      expect(
+        await callToolError(friendToken, "update_recipe", {
+          id: recipe.id,
+          title: "No",
+        }),
+      ).toContain("You can only change your own labels");
+
+      await prisma.recipeShare.update({
+        where: { id: recipeShare.id },
+        data: { accessLevel: "EDITOR" },
+      });
+      expect(
+        await callToolError(friendToken, "update_recipe", {
+          id: recipe.id,
+          title: "Yes",
+        }),
+      ).toContain("pass its syncUpdatedAt as expectedSyncUpdatedAt");
+      await callTool(friendToken, "update_recipe", {
+        id: recipe.id,
+        title: "Yes",
+        expectedSyncUpdatedAt: updated.syncUpdatedAt,
+      });
+
+      expect(
+        await prisma.recipe.findUniqueOrThrow({
+          where: { id: recipe.id },
+          include: {
+            recipePersonalDetails: { where: { userId: user.id } },
+          },
+        }),
+      ).toMatchObject({
+        title: "Yes",
+        recipePersonalDetails: [{ rating: 5 }],
+        ingredients: recipe.ingredients,
+      });
+    });
+
+    it("rejects an update when someone changed the recipe after it was read", async () => {
+      const token = await createToken(scopes);
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+
+      const { recipe: readRecipe } = await callTool(token, "get_recipe", {
+        id: recipe.id,
+      });
+      await prisma.recipe.update({
+        where: { id: recipe.id },
+        data: { title: "First" },
+      });
+
+      expect(
+        await callToolError(token, "update_recipe", {
+          id: recipe.id,
+          title: "Second",
+          expectedSyncUpdatedAt: readRecipe.syncUpdatedAt,
+        }),
+      ).toContain("This recipe was changed since you loaded it");
+    });
+
+    it("does not publish a profile item that is not public", async () => {
+      const token = await createToken(scopes);
+      const update = (visibility?: string) => ({
+        profileItems: [{ title: "Mine", type: "all-recipes", visibility }],
+      });
+
+      await callToolError(token, "update_my_profile", update("friends-only"));
+      const where = { userId: user.id };
+      expect(await prisma.profileItem.count({ where })).toEqual(0);
+
+      await callTool(token, "update_my_profile", update("public"));
+      expect(await prisma.profileItem.count({ where })).toEqual(1);
+    });
   });
 
   it("records when an OAuth connection was last used", async () => {

@@ -1,10 +1,10 @@
 import { publicProcedure } from "../../trpc";
 import { z } from "zod";
+import { getFriendshipUserIds } from "@recipesage/util/server/db";
 import {
+  sortRecipeImages,
   convertPrismaRecipeSummaryLitesToRecipeSummaryLites,
-  getFriendshipIds,
-} from "@recipesage/util/server/db";
-import { sortRecipeImages } from "@recipesage/util/server/general";
+} from "@recipesage/util/server/general";
 import { searchRecipeIds } from "@recipesage/util/server/search";
 import { TRPCError } from "@trpc/server";
 import {
@@ -28,7 +28,7 @@ export const searchRecipes = publicProcedure
   .input(
     z.object({
       searchTerm: z.string().min(1).max(SEARCH_TERM_LENGTH_LIMIT),
-      userIds: z.array(z.uuid()).optional(),
+      userIds: z.array(z.uuid()).max(10).optional(),
       folder: z.enum(["main", "inbox"]),
       labels: z.array(z.string()).optional(),
       labelIntersection: z.boolean().optional(),
@@ -46,6 +46,13 @@ export const searchRecipes = publicProcedure
     }),
   )
   .query(async ({ ctx, input }) => {
+    if (input.userIds && input.includeAllFriends) {
+      throw new TRPCError({
+        message: "userIds and includeAllFriends can't be used together",
+        code: "BAD_REQUEST",
+      });
+    }
+
     const userIds: string[] = [];
     if (input.userIds) userIds.push(...input.userIds);
     else if (ctx.session) userIds.push(ctx.session.userId);
@@ -55,10 +62,8 @@ export const searchRecipes = publicProcedure
         code: "BAD_REQUEST",
       });
 
-    let friendIds: Set<string> | undefined;
     if (ctx.session?.userId && input.includeAllFriends) {
-      const friendships = await getFriendshipIds(ctx.session.userId);
-      friendIds = new Set(friendships.friends);
+      const friendships = await getFriendshipUserIds(ctx.session.userId);
       userIds.push(...friendships.friends);
     }
 
@@ -66,10 +71,12 @@ export const searchRecipes = publicProcedure
       constraints: {
         sessionUserId: ctx.session?.userId,
         userIds,
-        friendIds,
         folder: input.folder,
-        labels: input.labels,
-        labelIntersection: input.labelIntersection,
+        labelFilter: input.labels && {
+          titles: input.labels,
+          mustMatchAll: input.labelIntersection,
+          labelOwner: input.userIds ? "recipeOwner" : "sessionUser",
+        },
         ratings: input.ratings,
         nutritionFilter: input.nutritionFilter,
       },
@@ -86,9 +93,10 @@ export const searchRecipes = publicProcedure
     });
 
     const recipesById = new Map(
-      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(recipes).map(
-        (recipe) => [recipe.id, recipe],
-      ),
+      convertPrismaRecipeSummaryLitesToRecipeSummaryLites(
+        recipes,
+        ctx.session?.userId,
+      ).map((recipe) => [recipe.id, recipe]),
     );
 
     const results = rankedIds.flatMap((rankedId) => {

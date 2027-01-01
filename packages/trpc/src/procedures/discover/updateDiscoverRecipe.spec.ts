@@ -94,10 +94,7 @@ describe("updateDiscoverRecipe", () => {
         linkedDiscoverRecipeIds: [],
       });
 
-      expect(enqueueImageDeletionMock).toHaveBeenCalledWith(
-        [removedImage.id],
-        user.id,
-      );
+      expect(enqueueImageDeletionMock).toHaveBeenCalledWith([removedImage.id]);
     });
 
     test("keeps a moderator shadowbanned recipe shadowbanned and skips moderation", async ({

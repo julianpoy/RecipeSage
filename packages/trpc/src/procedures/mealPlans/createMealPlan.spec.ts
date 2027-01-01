@@ -1,5 +1,5 @@
 import { prisma } from "@recipesage/prisma";
-import { test } from "../../testutils";
+import { createFriendship, test } from "../../testutils";
 
 describe("createMealPlan", () => {
   describe("success", () => {
@@ -8,6 +8,7 @@ describe("createMealPlan", () => {
       user,
       user2,
     }) => {
+      await createFriendship(user.id, user2.id);
       const response = await trpc.mealPlans.createMealPlan({
         title: "Protein",
         collaboratorUserIds: [user2.id],

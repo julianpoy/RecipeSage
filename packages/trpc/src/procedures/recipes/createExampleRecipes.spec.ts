@@ -1,5 +1,5 @@
 import { prisma } from "@recipesage/prisma";
-import { exampleRecipeDefinitions } from "@recipesage/util/server/db";
+import { exampleRecipeDefinitions } from "@recipesage/util/server/general";
 import { createCaller, test } from "../../testutils";
 
 const exampleImageIds = exampleRecipeDefinitions.flatMap((definition) =>
@@ -22,7 +22,12 @@ describe("createExampleRecipes", () => {
         );
       }
 
-      const trpc = createCaller({ session, language: "en-us", ip: null });
+      const trpc = createCaller({
+        session,
+        language: "en-us",
+        ip: null,
+        appVersion: "development",
+      });
 
       const response = await trpc.recipes.createExampleRecipes();
       expect(response.created).toEqual(exampleRecipeDefinitions.length);

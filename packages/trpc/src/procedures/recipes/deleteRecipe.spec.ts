@@ -1,6 +1,8 @@
 import { prisma } from "@recipesage/prisma";
 import {
+  friendshipFactory,
   recipeFactory,
+  recipeShareFactory,
   recipeVersionFactory,
 } from "@recipesage/util/server/general";
 import {
@@ -13,8 +15,9 @@ import {
   expectLegacyUpdatedAt,
 } from "../../testutils";
 
-const { addBulkMock } = vi.hoisted(() => ({
+const { addBulkMock, broadcastRecipeSharesUpdatedMock } = vi.hoisted(() => ({
   addBulkMock: vi.fn(),
+  broadcastRecipeSharesUpdatedMock: vi.fn(),
 }));
 
 vi.mock("bullmq", async (importOriginal) => ({
@@ -25,8 +28,14 @@ vi.mock("bullmq", async (importOriginal) => ({
   },
 }));
 
+vi.mock("@recipesage/util/server/general", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@recipesage/util/server/general")>()),
+  broadcastRecipeSharesUpdated: broadcastRecipeSharesUpdatedMock,
+}));
+
 describe("deleteRecipe", () => {
   beforeEach(() => {
+    broadcastRecipeSharesUpdatedMock.mockReset();
     addBulkMock.mockReset();
     addBulkMock.mockResolvedValue([]);
   });
@@ -50,6 +59,37 @@ describe("deleteRecipe", () => {
       expect(deletedRecipe).toEqual(null);
     });
 
+    test("notifies the friends that the recipe was shared with", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      const recipe = await prisma.recipe.create({
+        data: recipeFactory(user.id),
+      });
+      await prisma.friendship.createMany({
+        data: friendshipFactory(user.id, user2.id),
+      });
+      await prisma.recipeShare.create({
+        data: recipeShareFactory({
+          ownerUserId: user.id,
+          recipientUserId: user2.id,
+          recipeId: recipe.id,
+        }),
+      });
+
+      await trpc.recipes.deleteRecipe({
+        id: recipe.id,
+      });
+
+      expect(broadcastRecipeSharesUpdatedMock).toHaveBeenCalledWith([
+        expect.objectContaining({
+          ownerUserId: user.id,
+          recipientUserId: user2.id,
+        }),
+      ]);
+    });
+
     test("enqueues the images of the recipe's versions for deletion", async ({
       trpc,
       user,
@@ -69,7 +109,7 @@ describe("deleteRecipe", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
@@ -84,7 +124,7 @@ describe("deleteRecipe", () => {
 
       expect(addBulkMock).toHaveBeenCalledWith([
         expect.objectContaining({
-          data: { imageIds: [image.id], imageOwnerUserId: user.id },
+          data: { imageIds: [image.id] },
         }),
       ]);
     });
@@ -147,7 +187,7 @@ describe("deleteRecipe", () => {
         trpc.recipes.deleteRecipe({
           id: recipe.id,
         }),
-      ).rejects.toThrow("Recipe not found");
+      ).rejects.toThrow("Only the owner of a recipe can delete it");
     });
   });
 });

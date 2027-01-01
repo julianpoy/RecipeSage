@@ -19,6 +19,8 @@ export const deleteShoppingListItem = authenticatedProcedure
       path: "/shoppingLists/deleteShoppingListItem",
       tags: ["shoppingLists"],
       summary: "Delete a single shopping list item (deprecated)",
+      description: "Use deleteShoppingListItems instead.",
+      deprecated: true,
       protect: true,
     },
   })

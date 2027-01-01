@@ -17,6 +17,13 @@ const MAX_LINKED_RECIPES = 100;
 const MAX_RECIPE_IDS = 100;
 const RECIPE_TITLE_MAX_LENGTH = 254;
 
+const includeFriendsSchema = z
+  .boolean()
+  .optional()
+  .describe(
+    "Also include recipes that friends share with the user, and recipes on friends' public profiles",
+  );
+
 const folderSchema = z
   .enum(["main", "inbox"])
   .describe(
@@ -112,6 +119,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
         description:
           "Full-text search over the user's recipes by title, ingredients, instructions, notes and other fields. Returns recipe summaries without ingredients or instructions. Use get_recipe to read a full recipe.",
         inputSchema: z.object({
+          includeFriends: includeFriendsSchema,
           query: z.string().trim().min(1).max(SEARCH_TERM_LENGTH_LIMIT),
           folder: folderSchema.optional(),
           labels: z
@@ -127,6 +135,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       async (args) =>
         runMcpTool(async () => {
           const result = await trpc.recipes.searchRecipes({
+            includeAllFriends: args.includeFriends,
             searchTerm: args.query,
             folder: args.folder ?? "main",
             labels: args.labels,
@@ -148,6 +157,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
         description:
           "Lists the user's recipes page by page, with optional label and rating filters. Returns recipe summaries without ingredients or instructions. Use get_recipe to read a full recipe.",
         inputSchema: z.object({
+          includeFriends: includeFriendsSchema,
           folder: folderSchema.optional(),
           labels: z
             .array(z.string())
@@ -178,6 +188,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       async (args) =>
         runMcpTool(async () => {
           const result = await trpc.recipes.getRecipes({
+            includeAllFriends: args.includeFriends,
             folder: args.folder ?? "main",
             labels: args.labels,
             labelIntersection: args.labelIntersection,
@@ -258,6 +269,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
         description:
           'Finds the user\'s recipes that use the given ingredients, for example to answer what the user can cook with what they have. Ingredient names are matched as whole words, so use the form most likely written in a recipe (e.g. "carrots" as well as "carrot"). Results are ordered by how many of the ingredients match.',
         inputSchema: z.object({
+          includeFriends: includeFriendsSchema,
           ingredients: z
             .array(z.string().trim().min(1).max(100))
             .min(1)
@@ -271,6 +283,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       async (args) =>
         runMcpTool(async () => {
           const result = await trpc.recipes.searchRecipesByIngredients({
+            includeAllFriends: args.includeFriends,
             ingredients: args.ingredients,
           });
 
@@ -347,7 +360,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       {
         title: "Update recipe",
         description:
-          "Changes fields of one of the user's recipes. Only the fields you pass are changed. Passing labels replaces all labels on the recipe. Passing linkedRecipeIds replaces all linked recipes. Use imageIds to remove or reorder the current images, and addImageUrls to add new images after them.",
+          "Changes fields of one of the user's recipes, or of a recipe that a friend shares with the user. The accessLevel from get_recipe says what the user can change: OWNER everything, EDITOR everything except the folder, VIEWER only their own labels, rating and last made date, and PUBLIC nothing. Labels, rating and last made date are personal to each user. Only the fields you pass are changed. Passing labels replaces all labels on the recipe. Passing linkedRecipeIds replaces all linked recipes. Use imageIds to remove or reorder the current images, and addImageUrls to add new images after them.",
         inputSchema: z.object({
           id: z.uuid().describe("The recipe ID"),
           title: z
@@ -367,6 +380,12 @@ export const registerRecipeTools = (context: McpToolContext) => {
               "IDs of the recipe's current images (from get_recipe) to keep, in the order to show them. Images not in this list are removed. Leave this out to keep all current images.",
             ),
           addImageUrls: imageUrlsSchema.optional(),
+          expectedSyncUpdatedAt: z.iso
+            .datetime()
+            .optional()
+            .describe(
+              "The syncUpdatedAt from get_recipe. Required for all changes except folder, labels, rating and last made date. The update is rejected if the recipe was changed since then.",
+            ),
         }),
         annotations: {
           destructiveHint: true,
@@ -376,18 +395,47 @@ export const registerRecipeTools = (context: McpToolContext) => {
       },
       async (args) =>
         runMcpTool(async () => {
-          const existing = await trpc.recipes.getRecipe({
-            id: args.id,
-          });
-          if (existing.userId !== userId) {
-            throw new McpToolError("You can only change your own recipes");
+          const {
+            id,
+            labels,
+            rating,
+            lastMadeAt,
+            imageIds,
+            addImageUrls,
+            nutrition,
+            folder,
+            expectedSyncUpdatedAt,
+            ...content
+          } = args;
+
+          const existing = await trpc.recipes.getRecipe({ id });
+          if (existing.accessLevel === "PUBLIC") {
+            throw new McpToolError(
+              "You can only change your own recipes and recipes that a friend shares with you",
+            );
+          }
+          const hasContentChange = Object.values({
+            ...content,
+            imageIds,
+            addImageUrls,
+            nutrition,
+          }).some((value) => value !== undefined);
+          if (existing.accessLevel === "VIEWER" && hasContentChange) {
+            throw new McpToolError(
+              "You can only change your own labels, rating and last made date on this recipe",
+            );
+          }
+          if (hasContentChange && !expectedSyncUpdatedAt) {
+            throw new McpToolError(
+              "Read the recipe with get_recipe, and pass its syncUpdatedAt as expectedSyncUpdatedAt",
+            );
           }
 
           const existingImageIds = [...existing.recipeImages]
             .sort((a, b) => a.order - b.order)
             .map((recipeImage) => recipeImage.image.id);
 
-          const keptImageIds = args.imageIds ?? existingImageIds;
+          const keptImageIds = imageIds ?? existingImageIds;
           const unknownImageIds = keptImageIds.filter(
             (imageId) => !existingImageIds.includes(imageId),
           );
@@ -397,48 +445,34 @@ export const registerRecipeTools = (context: McpToolContext) => {
             );
           }
 
-          const labelIds = args.labels
-            ? await getOrCreateLabelIdsByTitle(trpc, args.labels)
-            : existing.recipeLabels.map((recipeLabel) => recipeLabel.label.id);
-
           const {
             imageIds: addedImageIds,
             failedImageUrls,
             skippedImageUrls,
           } = await createRecipeImagesFromUrls(
             trpc,
-            args.addImageUrls ?? [],
+            addImageUrls ?? [],
             keptImageIds.length,
           );
 
           await trpc.recipes.updateRecipe({
-            id: existing.id,
-            title: args.title ?? existing.title,
-            description: args.description ?? existing.description,
-            yield: args.yield ?? existing.yield,
-            activeTime: args.activeTime ?? existing.activeTime,
-            totalTime: args.totalTime ?? existing.totalTime,
-            source: args.source ?? existing.source,
-            url: args.url ?? existing.url,
-            notes: args.notes ?? existing.notes,
-            ingredients: args.ingredients ?? existing.ingredients,
-            instructions: args.instructions ?? existing.instructions,
-            rating: args.rating === undefined ? existing.rating : args.rating,
-            lastMadeAt:
-              args.lastMadeAt === undefined
-                ? existing.lastMadeAt
-                : args.lastMadeAt,
-            folder:
-              args.folder ?? (existing.folder === "inbox" ? "inbox" : "main"),
-            labelIds,
-            imageIds: [...keptImageIds, ...addedImageIds],
-            linkedRecipeIds: args.linkedRecipeIds,
-            ...toRecipeNutritionFields(args.nutrition),
+            ...content,
+            id,
+            folder,
+            rating,
+            lastMadeAt,
+            labelIds: labels
+              ? await getOrCreateLabelIdsByTitle(trpc, labels)
+              : undefined,
+            imageIds:
+              imageIds || addImageUrls
+                ? [...keptImageIds, ...addedImageIds]
+                : undefined,
+            ...toRecipeNutritionFields(nutrition),
+            expectedSyncUpdatedAt,
           });
 
-          const recipe = await trpc.recipes.getRecipe({
-            id: existing.id,
-          });
+          const recipe = await trpc.recipes.getRecipe({ id });
 
           return {
             recipe: formatRecipe(recipe, userId),
@@ -453,7 +487,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       {
         title: "Delete recipe",
         description:
-          "Permanently deletes one of the user's recipes. This cannot be undone. Confirm with the user before you call this.",
+          "Permanently deletes one of the user's recipes. This cannot be undone. Friends who can see the recipe lose it too. Confirm with the user before you call this.",
         inputSchema: z.object({
           id: z.uuid().describe("The recipe ID"),
         }),
@@ -479,7 +513,7 @@ export const registerRecipeTools = (context: McpToolContext) => {
       {
         title: "Delete recipes",
         description:
-          "Permanently deletes several of the user's recipes at once. This cannot be undone. Confirm with the user before you call this. IDs of recipes that do not exist or that belong to another user are ignored.",
+          "Permanently deletes several of the user's recipes at once. This cannot be undone. Friends who can see the recipes lose them too. Confirm with the user before you call this. IDs of recipes that do not exist or that belong to another user are ignored.",
         inputSchema: z.object({
           ids: z.array(z.uuid()).min(1).max(MAX_RECIPE_IDS),
         }),

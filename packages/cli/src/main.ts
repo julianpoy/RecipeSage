@@ -1,10 +1,12 @@
 import "./sentry-init.js";
+import { prisma } from "@recipesage/prisma";
 import { program } from "commander";
 
 import { activateBonusFeatures } from "./activateBonusFeatures";
 import { categorizeShoppingListItems } from "./categorizeShoppingListItems";
 import { decryptDebugStore } from "./decryptDebugStore";
 import { indexRecipes } from "./indexRecipes";
+import { migrateRemainingRatingsSharesAndFriendships } from "./migrateRemainingRatingsSharesAndFriendships";
 import { recomputeDiscoverRankScores } from "./recomputeDiscoverRankScores";
 import { remoderateStuckDiscoverRecipes } from "./remoderateStuckDiscoverRecipes";
 import { seed } from "./seeders/seed";
@@ -95,6 +97,17 @@ program
         email: options.email,
         subscriptionName: options.subscriptionName,
       });
+    }),
+  );
+
+program
+  .command("migrateRemainingRatingsSharesAndFriendships")
+  .description(
+    "Copy the ratings, last made dates and friends-only profile items that a v4.1.x server saved after the migrations, and create friendships between people who share a shopping list or a meal plan",
+  )
+  .action(
+    runAction(async () => {
+      await migrateRemainingRatingsSharesAndFriendships(prisma);
     }),
   );
 

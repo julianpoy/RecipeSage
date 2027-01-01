@@ -1,5 +1,5 @@
 import { prisma } from "@recipesage/prisma";
-import { test } from "../../testutils";
+import { createFriendship, test } from "../../testutils";
 
 describe("deleteMealPlan", () => {
   describe("success", () => {
@@ -41,8 +41,10 @@ describe("deleteMealPlan", () => {
     test("throws when the calling user is only a collaborator", async ({
       trpc,
       trpc2,
+      user,
       user2,
     }) => {
+      await createFriendship(user.id, user2.id);
       const mealPlan = await trpc.mealPlans.createMealPlan({
         title: "Protein",
         collaboratorUserIds: [user2.id],

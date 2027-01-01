@@ -160,6 +160,20 @@
                       </span>
                     }
                   </p>
+                  @if (labelIdsOnPublicProfile().has(label.id)) {
+                    <p>
+                      {{
+                        "components.usersWithAccess.onPublicProfile" | translate
+                      }}
+                    </p>
+                  }
+                  @if (sharedWithNamesByLabelId().get(label.id); as names) {
+                    <p>
+                      {{
+                        "pages.labels.label.sharedWith" | translate: { names }
+                      }}
+                    </p>
+                  }
                 </ion-label>
                 <ion-button
                   slot="end"

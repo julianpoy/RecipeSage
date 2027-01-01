@@ -5,6 +5,8 @@ import request from "supertest";
 
 const recipeFindUniqueMock = vi.fn();
 const recipeToJSONLDMock = vi.fn();
+const convertRecipeMock = vi.fn((recipe: unknown) => recipe);
+const validateSessionMock = vi.fn();
 
 vi.mock("@recipesage/prisma", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -16,14 +18,11 @@ vi.mock("@recipesage/prisma", async (importOriginal) => ({
 }));
 
 vi.mock("@recipesage/util/server/general", () => ({
+  convertPrismaRecipeSummaryToRecipeSummary: convertRecipeMock,
   recipeToJSONLD: (...args: unknown[]) => recipeToJSONLDMock(...args),
   sortRecipeImages: (recipe: unknown) => recipe,
-  validateSession: vi.fn(),
+  validateSession: (...args: unknown[]) => validateSessionMock(...args),
   extendSession: vi.fn(),
-}));
-
-vi.mock("@recipesage/util/server/db", () => ({
-  convertPrismaRecipeSummaryToRecipeSummary: (recipe: unknown) => recipe,
 }));
 
 const RECIPE_ID = "b0a4c6d2-9d9e-4a2f-8b6a-2f1f4b3c9d10";
@@ -59,6 +58,30 @@ describe("GET /recipes/:recipeId/json-ld", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual(jsonLd);
     expect(recipeToJSONLDMock).toHaveBeenCalledWith(RECIPE);
+  });
+
+  it("does not include the labels and the rating of the owner", async () => {
+    recipeFindUniqueMock.mockResolvedValue(RECIPE);
+    recipeToJSONLDMock.mockReturnValue({});
+
+    const app = await buildApp();
+    await request(app).get(`/recipes/${RECIPE_ID}/json-ld`);
+
+    expect(convertRecipeMock).toHaveBeenLastCalledWith(RECIPE, undefined);
+  });
+
+  it("uses the labels and the rating of the user who is logged in", async () => {
+    recipeFindUniqueMock.mockResolvedValue(RECIPE);
+    recipeToJSONLDMock.mockReturnValue({});
+    validateSessionMock.mockResolvedValue({ userId: "user-id" });
+
+    const app = await buildApp();
+    const response = await request(app)
+      .get(`/recipes/${RECIPE_ID}/json-ld`)
+      .set("Authorization", "Bearer token");
+
+    expect(response.status).toBe(200);
+    expect(convertRecipeMock).toHaveBeenLastCalledWith(RECIPE, "user-id");
   });
 
   it("decodes html entities in the recipe text", async () => {

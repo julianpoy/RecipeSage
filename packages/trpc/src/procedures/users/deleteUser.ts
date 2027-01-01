@@ -1,10 +1,14 @@
 import { authenticatedProcedure } from "../../trpc";
 import { prisma } from "@recipesage/prisma";
 import {
+  broadcastWSEventIgnoringErrors,
   enqueueImageDeletion,
   revokeAppleAuthTokens,
+  WSBroadcastEventType,
 } from "@recipesage/util/server/general";
 import {
+  getFriendshipUserIds,
+  getImageIdsOwnedByOtherUsers,
   hangingImageWhere,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
@@ -27,6 +31,8 @@ export const deleteUser = authenticatedProcedure
         userId: ctx.session.userId,
       },
     });
+    const { friends, incomingRequests, outgoingRequests } =
+      await getFriendshipUserIds(ctx.session.userId);
 
     await prisma.$transaction(
       async (tx) => {
@@ -47,6 +53,11 @@ export const deleteUser = authenticatedProcedure
               },
             ],
           },
+          tx,
+        );
+
+        const otherUsersImageIds = await getImageIdsOwnedByOtherUsers(
+          ctx.session.userId,
           tx,
         );
 
@@ -82,15 +93,27 @@ export const deleteUser = authenticatedProcedure
           },
         });
 
-        await enqueueImageDeletion(
-          hangingImages.map((image) => image.id),
-          null,
-        );
+        await enqueueImageDeletion([
+          ...hangingImages.map((image) => image.id),
+          ...otherUsersImageIds,
+        ]);
       },
       {
         timeout: 300000,
       },
     );
+
+    for (const userId of [
+      ...friends,
+      ...incomingRequests,
+      ...outgoingRequests,
+    ]) {
+      broadcastWSEventIgnoringErrors(
+        userId,
+        WSBroadcastEventType.FriendshipsUpdated,
+        {},
+      );
+    }
 
     await revokeAppleAuthTokens(appleAuthTokens);
 

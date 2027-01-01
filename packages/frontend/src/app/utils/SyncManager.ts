@@ -2,7 +2,13 @@ import { IDBPDatabase } from "idb";
 import pThrottle from "p-throttle";
 import type { SearchManager } from "./SearchManager";
 import { trpcClient as trpc } from "./trpcClient";
-import { getLocalDb, KVStoreKeys, ObjectStoreName, RSLocalDB } from "./localDb";
+import {
+  getKvStoreEntry,
+  getLocalDb,
+  KVStoreKeys,
+  ObjectStoreName,
+  RSLocalDB,
+} from "./localDb";
 import { appIdbStorageManager } from "./appIdbStorageManager";
 import {
   DELETE_MEAL_PLAN_ITEMS_PAGINATION_LIMIT,
@@ -61,6 +67,7 @@ export class SyncManager {
 
       const syncStart = new Date();
 
+      await this.syncMyRecipeShares(abortSignal);
       await this.syncRecipes(abortSignal);
       await this.syncLabels(abortSignal);
       await this.syncLabelGroups(abortSignal);
@@ -107,6 +114,9 @@ export class SyncManager {
   }
   public async triggerSyncMyFriends() {
     await this.trigger(this.syncMyFriends.bind(this));
+  }
+  public async triggerSyncMyRecipeShares() {
+    await this.trigger(this.syncMyRecipeShares.bind(this));
   }
   public async triggerSyncMyStats() {
     await this.trigger(this.syncMyStats.bind(this));
@@ -285,12 +295,25 @@ export class SyncManager {
     }
   }
 
+  private async refreshStoredRecipesOfUsers(
+    abortSignal: AbortSignal,
+    userIds: Set<string>,
+  ): Promise<void> {
+    if (!userIds.size) return;
+
+    const recipes = await this.localDb.getAll(ObjectStoreName.Recipes);
+    await this.downloadRecipes(
+      abortSignal,
+      recipes
+        .filter((recipe) => userIds.has(recipe.userId))
+        .map((recipe) => recipe.id),
+    );
+  }
+
   private async syncLabels(abortSignal: AbortSignal) {
     this.syncCheckAbort(abortSignal);
 
-    const allLabels = await throttle(() =>
-      trpc.labels.getAllVisibleLabels.query(),
-    )();
+    const allLabels = await throttle(() => trpc.labels.getLabels.query())();
 
     this.syncCheckAbort(abortSignal);
 
@@ -333,9 +356,23 @@ export class SyncManager {
     const allPendingUpdates = await this.localDb.getAll(
       ObjectStoreName.PendingShoppingListItemUpdates,
     );
+    const shoppingListsWithAccess = allPendingUpdates.length
+      ? await throttle(() => trpc.shoppingLists.getShoppingLists.query())()
+      : [];
+    const shoppingListIdsWithAccess = new Set(
+      shoppingListsWithAccess.map(({ id }) => id),
+    );
 
     const pendingByShoppingListId = new Map<string, typeof allPendingUpdates>();
     for (const pendingUpdate of allPendingUpdates) {
+      if (!shoppingListIdsWithAccess.has(pendingUpdate.shoppingListId)) {
+        await this.localDb.delete(
+          ObjectStoreName.PendingShoppingListItemUpdates,
+          pendingUpdate.id,
+        );
+        continue;
+      }
+
       const group = pendingByShoppingListId.get(pendingUpdate.shoppingListId);
       if (group) {
         group.push(pendingUpdate);
@@ -439,9 +476,23 @@ export class SyncManager {
     const allPendingUpdates = await this.localDb.getAll(
       ObjectStoreName.PendingMealPlanItemUpdates,
     );
+    const mealPlansWithAccess = allPendingUpdates.length
+      ? await throttle(() => trpc.mealPlans.getMealPlans.query())()
+      : [];
+    const mealPlanIdsWithAccess = new Set(
+      mealPlansWithAccess.map(({ id }) => id),
+    );
 
     const pendingByMealPlanId = new Map<string, typeof allPendingUpdates>();
     for (const pendingUpdate of allPendingUpdates) {
+      if (!mealPlanIdsWithAccess.has(pendingUpdate.mealPlanId)) {
+        await this.localDb.delete(
+          ObjectStoreName.PendingMealPlanItemUpdates,
+          pendingUpdate.id,
+        );
+        continue;
+      }
+
       const group = pendingByMealPlanId.get(pendingUpdate.mealPlanId);
       if (group) {
         group.push(pendingUpdate);
@@ -546,12 +597,35 @@ export class SyncManager {
       key: KVStoreKeys.MyUserProfile,
       value: myProfile,
     });
+
+    const publicProfileItems = await throttle(() =>
+      trpc.users.getPublicUserProfileItems.query({ userId: myProfile.id }),
+    )();
+    this.syncCheckAbort(abortSignal);
+    await this.localDb.put(ObjectStoreName.KV, {
+      key: KVStoreKeys.MyPublicProfileItems,
+      value: publicProfileItems,
+    });
   }
 
   private async syncMyFriends(abortSignal: AbortSignal) {
     this.syncCheckAbort(abortSignal);
     const myFriends = await throttle(() => trpc.users.getMyFriends.query())();
     this.syncCheckAbort(abortSignal);
+
+    const previousFriends = await getKvStoreEntry(KVStoreKeys.MyFriends);
+    const friendNameById = new Map(
+      myFriends.friends.map(({ id, name }) => [id, name]),
+    );
+    const renamedFriends = (previousFriends?.friends ?? []).filter(
+      ({ id, name }) =>
+        friendNameById.has(id) && friendNameById.get(id) !== name,
+    );
+    await this.refreshStoredRecipesOfUsers(
+      abortSignal,
+      new Set(renamedFriends.map(({ id }) => id)),
+    );
+
     await this.localDb.put(ObjectStoreName.KV, {
       key: KVStoreKeys.MyFriends,
       value: myFriends,
@@ -568,6 +642,40 @@ export class SyncManager {
     for (const userProfile of userProfiles) {
       await this.localDb.put(ObjectStoreName.UserProfiles, userProfile);
     }
+  }
+
+  private async syncMyRecipeShares(abortSignal: AbortSignal) {
+    this.syncCheckAbort(abortSignal);
+    const myRecipeShares = await throttle(() =>
+      trpc.recipeShares.getRecipeShares.query({}),
+    )();
+    this.syncCheckAbort(abortSignal);
+
+    const previousRecipeShares = await getKvStoreEntry(
+      KVStoreKeys.MyRecipeShares,
+    );
+    const previousSharedWithMe = previousRecipeShares?.sharedWithMe ?? [];
+    const previousAccessLevelById = new Map(
+      previousSharedWithMe.map(({ id, accessLevel }) => [id, accessLevel]),
+    );
+    const { sharedWithMe } = myRecipeShares;
+    const shareIds = new Set(sharedWithMe.map(({ id }) => id));
+    const changedShares = [
+      ...previousSharedWithMe.filter(({ id }) => !shareIds.has(id)),
+      ...sharedWithMe.filter(
+        ({ id, accessLevel }) =>
+          previousAccessLevelById.get(id) !== accessLevel,
+      ),
+    ];
+    await this.refreshStoredRecipesOfUsers(
+      abortSignal,
+      new Set(changedShares.map(({ ownerUser }) => ownerUser.id)),
+    );
+
+    await this.localDb.put(ObjectStoreName.KV, {
+      key: KVStoreKeys.MyRecipeShares,
+      value: myRecipeShares,
+    });
   }
 
   private async syncMyStats(abortSignal: AbortSignal) {
