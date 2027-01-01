@@ -14,7 +14,12 @@ describe("errors", () => {
           throw new TRPCError({ code: "FORBIDDEN", message: "Failed", cause });
         }),
       }),
-      createContext: () => ({ session: null, language: "", ip: null }),
+      createContext: () => ({
+        session: null,
+        language: "",
+        ip: null,
+        appVersion: undefined,
+      }),
     });
     const { error } = await response.json();
     return error.data;
