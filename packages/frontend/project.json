@@ -78,7 +78,7 @@
         "cwd": "packages/frontend",
         "commands": [
           "ng lint",
-          "pnpm dlx @julianpoy/ngx-translate-lint --config ./ngx-translate-lint.config.json"
+          "pnpm dlx ngx-translate-lint@1.27.5 --config ./ngx-translate-lint.config.json"
         ]
       }
     }
