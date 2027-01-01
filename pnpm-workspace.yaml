@@ -1,0 +1,23 @@
+allowBuilds:
+  "@firebase/util": true
+  "@parcel/watcher": true
+  "@prisma/engines": true
+  "@sentry/cli": true
+  "@sentry/node-cpu-profiler": true
+  "@swc/core": true
+  core-js: true
+  electron: true
+  electron-winstaller: true
+  esbuild: true
+  fs-xattr: true
+  lmdb: true
+  macos-alias: true
+  msgpackr-extract: true
+  nx: true
+  prisma: true
+  protobufjs: true
+  sharp: true
+minimumReleaseAgeExclude:
+  - "@recipesage/unitz-ts"
+publicHoistPattern:
+  - "@img/*"

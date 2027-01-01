@@ -24,7 +24,7 @@ RUN apk add --no-cache curl
 COPY scripts/download-fonts.sh scripts/fonts.sha256 scripts/
 RUN sh scripts/download-fonts.sh fonts
 
-COPY .npmrc .npmrc
+COPY pnpm-workspace.yaml pnpm-workspace.yaml
 COPY pnpm-lock.yaml pnpm-lock.yaml
 COPY package.json package.json
 
