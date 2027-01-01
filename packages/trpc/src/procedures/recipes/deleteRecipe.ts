@@ -2,7 +2,10 @@ import { prisma } from "@recipesage/prisma";
 import { authenticatedProcedure } from "../../trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { deleteRecipesAndEnqueueImageDeletion } from "@recipesage/util/server/general";
+import {
+  broadcastRecipeSharesUpdated,
+  deleteRecipesAndEnqueueImageDeletion,
+} from "@recipesage/util/server/general";
 
 export const deleteRecipe = authenticatedProcedure
   .meta({
@@ -40,6 +43,13 @@ export const deleteRecipe = authenticatedProcedure
       });
     }
 
+    const recipeShares = await prisma.recipeShare.findMany({
+      where: {
+        ownerUserId: ctx.session.userId,
+      },
+      distinct: ["recipientUserId"],
+    });
+
     await prisma.$transaction(
       async (tx) => {
         await deleteRecipesAndEnqueueImageDeletion(
@@ -54,6 +64,8 @@ export const deleteRecipe = authenticatedProcedure
         timeout: 60000,
       },
     );
+
+    broadcastRecipeSharesUpdated(recipeShares);
 
     return "Ok";
   });

@@ -1,5 +1,6 @@
 import { prisma } from "@recipesage/prisma";
 import {
+  friendshipFactory,
   recipeFactory,
   discoverRecipeFactory,
 } from "@recipesage/util/server/general";
@@ -25,8 +26,14 @@ vi.mock("apple-signin-auth", () => ({
   },
 }));
 
-const { addBulkMock } = vi.hoisted(() => ({
+const { addBulkMock, broadcastWSEventMock } = vi.hoisted(() => ({
   addBulkMock: vi.fn(),
+  broadcastWSEventMock: vi.fn(),
+}));
+
+vi.mock("@recipesage/util/server/general", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@recipesage/util/server/general")>()),
+  broadcastWSEventIgnoringErrors: broadcastWSEventMock,
 }));
 
 vi.mock("bullmq", async (importOriginal) => ({
@@ -40,8 +47,27 @@ vi.mock("bullmq", async (importOriginal) => ({
 describe("deleteUser", () => {
   beforeEach(() => {
     revokeAuthorizationTokenMock.mockReset();
+    broadcastWSEventMock.mockReset();
     addBulkMock.mockReset();
     addBulkMock.mockResolvedValue([]);
+  });
+
+  describe("friends", () => {
+    test("notifies the friends of the caller", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      await prisma.friendship.createMany({
+        data: friendshipFactory(user.id, user2.id),
+      });
+
+      await trpc.users.deleteUser();
+
+      expect(broadcastWSEventMock.mock.calls).toEqual([
+        [user2.id, "friendships:updated", {}],
+      ]);
+    });
   });
 
   describe("apple auth token", () => {

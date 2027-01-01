@@ -1,5 +1,6 @@
 import { prisma } from "@recipesage/prisma";
 import {
+  friendshipFactory,
   profileItemFactory,
   recipeFactory,
 } from "@recipesage/util/server/general";
@@ -22,8 +23,14 @@ const createOwnImage = (userId: string) =>
     },
   });
 
-const { addBulkMock } = vi.hoisted(() => ({
+const { addBulkMock, broadcastWSEventMock } = vi.hoisted(() => ({
   addBulkMock: vi.fn(),
+  broadcastWSEventMock: vi.fn(),
+}));
+
+vi.mock("@recipesage/util/server/general", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@recipesage/util/server/general")>()),
+  broadcastWSEventIgnoringErrors: broadcastWSEventMock,
 }));
 
 vi.mock("bullmq", async (importOriginal) => ({
@@ -36,11 +43,30 @@ vi.mock("bullmq", async (importOriginal) => ({
 
 describe("updateMyProfileV2", () => {
   beforeEach(() => {
+    broadcastWSEventMock.mockReset();
     addBulkMock.mockReset();
     addBulkMock.mockResolvedValue([]);
   });
 
   describe("success", () => {
+    test("notifies friends only when the public items can change", async ({
+      trpc,
+      user,
+      user2,
+    }) => {
+      await prisma.friendship.createMany({
+        data: friendshipFactory(user.id, user2.id),
+      });
+
+      await trpc.users.updateMyProfileV2({ name: "New Name" });
+      expect(broadcastWSEventMock).not.toHaveBeenCalled();
+
+      await trpc.users.updateMyProfileV2({ profileItems: [] });
+      expect(broadcastWSEventMock.mock.calls).toEqual([
+        [user2.id, "recipeshares:updated", {}],
+      ]);
+    });
+
     test("updates name, handle, and enableProfile", async ({ trpc, user }) => {
       const handle = uniqueHandle();
 

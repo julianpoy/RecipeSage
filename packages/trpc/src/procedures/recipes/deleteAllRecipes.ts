@@ -5,7 +5,10 @@ import {
   hangingImageWhere,
   markRecipesForResync,
 } from "@recipesage/util/server/db";
-import { enqueueImageDeletion } from "@recipesage/util/server/general";
+import {
+  broadcastRecipeSharesUpdated,
+  enqueueImageDeletion,
+} from "@recipesage/util/server/general";
 import { z } from "zod";
 
 export const deleteAllRecipes = authenticatedProcedure
@@ -20,6 +23,13 @@ export const deleteAllRecipes = authenticatedProcedure
   })
   .output(z.string())
   .mutation(async ({ ctx }) => {
+    const recipeShares = await prisma.recipeShare.findMany({
+      where: {
+        ownerUserId: ctx.session.userId,
+      },
+      distinct: ["recipientUserId"],
+    });
+
     await prisma.$transaction(
       async (tx) => {
         await markRecipesForResync(
@@ -65,6 +75,8 @@ export const deleteAllRecipes = authenticatedProcedure
         timeout: 60000,
       },
     );
+
+    broadcastRecipeSharesUpdated(recipeShares);
 
     return "Ok";
   });

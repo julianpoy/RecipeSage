@@ -51,14 +51,12 @@ export const deleteLabels = authenticatedProcedure
       });
     }
 
-    const endedShares = await prisma.$transaction(
+    const recipeShares = await prisma.$transaction(
       async (tx) => {
-        const endedShares = await tx.recipeShare.findMany({
-          where: {
-            labelId: {
-              in: input.ids,
-            },
-          },
+        const recipeShares = await tx.recipeShare.findMany({
+          where: input.includeAttachedRecipes
+            ? { ownerUserId: ctx.session.userId }
+            : { labelId: { in: input.ids } },
         });
 
         const recipeLabels = input.includeAttachedRecipes
@@ -106,14 +104,14 @@ export const deleteLabels = authenticatedProcedure
           tx,
         );
 
-        return endedShares;
+        return recipeShares;
       },
       {
         timeout: 60000,
       },
     );
 
-    broadcastRecipeSharesUpdated(endedShares);
+    broadcastRecipeSharesUpdated(recipeShares);
 
     return "Ok";
   });

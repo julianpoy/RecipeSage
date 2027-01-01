@@ -3,8 +3,15 @@ import { authenticatedProcedure } from "../../trpc";
 import { isHandleValid, Capabilities } from "@recipesage/util/shared";
 import { userHasCapability } from "@recipesage/util/server/capabilities";
 import { TRPCError } from "@trpc/server";
-import { markRecipesForResync } from "@recipesage/util/server/db";
-import { enqueueImageDeletion } from "@recipesage/util/server/general";
+import {
+  getFriendshipUserIds,
+  markRecipesForResync,
+} from "@recipesage/util/server/db";
+import {
+  broadcastWSEventIgnoringErrors,
+  enqueueImageDeletion,
+  WSBroadcastEventType,
+} from "@recipesage/util/server/general";
 import * as Sentry from "@sentry/node";
 import { z } from "zod";
 
@@ -242,6 +249,17 @@ export const updateMyProfileV2 = authenticatedProcedure
         timeout: 30000,
       },
     );
+
+    if (input.profileItems || input.enableProfile !== undefined) {
+      const { friends } = await getFriendshipUserIds(userId);
+      for (const friendId of friends) {
+        broadcastWSEventIgnoringErrors(
+          friendId,
+          WSBroadcastEventType.RecipeSharesUpdated,
+          {},
+        );
+      }
+    }
 
     if (allowedProfileImageIds) {
       const keptImageIds = new Set(allowedProfileImageIds);

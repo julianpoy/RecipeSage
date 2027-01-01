@@ -638,15 +638,15 @@ export class SyncManager {
           previousAccessLevelById.get(id) !== accessLevel,
       ),
     ];
-    const ownerUserIds = new Set(
+    const ownerUserIdsOfChangedShares = new Set(
       changedShares.map(({ ownerUser }) => ownerUser.id),
     );
-    if (ownerUserIds.size) {
+    if (ownerUserIdsOfChangedShares.size) {
       const recipes = await this.localDb.getAll(ObjectStoreName.Recipes);
       await this.downloadRecipes(
         abortSignal,
         recipes
-          .filter((recipe) => ownerUserIds.has(recipe.userId))
+          .filter((recipe) => ownerUserIdsOfChangedShares.has(recipe.userId))
           .map((recipe) => recipe.id),
       );
     }
