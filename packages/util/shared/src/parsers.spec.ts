@@ -547,6 +547,8 @@ describe("parsers", () => {
     it("handles decimal yields", () => {
       expect(parseYieldCount("1.5 dozen", ".")).toBe(1.5);
       expect(parseYieldCount("2,5 portions", ".")).toBe(2.5);
+      expect(parseYieldCount(".5 loaf", ".")).toBe(0.5);
+      expect(parseYieldCount("Makes ,5 l", ",")).toBe(0.5);
     });
 
     it("returns null when there is no number", () => {
@@ -1178,6 +1180,85 @@ describe("parsers", () => {
             parseIngredientsAuto("0.0001 cup oil", "0.0001")[0].content,
           ).toBe("~0 cup oil");
         });
+        it.each(["1", "2", "1/2"])(
+          "does not bold an amount it cannot scale at %sx",
+          (scale) => {
+            const ingredient = "2 14.5 oz cans tomatoes";
+            const [result] = parseIngredientsAuto(ingredient, scale);
+            expect(result.content).toBe(ingredient);
+            expect(result.htmlContent).toBe(ingredient);
+          },
+        );
+      });
+
+      describe("decimals without a leading zero", () => {
+        it.each([
+          [".5 cup sugar", "1 cup sugar"],
+          [",5 l Milch", "1 l Milch"],
+          [".500 kg flour", "1 kg flour"],
+          [".25-.5 tsp salt", "0.5-1 tsp salt"],
+          [".5 to 1 cup milk", "1 to 2 cup milk"],
+          [".5 cup + .25 cup oil", "1 cup + 0.5 cup oil"],
+          ["flour ,5 cups", "flour 1 cups"],
+          ["~.5 cup sugar", "~1 cup sugar"],
+          ["**.5 cup** sugar", "**1 cup** sugar"],
+          ["ок.5 г соли", "ок.10 г соли"],
+          ["2 .5 oz bags", "4 .5 oz bags"],
+        ])("doubles %s", (ingredient, expected) => {
+          expect(parseIngredientsAuto(ingredient, "2")[0].content).toBe(
+            expected,
+          );
+        });
+
+        it.each([
+          ".5 cup sugar",
+          ",5 l Milch",
+          ".25-.5 tsp salt",
+          ".5 cup + .25 cup oil",
+          "2 cups pasta, .5 inch thick",
+          "1 cup ({.5 cup} note)",
+        ])("leaves %s as written at 1x", (ingredient) => {
+          const [result] = parseIngredientsAuto(ingredient, "1");
+          expect(result.content).toBe(ingredient.replace(/[{}]/g, ""));
+          expect(result.originalContent).toBe(ingredient);
+        });
+
+        it("bolds the whole measurement at 1x", () => {
+          expect(parseIngredientsAuto(".5 cup sugar", "1")[0].htmlContent).toBe(
+            '<b class="ingredientMeasurement">.5</b> cup sugar',
+          );
+        });
+
+        it("leaves headers as written", () => {
+          expect(parseIngredientsAuto("[.5 batch]", "2")[0].content).toBe(
+            ".5 batch",
+          );
+        });
+
+        it("reads the measurement, title and anchor", () => {
+          expect(getMeasurementsForIngredient(".5 cup sugar")).toEqual([
+            ".5 cup",
+          ]);
+          expect(
+            getPlainMeasurementsForLocaleIngredient(",5 l Milch", ","),
+          ).toEqual(["0.5 l"]);
+          expect(getTitleForIngredient(".5 cup sugar")).toBe("sugar");
+          expect(stripIngredient(".5 cup sugar")).toBe("sugar");
+          expect(getAnchorMeasurement(".5 cup sugar", ".")).toEqual({
+            qtyText: "0.5",
+            qtyValue: 0.5,
+            unit: "cup",
+          });
+        });
+
+        it("scales brace measurements in instructions and notes", () => {
+          expect(
+            parseInstructionsAuto("Add {.5 cup} sugar", "2")[0].content,
+          ).toBe("Add 1 cup sugar");
+          expect(parseNotesAuto("Add {,5 l} Milch", "2")[0].content).toBe(
+            "Add 1 l Milch",
+          );
+        });
       });
 
       describe("simple fractions", () => {
@@ -1564,10 +1645,16 @@ describe("parsers", () => {
         expect(result).toBe("2 cup flour (2-4 cups milk)");
       });
 
-      it("preserves non-measurement brace content verbatim without scaling its digits", () => {
+      it("scales a decimal without a leading zero inside brace", () => {
         const result = parseIngredientsAuto("1 cup ({.5 cup} note)", "2")[0]
           .content;
-        expect(result).toBe("2 cup ({.5 cup} note)");
+        expect(result).toBe("2 cup (1 cup note)");
+      });
+
+      it("preserves non-measurement brace content verbatim without scaling its digits", () => {
+        const result = parseIngredientsAuto("1 cup ({.5 cup note})", "2")[0]
+          .content;
+        expect(result).toBe("2 cup ({.5 cup note})");
       });
 
       it("preserves multipart-style brace content verbatim (unsupported)", () => {

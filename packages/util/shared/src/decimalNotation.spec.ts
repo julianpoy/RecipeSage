@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  addLeadingZeros,
   resolveDecimalNotation,
   inferDecimalNotation,
   localeToPlainMeasurement,
@@ -52,6 +53,43 @@ describe("decimalNotation", () => {
     it("clamps a locale we could not read back to a dot", () => {
       expect(resolveDecimalNotation("ar-eg")).toBe(".");
       expect(resolveDecimalNotation("fa-ir")).toBe(".");
+    });
+  });
+
+  describe("addLeadingZeros", () => {
+    it("adds a zero at the start of the text", () => {
+      expect(addLeadingZeros(".5 cup")).toBe("0.5 cup");
+      expect(addLeadingZeros(",5 l")).toBe("0,5 l");
+    });
+
+    it("adds a zero after a space, bracket or dash", () => {
+      expect(addLeadingZeros("flour .5 cup")).toBe("flour 0.5 cup");
+      expect(addLeadingZeros("flour ,5 cups")).toBe("flour 0,5 cups");
+      expect(addLeadingZeros("1 can (.5 oz)")).toBe("1 can (0.5 oz)");
+      expect(addLeadingZeros(".25-.5 tsp")).toBe("0.25-0.5 tsp");
+      expect(addLeadingZeros(".25–.5 tsp")).toBe("0.25–0.5 tsp");
+    });
+
+    it("adds a zero after an approximation or formatting marker", () => {
+      expect(addLeadingZeros("~.5 cup")).toBe("~0.5 cup");
+      expect(addLeadingZeros("**.5 cup**")).toBe("**0.5 cup**");
+      expect(addLeadingZeros("__.5 cup__")).toBe("__0.5 cup__");
+    });
+
+    it("leaves a separator that ends a word", () => {
+      for (const text of ["approx.5 cups", "ок.5 г", "約.5 g", "salt...5 g"]) {
+        expect(addLeadingZeros(text)).toBe(text);
+      }
+    });
+
+    it("leaves complete numbers", () => {
+      for (const text of ["1.5 cups", "1,000 g", "1.000,5 g"]) {
+        expect(addLeadingZeros(text)).toBe(text);
+      }
+    });
+
+    it("adds a zero at the start of a line that follows a number", () => {
+      expect(addLeadingZeros("type 00\n.5 cup")).toBe("type 00\n0.5 cup");
     });
   });
 
@@ -252,7 +290,19 @@ describe("decimalNotation", () => {
     });
   });
 
+  describe("localeToPlainMeasurement without a leading zero", () => {
+    it("adds the zero", () => {
+      expect(localeToPlainMeasurement(",5 l", ",")).toBe("0.5 l");
+      expect(localeToPlainMeasurement(".25-.5 tsp", ".")).toBe("0.25-0.5 tsp");
+    });
+  });
+
   describe("inferDecimalNotation", () => {
+    it("reads a decimal written without a leading zero", () => {
+      expect(inferDecimalNotation([",5 l Milch"], ".")).toBe(",");
+      expect(inferDecimalNotation([".500 kg flour"], ",")).toBe(".");
+    });
+
     it("takes an unambiguous comma decimal as evidence", () => {
       expect(inferDecimalNotation(["1,5 kg"], ".")).toBe(",");
     });

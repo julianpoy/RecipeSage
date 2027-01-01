@@ -4,6 +4,15 @@ const GROUPED_DIGITS = 3;
 
 const numericTokenRegexp = /\d+(?:[.,]\d+)*/g;
 
+const leadingDecimalRegexp = /(^|[\s([{（~*_\-–—])([.,])(?=\d)/g;
+
+export const addLeadingZeros = (text: string): string =>
+  text.replace(
+    leadingDecimalRegexp,
+    (_match: string, before: string, separator: string) =>
+      `${before}0${separator}`,
+  );
+
 export const resolveDecimalNotation = (
   localeHint: string | undefined,
 ): DecimalNotation => {
@@ -64,7 +73,7 @@ export const inferDecimalNotation = (
   readerDecimalNotationMode: DecimalNotation,
 ): DecimalNotation => {
   for (const text of measurementTexts) {
-    for (const token of text.match(numericTokenRegexp) ?? []) {
+    for (const token of addLeadingZeros(text).match(numericTokenRegexp) ?? []) {
       const classified = classifyNumericToken(token);
       if (classified.kind === "decimal" && !classified.ambiguous) {
         return classified.separator;
@@ -101,7 +110,7 @@ export const localeToPlainMeasurement = (
   measurement: string,
   decimalNotationMode: DecimalNotation,
 ): string =>
-  measurement.replace(numericTokenRegexp, (token) =>
+  addLeadingZeros(measurement).replace(numericTokenRegexp, (token) =>
     localeToPlainToken(token, decimalNotationMode),
   );
 
