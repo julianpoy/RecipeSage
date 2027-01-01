@@ -1,10 +1,11 @@
 import { z } from "zod";
 import {
   createDocument,
-  oas31,
+  oas32,
   ZodOpenApiOperationObject,
   ZodOpenApiPathsObject,
   ZodOpenApiRequestBodyObject,
+  ZodOpenApiResponseObject,
 } from "zod-openapi";
 import {
   getRegisteredOpenApiRoutes,
@@ -20,7 +21,7 @@ const buildRequestBody = (
   schema: OpenApiRouteSchema,
 ): ZodOpenApiRequestBodyObject | undefined => {
   if (meta.upload) {
-    const fileSchema: oas31.SchemaObject = {
+    const fileSchema: oas32.SchemaObject = {
       type: "string",
       format: "binary",
     };
@@ -60,7 +61,7 @@ const buildRequestBody = (
 const errorResponse = (
   description: string,
   schemaName: string,
-): oas31.ResponseObject => ({
+): ZodOpenApiResponseObject => ({
   description,
   content: {
     "application/json": {
@@ -71,7 +72,7 @@ const errorResponse = (
 
 const buildSecurity = (
   authentication: AuthenticationEnforcement,
-): oas31.SecurityRequirementObject[] => {
+): oas32.SecurityRequirementObject[] => {
   switch (authentication) {
     case AuthenticationEnforcement.Required:
       return [{ [SECURITY_SCHEME_NAME]: [] }];
@@ -159,9 +160,9 @@ const buildOperation = (
 };
 
 export interface ExpressOpenApiParts {
-  paths: oas31.PathsObject;
-  schemas: oas31.ComponentsObject["schemas"];
-  securitySchemes: Record<string, oas31.SecuritySchemeObject>;
+  paths: oas32.PathsObject;
+  schemas: oas32.ComponentsObject["schemas"];
+  securitySchemes: Record<string, oas32.SecuritySchemeObject>;
 }
 
 export const generateExpressOpenApiParts = (): ExpressOpenApiParts => {
@@ -178,7 +179,7 @@ export const generateExpressOpenApiParts = (): ExpressOpenApiParts => {
     };
   }
 
-  const securitySchemes: Record<string, oas31.SecuritySchemeObject> = {
+  const securitySchemes: Record<string, oas32.SecuritySchemeObject> = {
     [SECURITY_SCHEME_NAME]: {
       type: "http",
       scheme: "bearer",
