@@ -407,10 +407,7 @@
     "pages.account.creds.title": "Hitelesítési adatok és részletek",
     "pages.account.creds.name": "Név/Becenév",
     "pages.account.creds.name.save": "Név mentése",
-    "pages.account.creds.email": "Email",
     "pages.account.dangerZone.warning1": "Legyen óvatos ezekkel a műveletekkel - ezek véglegesek.",
-    "pages.account.creds.password": "Jelszó",
-    "pages.account.creds.password.confirm": "Jelszó megerősítése",
     "pages.account.creds.password.save": "Jelszó mentése",
     "pages.account.stats.title": "Statisztika",
     "pages.account.stats.recipeCount": "Receptek száma",
@@ -433,7 +430,6 @@
     "pages.account.dangerZone.description": "Ezek a műveletek visszafordíthatatlanok, és néhány percet is igénybe vehetnek.",
     "pages.account.nameRequired": "A név/becenév mező nem lehet üres.",
     "pages.account.nameUpdated": "A profilnév frissítve.",
-    "pages.account.emailRequired": "Az e-mail mező nem lehet üres.",
     "pages.account.emailInvalid": "Kérem, valós e-mail címet adjon meg.",
     "pages.account.emailUpdated": "Az e-mail cím frissítve lett.",
     "pages.account.passwordMatch": "A jelszavak nem egyeznek.",
@@ -773,7 +769,6 @@
     "pages.addRecipeToMealPlanModal.newMealPlanSuccess": "Kiváló! Most válassza ki az imént létrehozott étkezési tervet.",
     "pages.editRecipe.input.labels": "Címkék",
     "pages.editRecipe.titleRequired": "Adja meg a recept címét (az egyetlen kötelező mező).",
-    "pages.account.creds.instructions": "A fenti mező módosításához kattinson a mezőbe, szerkessze, majd nyomja meg a mentés gombot.",
     "pages.account.dangerZone.warning2": "A rendszer arra kéri, hogy erősítse meg az itt végzett műveleteket.",
     "pages.account.deleteAllRecipes.header": "Figyelmeztetés – Az összes receptjét törli!",
     "pages.account.deleteAllRecipes.message": "Ez a művelet VÉGLEGES. Minden receptje és kapcsolódó címkéje el lesz távolítva a RecipeSage rendszerből.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage-jelszó visszaállítása",
     "pages.forgotPassword.title": "Elfelejtett jelszó",
     "pages.resetPassword.input.password": "Jelszó mentése",
-    "pages.resetPassword.button.save": "Jelszó mentése"
+    "pages.resetPassword.button.save": "Jelszó mentése",
+    "pages.account.setPassword.title": "Jelszó mentése"
 }

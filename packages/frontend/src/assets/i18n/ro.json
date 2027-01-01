@@ -543,13 +543,9 @@
     "pages.account.creds.title": "Acreditări și detalii",
     "pages.account.creds.name": "Nume/Pseudonim",
     "pages.account.creds.name.save": "Salvare nume",
-    "pages.account.creds.email": "E-mail",
     "pages.account.creds.email.save": "Salvare e-mail",
-    "pages.account.creds.password": "Parolă",
-    "pages.account.creds.password.confirm": "Confirmare parolă",
     "pages.account.creds.password.save": "Salvare parolă",
     "pages.account.stats.title": "Statistici",
-    "pages.account.creds.instructions": "Pentru a modifica un câmp de mai sus, atinge câmpul, editează-l și apasă butonul de salvare care va apărea.",
     "pages.account.stats.recipeCount": "Număr de rețete",
     "pages.account.stats.recipeImageCount": "Număr de imagini ale rețetelor",
     "pages.account.stats.messageCount": "Numărul total de mesaje",
@@ -666,7 +662,6 @@
     "pages.account.passwordMatch": "Parolele nu se potrivesc.",
     "pages.account.passwordLength": "Parolele trebuie să aibă 6 caractere sau mai mult.",
     "pages.account.passwordUpdated.header": "Parola a fost actualizată",
-    "pages.account.emailRequired": "E-mailul nu trebuie să fie gol.",
     "pages.account.emailInvalid": "Introdu o adresa validă de e-mail.",
     "pages.account.deleteAllRecipes.message": "Această acțiune este PERMANENTĂ. Toate rețetele și etichetele asociate vor fi eliminate din sistemul RecipeSage.",
     "pages.account.deleteAllRecipes.confirm": "Da, continuă",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "Resetarea parolei RecipeSage",
     "pages.forgotPassword.title": "Am uitat parola",
     "pages.resetPassword.input.password": "Salvare parolă",
-    "pages.resetPassword.button.save": "Salvare parolă"
+    "pages.resetPassword.button.save": "Salvare parolă",
+    "pages.account.setPassword.title": "Salvare parolă"
 }

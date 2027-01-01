@@ -681,12 +681,8 @@
     "pages.account.creds.title": "क्रेडेंशियल्स और विवरण",
     "pages.account.creds.name": "नाम/उपनाम",
     "pages.account.creds.name.save": "नाम सहेजें",
-    "pages.account.creds.email": "ईमेल",
     "pages.account.creds.email.save": "ईमेल सहेजें",
-    "pages.account.creds.password": "पासवर्ड",
-    "pages.account.creds.password.confirm": "पासवर्ड की पुष्टि करें",
     "pages.account.creds.password.save": "पासवर्ड सहेजें",
-    "pages.account.creds.instructions": "ऊपर दिए गए किसी फ़ील्ड को बदलने के लिए, फ़ील्ड पर टैप करें, उसे संपादित करें, और दिखाई देने वाले सहेजें बटन को दबाएँ।",
     "pages.account.stats.title": "आँकड़े",
     "pages.account.stats.recipeCount": "रेसिपी की संख्या",
     "pages.account.stats.recipeImageCount": "रेसिपी छवियों की संख्या",
@@ -714,7 +710,6 @@
     "pages.account.dangerZone.description": "ये कार्रवाइयाँ अपरिवर्तनीय हैं और पूर्ण होने में कई मिनट लग सकते हैं।",
     "pages.account.nameRequired": "नाम/उपनाम खाली नहीं होना चाहिए।",
     "pages.account.nameUpdated": "प्रोफ़ाइल नाम अपडेट कर दिया गया।",
-    "pages.account.emailRequired": "ईमेल खाली नहीं होना चाहिए।",
     "pages.account.emailConflict": "क्षमा करें, उस ईमेल पते वाला खाता पहले से मौजूद है।",
     "pages.account.emailInvalid": "कृपया एक मान्य ईमेल पता दर्ज करें।",
     "pages.account.emailUpdated": "ईमेल पता अपडेट कर दिया गया।",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage पासवर्ड रीसेट",
     "pages.forgotPassword.title": "पासवर्ड भूल गए",
     "pages.resetPassword.input.password": "पासवर्ड सहेजें",
-    "pages.resetPassword.button.save": "पासवर्ड सहेजें"
+    "pages.resetPassword.button.save": "पासवर्ड सहेजें",
+    "pages.account.setPassword.title": "पासवर्ड सहेजें"
 }

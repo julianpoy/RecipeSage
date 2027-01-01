@@ -681,12 +681,8 @@
     "pages.account.creds.title": "인증 정보 및 세부 정보",
     "pages.account.creds.name": "이름/닉네임",
     "pages.account.creds.name.save": "이름 저장",
-    "pages.account.creds.email": "이메일",
     "pages.account.creds.email.save": "이메일 저장",
-    "pages.account.creds.password": "비밀번호",
-    "pages.account.creds.password.confirm": "비밀번호 확인",
     "pages.account.creds.password.save": "비밀번호 저장",
-    "pages.account.creds.instructions": "위의 필드를 변경하려면 해당 필드를 탭하여 편집한 후 표시되는 저장 버튼을 누르십시오.",
     "pages.account.stats.title": "통계",
     "pages.account.stats.recipeCount": "레시피 수",
     "pages.account.stats.recipeImageCount": "레시피 이미지 수",
@@ -714,7 +710,6 @@
     "pages.account.dangerZone.description": "이 작업은 되돌릴 수 없으며 완료하는 데 몇 분 정도 걸릴 수 있습니다.",
     "pages.account.nameRequired": "이름/별명은 비워 둘 수 없습니다.",
     "pages.account.nameUpdated": "프로필 이름이 업데이트되었습니다.",
-    "pages.account.emailRequired": "이메일은 비워 둘 수 없습니다.",
     "pages.account.emailConflict": "죄송합니다. 해당 이메일 주소를 사용하는 계정이 이미 존재합니다.",
     "pages.account.emailInvalid": "유효한 이메일 주소를 입력해 주세요.",
     "pages.account.emailUpdated": "이메일 주소가 업데이트되었습니다.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage 비밀번호 재설정",
     "pages.forgotPassword.title": "비밀번호 찾기",
     "pages.resetPassword.input.password": "비밀번호 저장",
-    "pages.resetPassword.button.save": "비밀번호 저장"
+    "pages.resetPassword.button.save": "비밀번호 저장",
+    "pages.account.setPassword.title": "비밀번호 저장"
 }

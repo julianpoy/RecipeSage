@@ -681,12 +681,8 @@
     "pages.account.creds.title": "Credenciales y detalles",
     "pages.account.creds.name": "Nombre/alias",
     "pages.account.creds.name.save": "Guardar nombre",
-    "pages.account.creds.email": "Correo electrónico",
     "pages.account.creds.email.save": "Guardar correo electrónico",
-    "pages.account.creds.password": "Contraseña",
-    "pages.account.creds.password.confirm": "Confirmar contraseña",
     "pages.account.creds.password.save": "Guardar contraseña",
-    "pages.account.creds.instructions": "Para cambiar un campo anterior, toque el campo, edítelo y presione el botón de guardar que aparece.",
     "pages.account.stats.title": "Estadísticas",
     "pages.account.stats.recipeCount": "Número de recetas",
     "pages.account.stats.recipeImageCount": "Número de imágenes de recetas",
@@ -714,7 +710,6 @@
     "pages.account.dangerZone.description": "Estas acciones son irreversibles y pueden tardar varios minutos en completarse.",
     "pages.account.nameRequired": "El nombre/apodo no debe estar en blanco.",
     "pages.account.nameUpdated": "Se actualizó el nombre del perfil.",
-    "pages.account.emailRequired": "El correo electrónico no debe estar en blanco.",
     "pages.account.emailConflict": "Lo sentimos, ya existe una cuenta con esa dirección de correo electrónico.",
     "pages.account.emailInvalid": "Ingrese una dirección de correo electrónico válida.",
     "pages.account.emailUpdated": "Se actualizó la dirección de correo electrónico.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "Restablecimiento de contraseña de RecipeSage",
     "pages.forgotPassword.title": "Olvidé mi contraseña",
     "pages.resetPassword.input.password": "Guardar contraseña",
-    "pages.resetPassword.button.save": "Guardar contraseña"
+    "pages.resetPassword.button.save": "Guardar contraseña",
+    "pages.account.setPassword.title": "Guardar contraseña"
 }

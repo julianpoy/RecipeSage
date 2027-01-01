@@ -295,7 +295,6 @@
     "pages.importCopymethat.title": "Importera recept från CopyMeThat-export",
     "pages.editRecipe.conflict.title": "Duplicerad titel",
     "pages.importPaprika.tabTitle": "Importera från Paprika - RecipeSage",
-    "pages.account.creds.password": "Lösenord",
     "pages.account.emailConflict": "Tyvärr finns det redan ett konto med den e-postadressen.",
     "pages.account.emailInvalid": "Ange en giltig e-postadress.",
     "pages.account.deleteAllRecipes.header": "Varning – du är på väg att ta bort alla dina recept!",
@@ -691,11 +690,8 @@
     "pages.printRecipeModal.template.halfSheetCols": "Halvt ark, kolumner",
     "pages.account.title": "Konto och inloggningsuppgifter",
     "pages.account.creds.name": "Namn/smeknamn",
-    "pages.account.creds.email": "E-post",
     "pages.account.creds.email.save": "Spara e-postadress",
-    "pages.account.creds.password.confirm": "Bekräfta lösenord",
     "pages.account.creds.password.save": "Spara lösenord",
-    "pages.account.creds.instructions": "För att ändra ett fält ovan trycker du på fältet, redigerar det och trycker på spara-knappen som visas.",
     "pages.account.stats.title": "Statistik",
     "pages.account.stats.messageCount": "Totalt antal meddelanden",
     "pages.account.stats.createdAt": "Kontot skapat",
@@ -1103,7 +1099,6 @@
     "pages.recipeDetailsPopover.setLastMadeToday": "Markera som tillagad idag",
     "pages.legal.tabTitle": "Juridik, avtal och ansvarsfriskrivningar - RecipeSage",
     "pages.account.dangerZone.warning2": "Du kommer att bli ombedd att bekräfta varje åtgärd du utför här.",
-    "pages.account.emailRequired": "E-post får inte vara tom.",
     "pages.account.passwordUpdated.header": "Lösenordet har uppdaterats",
     "pages.account.passwordUpdated.message": "Ditt lösenord har uppdaterats. Du måste logga in igen på alla enheter som använder detta konto.",
     "pages.importCopymethat.description": "Detta importerar en CopyMeThat-export (slutar på .zip) till ditt RecipeSage-konto. Observera att du måste exportera i HTML-format från CopyMeThat för att detta importverktyg ska stödja filen. CopyMeThats textexport kan i stället användas med RecipeSages importverktyg för ”textfiler”, om så önskas. Om du har problem med importen, se användarhandboken. Överväg gärna att bidra om din fil innehåller ett stort antal recept eller bilder.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "Återställning av lösenord för RecipeSage",
     "pages.forgotPassword.title": "Glömt lösenord",
     "pages.resetPassword.input.password": "Spara lösenord",
-    "pages.resetPassword.button.save": "Spara lösenord"
+    "pages.resetPassword.button.save": "Spara lösenord",
+    "pages.account.setPassword.title": "Spara lösenord"
 }

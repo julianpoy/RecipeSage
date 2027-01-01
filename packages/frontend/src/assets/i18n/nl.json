@@ -501,8 +501,6 @@
     "pages.account.creds.title": "Inloggegevens en details",
     "pages.account.creds.name": "Naam/Bijnaam",
     "pages.account.creds.name.save": "Sla naam op",
-    "pages.account.creds.email": "E-mail",
-    "pages.account.creds.password.confirm": "Bevestig wachtwoord",
     "pages.account.creds.password.save": "Sla wachtwoord op",
     "pages.account.stats.title": "Statistieken",
     "pages.account.stats.recipeCount": "Aantal Recepten",
@@ -529,8 +527,6 @@
     "pages.printRecipeModal.template.halfSheetCols": "Halve pagina, Kolommen",
     "pages.printRecipeModal.template.halfSheetCompactNoCols": "Halve pagina, Compact, Geen Kolommen",
     "pages.account.creds.email.save": "Sla E-mail op",
-    "pages.account.creds.password": "Wachtwoord",
-    "pages.account.creds.instructions": "Klik op een van bovenstaande velden om te veranderen, sla op door op de knop te klikken die verschijnt.",
     "pages.account.stats.createdAt": "Aanmaak datum account",
     "pages.account.stats.lastLogin": "Laatste login",
     "pages.account.bonus.title": "Bijdragersstatus",
@@ -548,7 +544,6 @@
     "pages.account.dangerZone.deleteAllRecipes": "Verwijder alle recepten",
     "pages.account.dangerZone.deleteAccount": "Verwijder account en alle data",
     "pages.account.nameUpdated": "De profiel naam is geupdate.",
-    "pages.account.emailRequired": "E-mail mag niet leeg zijn.",
     "pages.account.emailInvalid": "Voer a.u.b. een geldig e-mail address in.",
     "pages.account.emailUpdated": "Het e-mail address is ge-update.",
     "pages.account.passwordMatch": "De wachtwoorden komen niet overeen.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage-wachtwoordherstel",
     "pages.forgotPassword.title": "Wachtwoord Vergeten",
     "pages.resetPassword.input.password": "Sla wachtwoord op",
-    "pages.resetPassword.button.save": "Sla wachtwoord op"
+    "pages.resetPassword.button.save": "Sla wachtwoord op",
+    "pages.account.setPassword.title": "Sla wachtwoord op"
 }

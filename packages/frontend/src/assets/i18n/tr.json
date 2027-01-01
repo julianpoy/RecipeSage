@@ -985,12 +985,8 @@
     "pages.account.creds.title": "Kimlik Bilgileri ve Ayrıntılar",
     "pages.account.creds.name": "Ad/Takma Ad",
     "pages.account.creds.name.save": "Adı Kaydet",
-    "pages.account.creds.email": "E-posta",
     "pages.account.creds.email.save": "E-postayı Kaydet",
-    "pages.account.creds.password": "Parola",
-    "pages.account.creds.password.confirm": "Parolayı Onayla",
     "pages.account.creds.password.save": "Parolayı Kaydet",
-    "pages.account.creds.instructions": "Yukarıdaki bir alanı değiştirmek için alana dokunun, düzenleyin ve görünen kaydet düğmesine basın.",
     "pages.account.stats.title": "İstatistikler",
     "pages.account.stats.recipeCount": "Tarif Sayısı",
     "pages.account.stats.recipeImageCount": "Tarif Görseli Sayısı",
@@ -1018,7 +1014,6 @@
     "pages.account.dangerZone.description": "Bu işlemler geri alınamaz ve tamamlanmaları birkaç dakika sürebilir.",
     "pages.account.nameRequired": "Ad/takma ad boş bırakılamaz.",
     "pages.account.nameUpdated": "Profil adı güncellendi.",
-    "pages.account.emailRequired": "E-posta boş bırakılamaz.",
     "pages.account.emailConflict": "Üzgünüz, bu e-posta adresine sahip bir hesap zaten mevcut.",
     "pages.account.emailInvalid": "Lütfen geçerli bir e-posta adresi girin.",
     "pages.account.emailUpdated": "E-posta adresi güncellendi.",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "RecipeSage Parola Sıfırlama",
     "pages.forgotPassword.title": "Parolamı unuttum",
     "pages.resetPassword.input.password": "Parolayı Kaydet",
-    "pages.resetPassword.button.save": "Parolayı Kaydet"
+    "pages.resetPassword.button.save": "Parolayı Kaydet",
+    "pages.account.setPassword.title": "Parolayı Kaydet"
 }

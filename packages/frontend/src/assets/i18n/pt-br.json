@@ -253,7 +253,6 @@
     "pages.newLabelItemModal.groupDescription": "Categorias de etiquetas são \"categorias para etiquetas\" e podem ser usadas para organizar várias etiquetas diferentes em grupos. Alguns exemplos de categorias de etiquetas comuns são: \"refeição\" ou \"dieta\". Por exemplo, você pode colocar as etiquetas \"café da manhã\", \"almoço\" e \"jantar\" em uma categoria de etiqueta chamada \"refeição\".",
     "pages.printRecipeModal.template.standardNoImg": "Padrão sem imagem",
     "pages.newLabelItemModal.labelTitleInputPlaceholder": "Insira o nome da etiqueta",
-    "pages.account.creds.password": "Senha",
     "pages.manageLabelGroupModal.labels.search": "Procurar uma etiqueta",
     "pages.manageLabelModal.renameConflict.message": "Uma etiqueta com esse título já existe",
     "pages.manageLabelModal.rename.header": "Renomear etiqueta: {{name}}",
@@ -623,11 +622,8 @@
     "pages.account.creds.title": "Credenciais e detalhes",
     "pages.account.creds.name": "Nome/apelido",
     "pages.account.creds.name.save": "Salvar nome",
-    "pages.account.creds.email": "E-mail",
     "pages.account.creds.email.save": "Salvar e-mail",
-    "pages.account.creds.password.confirm": "Confirmar senha",
     "pages.account.creds.password.save": "Salvar senha",
-    "pages.account.creds.instructions": "Para alterar um campo acima, toque no campo, edite-o e pressione o botão de salvar que aparecer.",
     "pages.account.stats.title": "Estatísticas",
     "pages.account.stats.recipeCount": "Contagem de receitas",
     "pages.account.stats.createdAt": "Conta criada",
@@ -644,7 +640,6 @@
     "pages.account.dangerZone.deleteAllRecipes": "Excluir todas as receitas",
     "pages.account.dangerZone.deleteAccount": "Excluir conta e todos os dados",
     "pages.account.nameUpdated": "O nome do perfil foi atualizado.",
-    "pages.account.emailRequired": "O e-mail não pode ficar em branco.",
     "pages.account.deleteAllRecipes.header": "Aviso — você está prestes a excluir todas as suas receitas!",
     "pages.account.deleteAllRecipes.success.header": "Dados de receitas excluídos",
     "pages.export.jobs.job.created": "Solicitação de exportação criada em {{timestamp}}",
@@ -2609,5 +2604,6 @@
     "emails.passwordChanged.subject": "Redefinição de senha do RecipeSage",
     "pages.forgotPassword.title": "Esqueci a senha",
     "pages.resetPassword.input.password": "Salvar senha",
-    "pages.resetPassword.button.save": "Salvar senha"
+    "pages.resetPassword.button.save": "Salvar senha",
+    "pages.account.setPassword.title": "Salvar senha"
 }
