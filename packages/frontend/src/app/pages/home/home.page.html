@@ -123,6 +123,8 @@
           inputmode="search"
           type="search"
           [attr.maxlength]="searchTermMaxLength"
+          debounce="100"
+          (ionInput)="onSearchInput($event)"
           (ionClear)="search('')"
           (keydown.enter)="searchFieldEnter($event)"
         ></ion-searchbar>

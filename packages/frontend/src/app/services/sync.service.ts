@@ -1,4 +1,5 @@
 import { Injectable, inject } from "@angular/core";
+import type { RecipeSummary } from "@recipesage/prisma";
 import { AbortedSyncError, SyncManager } from "../utils/SyncManager";
 import { getLocalDb } from "../utils/localDb";
 import { showLocalNotification } from "../utils/showLocalNotification";
@@ -84,20 +85,6 @@ export class SyncService {
     }
   }
 
-  async syncRecipe(recipeId: string): Promise<void> {
-    if (!navigator.onLine) {
-      this.whenOnlineQueue.set(`syncRecipe:${recipeId}`, () =>
-        this.syncRecipe(recipeId),
-      );
-      return;
-    }
-
-    const manager = await this.managerP;
-    await manager.triggerSyncRecipe(recipeId).catch((e) => {
-      this.handleSyncManagerError(e);
-    });
-  }
-
   async syncRecipes(): Promise<void> {
     if (!navigator.onLine) {
       this.whenOnlineQueue.set("syncRecipes", () => this.syncRecipes());
@@ -106,6 +93,36 @@ export class SyncService {
 
     const manager = await this.managerP;
     await manager.triggerSyncRecipes().catch((e) => {
+      this.handleSyncManagerError(e);
+    });
+  }
+
+  async syncRecipesByIds(recipeIds: string[]): Promise<void> {
+    if (!navigator.onLine) {
+      this.whenOnlineQueue.set(`syncRecipesByIds:${recipeIds.join(",")}`, () =>
+        this.syncRecipesByIds(recipeIds),
+      );
+      return;
+    }
+
+    const manager = await this.managerP;
+    await manager.triggerSyncRecipesByIds(recipeIds).catch((e) => {
+      this.handleSyncManagerError(e);
+    });
+  }
+
+  async removeLocalRecipesByIds(recipeIds: string[]): Promise<void> {
+    const manager = await this.managerP;
+    await manager.removeLocalRecipesByIds(recipeIds).catch((e) => {
+      this.handleSyncManagerError(e);
+    });
+  }
+
+  async removeLocalRecipes(
+    shouldRemove: (recipe: RecipeSummary) => boolean,
+  ): Promise<void> {
+    const manager = await this.managerP;
+    await manager.removeLocalRecipes(shouldRemove).catch((e) => {
       this.handleSyncManagerError(e);
     });
   }

@@ -44,7 +44,7 @@ export abstract class ActionsBase {
     return this.trpcService.trpc;
   }
 
-  private async runOfflineFallback<T>(
+  protected async runOfflineFallback<T>(
     fallback: () => Promise<T | undefined>,
   ): Promise<T | undefined> {
     try {

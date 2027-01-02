@@ -35,7 +35,9 @@ const SEARCH_INDEX_VERSION = 3;
 
 const SEARCH_IDLE_SAVE_TIMEOUT_MS = 2000;
 
-const SEARCH_RESULT_LIMIT = 500;
+const SEARCH_FUZZY_MIN_TERM_LENGTH = 4;
+
+const SEARCH_MATCH_WEIGHTS = { prefix: 0.375, fuzzy: 0.2 };
 
 const SEARCH_FIELD_BOOSTS = {
   title: 3,
@@ -70,15 +72,16 @@ export class SearchManager {
 
   search(
     text: Query,
-    limit = SEARCH_RESULT_LIMIT,
+    { allowTypos }: { allowTypos: boolean },
   ): (SearchResult & StoredSearchFields)[] {
-    return this.miniSearch
-      .search(text, {
-        prefix: true,
-        boost: SEARCH_FIELD_BOOSTS,
-        fuzzy: 1,
-      })
-      .slice(0, limit) as (SearchResult & StoredSearchFields)[]; // Thanks minisearch typings...
+    return this.miniSearch.search(text, {
+      combineWith: "AND",
+      prefix: true,
+      boost: SEARCH_FIELD_BOOSTS,
+      fuzzy: (term) =>
+        allowTypos && term.length >= SEARCH_FUZZY_MIN_TERM_LENGTH ? 1 : false,
+      weights: SEARCH_MATCH_WEIGHTS,
+    }) as (SearchResult & StoredSearchFields)[]; // Thanks minisearch typings...
   }
 
   async populateFromLocalDb() {

@@ -3,6 +3,7 @@ import type {
   NutritionFilter,
   NutritionRange,
   RecipeSummary,
+  RecipeSummaryLite,
 } from "@recipesage/prisma";
 import { stripNumberedRecipeTitle } from "@recipesage/util/shared";
 
@@ -74,6 +75,7 @@ import {
   ObjectStoreName,
 } from "../../utils/localDb";
 import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
+import { getLocalRecipesByIds } from "../../utils/getLocalRecipesByIds";
 
 @Injectable({
   providedIn: "root",
@@ -382,90 +384,178 @@ export class RecipesActionsService extends ActionsBase {
   ): Promise<RouterOutputs["recipes"]["searchRecipes"] | undefined> {
     return this.executeQuery(
       () => this.trpc.recipes.searchRecipes.query(input),
-      async () => {
-        const {
-          searchTerm,
-          userIds,
-          folder,
-          labels,
-          labelIntersection,
-          includeAllFriends,
-          ratings,
-          nutritionFilter,
-        } = input;
-
-        const localDb = await getLocalDb();
-        const session = await appIdbStorageManager.getSession();
-        if (!session) return undefined;
-
-        const searchManager = await this.searchService.getManager();
-        const searchResults = searchManager.search(searchTerm);
-
-        const recipesTx = localDb.transaction(
-          ObjectStoreName.Recipes,
-          "readonly",
-        );
-        const fetchedRecipes = await Promise.all(
-          searchResults.map((searchResult) =>
-            recipesTx.store.get(searchResult.recipeId),
-          ),
-        );
-        recipesTx.commit();
-        await recipesTx.done;
-
-        let recipes = fetchedRecipes.filter(
-          (recipe): recipe is RecipeSummary => !!recipe,
-        );
-
-        if (userIds) {
-          if (labels?.length) return undefined;
-
-          const friendships = await getKvStoreEntry(KVStoreKeys.MyFriends);
-          if (!friendships) return undefined;
-          const friendUserIds = new Set(
-            friendships.friends.map((friend) => friend.id),
-          );
-          const allQueriedAreFriends = userIds.every((userId) =>
-            friendUserIds.has(userId),
-          );
-          if (!allQueriedAreFriends) return undefined;
-        }
-        const queriedUserIdsSet = new Set(userIds || [session.userId]);
-
-        recipes = recipes.filter((recipe) => recipe.folder === folder);
-
-        recipes = recipes.filter((recipe) =>
-          passesLabelFilter(recipe, labels, labelIntersection),
-        );
-
-        if (!includeAllFriends) {
-          recipes = recipes.filter((recipe) => {
-            return queriedUserIdsSet.has(recipe.userId);
-          });
-        }
-
-        if (ratings) {
-          recipes = recipes.filter((recipe) => {
-            return ratings.includes(recipe.rating || null);
-          });
-        }
-
-        if (nutritionFilter) {
-          recipes = recipes.filter((recipe) =>
-            passesNutritionFilter(recipe, nutritionFilter),
-          );
-        }
-
-        return {
-          recipes: recipes.slice(0, LOCAL_SEARCH_PAGE_SIZE),
-          totalCount: recipes.length,
-        };
-      },
+      () => this.searchLocalRecipes(input),
       errorHandlers,
       {
         promptOnSlowRead: false,
       },
     );
+  }
+
+  searchRecipesLocally(
+    input: RouterInputs["recipes"]["searchRecipes"],
+  ): Promise<RouterOutputs["recipes"]["searchRecipes"] | undefined> {
+    return this.runOfflineFallback(async () => {
+      if (!(await this.hasCompletedSync())) return undefined;
+      return this.searchLocalRecipes(input);
+    });
+  }
+
+  private async searchLocalRecipes(
+    input: RouterInputs["recipes"]["searchRecipes"],
+  ): Promise<RouterOutputs["recipes"]["searchRecipes"] | undefined> {
+    const {
+      searchTerm,
+      userIds,
+      folder,
+      labels,
+      labelIntersection,
+      includeAllFriends,
+      ratings,
+      nutritionFilter,
+    } = input;
+
+    const session = await appIdbStorageManager.getSession();
+    if (!session) return undefined;
+
+    if (userIds) {
+      if (labels?.length) return undefined;
+
+      const friendships = await getKvStoreEntry(KVStoreKeys.MyFriends);
+      if (!friendships) return undefined;
+      const friendUserIds = new Set(
+        friendships.friends.map((friend) => friend.id),
+      );
+      const allQueriedAreFriends = userIds.every((userId) =>
+        friendUserIds.has(userId),
+      );
+      if (!allQueriedAreFriends) return undefined;
+    }
+    const queriedUserIdsSet = new Set(userIds || [session.userId]);
+
+    const passesFilters = (recipe: RecipeSummary) =>
+      recipe.folder === folder &&
+      (includeAllFriends || queriedUserIdsSet.has(recipe.userId)) &&
+      passesLabelFilter(recipe, labels, labelIntersection) &&
+      (!ratings || ratings.includes(recipe.rating || null)) &&
+      passesNutritionFilter(recipe, nutritionFilter);
+
+    const searchManager = await this.searchService.getManager();
+    await searchManager.onReady();
+
+    const findMatches = async (allowTypos: boolean) => {
+      const recipeIds = searchManager
+        .search(searchTerm, { allowTypos })
+        .map((searchResult) => searchResult.recipeId);
+
+      const matches: RecipeSummary[] = [];
+      for (
+        let offset = 0;
+        offset < recipeIds.length && matches.length < LOCAL_SEARCH_PAGE_SIZE;
+        offset += LOCAL_SEARCH_PAGE_SIZE
+      ) {
+        const recipes = await getLocalRecipesByIds(
+          recipeIds.slice(offset, offset + LOCAL_SEARCH_PAGE_SIZE),
+        );
+        matches.push(...recipes.filter(passesFilters));
+      }
+      return matches;
+    };
+
+    const exactMatches = await findMatches(false);
+    const matches = exactMatches.length
+      ? exactMatches
+      : await findMatches(true);
+
+    if (!matches.length && !(await this.hasCompletedSync())) return undefined;
+
+    const recipes = matches.slice(0, LOCAL_SEARCH_PAGE_SIZE);
+    return { recipes, totalCount: recipes.length };
+  }
+
+  async getRecipesMissedByLocalSearch(
+    input: RouterInputs["recipes"]["searchRecipes"],
+    localRecipes: RecipeSummaryLite[],
+    serverRecipes: RecipeSummaryLite[],
+  ): Promise<RecipeSummaryLite[]> {
+    const missedRecipes = await this.runOfflineFallback(async () => {
+      const localRecipesById = new Map(
+        localRecipes.map((recipe) => [recipe.id, recipe]),
+      );
+      const updatedRecipes = serverRecipes.filter((serverRecipe) => {
+        const localRecipe = localRecipesById.get(serverRecipe.id);
+        return !!localRecipe && localRecipe.updatedAt < serverRecipe.updatedAt;
+      });
+      const serverOnlyRecipes = serverRecipes.filter(
+        (recipe) => !localRecipesById.has(recipe.id),
+      );
+      const outdatedRecipes = new Set([
+        ...updatedRecipes,
+        ...(await this.getOutdatedRecipes(serverOnlyRecipes)),
+      ]);
+      this.syncOutdatedRecipes([...outdatedRecipes]).catch((e) => {
+        console.error("Failed to sync outdated recipes", e);
+      });
+
+      if (!localRecipes.length) return undefined;
+      if (serverOnlyRecipes.every((recipe) => outdatedRecipes.has(recipe))) {
+        return [...outdatedRecipes];
+      }
+
+      const localResult = await this.searchRecipesLocally(input);
+      const localRecipeIds = new Set(
+        localResult?.recipes.map((recipe) => recipe.id),
+      );
+      return serverRecipes.filter(
+        (recipe) =>
+          outdatedRecipes.has(recipe) || localRecipeIds.has(recipe.id),
+      );
+    });
+    return missedRecipes ?? serverRecipes;
+  }
+
+  private async getOutdatedRecipes(
+    serverRecipes: RecipeSummaryLite[],
+  ): Promise<RecipeSummaryLite[]> {
+    if (!serverRecipes.length) return [];
+
+    const searchManager = await this.searchService.getManager();
+    await searchManager.onReady();
+    const indexedRecipeIds = searchManager.getKnownIndexIds();
+
+    const localRecipes = await getLocalRecipesByIds(
+      serverRecipes
+        .map((recipe) => recipe.id)
+        .filter((recipeId) => indexedRecipeIds.has(recipeId)),
+    );
+    const localRecipesById = new Map(
+      localRecipes.map((recipe) => [recipe.id, recipe]),
+    );
+    return serverRecipes.filter((serverRecipe) => {
+      const localRecipe = localRecipesById.get(serverRecipe.id);
+      return !localRecipe || localRecipe.updatedAt < serverRecipe.updatedAt;
+    });
+  }
+
+  private async syncOutdatedRecipes(
+    outdatedRecipes: RecipeSummaryLite[],
+  ): Promise<void> {
+    if (!outdatedRecipes.length) return;
+    if (!(await this.hasCompletedSync())) return;
+
+    const session = await appIdbStorageManager.getSession();
+    if (!session) return;
+
+    const friendships = await getKvStoreEntry(KVStoreKeys.MyFriends);
+    const syncedUserIds = new Set([
+      session.userId,
+      ...(friendships?.friends.map((friend) => friend.id) ?? []),
+    ]);
+    const recipeIds = outdatedRecipes
+      .filter((recipe) => syncedUserIds.has(recipe.userId))
+      .map((recipe) => recipe.id);
+
+    if (recipeIds.length) await this.syncService.syncRecipesByIds(recipeIds);
   }
 
   searchRecipesByIngredients(
@@ -487,7 +577,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.createRecipe.mutate(input),
       (result) => {
-        this.syncService.syncRecipe(result.id);
+        this.syncService.syncRecipesByIds([result.id]);
         this.events.publish(EventName.RecipeCreated);
       },
       errorHandlers,
@@ -514,7 +604,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.updateRecipe.mutate(input),
       (result) => {
-        this.syncService.syncRecipe(result.id);
+        this.syncService.syncRecipesByIds([result.id]);
         this.events.publish(EventName.RecipeUpdated);
       },
       errorHandlers,
@@ -550,7 +640,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       () => this.trpc.recipes.restoreRecipeVersion.mutate(input),
       (result) => {
-        this.syncService.syncRecipe(result.id);
+        this.syncService.syncRecipesByIds([result.id]);
         this.events.publish(EventName.RecipeUpdated);
       },
       errorHandlers,
@@ -562,7 +652,11 @@ export class RecipesActionsService extends ActionsBase {
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["recipes"]["deleteRecipe"] | undefined> {
     return this.executeMutation(
-      () => this.trpc.recipes.deleteRecipe.mutate(input),
+      async () => {
+        const result = await this.trpc.recipes.deleteRecipe.mutate(input);
+        await this.syncService.removeLocalRecipesByIds([input.id]);
+        return result;
+      },
       () => {
         this.syncService.syncRecipes();
         this.events.publish(EventName.RecipeDeleted);
@@ -576,7 +670,11 @@ export class RecipesActionsService extends ActionsBase {
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["recipes"]["deleteRecipesByIds"] | undefined> {
     return this.executeMutation(
-      () => this.trpc.recipes.deleteRecipesByIds.mutate(input),
+      async () => {
+        const result = await this.trpc.recipes.deleteRecipesByIds.mutate(input);
+        await this.syncService.removeLocalRecipesByIds(input.ids);
+        return result;
+      },
       () => {
         this.syncService.syncRecipes();
         this.events.publish(EventName.RecipeDeleted);
@@ -590,7 +688,16 @@ export class RecipesActionsService extends ActionsBase {
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["recipes"]["deleteRecipesByLabelIds"] | undefined> {
     return this.executeMutation(
-      () => this.trpc.recipes.deleteRecipesByLabelIds.mutate(input),
+      async () => {
+        const result =
+          await this.trpc.recipes.deleteRecipesByLabelIds.mutate(input);
+        await this.syncService.removeLocalRecipes((recipe) =>
+          recipe.recipeLabels.some((recipeLabel) =>
+            input.labelIds.includes(recipeLabel.label.id),
+          ),
+        );
+        return result;
+      },
       () => {
         this.syncService.syncRecipes();
         this.events.publish(EventName.RecipeDeleted);
@@ -603,7 +710,14 @@ export class RecipesActionsService extends ActionsBase {
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["recipes"]["deleteAllRecipes"] | undefined> {
     return this.executeMutation(
-      () => this.trpc.recipes.deleteAllRecipes.mutate(),
+      async () => {
+        const result = await this.trpc.recipes.deleteAllRecipes.mutate();
+        const session = await appIdbStorageManager.getSession();
+        await this.syncService.removeLocalRecipes(
+          (recipe) => recipe.userId === session?.userId,
+        );
+        return result;
+      },
       () => {
         this.syncService.syncRecipes();
         this.events.publish(EventName.RecipeDeleted);
