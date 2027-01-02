@@ -75,6 +75,7 @@ import {
   ObjectStoreName,
 } from "../../utils/localDb";
 import { appIdbStorageManager } from "../../utils/appIdbStorageManager";
+import { getLocalRecipesByIds } from "../../utils/getLocalRecipesByIds";
 
 @Injectable({
   providedIn: "root",
@@ -382,13 +383,7 @@ export class RecipesActionsService extends ActionsBase {
     errorHandlers?: ErrorHandlers,
   ): Promise<RouterOutputs["recipes"]["searchRecipes"] | undefined> {
     return this.executeQuery(
-      async () => {
-        const result = await this.trpc.recipes.searchRecipes.query(input);
-        this.syncOutdatedRecipes(result.recipes).catch((e) => {
-          console.error("Failed to sync outdated recipes", e);
-        });
-        return result;
-      },
+      () => this.trpc.recipes.searchRecipes.query(input),
       () => this.searchLocalRecipes(input),
       errorHandlers,
       {
@@ -445,32 +440,32 @@ export class RecipesActionsService extends ActionsBase {
       (!ratings || ratings.includes(recipe.rating || null)) &&
       passesNutritionFilter(recipe, nutritionFilter);
 
-    const localDb = await getLocalDb();
     const searchManager = await this.searchService.getManager();
     await searchManager.onReady();
-    const searchResults = searchManager.search(searchTerm);
 
-    const matches: RecipeSummary[] = [];
-    for (
-      let offset = 0;
-      offset < searchResults.length && matches.length < LOCAL_SEARCH_PAGE_SIZE;
-      offset += LOCAL_SEARCH_PAGE_SIZE
-    ) {
-      const recipesTx = localDb.transaction(
-        ObjectStoreName.Recipes,
-        "readonly",
-      );
-      const fetchedRecipes = await Promise.all(
-        searchResults
-          .slice(offset, offset + LOCAL_SEARCH_PAGE_SIZE)
-          .map((searchResult) => recipesTx.store.get(searchResult.recipeId)),
-      );
-      await recipesTx.done;
+    const findMatches = async (allowTypos: boolean) => {
+      const recipeIds = searchManager
+        .search(searchTerm, { allowTypos })
+        .map((searchResult) => searchResult.recipeId);
 
-      for (const recipe of fetchedRecipes) {
-        if (recipe && passesFilters(recipe)) matches.push(recipe);
+      const matches: RecipeSummary[] = [];
+      for (
+        let offset = 0;
+        offset < recipeIds.length && matches.length < LOCAL_SEARCH_PAGE_SIZE;
+        offset += LOCAL_SEARCH_PAGE_SIZE
+      ) {
+        const recipes = await getLocalRecipesByIds(
+          recipeIds.slice(offset, offset + LOCAL_SEARCH_PAGE_SIZE),
+        );
+        matches.push(...recipes.filter(passesFilters));
       }
-    }
+      return matches;
+    };
+
+    const exactMatches = await findMatches(false);
+    const matches = exactMatches.length
+      ? exactMatches
+      : await findMatches(true);
 
     if (!matches.length && !(await this.hasCompletedSync())) return undefined;
 
@@ -478,9 +473,74 @@ export class RecipesActionsService extends ActionsBase {
     return { recipes, totalCount: recipes.length };
   }
 
-  private async syncOutdatedRecipes(
+  async getRecipesMissedByLocalSearch(
+    input: RouterInputs["recipes"]["searchRecipes"],
+    localRecipes: RecipeSummaryLite[],
     serverRecipes: RecipeSummaryLite[],
+  ): Promise<RecipeSummaryLite[]> {
+    const missedRecipes = await this.runOfflineFallback(async () => {
+      const localRecipesById = new Map(
+        localRecipes.map((recipe) => [recipe.id, recipe]),
+      );
+      const updatedRecipes = serverRecipes.filter((serverRecipe) => {
+        const localRecipe = localRecipesById.get(serverRecipe.id);
+        return !!localRecipe && localRecipe.updatedAt < serverRecipe.updatedAt;
+      });
+      const serverOnlyRecipes = serverRecipes.filter(
+        (recipe) => !localRecipesById.has(recipe.id),
+      );
+      const outdatedRecipes = new Set([
+        ...updatedRecipes,
+        ...(await this.getOutdatedRecipes(serverOnlyRecipes)),
+      ]);
+      this.syncOutdatedRecipes([...outdatedRecipes]).catch((e) => {
+        console.error("Failed to sync outdated recipes", e);
+      });
+
+      if (!localRecipes.length) return undefined;
+      if (serverOnlyRecipes.every((recipe) => outdatedRecipes.has(recipe))) {
+        return [...outdatedRecipes];
+      }
+
+      const localResult = await this.searchRecipesLocally(input);
+      const localRecipeIds = new Set(
+        localResult?.recipes.map((recipe) => recipe.id),
+      );
+      return serverRecipes.filter(
+        (recipe) =>
+          outdatedRecipes.has(recipe) || localRecipeIds.has(recipe.id),
+      );
+    });
+    return missedRecipes ?? serverRecipes;
+  }
+
+  private async getOutdatedRecipes(
+    serverRecipes: RecipeSummaryLite[],
+  ): Promise<RecipeSummaryLite[]> {
+    if (!serverRecipes.length) return [];
+
+    const searchManager = await this.searchService.getManager();
+    await searchManager.onReady();
+    const indexedRecipeIds = searchManager.getKnownIndexIds();
+
+    const localRecipes = await getLocalRecipesByIds(
+      serverRecipes
+        .map((recipe) => recipe.id)
+        .filter((recipeId) => indexedRecipeIds.has(recipeId)),
+    );
+    const localRecipesById = new Map(
+      localRecipes.map((recipe) => [recipe.id, recipe]),
+    );
+    return serverRecipes.filter((serverRecipe) => {
+      const localRecipe = localRecipesById.get(serverRecipe.id);
+      return !localRecipe || localRecipe.updatedAt < serverRecipe.updatedAt;
+    });
+  }
+
+  private async syncOutdatedRecipes(
+    outdatedRecipes: RecipeSummaryLite[],
   ): Promise<void> {
+    if (!outdatedRecipes.length) return;
     if (!(await this.hasCompletedSync())) return;
 
     const session = await appIdbStorageManager.getSession();
@@ -491,24 +551,11 @@ export class RecipesActionsService extends ActionsBase {
       session.userId,
       ...(friendships?.friends.map((friend) => friend.id) ?? []),
     ]);
+    const recipeIds = outdatedRecipes
+      .filter((recipe) => syncedUserIds.has(recipe.userId))
+      .map((recipe) => recipe.id);
 
-    const localDb = await getLocalDb();
-    const outdatedRecipeIds: string[] = [];
-    for (const serverRecipe of serverRecipes) {
-      if (!syncedUserIds.has(serverRecipe.userId)) continue;
-
-      const localRecipe = await localDb.get(
-        ObjectStoreName.Recipes,
-        serverRecipe.id,
-      );
-      if (!localRecipe || localRecipe.updatedAt < serverRecipe.updatedAt) {
-        outdatedRecipeIds.push(serverRecipe.id);
-      }
-    }
-
-    if (outdatedRecipeIds.length) {
-      await this.syncService.syncRecipesByIds(outdatedRecipeIds);
-    }
+    if (recipeIds.length) await this.syncService.syncRecipesByIds(recipeIds);
   }
 
   searchRecipesByIngredients(
@@ -607,9 +654,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       async () => {
         const result = await this.trpc.recipes.deleteRecipe.mutate(input);
-        await this.syncService.removeLocalRecipes(
-          (recipe) => recipe.id === input.id,
-        );
+        await this.syncService.removeLocalRecipesByIds([input.id]);
         return result;
       },
       () => {
@@ -627,9 +672,7 @@ export class RecipesActionsService extends ActionsBase {
     return this.executeMutation(
       async () => {
         const result = await this.trpc.recipes.deleteRecipesByIds.mutate(input);
-        await this.syncService.removeLocalRecipes((recipe) =>
-          input.ids.includes(recipe.id),
-        );
+        await this.syncService.removeLocalRecipesByIds(input.ids);
         return result;
       },
       () => {

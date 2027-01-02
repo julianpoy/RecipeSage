@@ -111,6 +111,13 @@ export class SyncService {
     });
   }
 
+  async removeLocalRecipesByIds(recipeIds: string[]): Promise<void> {
+    const manager = await this.managerP;
+    await manager.removeLocalRecipesByIds(recipeIds).catch((e) => {
+      this.handleSyncManagerError(e);
+    });
+  }
+
   async removeLocalRecipes(
     shouldRemove: (recipe: RecipeSummary) => boolean,
   ): Promise<void> {

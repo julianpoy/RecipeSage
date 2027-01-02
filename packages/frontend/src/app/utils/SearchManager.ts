@@ -70,13 +70,16 @@ export class SearchManager {
     this.initPromise = this.populateFromLocalDb();
   }
 
-  search(text: Query): (SearchResult & StoredSearchFields)[] {
+  search(
+    text: Query,
+    { allowTypos }: { allowTypos: boolean },
+  ): (SearchResult & StoredSearchFields)[] {
     return this.miniSearch.search(text, {
       combineWith: "AND",
       prefix: true,
       boost: SEARCH_FIELD_BOOSTS,
       fuzzy: (term) =>
-        term.length >= SEARCH_FUZZY_MIN_TERM_LENGTH ? 1 : false,
+        allowTypos && term.length >= SEARCH_FUZZY_MIN_TERM_LENGTH ? 1 : false,
       weights: SEARCH_MATCH_WEIGHTS,
     }) as (SearchResult & StoredSearchFields)[]; // Thanks minisearch typings...
   }

@@ -45,9 +45,13 @@ export const createRecipeSearch = (recipesActions: RecipesActionsService) => {
   const input = signal<RecipeSearchInput | undefined>(undefined);
   const isSubmitted = signal(false);
 
+  let localResult: ReturnType<typeof recipesActions.searchRecipesLocally>;
   const localSearch = resource({
     params: () => input(),
-    loader: ({ params }) => recipesActions.searchRecipesLocally(params),
+    loader: ({ params }) => {
+      localResult = recipesActions.searchRecipesLocally(params);
+      return localResult;
+    },
   });
 
   const settledSearch = debounced(
@@ -58,17 +62,28 @@ export const createRecipeSearch = (recipesActions: RecipesActionsService) => {
   const serverSearch = resource({
     params: () =>
       settledSearch.value().input === input() ? input() : undefined,
-    loader: ({ params }) =>
-      recipesActions.searchRecipes(params, {
-        0: () => {},
-      }),
+    loader: async ({ params }) => {
+      const [serverResult, currentLocalResult] = await Promise.all([
+        recipesActions.searchRecipes(params, {
+          0: () => {},
+        }),
+        localResult,
+      ]);
+      if (!serverResult) return undefined;
+      if (!currentLocalResult) return serverResult.recipes;
+      return recipesActions.getRecipesMissedByLocalSearch(
+        params,
+        currentLocalResult.recipes,
+        serverResult.recipes,
+      );
+    },
   });
 
   const localRecipes = computed(() =>
     localSearch.hasValue() ? localSearch.value().recipes : undefined,
   );
   const serverRecipes = computed(() =>
-    serverSearch.hasValue() ? serverSearch.value().recipes : undefined,
+    serverSearch.hasValue() ? serverSearch.value() : undefined,
   );
 
   const recipes = computed(

@@ -11,6 +11,7 @@ import {
   RSLocalDB,
 } from "./localDb";
 import { appIdbStorageManager } from "./appIdbStorageManager";
+import { getLocalRecipesByIds } from "./getLocalRecipesByIds";
 import {
   DELETE_MEAL_PLAN_ITEMS_PAGINATION_LIMIT,
   DELETE_SHOPPING_LIST_ITEMS_PAGINATION_LIMIT,
@@ -105,10 +106,22 @@ export class SyncManager {
   ) {
     this.localDb = await getLocalDb();
     const recipes = await this.localDb.getAll(ObjectStoreName.Recipes);
-    for (const recipe of recipes) {
-      if (!shouldRemove(recipe)) continue;
-      await this.localDb.delete(ObjectStoreName.Recipes, recipe.id);
-      await this.searchManager.unindexRecipe(recipe.id);
+    await this.removeLocalRecipesByIds(
+      recipes.filter(shouldRemove).map((recipe) => recipe.id),
+    );
+  }
+  public async removeLocalRecipesByIds(recipeIds: string[]) {
+    this.localDb = await getLocalDb();
+    const recipesTx = this.localDb.transaction(
+      ObjectStoreName.Recipes,
+      "readwrite",
+    );
+    await Promise.all([
+      ...recipeIds.map((recipeId) => recipesTx.store.delete(recipeId)),
+      recipesTx.done,
+    ]);
+    for (const recipeId of recipeIds) {
+      await this.searchManager.unindexRecipe(recipeId);
     }
   }
   public async triggerSyncLabels() {
@@ -207,13 +220,9 @@ export class SyncManager {
   }
 
   private async getLinkedRecipeIds(recipeIds: string[]): Promise<string[]> {
-    const recipes = await Promise.all(
-      recipeIds.map((recipeId) =>
-        this.localDb.get(ObjectStoreName.Recipes, recipeId),
-      ),
-    );
+    const recipes = await getLocalRecipesByIds(recipeIds);
     return recipes.flatMap((recipe) =>
-      (recipe?.recipeLinks ?? []).map(
+      (recipe.recipeLinks ?? []).map(
         (recipeLink) => recipeLink.linkedRecipe.id,
       ),
     );
